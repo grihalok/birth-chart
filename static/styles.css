@@ -1,0 +1,196 @@
+/* Griha Lok birth chart: indigo-slate, brass, cream. Cinzel titles, Cormorant Garamond body. */
+@font-face { font-family: "Cinzel"; font-weight: 400; src: url(fonts/cinzel-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cinzel"; font-weight: 600; src: url(fonts/cinzel-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cinzel"; font-weight: 700; src: url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 400; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 400; src: url(fonts/cormorant-garamond-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 500; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url(fonts/cormorant-garamond-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 400; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Serif Devanagari"; font-weight: 400; src: url(fonts/noto-serif-devanagari-devanagari-400-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --ink: #232a45;          /* indigo-slate */
+  --ink-2: #3b4468;
+  --ink-soft: #5d6585;
+  --brass: #a97c2f;
+  --brass-2: #c99a45;
+  --brass-pale: #ecdcb8;
+  --cream: #faf6ee;
+  --paper: #fffdf8;
+  --line: #e4d9c3;
+  --good: #4f7a4a;
+  --warn: #a2492f;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(35,42,69,.06), 0 8px 24px rgba(35,42,69,.06);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--cream); color: var(--ink);
+  font: 19px/1.5 "Cormorant Garamond", Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.dev { font-family: "Noto Serif Devanagari", serif; }
+h1, h2, h3, .cinzel { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: .04em; }
+h2 { font-size: 1.05rem; color: var(--ink); margin: 0 0 .9rem; text-transform: uppercase; }
+h3 { font-size: .82rem; color: var(--brass); margin: 1.4rem 0 .6rem; text-transform: uppercase; letter-spacing: .1em; }
+a { color: var(--brass); }
+
+/* ---------- header */
+.top {
+  background: var(--ink); color: var(--cream);
+  border-bottom: 3px solid var(--brass);
+}
+.top .wrap { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.25rem; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--cream); }
+.brand img { height: 42px; width: auto; }
+.brand .word { font-family: "Cinzel"; font-weight: 700; font-size: 1.35rem; letter-spacing: .08em; color: var(--brass-2); }
+.brand .sub { font-size: .9rem; color: #c8cbe0; font-style: italic; }
+.top nav a { color: #d7d9ea; text-decoration: none; font-family: "Cinzel"; font-size: .72rem; letter-spacing: .12em; }
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+main.wrap { padding: 1.25rem; }
+
+/* ---------- form */
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem 1.4rem; }
+.intro { text-align: center; margin: .8rem auto 1.4rem; max-width: 720px; }
+.intro h1 { font-size: 1.6rem; margin: .2rem 0 .3rem; color: var(--ink); }
+.intro p { margin: 0; color: var(--ink-soft); font-style: italic; }
+.rule { width: 90px; height: 2px; background: var(--brass); margin: .7rem auto; border: 0; }
+
+form.birth { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .9rem 1rem; }
+form.birth .place { grid-column: 1 / -1; position: relative; }
+label { display: block; font-family: "Cinzel"; font-size: .68rem; letter-spacing: .12em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: .3rem; }
+input, select {
+  width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem;
+}
+input:focus, select:focus { outline: 2px solid var(--brass-pale); border-color: var(--brass); }
+.suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; margin-top: 4px; box-shadow: var(--shadow); max-height: 300px; overflow: auto; display: none; }
+.suggest.open { display: block; }
+.suggest button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; padding: .5rem .8rem; cursor: pointer; color: var(--ink); }
+.suggest button:hover, .suggest button.active { background: var(--cream); }
+.suggest small { color: var(--ink-soft); font-size: .85rem; }
+.placeinfo { font-size: .9rem; color: var(--ink-soft); margin-top: .3rem; min-height: 1.2em; }
+details.manual { grid-column: 1 / -1; font-size: .95rem; }
+details.manual summary { cursor: pointer; color: var(--brass); }
+details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: .6rem; }
+.actions { grid-column: 1 / -1; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.btn {
+  font-family: "Cinzel"; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+  background: var(--ink); color: var(--cream); border: 1px solid var(--ink); border-radius: 999px;
+  padding: .75rem 1.6rem; cursor: pointer;
+}
+.btn:hover { background: var(--ink-2); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--brass); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.err { color: var(--warn); }
+
+/* ---------- results */
+#result { margin-top: 1.4rem; }
+.who { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .9rem; }
+.who h1 { font-size: 1.45rem; margin: 0; }
+.who .meta { color: var(--ink-soft); font-size: 1rem; }
+.tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 1.1rem; position: sticky; top: 0; background: var(--cream); z-index: 10; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button {
+  font-family: "Cinzel"; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-soft); padding: .8rem .9rem; cursor: pointer;
+}
+.tabs button.on { color: var(--ink); border-bottom-color: var(--brass); }
+.pane { display: none; }
+.pane.on { display: block; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.1rem; }
+.key { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem .95rem; }
+.key .k { font-family: "Cinzel"; font-size: .62rem; letter-spacing: .14em; color: var(--brass); text-transform: uppercase; }
+.key .v { font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.key .d { font-size: .9rem; color: var(--ink-soft); }
+
+.chartbox { text-align: center; }
+.chartbox svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
+.chartbox .cap { font-family: "Cinzel"; font-size: .72rem; letter-spacing: .14em; color: var(--ink-soft); margin-top: .4rem; }
+.chart-tools { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: .8rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: #fff; font-family: "Cinzel"; font-size: .66rem; letter-spacing: .1em; padding: .45rem .8rem; cursor: pointer; color: var(--ink-soft); }
+.seg button.on { background: var(--ink); color: var(--cream); }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th { font-family: "Cinzel"; font-weight: 600; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--brass-pale); white-space: nowrap; }
+td { padding: .42rem .55rem; border-bottom: 1px solid #efe7d7; white-space: nowrap; }
+td.num, th.num { text-align: right; }
+td.c, th.c { text-align: center; }
+tr:hover td { background: #fbf7ee; }
+tr.now td { background: #f6ecd5; font-weight: 600; }
+.muted { color: var(--ink-soft); }
+.small { font-size: .88rem; }
+.tag { display: inline-block; font-size: .78rem; padding: 0 .4rem; border-radius: 4px; background: var(--brass-pale); color: var(--ink); margin-left: .25rem; }
+.tag.r { background: #ead0c6; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1.1rem; font-size: 1rem; }
+.kv dt { color: var(--ink-soft); }
+.kv dd { margin: 0; font-weight: 500; }
+.bar { height: 7px; background: #efe7d7; border-radius: 4px; overflow: hidden; min-width: 70px; }
+.bar i { display: block; height: 100%; background: var(--brass); }
+.bar i.low { background: var(--warn); }
+
+/* dasha accordion */
+.dasha details { border-bottom: 1px solid #efe7d7; }
+.dasha summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .5rem; padding: .5rem .3rem; align-items: center; }
+.dasha summary::-webkit-details-marker { display: none; }
+.dasha summary .chev { color: var(--brass); transition: transform .15s; }
+.dasha details[open] > summary .chev { transform: rotate(90deg); }
+.dasha .lvl2 { padding-left: 1.6rem; }
+.dasha .lvl3 { padding-left: 3.2rem; font-size: .95rem; }
+.dasha .row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .3rem .3rem; border-bottom: 1px dotted #ece3cf; }
+.dasha .cur > summary, .dasha .row.cur { background: #f6ecd5; font-weight: 600; border-radius: 6px; }
+.dates { color: var(--ink-soft); font-size: .95rem; white-space: nowrap; }
+
+.av td.c { min-width: 2.2rem; }
+.av td.hi { background: #e9dbb6; font-weight: 600; }
+.av td.lo { color: #b4a991; }
+
+footer { text-align: center; color: var(--ink-soft); font-size: .9rem; padding: 2rem 1rem 3rem; }
+footer .dev { color: var(--brass); font-size: 1.1rem; }
+.note { font-size: .92rem; color: var(--ink-soft); font-style: italic; }
+.loading { text-align: center; padding: 2rem; color: var(--ink-soft); font-style: italic; }
+
+@media (max-width: 860px) {
+  body { font-size: 18px; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .keys { grid-template-columns: 1fr 1fr; }
+  form.birth { grid-template-columns: 1fr 1fr; }
+  form.birth .name { grid-column: 1 / -1; }
+  .top nav { display: none; }
+}
+@media (max-width: 480px) {
+  main.wrap { padding: .8rem; }
+  .card { padding: 1rem; }
+  .key .v { font-size: 1.12rem; }
+  details.manual .grid3 { grid-template-columns: 1fr; }
+}
+@media print {
+  .top nav, form.birth, .tabs, .no-print, .intro { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+  .pane { display: block !important; page-break-before: always; }
+  .pane:first-of-type { page-break-before: auto; }
+  .card, .key { box-shadow: none; }
+}
+
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin-top: .9rem; font-size: .95rem; color: #5d6585; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend i { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
+
+/* three dasha columns side by side */
+.grid3 > .dasha { font-size: .9rem; padding: 1.1rem 1rem; }
+.grid3 > .dasha .dates { font-size: .8rem; }
+.grid3 > .dasha .lvl2 { padding-left: .9rem; }
+.grid3 > .dasha .lvl3 { padding-left: 1.6rem; }
+.grid3 > .dasha summary { grid-template-columns: 1.1rem 1fr auto; }

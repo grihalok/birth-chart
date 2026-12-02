@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Birth Chart · Griha Lok</title>
+<meta name="description" content="Cast your Vedic birth chart: planets, all divisional charts, Vimshottari and Chara dashas, Shadbala, Ashtakavarga and panchang. Lahiri ayanamsa, Swiss Ephemeris.">
+<meta name="theme-color" content="#232a45">
+<link rel="stylesheet" href="static/styles.css?v=20261202o">
+<link rel="icon" href="static/favicon.png">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://grihalok.com">
+      <img src="static/griha-lok-logo.png" alt="" onerror="this.remove()">
+      <span><span class="word">Griha Lok</span><br><span class="sub">Birth Chart</span></span>
+    </a>
+    <nav><a href="https://grihalok.com">GRIHALOK.COM</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Your Vedic Birth Chart</h1>
+    <hr class="rule">
+    <p>Enter the date, time and place of birth. Every figure is calculated afresh and nothing you enter is stored.</p>
+  </section>
+
+  <section class="card">
+    <form class="birth" id="birth" autocomplete="off">
+      <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
+      <div><label for="f-date">Date of birth</label><input id="f-date" type="date" min="1800-01-01" max="2399-12-31" required></div>
+      <div><label for="f-time">Time of birth</label><input id="f-time" type="time" step="1" required></div>
+      <div class="place">
+        <label for="f-place">Place of birth</label>
+        <input id="f-place" placeholder="Start typing a town or city" required>
+        <div class="suggest" id="suggest" role="listbox"></div>
+        <div class="placeinfo" id="placeinfo"></div>
+      </div>
+      <details class="manual">
+        <summary>Enter coordinates by hand</summary>
+        <div class="grid3">
+          <div><label for="f-lat">Latitude (N +, S −)</label><input id="f-lat" type="number" step="0.0001" min="-66.5" max="66.5"></div>
+          <div><label for="f-lon">Longitude (E +, W −)</label><input id="f-lon" type="number" step="0.0001" min="-180" max="180"></div>
+          <div><label for="f-off">UTC offset, hours</label><input id="f-off" type="number" step="0.25" min="-14" max="14" placeholder="e.g. 5.5"></div>
+        </div>
+        <p class="note">Use this for a village not in the list, or when the clock at birth followed a different time (war time, local time).</p>
+      </details>
+      <div class="actions">
+        <button class="btn" id="go" type="submit">Cast the chart</button>
+        <span class="err" id="formerr"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="result" hidden>
+    <div class="who">
+      <div><h1 id="r-name"></h1><div class="meta" id="r-meta"></div></div>
+      <div class="no-print">
+        <button class="btn ghost" id="dl-json" type="button">Download data</button>
+        <button class="btn ghost" type="button" onclick="window.print()">Print</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-p="overview" class="on">Overview</button>
+      <button data-p="vargas">Divisional charts</button>
+      <button data-p="dashas">Dashas</button>
+      <button data-p="nadi">Nadi progression</button>
+      <button data-p="varsha">Varshaphala</button>
+      <button data-p="strength">Strengths</button>
+      <button data-p="ashtaka">Ashtakavarga</button>
+      <button data-p="jaimini">Jaimini &amp; special points</button>
+      <button data-p="bhava">Houses</button>
+    </nav>
+    <div id="panes"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="dev">शुभं भवतु</div>
+  <div>Sidereal zodiac, Lahiri (Chitrapaksha) ayanamsa, true nodes, whole-sign houses. Calculated with the Swiss Ephemeris.</div>
+  <div>© Griha Lok · <a href="https://grihalok.com">grihalok.com</a> · <a id="src-link" href="https://github.com/grihalok/birth-chart">Source code</a> (GNU AGPL v3) · Swiss Ephemeris © Astrodienst AG</div>
+</footer>
+<script src="static/app.js?v=20261202o"></script>
+</body>
+</html>

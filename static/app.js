@@ -1,0 +1,517 @@
+/* Griha Lok birth chart front end. Plain JavaScript, no build step (the same files go into the phone app).
+   API base: same site by default; the app build sets window.GL_API = "https://charts.grihalok.com". */
+"use strict";
+const API = (window.GL_API || "").replace(/\/$/, "");
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const SAB = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"];
+const SANSKRIT = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"];
+const PAB = { Ascendant: "As", Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju", Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke" };
+const P7 = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+const VARGA_NAMES = { D1: "Rasi", D2: "Hora", D3: "Drekkana", D4: "Chaturthamsa", D5: "Panchamsa", D6: "Shashthamsa", D7: "Saptamsa",
+  D8: "Ashtamsa", D9: "Navamsa", D10: "Dasamsa", D11: "Rudramsa", D12: "Dwadasamsa", D16: "Shodasamsa", D20: "Vimsamsa",
+  D24: "Chaturvimsamsa", D27: "Bhamsa", D30: "Trimsamsa", D40: "Khavedamsa", D45: "Akshavedamsa", D60: "Shashtyamsa",
+  D81: "Navanavamsa", D108: "Ashtottaramsa", D144: "Dwadas-dwadasamsa", D150: "Nadiamsa" };
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const si = name => SIGNS.indexOf(name);
+const fmtDate = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]} ${y}`; };
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const r2 = x => (x == null ? "" : (+x).toFixed(2));
+const shortDeg = d => (d || "").replace(/"$/, "").replace(/'\d\d$/, "'");   // 21°00'10" -> 21°00'
+
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let STYLE = store.get("gl-style") || "north";
+let C = null;   // current chart
+let place = null;
+
+/* ================================================================ place search */
+const fPlace = $("#f-place"), box = $("#suggest");
+let timer = null, items = [], active = -1;
+fPlace.addEventListener("input", () => {
+  place = null; $("#placeinfo").textContent = "";
+  clearTimeout(timer);
+  const q = fPlace.value.trim();
+  if (q.length < 2) { box.classList.remove("open"); return; }
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${API}/api/places?q=${encodeURIComponent(q)}&limit=8`);
+      items = r.ok ? await r.json() : [];
+    } catch { items = []; }
+    active = -1;
+    box.innerHTML = items.length ? items.map((p, i) =>
+      `<button type="button" data-i="${i}">${esc(p.name)}<br><small>${esc([p.state, p.country].filter(Boolean).join(", "))} · ${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}</small></button>`).join("")
+      : `<div class="loading" style="padding:.6rem">No match. Try another spelling, or enter coordinates by hand.</div>`;
+    box.classList.add("open");
+  }, 180);
+});
+fPlace.addEventListener("keydown", e => {
+  if (!box.classList.contains("open") || !items.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    box.querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", i === active));
+  } else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(items[active]); }
+});
+box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) choose(items[+b.dataset.i]); });
+document.addEventListener("click", e => { if (!e.target.closest(".place")) box.classList.remove("open"); });
+function choose(p) {
+  place = p; fPlace.value = p.label; box.classList.remove("open");
+  $("#f-lat").value = p.lat; $("#f-lon").value = p.lon; $("#f-off").value = "";
+  $("#placeinfo").textContent = `${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}° · ${p.timezone}`;
+}
+
+/* ================================================================ submit */
+$("#birth").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#formerr"); err.textContent = "";
+  const date = $("#f-date").value, time = $("#f-time").value;
+  const lat = parseFloat($("#f-lat").value), lon = parseFloat($("#f-lon").value), off = $("#f-off").value;
+  if (!date || !time) { err.textContent = "Please give the date and time of birth."; return; }
+  if (isNaN(lat) || isNaN(lon)) { err.textContent = "Please choose the place from the list, or enter coordinates by hand."; return; }
+  if (!place && off === "") { err.textContent = "With hand-entered coordinates, please give the UTC offset too."; return; }
+  const body = { name: $("#f-name").value.trim(), date, time: time.length === 5 ? time : time.slice(0, 8), lat, lon,
+    timezone: place && off === "" ? place.timezone : null, utc_offset: off === "" ? null : parseFloat(off),
+    place: place ? place.label : `${lat}, ${lon}` };
+  if (window.GL_PREVIEW) { err.textContent = "Preview only: new charts work once the server is running at charts.grihalok.com."; return; }
+  const btn = $("#go"); btn.disabled = true; btn.textContent = "Calculating…";
+  try {
+    const r = await fetch(`${API}/api/chart`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(typeof j.detail === "string" ? j.detail : "Please check the details and try again."); }
+    show(await r.json());
+  } catch (ex) { err.textContent = ex.message || "The calculation could not be completed."; }
+  finally { btn.disabled = false; btn.textContent = "Cast the chart"; }
+});
+
+/* ================================================================ chart drawings */
+// North Indian: houses fixed, signs rotate. Box 0..400.
+const N_POLY = {
+  1: "200,0 300,100 200,200 100,100", 2: "0,0 200,0 100,100", 3: "0,0 100,100 0,200", 4: "0,200 100,100 200,200 100,300",
+  5: "0,200 100,300 0,400", 6: "0,400 100,300 200,400", 7: "200,400 100,300 200,200 300,300", 8: "200,400 300,300 400,400",
+  9: "400,400 300,300 400,200", 10: "400,200 300,300 200,200 300,100", 11: "400,200 300,100 400,0", 12: "400,0 300,100 200,0" };
+const N_TXT = { 1: [200, 92], 2: [100, 38], 3: [36, 100], 4: [100, 192], 5: [36, 300], 6: [100, 362], 7: [200, 292], 8: [300, 362],
+  9: [364, 300], 10: [300, 192], 11: [364, 100], 12: [300, 38] };
+const N_NUM = { 1: [200, 182], 2: [100, 86], 3: [84, 104], 4: [182, 204], 5: [84, 304], 6: [100, 324], 7: [200, 226], 8: [300, 324],
+  9: [316, 304], 10: [218, 204], 11: [316, 104], 12: [300, 86] };
+// South Indian: signs fixed. [col,row] in a 4x4 grid of 100.
+const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
+
+// graha colours, chosen to stay readable on the cream chart background
+const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
+  Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f" };
+function labelFor(b, deg, retro, showDeg) {
+  const c = PCOL[b] || "#232a45";
+  return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}" dy="-8">R</tspan><tspan dy="8"></tspan>` : "") +
+    (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "");
+}
+function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
+  // bodies: [{b, sign, deg, retro, h?}]. bhava = {sign: [madhya sign of bhava 1..12]}: place by bhava, label by madhya sign
+  const bySign = Array.from({ length: 12 }, () => []);
+  const byHouse = Array.from({ length: 13 }, () => []);
+  bodies.forEach(x => { bySign[bhava ? (lagnaSign + x.h - 1) % 12 : x.sign].push(x); if (x.h) byHouse[x.h].push(x); });   // South: bhava counted from the Lagna box
+  const txt = (x, y, lines, cls) => lines.map((l, i) => `<text x="${x}" y="${y + (i - (lines.length - 1) / 2) * 25}" class="${cls}" text-anchor="middle" dominant-baseline="middle">${l}</text>`).join("");
+  const pl = (arr, per) => {
+    const lab = arr.map(x => labelFor(x.b, x.deg, x.retro, showDeg));
+    const n = per || (showDeg ? 2 : 3);
+    const lines = []; for (let i = 0; i < lab.length; i += n) lines.push(lab.slice(i, i + n).join('<tspan class="gap"> </tspan>'));
+    return lines;
+  };
+  const SIDE = { 3: 1, 5: 1, 9: 1, 11: 1 };      // narrow side triangles of the North Indian chart
+  let g = "";
+  if (STYLE === "north") {
+    for (let h = 1; h <= 12; h++) {
+      const s = bhava ? bhava.sign[h] : (lagnaSign + h - 1) % 12;
+      g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/>`;
+      g += `<text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
+      g += txt(N_TXT[h][0], N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), "");
+    }
+    g += `<text x="200" y="140" class="asc" text-anchor="middle">Asc</text>`;
+  } else {
+    for (let s = 0; s < 12; s++) {
+      const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
+      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lagnaSign ? " lg" : ""}"/>`;
+      g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
+      if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
+      const inBox = bySign[s].filter(x => x.b !== "Ascendant");
+      g += txt(x + 50, y + 57, pl(inBox, inBox.length <= 3 ? 1 : 2), "");
+    }
+    g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
+  }
+  return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
+  <style>.hs{fill:#fffdf8;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 11px Cinzel,serif;fill:#a97c2f}
+  .pn{font:700 23px 'Cormorant Garamond',serif}.rt{font:700 12px 'Cormorant Garamond',serif}
+  .dg{font:600 13px 'Cormorant Garamond',serif;fill:#5d6585}.gap{font-size:14px}.asc{font:700 12px Cinzel,serif;fill:#a97c2f}
+  .ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:600 15px Cinzel,serif;fill:#232a45}.sub{font:italic 14px 'Cormorant Garamond',serif;fill:#5d6585}</style>
+  <rect x="0" y="0" width="400" height="400" fill="#fffdf8" stroke="#232a45" stroke-width="2"/>${g}</svg>`;
+}
+function vargaBodies(n) {
+  const vc = C.varga_charts[n];
+  return C.positions.map(p => ({ b: p.body, sign: si(vc.positions[p.body].sign), deg: n === "D1" ? p.degree : vc.positions[p.body].degree, retro: p.retrograde }));
+}
+function vargaSVG(n, showDeg = true) {
+  const vc = C.varga_charts[n];
+  return chartSVG(si(vc.lagna), vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg);
+}
+function bhavaSVG() {
+  const bv = C.bhava_sripati.bhavas, sign = [null], houseOf = {};
+  bv.forEach(b => { sign[b.bhava] = si(b.middle.split(" ")[0]); b.planets.forEach(p => { houseOf[p] = b.bhava; }); });
+  const bodies = C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, h: houseOf[p.body] }));
+  return chartSVG(sign[1], bodies, "Bhava · Sripati", true, { sign });
+}
+function styleSwitch(id) {
+  return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button></span>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-style-switch] button");
+  if (!b) return;
+  STYLE = b.dataset.s; store.set("gl-style", STYLE);
+  renderAll(currentTab());
+});
+
+/* ================================================================ helpers */
+const table = (heads, rows, cls = "") => `<div class="tbl-wrap"><table class="${cls}"><thead><tr>${heads.map(h => `<th${h.startsWith(">") ? ' class="num"' : ""}>${esc(h.replace(/^>/, ""))}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const kv = pairs => `<dl class="kv">${pairs.filter(p => p[1] !== undefined && p[1] !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+const key = (k, v, d) => `<div class="key"><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="d">${d || ""}</div></div>`;
+const pos = b => C.positions.find(p => p.body === b);
+
+function currentVim(date) {
+  const md = C.vimshottari.find(x => x.start <= date && date < x.end); if (!md) return {};
+  const ad = md.antardashas.find(x => x.start <= date && date < x.end) || {};
+  const pd = (ad.pratyantars || []).find(x => x.start <= date && date < x.end) || {};
+  return { md, ad, pd };
+}
+function currentYogini(date) {
+  const md = ((C.yogini_dasha || {}).mahadashas || []).find(x => x.start <= date && date < x.end); if (!md) return null;
+  return { md, ad: md.antardashas.find(x => x.start <= date && date < x.end) || {} };
+}
+const currentChara = date => C.chara_dasha.mahadashas.find(x => x.start <= date && date < x.end);
+
+/* ================================================================ panes */
+function paneOverview() {
+  const asc = pos("Ascendant"), moon = pos("Moon"), sun = pos("Sun");
+  const t = todayISO(), v = currentVim(t), ch = currentChara(t);
+  const y = currentYogini(t);
+  let h = `<div class="keys">
+    ${key("Lagna", `${asc.sign}`, `${SANSKRIT[si(asc.sign)]} · ${shortDeg(asc.degree)} · ${asc.nakshatra}`)}
+    ${key("Moon sign (Rashi)", moon.sign, `${SANSKRIT[si(moon.sign)]} · ${shortDeg(moon.degree)}`)}
+    ${key("Janma nakshatra", moon.nakshatra, `Pada ${moon.pada} · lord ${moon.nakshatra_lord}`)}
+    ${key("Sun sign (sidereal)", sun.sign, `${SANSKRIT[si(sun.sign)]} · ${shortDeg(sun.degree)}`)}
+    ${key("Vimshottari now", v.md ? `${v.md.mahadasha} · ${v.ad.antardasha}` : "", v.md ? `Pratyantar ${v.pd.pratyantar || ""} · until ${fmtDate(v.ad.end)}` : "")}
+    ${key("Chara dasha now", ch ? ch.sign : "", ch ? `until ${fmtDate(ch.end)}` : "")}
+    ${key("Yogini dasha now", y ? `${y.md.yogini} · ${y.ad.yogini}` : "", y ? `${y.md.lord} · ${y.ad.lord} · until ${fmtDate(y.ad.end)}` : "")}
+    ${key("Dasha at birth", C.dasha_at_birth.periods.replace(/-/g, " · "), `balance ${C.dasha_at_birth.balance}`)}
+    ${key("Ayanamsa", C.settings.ayanamsa_value, "Lahiri (Chitrapaksha)")}
+  </div>
+  <div class="card"><div class="chart-tools"><h2 style="margin:0">Rasi, Bhava and Navamsa</h2>${styleSwitch("ov")}</div>
+  <div class="grid3"><div class="chartbox">${vargaSVG("D1")}<div class="cap">Rasi · D1</div></div>
+  <div class="chartbox">${bhavaSVG()}<div class="cap">Bhava chalit · Sripati</div></div>
+  <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div></div>
+  <div class="legend">${Object.keys(PCOL).filter(k => k !== "Ascendant").map(k => `<span><i style="background:${PCOL[k]}"></i>${k}</span>`).join("")}</div>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."}</p></div>
+  <div class="card" style="margin-top:1.1rem"><h2>Planetary positions</h2>`;
+  const gi = (C.graha_info || {}).grahas || {};
+  const tagcls = f => /Mrityu|Gandanta|Combust|yuddha|shunya/.test(f) ? "tag r" : "tag";
+  const KAB = { Atmakaraka: "AK", Amatyakaraka: "AmK", Bhratrikaraka: "BK", Matrikaraka: "MK", Putrakaraka: "PK", Gnatikaraka: "GK", Darakaraka: "DK" };
+  const kar = {}; Object.entries(C.chara_karakas || {}).forEach(([k, p]) => { kar[p] = KAB[k] || k; });
+  h += table(["Graha", "Karaka", "Sign", "Degree", "Nakshatra", "Pada", "Navamsa", ">Amsa", "Hoda", "Flags"],
+    C.positions.map(p => { const x = gi[p.body] || {};
+      return `<tr><td><b>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}${p.vargottama && p.body !== "Ascendant" ? '<span class="tag">Vargottama</span>' : ""}</td>
+      <td>${kar[p.body] ? `<b title="${Object.keys(KAB).find(k => KAB[k] === kar[p.body])}">${kar[p.body]}</b>` : '<span class="muted">—</span>'}</td>
+      <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td>${p.D9}</td>
+      <td class="num">${x.amsa ?? ""}</td><td>${esc(x.hoda || "")}</td>
+      <td>${(x.flags || []).map(f => `<span class="${tagcls(f)}">${esc(f)}</span>`).join(" ") || '<span class="muted">—</span>'}</td></tr>`; }));
+  h += `<p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1–9); Hoda is the nakshatra-pada syllable.</p></div>`;
+  return h + `<div style="margin-top:1.1rem">${panePanchang()}</div>`;
+}
+
+
+function paneNadi() {
+  const N = C.nadi_progression;
+  if (!N) return `<div class="card"><h2>Nadi progression</h2><p>This chart came from an older version of the calculator. Restart the server, then cast the chart again.</p></div>`;
+  const G = ["Jupiter", "Saturn", "Rahu", "Ketu"];
+  const when = window._nadiDate || todayISO();
+  const at = when + "T12:00:00";
+  const ms = x => new Date(x).getTime();
+  const deg = (row, span, dir) => { const f = 1 - (ms(row.end) - ms(at)) / 864e5 / span; const x = dir === "forward" ? f * 30 : 30 - f * 30;
+    const d = Math.floor(x), m = Math.floor((x - d) * 60), s = Math.floor(((x - d) * 60 - m) * 60);
+    return `${String(d).padStart(2, "0")}°${String(m).padStart(2, "0")}'${String(s).padStart(2, "0")}"`; };
+  const dt = x => fmtDate(x.slice(0, 10));
+  const cur = p => { const g = N.grahas[p]; const mj = g.majors.find(m => m.start <= at && at < m.end); if (!mj) return null;
+    const sb = mj.subs.find(x => x.start <= at && at < x.end); return { g, mj, sb }; };
+  let h = `<div class="card"><div class="chart-tools"><h2 style="margin:0">Current progression</h2>
+    <label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="date" id="nadi-date" value="${when}" style="width:auto"></label></div>`;
+  h += table(["Graha", "Major progression", "Major until", "Sub progression", "Sub until", "Direction"], G.map(p => { const c = cur(p);
+    if (!c) return `<tr><td>${p}</td><td colspan="5" class="muted">Outside the 120-year range</td></tr>`;
+    return `<tr><td><b style="color:${PCOL[p]}">${p}</b></td><td><b>${c.mj.sign}</b> ${deg(c.mj, c.g.full_major_days, c.mj.direction)}</td><td class="muted">${dt(c.mj.end)}</td>
+      <td><b>${c.sb.sign}</b> ${deg(c.sb, c.g.full_sub_days, c.mj.direction)}</td><td class="muted">${dt(c.sb.end)}</td><td>${c.mj.direction === "forward" ? "Forward" : "Backward"}</td></tr>`; }));
+  h += `<p class="note">Major: one sign per orbital period (Jupiter 11.86 yrs, Saturn 29.46 yrs, Rahu and Ketu 18.6 yrs). Sub: one sign per twelfth of that, restarting from the Major's sign with each new Major. Opening balance from the natal degree; Rahu and Ketu move backward.</p></div>`;
+  h += `<div class="grid2" style="margin-top:1.1rem">`;
+  for (const p of G) {
+    const g = N.grahas[p];
+    h += `<div class="card dasha"><h2 style="color:${PCOL[p]}">${p} · progression periods</h2><p class="note" style="margin-top:-.5rem">Natal ${g.natal}. ${esc(g.rule)}</p>`;
+    for (const m of g.majors) {
+      const on = m.start <= at && at < m.end;
+      h += `<details class="${on ? "cur" : ""}" ${on ? "open" : ""}><summary><span class="chev">›</span><span><b>${m.sign}</b> <span class="muted small">${m.direction === "forward" ? "forward" : "backward"}${m.partial ? " · from birth" : ""}</span></span><span class="dates">${dt(m.start)} – ${dt(m.end)}</span></summary><div class="lvl2">`;
+      h += m.subs.map(x => `<div class="row ${x.start <= at && at < x.end ? "cur" : ""}"><span>${m.sign} · ${x.sign}</span><span class="dates">${dt(x.start)} – ${dt(x.end)}</span></div>`).join("");
+      h += `</div></details>`;
+    }
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+
+async function loadVarsha(y) {
+  try {
+    const [date, time] = C.birth_local.split(" ");
+    const r = await fetch(`${API}/api/varsha`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ date, time, lat: +C.lat, lon: +C.lon, utc_offset: +C.tz, year: y }) });
+    if (!r.ok) throw new Error();
+    C.varshaphala.years.push(await r.json());
+    C.varshaphala.years.sort((a, b) => a.year - b.year);
+  } catch { const sec = document.querySelector('.pane[data-pane="varsha"] .loading'); if (sec) sec.textContent = "That year could not be loaded. Please try again."; return; }
+  const sec = document.querySelector('.pane[data-pane="varsha"]'); if (sec) sec.innerHTML = paneVarsha();
+}
+function paneVarsha() {
+  const V = C.varshaphala;
+  if (!V) return `<div class="card"><h2>Varshaphala</h2><p>This chart came from an older version of the calculator. Restart the server, then cast the chart again.</p></div>`;
+  const now = new Date(); const nowISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  const birthY = +C.birth_local.slice(0, 4);
+  const maxY = (V.available_years || [1, V.years.length])[1];
+  const have = {}; V.years.forEach(y => { have[y.year] = y; });
+  const cur = V.years.find(y => y.varsha_pravesh <= nowISO && nowISO < y.next_pravesh);
+  const sel = window._varshaYear ?? (cur ? cur.year : V.years[0].year);
+  const v = have[sel];
+  const dtt = x => `${fmtDate(x.slice(0, 10))} · ${x.slice(11, 19)}`;
+  const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+  const opts = Array.from({ length: maxY }, (_, k) => k + 1).map(y => `<option value="${y}" ${y === sel ? "selected" : ""}>${birthY + y}–${birthY + y + 1} · ${ord(y)} year${cur && y === cur.year ? " · running" : ""}</option>`).join("");
+  if (!v) {
+    loadVarsha(sel);
+    return `<div class="card"><div class="chart-tools"><h2 style="margin:0">Varshaphala</h2><select id="varsha-sel" style="max-width:340px">${opts}</select></div><p class="loading">Casting the annual chart…</p></div>`;
+  }
+  const bodies = Object.entries(v.positions).map(([b, x]) => ({ b, sign: si(x.sign), deg: x.degree, retro: x.retrograde }));
+  bodies.push({ b: "Ascendant", sign: si(v.lagna.sign) });
+  let h = `<div class="card"><div class="chart-tools"><h2 style="margin:0">Varshaphala</h2><select id="varsha-sel" style="max-width:340px">${opts}</select></div>`;
+  h += `<div class="keys" style="margin-bottom:0">
+    ${key("Varsha Pravesh", dtt(v.varsha_pravesh), v.day_birth ? "Day birth" : "Night birth")}
+    ${key("Varsha Lagna", v.lagna.sign, `${SANSKRIT[si(v.lagna.sign)]} · ${shortDeg(v.lagna.degree)}`)}
+    ${key("Muntha", v.muntha.sign, `house ${v.muntha.house} · lord ${v.muntha.lord}`)}
+    ${key("Year lord (Varsheshwara)", `<span style="color:${PCOL[v.year_lord]}">${v.year_lord}</span>`, "strongest Panchadhikari aspecting the Lagna")}
+    ${key("Year ends", dtt(v.next_pravesh), "next Varsha Pravesh")}
+    ${key("Completed years", v.year, "")}
+  </div></div>`;
+  h += `<div class="grid2" style="margin-top:1.1rem"><div class="card"><div class="chart-tools"><h2 style="margin:0">Varsha chart</h2>${styleSwitch("vp")}</div>
+    <div class="chartbox">${chartSVG(si(v.lagna.sign), bodies, `Varsha ${v.varsha_pravesh.slice(0, 4)}`)}<div class="cap">Annual chart · ${v.varsha_pravesh.slice(0, 4)}</div></div></div>`;
+  h += `<div class="card"><h2>Positions</h2>` + table(["Graha", "Sign", "Degree", ">House"],
+    [`<tr><td><b>Lagna</b></td><td>${v.lagna.sign}</td><td>${v.lagna.degree}</td><td class="num">1</td></tr>`,
+     `<tr><td><b>Muntha</b></td><td>${v.muntha.sign}</td><td class="muted">natal Lagna degree</td><td class="num">${v.muntha.house}</td></tr>`,
+     ...Object.entries(v.positions).map(([b, x]) => `<tr><td><b style="color:${PCOL[b]}">${b}</b>${x.retrograde ? '<span class="tag r">R</span>' : ""}</td><td>${x.sign}</td><td>${x.degree}</td><td class="num">${x.house}</td></tr>`)]) + `</div></div>`;
+  h += `<div style="margin-top:1.1rem"><div class="card"><h2>Panchadhikaris and year lord</h2>`;
+  h += table(["Graha", "Office", ">House", "Aspects Lagna", ">Pancha-vargiya"], Object.entries(v.candidates).map(([p, c]) =>
+    `<tr${p === v.year_lord ? ' class="now"' : ""}><td><b style="color:${PCOL[p]}">${p}</b></td><td style="white-space:normal">${c.offices.join(", ")}</td><td class="num">${c.house}</td><td>${c.aspects_lagna ? "Yes" : '<span class="muted">No</span>'}</td><td class="num">${c.bala.total.toFixed(2)}</td></tr>`));
+  h += `<p class="note">Year lord: the strongest office-bearer (Pancha-vargiya bala: kshetra, uchcha, hadda, drekkana, navamsa, ÷ 4) that aspects the Varsha Lagna by Tajaka aspect.</p></div>`;
+  h += `</div>`;
+  const P7v = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+  if (v.pancha_vargiya) {
+    const pv = v.pancha_vargiya, hb = v.harsha_bala;
+    const rowp = (lab, k, b) => `<tr><td>${b ? "<b>" + lab + "</b>" : lab}</td>${P7v.map(p => `<td class="num">${b ? "<b>" : ""}${pv[p][k].toFixed(2)}${b ? "</b>" : ""}</td>`).join("")}</tr>`;
+    const rowh = (lab, k, b) => `<tr><td>${b ? "<b>" + lab + "</b>" : lab}</td>${P7v.map(p => `<td class="num">${b ? "<b>" : ""}${hb[p][k]}${b ? "</b>" : ""}</td>`).join("")}</tr>`;
+    h += `<div class="grid2" style="margin-top:1.1rem"><div class="card"><h2>Pancha-vargiya bala</h2>` +
+      table(["", ...P7v.map(p => ">" + PAB[p])], [rowp("Kshetra (graha)", "kshetra"), rowp("Uchcha", "uchcha"), rowp("Hadda", "hadda"), rowp("Drekkana", "drekkana"), rowp("Navamsa", "navamsa"), rowp("Total ÷ 4", "total", 1)]) +
+      `<p class="note">Friendship by position in the annual chart: 3/5/9/11 apart friend, 2/6/8/12 neutral, 1/4/7/10 enemy.</p></div>`;
+    h += `<div class="card"><h2>Harsha bala</h2>` +
+      table(["", ...P7v.map(p => ">" + PAB[p])], [rowh("1. Special house", "first"), rowh("2. Own or exaltation sign", "second"), rowh("3. Gender half of the chart", "third"), rowh("4. Day / night", "fourth"), rowh("Total", "total", 1)]) +
+      `<p class="note">Five points for each condition met; out of 20.</p></div></div>`;
+  }
+  if (v.mudda) {
+    h += `<div class="card dasha" style="margin-top:1.1rem"><h2>Mudda dasha</h2><p class="note" style="margin-top:-.5rem">Vimshottari compressed into the year; first lord from the natal nakshatra lord moved on by the completed years, balance from the Moon at birth.</p>`;
+    for (const m of v.mudda) {
+      const on = m.start <= nowISO && nowISO < m.end;
+      h += `<details class="${on ? "cur" : ""}" ${on ? "open" : ""}><summary><span class="chev">›</span><b style="color:${PCOL[m.lord]}">${m.lord}</b><span class="dates">${dtt(m.start)} – ${dtt(m.end)}</span></summary><div class="lvl2">`;
+      h += m.antardashas.map(a => `<div class="row ${a.start <= nowISO && nowISO < a.end ? "cur" : ""}"><span>${m.lord} · ${a.lord}</span><span class="dates">${dtt(a.start)} – ${dtt(a.end)}</span></div>`).join("");
+      h += `</div></details>`;
+    }
+    h += `</div>`;
+  }
+  return h;
+}
+
+function paneVargas() {
+  const opts = Object.keys(C.varga_charts).map(k => `<option value="${k}">${k} · ${VARGA_NAMES[k]}</option>`).join("");
+  let h = `<div class="card"><div class="chart-tools"><select id="vsel" style="max-width:320px">${opts}</select>${styleSwitch("vg")}</div>
+    <div class="grid2"><div class="chartbox" id="vchart"></div><div id="vinfo"></div></div></div>
+    <div class="card" style="margin-top:1.1rem"><h2>All divisional charts at a glance</h2>`;
+  const vk = Object.keys(C.varga_charts);
+  h += table(["Varga", ...C.positions.map(p => PAB[p.body])], vk.map(k =>
+    `<tr><td><b>${k}</b> <span class="muted small">${VARGA_NAMES[k]}</span></td>${C.positions.map(p => {
+      const s = C.varga_charts[k].positions[p.body].sign; const vg = k !== "D1" && s === p.sign;
+      return `<td class="c"${vg ? ' style="font-weight:700;color:#a97c2f"' : ""}>${SAB[si(s)]}</td>`; }).join("")}</tr>`));
+  return h + `<p class="note">Gold marks a planet in the same sign as in the Rasi chart.</p></div>`;
+}
+function drawVarga(n) {
+  const vc = C.varga_charts[n];
+  $("#vchart").innerHTML = vargaSVG(n) + `<div class="cap">${VARGA_NAMES[n]} · ${n} · Lagna ${vc.lagna}</div>`;
+  $("#vinfo").innerHTML = `<h3 style="margin-top:0">${esc(vc.name)}: ${esc(vc.signifies)}</h3>` +
+    table(["Graha", "Sign", "House", "Degree", "Dignity"], C.positions.map(p => { const x = vc.positions[p.body];
+      return `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${x.sign}</td><td class="c">${x.house}</td><td>${x.degree || "<span class='muted'>n/a</span>"}</td><td>${x.dignity || ""}</td></tr>`; })) +
+    `<p class="note">Rule used: ${esc(vc.rule)}.</p>`;
+}
+
+function paneDashas() {
+  const t = todayISO();
+  let h = `<div class="grid3"><div class="card dasha"><h2>Vimshottari dasha</h2><p class="note" style="margin-top:-.5rem">From the Moon. Mahadasha, antardasha and pratyantar; today's period is highlighted.</p>`;
+  for (const md of C.vimshottari) {
+    const cur = md.start <= t && t < md.end;
+    h += `<details class="${cur ? "cur" : ""}" ${cur ? "open" : ""}><summary><span class="chev">›</span><b>${md.mahadasha}</b><span class="dates">${fmtDate(md.start)} – ${fmtDate(md.end)}</span></summary><div class="lvl2">`;
+    for (const ad of md.antardashas) {
+      const ca = ad.start <= t && t < ad.end;
+      h += `<details class="${ca ? "cur" : ""}" ${ca ? "open" : ""}><summary><span class="chev">›</span>${md.mahadasha} · ${ad.antardasha}<span class="dates">${fmtDate(ad.start)} – ${fmtDate(ad.end)}</span></summary><div class="lvl3">`;
+      h += ad.pratyantars.map(pd => `<div class="row ${pd.start <= t && t < pd.end ? "cur" : ""}"><span>${pd.pratyantar}</span><span class="dates">${fmtDate(pd.start)} – ${fmtDate(pd.end)}</span></div>`).join("");
+      h += `</div></details>`;
+    }
+    h += `</div></details>`;
+  }
+  h += `</div><div class="card dasha"><h2>Jaimini Chara dasha</h2><p class="note" style="margin-top:-.5rem">Runs ${C.chara_dasha.direction} from the Lagna; years and lord shown.</p>`;
+  for (const md of C.chara_dasha.mahadashas) {
+    const cur = md.start <= t && t < md.end;
+    h += `<details class="${cur ? "cur" : ""}" ${cur ? "open" : ""}><summary><span class="chev">›</span><span><b>${md.sign}</b> <span class="muted small">${md.years}y · ${PAB[md.lord]}${md.cycle === 2 ? " · 2nd" : ""}</span></span><span class="dates">${fmtDate(md.start)} – ${fmtDate(md.end)}</span></summary><div class="lvl2">`;
+    h += md.antardashas.map(a => `<div class="row ${a.start <= t && t < a.end ? "cur" : ""}"><span>${md.sign} · ${a.sign}</span><span class="dates">${fmtDate(a.start)} – ${fmtDate(a.end)}</span></div>`).join("");
+    h += `</div></details>`;
+  }
+  h += `</div><div class="card dasha"><h2>Yogini dasha</h2><p class="note" style="margin-top:-.5rem">From the Moon. 36-year cycle of eight yoginis, with antardashas.</p>`;
+  for (const md of (C.yogini_dasha || {}).mahadashas || []) {
+    const cur = md.start <= t && t < md.end;
+    h += `<details class="${cur ? "cur" : ""}" ${cur ? "open" : ""}><summary><span class="chev">›</span><span><b>${md.yogini}</b> <span class="muted small">${PAB[md.lord]} · ${md.years}y</span></span><span class="dates">${fmtDate(md.start)} – ${fmtDate(md.end)}</span></summary><div class="lvl2">`;
+    h += md.antardashas.map(a => `<div class="row ${a.start <= t && t < a.end ? "cur" : ""}"><span>${md.yogini} · ${a.yogini} <span class="muted small">${PAB[a.lord]}</span></span><span class="dates">${fmtDate(a.start)} – ${fmtDate(a.end)}</span></div>`).join("");
+    h += `</div></details>`;
+  }
+  return h + `</div></div>`;
+}
+
+function paneStrength() {
+  const g = C.strengths.graha;
+  const row = (label, f, cls = "") => `<tr class="${cls}"><td>${label}</td>${P7.map(p => `<td class="num">${f(g[p], p)}</td>`).join("")}</tr>`;
+  const sp = k => x => r2(x.sthana_parts[k]), kp = k => x => r2(x.kala_parts[k]);
+  let h = `<div class="card"><h2>Shadbala</h2><p class="note" style="margin-top:-.5rem">Six-fold strength in virupas (60 virupas = 1 rupa).</p>`;
+  h += table(["", ...P7], [
+    row("Uccha", sp("uccha")), row("Saptavargaja", sp("saptavargaja")), row("Ojayugma", sp("ojayugma")), row("Kendradi", sp("kendradi")), row("Drekkana", sp("drekkana")),
+    row("<b>1. Sthana bala</b>", x => `<b>${r2(x.sthana)}</b>`), row("<b>2. Dig bala</b>", x => `<b>${r2(x.dig)}</b>`),
+    row("Natonnata", kp("natonnata")), row("Paksha", kp("paksha")), row("Tribhaga", kp("tribhaga")), row("Varsha", kp("varsha")), row("Masa", kp("masa")),
+    row("Vara", kp("vara")), row("Hora", kp("hora")), row("Ayana", kp("ayana")), row("Yuddha", kp("yuddha")),
+    row("<b>3. Kala bala</b>", x => `<b>${r2(x.kala)}</b>`), row("<b>4. Chesta bala</b>", x => `<b>${r2(x.chesta)}</b>`),
+    row("<b>5. Naisargika bala</b>", x => `<b>${r2(x.naisargika)}</b>`), row("<b>6. Drig bala</b>", x => `<b>${r2(x.drig)}</b>`),
+    row("<b>Total</b>", x => `<b>${r2(x.total)}</b>`), row("Rupas", x => r2(x.rupas)), row("Required (virupas)", x => x.required),
+    row("% of required", x => `${Math.round(x.ratio * 100)}%<div class="bar"><i class="${x.ratio < 1 ? "low" : ""}" style="width:${Math.min(100, x.ratio / 2 * 100)}%"></i></div>`),
+    row("Rank", x => x.rank), row("Ishta phala", x => r2(x.ishta_phala)), row("Kashta phala", x => r2(x.kashta_phala)),
+  ]);
+  h += `</div><div class="grid2" style="margin-top:1.1rem"><div class="card"><h2>Bhava bala</h2>`;
+  h += table(["House", "Sign", ">From lord", ">Dig", ">Drishti", ">Planets", ">Day/Night", ">Total"], C.strengths.bhava.map(b =>
+    `<tr><td class="c">${b.bhava}</td><td>${SIGNS[b.sign_index]}</td><td class="num">${r2(b.from_lord)}</td><td class="num">${b.dig}</td><td class="num">${r2(b.drishti)}</td><td class="num">${b.planets_in}</td><td class="num">${b.day_night}</td><td class="num"><b>${r2(b.total)}</b></td></tr>`));
+  h += `</div><div class="card"><h2>Vimshopaka bala</h2><p class="note" style="margin-top:-.5rem">Out of 20.</p>`;
+  const vm = C.strengths.vimshopaka, P9 = [...P7, "Rahu", "Ketu"];
+  h += table(["Scheme", ...P9.map(p => PAB[p])], Object.keys(vm).map(s => `<tr><td>${s[0].toUpperCase() + s.slice(1)}</td>${P9.map(p => `<td class="num">${vm[s][p].toFixed(1)}</td>`).join("")}</tr>`));
+  return h + `</div></div>`;
+}
+
+function paneAshtaka() {
+  const A = C.ashtakavarga, lag = si(pos("Ascendant").sign);
+  const order = Array.from({ length: 12 }, (_, i) => (lag + i) % 12);
+  const heads = ["", ...order.map((s, i) => `${SAB[s]} (${i + 1})`), ">Total"];
+  const owners = Object.keys(A.bhinnashtakavarga);
+  const rows = owners.map(o => { const b = A.bhinnashtakavarga[o].bindus;
+    return `<tr><td>${o}</td>${order.map(s => { const v = b[SIGNS[s]]; return `<td class="c ${v >= 5 ? "hi" : v <= 2 ? "lo" : ""}">${v}</td>`; }).join("")}<td class="num">${A.bhinnashtakavarga[o].total}</td></tr>`; });
+  const sav = A.sarvashtakavarga.bindus;
+  rows.push(`<tr><td><b>Sarva</b></td>${order.map(s => { const v = sav[SIGNS[s]]; return `<td class="c ${v >= 28 ? "hi" : v <= 24 ? "lo" : ""}"><b>${v}</b></td>`; }).join("")}<td class="num"><b>${A.sarvashtakavarga.total}</b></td></tr>`);
+  return `<div class="card av"><h2>Ashtakavarga</h2><p class="note" style="margin-top:-.5rem">Signs in house order from the Lagna. Bhinnashtakavarga of the seven grahas and the Lagna; Sarvashtakavarga from the seven grahas. Gold: 5+ bindus (28+ in Sarva).</p>${table(heads, rows, "av")}</div>`;
+}
+
+function paneJaimini() {
+  const sp = C.special_points;
+  let h = `<div class="grid2"><div class="card"><h2>Chara karakas</h2>` + table(["Karaka", "Graha"], Object.entries(C.chara_karakas).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`));
+  h += `<h3>Arudha padas</h3>` + table(["Pada", "Sign"], Object.entries(sp.arudha_padas).map(([k, v]) => `<tr><td>${k}${k === "A1" ? " · Arudha Lagna" : k === "A12" ? " · Upapada" : ""}</td><td>${v}</td></tr>`));
+  h += `</div><div class="card"><h2>Special lagnas and points</h2>` + kv([
+    ["Hora Lagna", sp.hora_lagna], ["Bhava Lagna", sp.bhava_lagna], ["Ghati Lagna", sp.ghati_lagna], ["Sree Lagna", sp.sree_lagna],
+    ["Pranapada", sp.pranapada_lagna], ["Varnada Lagna", sp.varnada_lagna], ["Gulika", sp.gulika], ["Mandi", sp.mandi],
+    ["Bhrigu Bindu", `${sp.bhrigu_bindu.position} · ${sp.bhrigu_bindu.nakshatra}`], ["Karakamsha", sp.karakamsha],
+    ["Yogi", sp.yogi], ["Duplicate Yogi", sp.duplicate_yogi], ["Avayogi", sp.avayogi], ["Maheshwara", sp.maheshwara],
+    ["Dagdha rashis", (sp.dagdha_rashis || []).join(", ") || "None"], ["Sunrise", sp.sunrise_local]]);
+  h += `<h3>Jaimini sign aspects</h3><p class="small">${(sp.jaimini_aspects || []).map(esc).join(" · ") || "None"}</p></div></div>`;
+  h += `<div class="card" style="margin-top:1.1rem"><h2>KP lords</h2>` + table(["Point", "Sign lord", "Star lord", "Sub lord", "Sub-sub lord"],
+    C.positions.map(p => `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${p.kp_lords.sign}</td><td>${p.kp_lords.nakshatra}</td><td>${p.kp_lords.sub}</td><td>${p.kp_lords.sub_sub}</td></tr>`)) + `</div>`;
+  return h;
+}
+
+function paneBhava() {
+  let h = `<div class="grid2"><div class="card"><h2>Houses (whole sign)</h2>` + table(["House", "Sign", "Lord", "Occupants"],
+    C.houses.map(x => `<tr><td class="c">${x.house}</td><td>${x.sign}</td><td>${x.lord}</td><td>${x.occupants.join(", ")}</td></tr>`));
+  h += `</div><div class="card"><div class="chart-tools"><h2 style="margin:0">Chandra Lagna</h2>${styleSwitch("cl")}</div><div class="chartbox">${
+    chartSVG(si(pos("Moon").sign), C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })), "Chandra Lagna")
+    }<div class="cap">From the Moon</div></div></div></div>`;
+  h += `<div class="card" style="margin-top:1.1rem"><h2>Bhava chalit (Sripati)</h2><p class="note" style="margin-top:-.5rem">Midheaven ${C.bhava_sripati.midheaven}.</p>` +
+    table(["Bhava", "Begins", "Middle", "Ends", "Planets"], C.bhava_sripati.bhavas.map(b => `<tr><td class="c">${b.bhava}</td><td>${b.start}</td><td>${b.middle}</td><td>${b.end}</td><td>${b.planets.join(", ")}</td></tr>`)) + `</div>`;
+  return h;
+}
+
+function panePanchang() {
+  const b = C.birth_particulars, hc = b.hindu_calendar, av = b.avakhada, tc = b.tamil_calendar;
+  const pl = b.percent_left_at_birth || {};
+  const left = (v, k) => pl[k] === undefined ? v : `${v} <span class="muted">· ${pl[k].toFixed(2)}% left</span><div class="bar" title="${pl[k].toFixed(2)}% left"><i style="width:${pl[k]}%"></i></div>`;
+  return `<div class="grid3"><div class="card"><h2>Panchang at birth</h2><p class="note" style="margin-top:-.5rem">With the share of each still to run at the moment of birth.</p>${kv([
+    ["Tithi", left(b.tithi_at_birth, "tithi")], ["Nakshatra", left(b.nakshatra_at_birth, "nakshatra")], ["Yoga", left(b.yoga_at_birth, "yoga")], ["Karana", left(b.karana_at_birth, "karana")],
+    ["Weekday", hc.hindu_weekday], ["Paksha", hc.paksha], ["Sunrise", b.sunrise], ["Sunset", b.sunset], ["Next sunrise", b.next_sunrise]])}
+    <h3>At sunrise</h3>${kv([["Tithi", `${b.tithi_at_sunrise} <span class="muted">till ${b.tithi_end}</span>`], ["Nakshatra", `${b.nakshatra_at_sunrise} <span class="muted">till ${b.nakshatra_end}</span>`],
+    ["Yoga", `${b.yoga_at_sunrise} <span class="muted">till ${b.yoga_end}</span>`], ["Karana", `${b.karana_at_sunrise} <span class="muted">till ${b.karana_end}</span>`]])}</div>
+  <div class="card"><h2>Calendar and time</h2>${kv([
+    ["Vikram Samvat", `${hc.vikram_samvat_chaitradi} (Chaitradi) · ${hc.vikram_samvat_kartikadi} (Kartikadi)`], ["Saka Samvat", hc.saka_samvat],
+    ["Lunar month", `${hc.lunar_month_purnimanta} (Purnimanta) · ${hc.lunar_month_amanta} (Amanta)`], ["Ayana · Gola", `${hc.ayana} · ${hc.gola}`],
+    ["Season", hc.season], ["Ishtkaal", `${b.ishtkaal_ghatis} ghatis`], ["Local mean time", b.local_mean_time], ["GMT", b.gmt],
+    ["Sidereal time", b.sidereal_time], ["Bhayat · Bhabhog", `${b.bhayat_ghatis} · ${b.bhabhog_ghatis} ghatis`],
+    ["Tamil", `${tc.year}, ${tc.month} ${tc.date}, ${tc.weekday}`], ["Western Sun sign", b.sunsign_western]])}</div>
+  <div class="card"><h2>Avakhada chakra</h2>${kv([
+    ["Varna", av.varna], ["Vashya", av.vashya], ["Nakshatra and pada", av.nakshatra_pada], ["Yoni", av.yoni], ["Rashi", av.rashi],
+    ["Gana", av.gana], ["Nadi", av.nadi], ["Varga", av.varga], ["Yunja", av.yunja], ["Tatwa", av.tatwa], ["Naamakshar", av.naamakshar],
+    ["Paya (by rashi)", av.paya_rashi]])}</div></div>`;
+}
+
+/* ================================================================ render */
+const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, strength: paneStrength, ashtaka: paneAshtaka,
+  jaimini: paneJaimini, bhava: paneBhava, nadi: paneNadi, varsha: paneVarsha };
+const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
+function renderAll(tab) {
+  $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}">${PANES[k]()}</section>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === tab));
+  const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; }
+}
+document.addEventListener("change", e => {
+  if (e.target.id === "varsha-sel") { window._varshaYear = +e.target.value; const sec = document.querySelector('.pane[data-pane="varsha"]'); if (sec) sec.innerHTML = paneVarsha(); return; }
+  if (e.target.id !== "nadi-date" || !e.target.value) return;
+  window._nadiDate = e.target.value;
+  const sec = document.querySelector('.pane[data-pane="nadi"]'); if (sec) sec.innerHTML = paneNadi();
+});
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("#tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
+});
+function show(c) {
+  C = c; window._varshaYear = undefined;
+  $("#r-name").textContent = c.name;
+  const [d, t] = c.birth_local.split(" ");
+  const off = c.tz >= 0 ? `+${c.tz}` : `${c.tz}`;
+  $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t)} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
+  $("#result").hidden = false;
+  renderAll("overview");
+  $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("#dl-json").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: "application/json" }));
+  a.download = `${(C.name || "chart").replace(/\s+/g, "_")}_chart.json`; a.click();
+});
+
+/* demo: ?demo shows a saved sample without calling the API */
+if (window.GL_SAMPLE_URL || new URLSearchParams(location.search).has("demo"))
+  fetch(window.GL_SAMPLE_URL || "static/sample.json").then(r => r.json()).then(c => {
+    show(c);
+    $("#f-name").value = c.name; [$("#f-date").value, $("#f-time").value] = c.birth_local.split(" ");
+    fPlace.value = c.input?.place || ""; $("#f-lat").value = c.lat; $("#f-lon").value = c.lon;
+  });
+if (window.GL_SAMPLE) show(window.GL_SAMPLE);
