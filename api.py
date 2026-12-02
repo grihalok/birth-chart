@@ -130,7 +130,7 @@ def make_report(b: BirthIn):
     c = make_chart(b)
     if not b.name.strip():
         c["name"] = ""
-    pdf = report.build_pdf(c, b.place)
+    pdf = report.build_pdf(c, b.place, logo_png=_logo())
     safe = "".join(ch for ch in (b.name.strip() or "Birth Chart") if ch.isalnum() or ch in " -_").strip() or "Birth Chart"
     return Response(pdf, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="Griha Lok - {safe}.pdf"',
@@ -165,36 +165,6 @@ async def no_stale_pages(request, call_next):
     if not request.url.path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-cache"
     return resp
-
-
-# ---------------------------------------------------------------- current transits
-class TransitIn(BaseModel):
-    lat: float = Field(..., ge=-66.5, le=66.5)
-    lon: float = Field(..., ge=-180, le=180)
-    utc_offset: Optional[float] = Field(None, ge=-14, le=14)
-    timezone: Optional[str] = None
-    at: Optional[str] = None                      # ISO time in UTC; now if missing
-    natal_lagna: Optional[str] = None             # sign names, to count houses from them
-    natal_moon: Optional[str] = None
-
-
-@app.post("/api/transit")
-def transits(b: TransitIn):
-    import transit
-    try:
-        when = datetime.fromisoformat(b.at.replace("Z", "+00:00")).astimezone(timezone.utc) if b.at else datetime.now(timezone.utc)
-    except ValueError:
-        raise HTTPException(422, "Please check the date and time.")
-    if not 1800 <= when.year <= 2397:
-        raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
-    tz = b.utc_offset if b.utc_offset is not None else 0.0
-    if b.timezone:
-        try:
-            tz = ZoneInfo(b.timezone).utcoffset(when.replace(tzinfo=None)).total_seconds() / 3600
-        except Exception:
-            pass
-    idx = lambda s: transit.SIGNS.index(s) if s in transit.SIGNS else None
-    return transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
 
 
 @app.get("/")
