@@ -237,7 +237,6 @@ function paneOverview() {
   <div class="chartbox">${bhavaSVG()}<div class="cap">Bhava chalit · Sripati</div></div>
   <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div>
   <div class="chartbox">${rtnSVG()}<div class="cap">Rasi tulya Navamsa</div></div></div>
-  <div class="legend">${Object.keys(PCOL).filter(k => k !== "Ascendant").map(k => `<span><i style="background:${PCOL[k]}"></i>${k}</span>`).join("")}</div>
   <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rasi tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rasi Lagna.</p></div>
   <div class="card" style="margin-top:1.1rem"><h2>Planetary positions</h2>`;
   const gi = (C.graha_info || {}).grahas || {};
@@ -539,8 +538,8 @@ function paneTransit() {
 }
 
 /* ================================================================ render */
-const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, strength: paneStrength, ashtaka: paneAshtaka,
-  jaimini: paneJaimini, transit: paneTransit, nadi: paneNadi, varsha: paneVarsha };
+const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, transit: paneTransit, nadi: paneNadi, varsha: paneVarsha,
+  strength: paneStrength, ashtaka: paneAshtaka, jaimini: paneJaimini };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
 function renderAll(tab) {
   const title = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
