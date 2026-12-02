@@ -191,6 +191,7 @@ function styleSwitch(id) {
   return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button></span>`;
 }
 document.addEventListener("click", e => {
+  if (e.target.id === "tr-now" && C) { loadTransit(); return; }
   const b = e.target.closest("[data-style-switch] button");
   if (!b) return;
   STYLE = b.dataset.s; store.set("gl-style", STYLE);
@@ -472,17 +473,6 @@ function paneJaimini() {
   return h;
 }
 
-function paneBhava() {
-  let h = `<div class="grid2 bhava-top"><div class="card no-print"><h2>Houses (whole sign)</h2>` + table(["House", "Sign", "Lord", "Occupants"],
-    C.houses.map(x => `<tr><td class="c">${x.house}</td><td>${x.sign}</td><td>${x.lord}</td><td>${x.occupants.join(", ")}</td></tr>`));
-  h += `</div><div class="card"><div class="chart-tools"><h2 style="margin:0">Chandra Lagna</h2>${styleSwitch("cl")}</div><div class="chartbox">${
-    chartSVG(si(pos("Moon").sign), C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })), "Chandra Lagna")
-    }<div class="cap">From the Moon</div></div></div></div>`;
-  h += `<div class="card" style="margin-top:1.1rem"><h2>Bhava chalit (Sripati)</h2><p class="note" style="margin-top:-.5rem">Midheaven ${C.bhava_sripati.midheaven}.</p>` +
-    table(["Bhava", "Begins", "Middle", "Ends", "Planets"], C.bhava_sripati.bhavas.map(b => `<tr><td class="c">${b.bhava}</td><td>${b.start}</td><td>${b.middle}</td><td>${b.end}</td><td>${b.planets.join(", ")}</td></tr>`)) + `</div>`;
-  return h;
-}
-
 function panePanchang() {
   const b = C.birth_particulars, hc = b.hindu_calendar, av = b.avakhada, tc = b.tamil_calendar;
   const pl = b.percent_left_at_birth || {};
@@ -504,9 +494,53 @@ function panePanchang() {
     ["Paya (by rashi)", av.paya_rashi]])}</div></div>`;
 }
 
+/* ================================================================ current transits */
+async function loadTransit(atUTC) {
+  const pane = () => document.querySelector('.pane[data-pane="transit"]');
+  try {
+    const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
+    const body = { lat: +C.lat, lon: +C.lon, utc_offset: +C.tz, timezone: tzn, at: atUTC || null,
+      natal_lagna: pos("Ascendant").sign, natal_moon: pos("Moon").sign };
+    const r = await fetch(`${API}/api/transit`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    C._transit = await r.json();
+  } catch { const sec = pane(); const l = sec && sec.querySelector(".loading"); if (l) l.textContent = "The transits could not be loaded. Please try again."; return; }
+  const sec = pane(); if (sec) sec.innerHTML = paneTransit();
+}
+function paneTransit() {
+  const T = C._transit;
+  if (!T) { loadTransit(); return `<div class="card"><h2>Current transits</h2><p class="loading">Working out today's transits…</p></div>`; }
+  const P = name => T.positions.find(p => p.body === name);
+  const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
+  const place = (C.input && C.input.place) || "the place of birth";
+  const dt = x => `${fmtDate(x.slice(0, 10))} · ${x.slice(11, 16)}`;
+  const flt = window._trFilter || "slow";
+  let h = `<div class="card"><div class="chart-tools"><h2 style="margin:0">Current transits</h2>
+    <span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="datetime-local" id="tr-at" value="${T.at_local}" style="width:auto"></label><button type="button" class="btn ghost" id="tr-now" style="padding:.35rem .9rem">Now</button>${styleSwitch("tr")}</span></div>
+    <p class="note" style="margin-top:-.3rem">Lagna for ${esc(place)} at ${dt(T.at_local)} (UTC${T.utc_offset >= 0 ? "+" : ""}${T.utc_offset}). Houses are also counted from the natal Lagna (${pos("Ascendant").sign}) and natal Moon (${pos("Moon").sign}).</p>
+    <div class="grid2"><div class="chartbox">${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit chart · Lagna ${T.lagna}</div></div>
+    <div class="chartbox">${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on natal")}<div class="cap">Transits from the natal Lagna</div></div></div></div>`;
+  h += `<div class="card" style="margin-top:1.1rem"><h2>Positions</h2>` + table(["Graha", "Sign", "Degree", "Nakshatra", "Pada", ">House", ">From natal Lagna", ">From natal Moon"],
+    T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
+      <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td class="num">${p.house}</td>
+      <td class="num">${p.house_from_natal_lagna ?? ""}</td><td class="num">${p.house_from_natal_moon ?? ""}</td></tr>`)) +
+    `<p class="note">House: counted from the transit Lagna. From natal Lagna and Moon: the house the transiting graha occupies in the birth chart.</p></div>`;
+  const opts = [["all", "All grahas"], ["slow", "Jupiter, Saturn, Rahu, Ketu"], ...["Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Rahu", "Ketu"].map(x => [x, x])];
+  const ev = T.events.filter(e => flt === "all" || (flt === "slow" ? ["Jupiter", "Saturn", "Rahu", "Ketu"].includes(e.body) : e.body === flt));
+  const what = e => e.type === "ingress" ? `Enters <b>${e.sign}</b>${e.retrograde ? ' <span class="muted small">retrograde</span>' : ""}`
+    : `Turns ${e.type === "retrograde" ? "retrograde" : "direct"} <span class="muted small">at ${e.sign} ${e.degree}</span>`;
+  h += `<div class="card" style="margin-top:1.1rem"><div class="chart-tools"><h2 style="margin:0">Coming transits</h2>
+    <select id="tr-filter" style="max-width:280px">${opts.map(([v, l]) => `<option value="${v}" ${v === flt ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <p class="note" style="margin-top:-.3rem">Sign changes and retrograde and direct stations over the next two years from ${fmtDate(T.at_local.slice(0, 10))}, in the time of ${esc(place)}. The Moon changes sign every two and a half days and is left out.</p>` +
+    table(["Date and time", "Graha", "Event", ">From natal Lagna", ">From natal Moon"], ev.map(e =>
+      `<tr${e.type !== "ingress" ? ' class="station"' : ""}><td>${dt(e.local)}</td><td><b style="color:${PCOL[e.body]}">${e.body}</b></td><td>${what(e)}</td>
+      <td class="num">${e.house_from_natal_lagna ?? ""}</td><td class="num">${e.house_from_natal_moon ?? ""}</td></tr>`)) + `</div>`;
+  return h;
+}
+
 /* ================================================================ render */
 const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, strength: paneStrength, ashtaka: paneAshtaka,
-  jaimini: paneJaimini, bhava: paneBhava, nadi: paneNadi, varsha: paneVarsha };
+  jaimini: paneJaimini, transit: paneTransit, nadi: paneNadi, varsha: paneVarsha };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
 function renderAll(tab) {
   const title = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
@@ -515,6 +549,12 @@ function renderAll(tab) {
   const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; }
 }
 document.addEventListener("change", e => {
+  if (e.target.id === "tr-filter") { window._trFilter = e.target.value; const sec = document.querySelector('.pane[data-pane="transit"]'); if (sec) sec.innerHTML = paneTransit(); return; }
+  if (e.target.id === "tr-at" && e.target.value && C._transit) {
+    const off = C._transit.utc_offset, [d, t] = e.target.value.split("T"), [y, mo, da] = d.split("-").map(Number), [hh, mi] = t.split(":").map(Number);
+    const utc = new Date(Date.UTC(y, mo - 1, da, hh, mi) - off * 3600e3).toISOString();
+    loadTransit(utc); return;
+  }
   if (e.target.id === "varsha-sel") { window._varshaYear = +e.target.value; const sec = document.querySelector('.pane[data-pane="varsha"]'); if (sec) sec.innerHTML = paneVarsha(); return; }
   if (e.target.id !== "nadi-date" || !e.target.value) return;
   window._nadiDate = e.target.value;
@@ -537,7 +577,7 @@ tabsEl.addEventListener("click", e => {
   if (top < 0) window.scrollTo({ top: window.scrollY + top - tabsEl.offsetHeight - 8 });
 });
 function show(c) {
-  C = c; window._varshaYear = undefined;
+  C = c; window._varshaYear = undefined; window._trFilter = undefined;
   $("#r-name").textContent = c.name;
   const [d, t] = c.birth_local.split(" ");
   const off = c.tz >= 0 ? `+${c.tz}` : `${c.tz}`;
