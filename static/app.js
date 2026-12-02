@@ -85,6 +85,18 @@ $("#birth").addEventListener("submit", async e => {
     timezone: place && off === "" ? place.timezone : null, utc_offset: off === "" ? null : parseFloat(off),
     place: place ? place.label : `${lat}, ${lon}` };
   if (window.GL_PREVIEW) { err.textContent = "Preview only: new charts work once the server is running at charts.grihalok.com."; return; }
+  // On a phone inside grihalok.com the frame is a small fixed box, so open the full chart in its own tab.
+  // The details travel after "#", which the browser never sends to the server.
+  if (document.body.classList.contains("embed") && window.matchMedia("(max-width: 600px)").matches) {
+    const url = `${location.origin}${location.pathname}#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
+    const w = window.open(url, "_blank");
+    const old = $(".handoff"); if (old) old.remove();
+    const note = document.createElement("div"); note.className = "handoff";
+    note.innerHTML = w ? `Your chart has opened in a new tab. <a href="${url}" target="_blank" rel="noopener">Open it again</a>`
+                       : `<a href="${url}" target="_blank" rel="noopener">Tap here to open your chart</a>`;
+    $(".actions").after(note);
+    return;
+  }
   const btn = $("#go"); btn.disabled = true; btn.textContent = "Calculating…";
   try {
     const r = await fetch(`${API}/api/chart`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -498,10 +510,21 @@ document.addEventListener("change", e => {
   window._nadiDate = e.target.value;
   const sec = document.querySelector('.pane[data-pane="nadi"]'); if (sec) sec.innerHTML = paneNadi();
 });
-$("#tabs").addEventListener("click", e => {
+const tabsEl = $("#tabs");
+function tabFade() {
+  tabsEl.classList.toggle("fl", tabsEl.scrollLeft > 4);
+  tabsEl.classList.toggle("fr", tabsEl.scrollLeft + tabsEl.clientWidth < tabsEl.scrollWidth - 4);
+}
+tabsEl.addEventListener("scroll", tabFade, { passive: true });
+window.addEventListener("resize", tabFade);
+tabsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  $("#tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  tabsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
+  // keep the chosen tab in view, and start the new pane from its top
+  tabsEl.scrollTo({ left: b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  const top = $("#panes").getBoundingClientRect().top;
+  if (top < 0) window.scrollTo({ top: window.scrollY + top - tabsEl.offsetHeight - 8 });
 });
 function show(c) {
   C = c; window._varshaYear = undefined;
@@ -511,8 +534,24 @@ function show(c) {
   $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t)} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
   $("#result").hidden = false;
   renderAll("overview");
+  tabsEl.scrollLeft = 0; tabFade();
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/* a chart opened from the phone hand-off: #c=<details>. Fill the form, cast, then drop the details from the address bar */
+(function () {
+  const m = location.hash.match(/^#c=(.+)$/); if (!m) return;
+  let b; try { b = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch { return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  $("#f-name").value = b.name || ""; $("#f-date").value = b.date || ""; $("#f-time").value = b.time || "";
+  fPlace.value = b.place || ""; $("#f-lat").value = b.lat ?? ""; $("#f-lon").value = b.lon ?? "";
+  $("#f-off").value = b.utc_offset ?? "";
+  if (b.timezone) {
+    place = { label: b.place, lat: +b.lat, lon: +b.lon, timezone: b.timezone };
+    $("#placeinfo").textContent = `${(+b.lat).toFixed(4)}°, ${(+b.lon).toFixed(4)}° · ${b.timezone}`;
+  }
+  $("#birth").requestSubmit();
+})();
 $("#dl-json").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: "application/json" }));

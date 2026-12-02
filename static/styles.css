@@ -221,3 +221,73 @@ footer.site .copy { text-align: right; }
 body.embed .topbar, body.embed .sitehead, body.embed footer.site, body.embed .intro { display: none; }
 body.embed main.wrap { padding-top: .6rem; }
 body.embed .tabs { top: 0; }
+
+/* ---------- phones and small tablets */
+/* grid columns must be allowed to shrink, or a wide table widens the whole page instead of scrolling in its own box */
+.grid2 > *, .grid3 > *, .keys > *, form.birth > * { min-width: 0; }
+.tbl-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.dasha summary > *, .dasha .row > * { min-width: 0; }
+/* soft shadow at the edge of a table that scrolls sideways */
+.tbl-wrap {
+  background:
+    linear-gradient(to right, var(--paper) 30%, rgba(255,255,255,0)),
+    linear-gradient(to left, var(--paper) 30%, rgba(255,255,255,0)) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(47,43,38,.16), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(47,43,38,.16), transparent) 100% 0;
+  background-repeat: no-repeat; background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.kv dd { overflow-wrap: anywhere; }
+/* fade at the edge of the tab strip when more tabs are hidden */
+.tabs.fr { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.tabs.fl { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+.tabs.fl.fr { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.handoff { grid-column: 1 / -1; background: var(--cream); border: 1px solid var(--line); border-radius: 2px; padding: .7rem .9rem; font-size: 1rem; }
+.handoff a { font-weight: 700; }
+
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .topbar .social { display: none; }
+  .topbar .wrap { justify-content: center; padding: 0 .8rem; }
+  .topbar .cta a { font-size: 12px; padding: 7px 10px; }
+  .sitehead .wrap { min-height: 72px; padding: 0 .9rem; }
+  .sitehead .logo img { width: 150px; }
+  .intro h1 { font-size: 1.85rem; }
+  .intro p { font-size: 1rem; }
+  .card { padding: 1rem .9rem; }
+  form.birth .actions .btn { width: 100%; }
+  .who { align-items: flex-start; }
+  .who h1 { font-size: 1.7rem; }
+  .who .meta { font-size: .92rem; }
+  .who .no-print { display: flex; gap: .5rem; width: 100%; }
+  .who .no-print .btn { flex: 1; padding: .65rem .6rem; font-size: 13px; }
+  .tabs button { font-size: .95rem; padding: .7rem .7rem; }
+  h2 { font-size: 1.3rem; }
+  table { font-size: .9rem; }
+  th { font-size: .7rem; padding: .45rem .4rem; }
+  td { padding: .38rem .4rem; }
+  .key { padding: .6rem .7rem; }
+  .key .k { font-size: .68rem; }
+  .key .d { font-size: .84rem; }
+  .chart-tools select { max-width: 100% !important; width: 100%; }
+  .dasha .lvl2 { padding-left: .9rem; }
+  .dasha .lvl3 { padding-left: 1.7rem; }
+  .dasha summary { grid-template-columns: 1.1rem minmax(0, 1fr) auto; padding: .45rem .1rem; }
+  .dasha .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .dates { font-size: .84rem; }
+  .legend { font-size: .88rem; gap: .3rem .8rem; }
+  .calcnote { font-size: .85rem; }
+  footer.site { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  form.birth { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  main.wrap { padding: .6rem; }
+  .card { padding: .85rem .7rem; }
+  .keys { gap: .55rem; }
+  .key .v { font-size: 1.02rem; }
+  .who h1 { font-size: 1.5rem; }
+  .tabs button { padding: .65rem .55rem; font-size: .9rem; }
+  .dates { font-size: .78rem; }
+}
