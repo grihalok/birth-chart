@@ -175,6 +175,12 @@ function vargaSVG(n, showDeg = true) {
   const vc = C.varga_charts[n];
   return chartSVG(si(vc.lagna), vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg);
 }
+// Rasi tulya Navamsa: navamsa signs of the grahas, read from the Rasi (D1) Lagna
+function rtnSVG() {
+  const d9 = C.varga_charts.D9;
+  const bodies = C.positions.map(p => ({ b: p.body, sign: si(d9.positions[p.body].sign), deg: d9.positions[p.body].degree, retro: p.retrograde }));
+  return chartSVG(si(C.varga_charts.D1.lagna), bodies, "Rasi tulya Navamsa");
+}
 function bhavaSVG() {
   const bv = C.bhava_sripati.bhavas, sign = [null], houseOf = {};
   bv.forEach(b => { sign[b.bhava] = si(b.middle.split(" ")[0]); b.planets.forEach(p => { houseOf[p] = b.bhava; }); });
@@ -226,11 +232,12 @@ function paneOverview() {
     ${key("Ayanamsa", C.settings.ayanamsa_value, "Lahiri (Chitrapaksha)")}
   </div>
   <div class="card"><div class="chart-tools"><h2 style="margin:0">Rasi, Bhava and Navamsa</h2>${styleSwitch("ov")}</div>
-  <div class="grid3"><div class="chartbox">${vargaSVG("D1")}<div class="cap">Rasi · D1</div></div>
+  <div class="grid2 ov4"><div class="chartbox">${vargaSVG("D1")}<div class="cap">Rasi · D1</div></div>
   <div class="chartbox">${bhavaSVG()}<div class="cap">Bhava chalit · Sripati</div></div>
-  <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div></div>
+  <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div>
+  <div class="chartbox">${rtnSVG()}<div class="cap">Rasi tulya Navamsa</div></div></div>
   <div class="legend">${Object.keys(PCOL).filter(k => k !== "Ascendant").map(k => `<span><i style="background:${PCOL[k]}"></i>${k}</span>`).join("")}</div>
-  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."}</p></div>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rasi tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rasi Lagna.</p></div>
   <div class="card" style="margin-top:1.1rem"><h2>Planetary positions</h2>`;
   const gi = (C.graha_info || {}).grahas || {};
   const tagcls = f => /Mrityu|Gandanta|Combust|yuddha|shunya/.test(f) ? "tag r" : "tag";
@@ -366,21 +373,19 @@ function paneVargas() {
       for (let i = 0; i < ks.length; i += 12) out.push(`<div class="vgrid">${ks.slice(i, i + 12).map(k =>
         `<div class="chartbox">${vargaSVG(k, false)}<div class="cap">${VARGA_NAMES[k]} · ${k}</div></div>`).join("")}</div>`);
       return out.join(""); })()}</div>
-    <div class="card no-print" style="margin-top:1.1rem"><h2>All divisional charts at a glance</h2>`;
-  const vk = Object.keys(C.varga_charts);
-  h += table(["Varga", ...C.positions.map(p => PAB[p.body])], vk.map(k =>
-    `<tr><td><b>${k}</b> <span class="muted small">${VARGA_NAMES[k]}</span></td>${C.positions.map(p => {
-      const s = C.varga_charts[k].positions[p.body].sign; const vg = k !== "D1" && s === p.sign;
-      return `<td class="c"${vg ? ' style="font-weight:700;color:#a97c2f"' : ""}>${SAB[si(s)]}</td>`; }).join("")}</tr>`));
-  return h + `<p class="note">Gold marks a planet in the same sign as in the Rasi chart.</p></div>`;
+`;
+  return h;
 }
 function drawVarga(n) {
   const vc = C.varga_charts[n];
   $("#vchart").innerHTML = vargaSVG(n) + `<div class="cap">${VARGA_NAMES[n]} · ${n} · Lagna ${vc.lagna}</div>`;
+  const gi = (C.graha_info || {}).grahas || {};
+  const dev = b => ((gi[b] || {}).devata || {})[n];
+  const hasDev = C.positions.some(p => dev(p.body));
   $("#vinfo").innerHTML = `<h3 style="margin-top:0">${esc(vc.name)}: ${esc(vc.signifies)}</h3>` +
-    table(["Graha", "Sign", "House", "Degree", "Dignity"], C.positions.map(p => { const x = vc.positions[p.body];
-      return `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${x.sign}</td><td class="c">${x.house}</td><td>${x.degree || "<span class='muted'>n/a</span>"}</td><td>${x.dignity || ""}</td></tr>`; })) +
-    `<p class="note">Rule used: ${esc(vc.rule)}.</p>`;
+    table(["Graha", "Sign", "House", "Degree", "Dignity", ...(hasDev ? ["Deity"] : [])], C.positions.map(p => { const x = vc.positions[p.body];
+      return `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${x.sign}</td><td class="c">${x.house}</td><td>${x.degree || "<span class='muted'>n/a</span>"}</td><td>${x.dignity || ""}</td>${hasDev ? `<td>${esc(dev(p.body) || "")}</td>` : ""}</tr>`; })) +
+    `<p class="note">Rule used: ${esc(vc.rule)}.${hasDev ? " Deity: the presiding deity of the part of the sign each graha occupies in this chart (BPHS)." : " Parashara names no presiding deities for this chart."}</p>`;
 }
 
 function paneDashas() {
