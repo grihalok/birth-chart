@@ -7,13 +7,13 @@ RUN pip install --no-cache-dir -r requirements-build.txt && python build_places.
 # stage 2: the web app
 FROM python:3.11-slim
 WORKDIR /app
-# Pango and HarfBuzz for WeasyPrint (the branded PDF report); the fonts are fetched into report_fonts/ below
+# Pango and HarfBuzz for WeasyPrint (the branded PDF report); the fonts themselves are embedded from report_fonts/
 RUN apt-get update && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY api.py report.py report_logo.py fetch_report_fonts.py ./
-RUN python fetch_report_fonts.py
+COPY api.py report.py ./
+COPY report_fonts ./report_fonts
 COPY engine ./engine
 COPY --from=places /b/engine/places.json.gz ./engine/places.json.gz
 COPY static ./static
