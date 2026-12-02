@@ -1,0 +1,629 @@
+"""Griha Lok birth chart report (PDF), website edition.
+
+Adapted from the Griha Lok client report (report.py in the Birth Chart Calculator
+project). Same design: indigo cover with the gold logo, Cinzel headings,
+Cormorant Garamond text, brass rules. The hand-written parts of a client report
+(the reading, guidance and signature) are left out here; the last page points
+to a consultation instead.
+
+    from report import build_pdf
+    pdf_bytes = build_pdf(chart_json, place="New Delhi, India", logo_png=bytes_or_None)
+"""
+import os, base64, html
+from datetime import datetime, date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = os.path.join(HERE, "report_fonts")
+LOGO_FALLBACK = os.path.join(HERE, "report_fonts", "griha-lok-logo.png")
+
+SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
+         "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+SANSKRIT = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula",
+            "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"]
+DEVANAGARI = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला",
+              "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"]
+SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus",
+              "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"]
+ABBR = {"Ascendant": "As", "Sun": "Su", "Moon": "Mo", "Mars": "Ma", "Mercury": "Me",
+        "Jupiter": "Ju", "Venus": "Ve", "Saturn": "Sa", "Rahu": "Ra", "Ketu": "Ke"}
+HINDI = {"Sun": "Surya", "Moon": "Chandra", "Mars": "Mangal", "Mercury": "Budh",
+         "Jupiter": "Guru", "Venus": "Shukra", "Saturn": "Shani", "Rahu": "Rahu",
+         "Ketu": "Ketu", "Ascendant": "Lagna"}
+P7 = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+HOUSE_THEMES = ["Self, body, temperament", "Wealth, family, speech",
+                "Courage, siblings, effort", "Home, mother, inner peace",
+                "Children, intellect, merit", "Health, service, obstacles",
+                "Marriage, partnerships", "Longevity, transformation",
+                "Fortune, dharma, teachers", "Career, status, action",
+                "Gains, friends, aspirations", "Expenses, retreat, liberation"]
+KARAKA_MEANING = {
+    "Atmakaraka": "the soul's central lesson in this life",
+    "Amatyakaraka": "career, counsel and the work one is drawn to",
+    "Bhratrikaraka": "siblings, courage and one's guides",
+    "Matrikaraka": "the mother, home and emotional grounding",
+    "Putrakaraka": "children, creativity and disciples",
+    "Gnatikaraka": "rivals, disputes and the challenges that build strength",
+    "Darakaraka": "the spouse and close partnerships"}
+
+
+# ------------------------------------------------------------------ helpers
+def esc(s): return html.escape(str(s))
+
+
+def font_face(family, path, weight, style="normal"):
+    with open(os.path.join(FONTS, path), "rb") as f:
+        b = base64.b64encode(f.read()).decode()
+    return (f"@font-face{{font-family:'{family}';font-weight:{weight};font-style:{style};"
+            f"src:url(data:font/woff2;base64,{b}) format('woff2');}}")
+
+
+_FONTS_CSS = None
+def fonts_css():
+    global _FONTS_CSS
+    if _FONTS_CSS is None:
+        out = [font_face("Cinzel", f"cinzel-latin-{w}-normal.woff2", w) for w in (400, 600, 700)]
+        for sub in ("latin", "latin-ext"):
+            for w in (400, 500, 600):
+                for st in ("normal", "italic"):
+                    out.append(font_face("Cormorant Garamond", f"cormorant-garamond-{sub}-{w}-{st}.woff2", w, st))
+        out += [font_face("Noto Serif Devanagari", f"noto-serif-devanagari-devanagari-{w}-normal.woff2", w) for w in (400, 600)]
+        _FONTS_CSS = "\n".join(out)
+    return _FONTS_CSS
+
+
+def nice_date(s): return datetime.strptime(s, "%Y-%m-%d").strftime("%-d %B %Y")
+def short_date(s): return datetime.strptime(s[:10], "%Y-%m-%d").strftime("%-d %b %Y")
+def nice_time(s): return datetime.strptime(s[:5], "%H:%M").strftime("%-I:%M %p").lower()
+
+
+def dm(x, pos, neg):
+    h = pos if x >= 0 else neg
+    x = abs(x); d = int(x); m = round((x - d) * 60)
+    if m == 60: d, m = d + 1, 0
+    return f"{d}°{m:02d}' {h}"
+
+
+def deg_short(s): return s.split("'")[0] + "'"     # 14°18'00" -> 14°18'
+
+
+# ------------------------------------------------------------------ chart drawing
+VSIZE = 176
+
+# North Indian chart: house 1 is the top diamond, houses run anticlockwise.
+HC = {1: (150, 78), 2: (75, 32), 3: (27, 75), 4: (78, 150), 5: (27, 225), 6: (75, 268),
+      7: (150, 222), 8: (225, 268), 9: (273, 225), 10: (222, 150), 11: (273, 75), 12: (225, 32)}
+NUM = {1: (150, 136), 2: (75, 58), 3: (61, 79), 4: (136, 154), 5: (61, 229), 6: (75, 252),
+       7: (150, 172), 8: (225, 252), 9: (239, 229), 10: (164, 154), 11: (239, 79), 12: (225, 58)}
+
+
+def chart_svg(vc, size=300, big=True):
+    lag = SIGNS.index(vc["lagna"])
+    occ = {h: [] for h in range(1, 13)}
+    for body, p in vc["positions"].items():
+        if body == "Ascendant": continue
+        occ[p["house"]].append(ABBR[body] + ("*" if p.get("retro") else ""))
+    occ[1] = ["Asc"] + occ[1]
+    return draw_chart(lag, occ, size, big)
+
+
+def sign_chart(lag, by_sign, size=300, big=True, asc_label=True):
+    occ = {h: list(by_sign.get((lag + h - 1) % 12, [])) for h in range(1, 13)}
+    if asc_label: occ[1] = ["Asc"] + occ[1]
+    return draw_chart(lag, occ, size, big)
+
+
+def draw_chart(lag, occ, size, big):
+    fs = 15 if big else 17
+    lines = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 308 308" width="{size}" height="{size}">',
+             '<rect x="0" y="0" width="300" height="300" fill="#FBF7EE" stroke="#2F3B55" stroke-width="2"/>',
+             '<path d="M0 0 L300 300 M300 0 L0 300 M150 0 L300 150 L150 300 L0 150 Z" '
+             'fill="none" stroke="#B08D57" stroke-width="1.3"/>']
+    for h in range(1, 13):
+        sx, sy = NUM[h]
+        lines.append(f'<text x="{sx}" y="{sy}" font-family="Cinzel" font-size="11" '
+                     f'fill="#B08D57" text-anchor="middle">{(lag + h - 1) % 12 + 1}</text>')
+        bodies = occ[h]
+        per = 2 if h in (2, 3, 5, 6, 8, 9, 11, 12) else 3
+        rows = [bodies[i:i + per] for i in range(0, len(bodies), per)]
+        cx, cy = HC[h]
+        y0 = cy - (len(rows) - 1) * fs * 0.55
+        for i, r in enumerate(rows):
+            lines.append(f'<text x="{cx}" y="{y0 + i * fs * 1.1 + 5:.1f}" font-family="Cormorant Garamond" '
+                         f'font-weight="600" font-size="{fs}" fill="#1F2940" text-anchor="middle">'
+                         f'{" ".join(r)}</text>')
+    lines.append("</svg>")
+    return "".join(lines)
+
+
+# ------------------------------------------------------------------ styles
+CSS = """
+@page { size: A4; margin: 22mm 18mm 20mm 18mm; background: #FFFDF8;
+  @top-left { content: "GRIHA LOK"; font-family: Cinzel; font-size: 8.5pt; color: #B08D57; letter-spacing: 2pt; }
+  @top-right { content: "__CLIENT__"; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 10pt; color: #2F3B55; }
+  @bottom-center { content: counter(page); font-family: Cinzel; font-size: 8.5pt; color: #2F3B55; }
+  @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Cormorant Garamond'; font-size: 9pt; color: #8A8F9C; }
+  @bottom-left { content: "www.grihalok.com"; font-family: 'Cormorant Garamond'; font-size: 9pt; color: #8A8F9C; }
+}
+@page cover { margin: 0; background: #1F2940;
+  @top-left { content: none; } @top-right { content: none; }
+  @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 12pt; color: #2A2A33; line-height: 1.45; }
+.cover { page: cover; height: 297mm; position: relative; color: #F7F1E3; text-align: center; }
+.cover .frame { position: absolute; top: 12mm; left: 12mm; right: 12mm; bottom: 12mm; border: 1.2pt solid #B08D57; }
+.cover .frame2 { position: absolute; top: 15mm; left: 15mm; right: 15mm; bottom: 15mm; border: 0.5pt solid #B08D57; }
+.cover .inner { position: absolute; top: 46mm; left: 25mm; right: 25mm; }
+.wordmark { font-family: Cinzel; font-weight: 700; font-size: 34pt; letter-spacing: 6pt; color: #C9A45C; }
+.cover .logo { width: 95mm; }
+.cover .tag { font-family: 'Cormorant Garamond'; font-style: italic; font-size: 13pt; color: #E8DCC0; margin-top: 2mm; }
+.cover .rule { width: 60mm; margin: 14mm auto; border-top: 0.8pt solid #B08D57; }
+.cover h1 { font-family: Cinzel; font-weight: 400; font-size: 25pt; letter-spacing: 3pt; color: #F7F1E3; margin: 0; }
+.cover .sub { font-family: Cinzel; font-size: 10pt; letter-spacing: 3pt; color: #C9A45C; margin-top: 4mm; }
+.cover .name { font-family: 'Cormorant Garamond'; font-weight: 600; font-size: 26pt; color: #F7F1E3; margin-top: 22mm; }
+.cover .birth { font-size: 13pt; color: #E8DCC0; margin-top: 3mm; line-height: 1.6; }
+.cover .foot { position: absolute; bottom: 26mm; left: 0; right: 0; font-size: 11pt; color: #E8DCC0; }
+.cover .foot .by { font-family: Cinzel; font-size: 9pt; letter-spacing: 2pt; color: #C9A45C; }
+.dev { font-family: 'Noto Serif Devanagari'; }
+.cover .shubh { font-family: 'Noto Serif Devanagari'; font-size: 15pt; color: #C9A45C; margin-top: 5mm; }
+
+h2 { font-family: Cinzel; font-weight: 600; font-size: 17pt; color: #2F3B55; letter-spacing: 1.5pt; margin: 0 0 1mm 0; break-after: avoid; }
+h2 + .h2rule { border-top: 1.2pt solid #B08D57; width: 30mm; margin: 0 0 6mm 0; }
+h3 { font-family: Cinzel; font-weight: 600; font-size: 11.5pt; color: #2F3B55; letter-spacing: 1pt; margin: 7mm 0 2.5mm 0; break-after: avoid; }
+.section { break-before: page; }
+p { margin: 0 0 3mm 0; text-align: justify; hyphens: auto; }
+.lead { font-size: 13pt; }
+.muted { color: #6B7080; }
+.small { font-size: 10.5pt; }
+
+table { border-collapse: collapse; width: 100%; break-inside: avoid; }
+th { font-family: Cinzel; font-weight: 600; font-size: 8.5pt; letter-spacing: 0.8pt; color: #F7F1E3; background: #2F3B55; padding: 2.2mm 2mm; text-align: left; }
+td { font-variant-numeric: lining-nums; padding: 1.7mm 2mm; border-bottom: 0.5pt solid #E2D6BC; font-size: 11pt; vertical-align: top; }
+tr:nth-child(even) td { background: #F8F2E4; }
+td.c, th.c { text-align: center; }
+td.r, th.r { text-align: right; }
+tr.now td { background: #F0E2C2 !important; font-weight: 600; }
+table.long { break-inside: auto; }
+table.long tr { break-inside: avoid; }
+
+.pp { margin-top: 1mm; }
+.pp td, .pp th { padding: 1.3mm 1.4mm; }
+.pp td { font-size: 9.5pt; line-height: 1.25; }
+.pp td:not(:last-child) { white-space: nowrap; }
+.pp th { font-size: 7.5pt; }
+.pp .flag { font-size: 7.5pt; margin-top: .2mm; margin-bottom: .2mm; }
+.flag { display: inline-block; background: #EFE3C4; color: #5A4A28; border-radius: 1.2mm; padding: 0 1.4mm; margin: .4mm 0 .4mm 1.2mm; font-size: 8.5pt; white-space: nowrap; }
+.pp td:last-child .flag { margin-left: 0; margin-right: 1mm; }
+.flag.r { background: #EBD6CF; color: #6E3B2E; }
+.note { font-size: 9.5pt; font-style: italic; color: #6B7080; margin-top: 2mm; }
+.keygrid { width: 100%; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
+.keygrid td { background: #F8F2E4 !important; border: 0.6pt solid #E2D6BC; border-top: 2pt solid #B08D57; padding: 3mm 3.5mm; width: 33%; vertical-align: top; }
+.keygrid .k { font-family: Cinzel; font-size: 8pt; letter-spacing: 1pt; color: #B08D57; }
+.keygrid .v { font-size: 15pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
+.keygrid .d { font-size: 9.5pt; color: #6B7080; white-space: nowrap; }
+
+.charts2 { width: 100%; }
+.charts2 td { border: none; background: none !important; text-align: center; width: 50%; padding: 0; }
+.cap { font-family: Cinzel; font-size: 10pt; letter-spacing: 1pt; color: #2F3B55; margin-top: 2mm; }
+.capsub { font-size: 10.5pt; font-style: italic; color: #6B7080; }
+.grid3 { width: 100%; break-inside: auto; }
+.grid3 td { border: none; background: none !important; text-align: center; width: 33.3%; padding: 0 0 2.5mm 0; }
+.grid3 .cap { font-size: 8.5pt; margin-top: .8mm; line-height: 1.2; }
+.grid3 .capsub { font-size: 9pt; line-height: 1.2; }
+.grid3 tr { page-break-inside: avoid; }
+.vintro { margin-bottom: 2mm; }
+
+.callout { background: #F8F2E4; border-left: 3pt solid #B08D57; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; }
+.callout p:last-child { margin-bottom: 0; }
+.vt td, .vt th { font-size: 9.5pt; padding: 1.2mm 1mm; text-align: center; }
+.vt td:first-child, .vt th:first-child { text-align: left; }
+.vt td:first-child { font-family: Cinzel; font-size: 8.5pt; color: #2F3B55; }
+.kv td { font-size: 10.5pt; padding: 1.4mm 2mm; }
+.kv td.k { font-family: Cinzel; font-size: 8pt; letter-spacing: 0.6pt; color: #2F3B55; width: 17%; }
+.nt { margin-bottom: 2mm; }
+.nm td { width: 25%; padding: .5mm 2mm; font-size: 9pt; line-height: 1.15; vertical-align: top; background: none !important; border-bottom: .4pt solid #E2D6BC; }
+.nm td.on { background: #F0E2C2 !important; }
+.nm .dt { font-size: 8pt; color: #6B7080; }
+.nm td.nat { font-size: 8.5pt; font-style: italic; color: #6B7080; background: none !important; }
+.nt td, .nt th { padding: .6mm 1.6mm; font-size: 9pt; line-height: 1.25; }
+.nt th { font-size: 7.5pt; }
+.two { width: 100%; border-collapse: separate; border-spacing: 0; }
+.two > tbody > tr > td, .two > tr > td { width: 50%; border: none; background: none !important; padding: 0 2.5mm 0 0; vertical-align: top; }
+.two > tbody > tr > td + td, .two > tr > td + td { padding: 0 0 0 2.5mm; }
+.two td td { font-size: 10pt; padding: 1.2mm 1.5mm; }
+.two th { font-size: 8pt; padding: 1.8mm 1.5mm; }
+.closing { text-align: center; margin-top: 12mm; }
+.closing .shubh { font-family: 'Noto Serif Devanagari'; font-size: 16pt; color: #B08D57; }
+.contact { text-align: center; font-size: 10.5pt; color: #6B7080; margin-top: 3mm; }
+"""
+
+
+# ------------------------------------------------------------------ report
+def build(chart, place="", logo_b64=None, today=None):
+    name = (chart.get("name") or "").strip() or "Birth Chart"
+    bdate, btime = chart["birth_local"].split()[:2]
+    rdate = today or date.today().isoformat()
+    pos = {r["body"]: r for r in chart["positions"]}
+    vcs = chart["varga_charts"]
+    for vc in vcs.values():                      # carry retrograde marks into vargas
+        for b, p in vc["positions"].items():
+            p["retro"] = pos[b]["retrograde"]
+    asc = pos["Ascendant"]; moon = pos["Moon"]; sun = pos["Sun"]
+    lag_i = SIGNS.index(asc["sign"])
+    lag_lord = chart["houses"][0]["lord"]
+    ak = chart["chara_karakas"]["Atmakaraka"]
+
+    md = next((d for d in chart["vimshottari"] if d["start"] <= rdate < d["end"]), chart["vimshottari"][0])
+    ad = next((a for a in md["antardashas"] if a["start"] <= rdate < a["end"]), md["antardashas"][0])
+    pd = next((x for x in ad.get("pratyantars", []) if x["start"] <= rdate < x["end"]), None)
+    ch = next((x for x in chart.get("chara_dasha", {}).get("mahadashas", []) if x["start"] <= rdate < x["end"]), None)
+    ym = next((x for x in (chart.get("yogini_dasha") or {}).get("mahadashas", []) if x["start"] <= rdate < x["end"]), None)
+    ya = next((x for x in ym["antardashas"] if x["start"] <= rdate < x["end"]), None) if ym else None
+    md_i = chart["vimshottari"].index(md)
+
+    css_name = name.replace("\\", " ").replace('"', "'")
+    H = [f"<html><head><meta charset='utf-8'><style>{fonts_css()}{CSS.replace('__CLIENT__', css_name)}</style></head><body>"]
+
+    # ---------------- cover
+    mark = (f'<img class="logo" src="data:image/png;base64,{logo_b64}"/>' if logo_b64
+            else '<div class="wordmark">GRIHA LOK</div>')
+    H.append(f"""<div class="cover"><div class="frame"></div><div class="frame2"></div>
+      <div class="inner">{mark}
+        <div class="tag">Vedic Astrology · Vastu Shastra · Numerology · Graphology</div>
+        <div class="rule"></div>
+        <h1>Janma Kundali</h1>
+        <div class="name">{esc(name)}</div>
+        <div class="birth">Born {nice_date(bdate)} at {nice_time(btime)}<br/>
+          {esc(place) + ' · ' if place else ''}{dm(chart['lat'], 'N', 'S')}, {dm(chart['lon'], 'E', 'W')}</div>
+      </div>
+      <div class="foot"><div class="by">WWW.GRIHALOK.COM</div>
+        Prepared on {nice_date(rdate)}
+        <div class="shubh">शुभं भवतु</div></div></div>""")
+
+    # ---------------- birth particulars and panchang
+    bpx = chart["birth_particulars"]; hc = bpx["hindu_calendar"]; av = bpx["avakhada"]
+    pl = bpx.get("percent_left_at_birth") or {}
+    def left(v, k): return f"{v} <span class='muted'>· {pl[k]:.1f}% left</span>" if k in pl else v
+    def kv(rows):
+        out = ["<table class='kv'>"]
+        for i in range(0, len(rows), 2):
+            pair = rows[i:i + 2] + [("", "")] * (2 - len(rows[i:i + 2]))
+            out.append("<tr>" + "".join(f"<td class='k'>{a}</td><td>{b}</td>" for a, b in pair) + "</tr>")
+        return "".join(out) + "</table>"
+    H.append("""<div class="section"><h2>Birth Particulars</h2><div class="h2rule"></div><h3>Birth details</h3>""" + kv([
+        ("Date of birth", nice_date(bdate)), ("Day", hc["hindu_weekday"]),
+        ("Time of birth", f"{btime} hrs"), ("Place", esc(place) or "Not given"),
+        ("Latitude", dm(chart["lat"], "N", "S")), ("Longitude", dm(chart["lon"], "E", "W")),
+        ("Time zone", f"UTC +{chart['tz']}" if chart["tz"] >= 0 else f"UTC {chart['tz']}"), ("GMT at birth", bpx["gmt"]),
+        ("Local mean time", bpx["local_mean_time"]), ("Sidereal time", bpx["sidereal_time"]),
+        ("Ishtkaal", f"{bpx['ishtkaal_ghatis']} ghatis"), ("Ayanamsa", f"{chart['settings']['ayanamsa_value']} Lahiri"),
+        ("Sunrise", bpx["sunrise"]), ("Sunset", bpx["sunset"]),
+        ("Western sun sign", bpx["sunsign_western"]), ("Dasha at birth", f"{chart['dasha_at_birth']['periods']} · balance {chart['dasha_at_birth']['balance']}")])
+      + "<h3>Panchang at birth</h3>" + kv([
+        ("Vikram Samvat", f"{hc['vikram_samvat_chaitradi']} (Chaitradi) · {hc['vikram_samvat_kartikadi']} (Kartikadi)"),
+        ("Saka Samvat", hc["saka_samvat"]),
+        ("Lunar month", f"{hc['lunar_month_purnimanta']} (Purnimanta) · {hc['lunar_month_amanta']} (Amanta)"),
+        ("Ayana and gola", f"{hc['ayana']}, {hc['gola']}"),
+        ("Season", hc["season"]), ("Paksha", hc["paksha"]),
+        ("Tithi", left(bpx["tithi_at_birth"], "tithi")), ("Nakshatra", left(bpx["nakshatra_at_birth"], "nakshatra")),
+        ("Yoga", left(bpx["yoga_at_birth"], "yoga")), ("Karana", left(bpx["karana_at_birth"], "karana")),
+        ("Bhayat", f"{bpx['bhayat_ghatis']} ghatis"), ("Bhabhog", f"{bpx['bhabhog_ghatis']} ghatis")])
+      + "<h3>Avakhada chakra</h3>" + kv([
+        ("Varna", av["varna"]), ("Vashya", av["vashya"]), ("Nakshatra and pada", av["nakshatra_pada"]),
+        ("Yoni", av["yoni"]), ("Rashi and its lord", f"{av['rashi']}, {SIGN_LORDS[SIGNS.index(av['rashi'])]}"),
+        ("Gana", av["gana"]), ("Nadi", av["nadi"]), ("Varga", av["varga"]), ("Yunja", av["yunja"]),
+        ("Tatwa", av["tatwa"]), ("Naamakshar", av["naamakshar"]), ("Paya (by rashi)", av["paya_rashi"])])
+      + "</div>")
+
+    # ---------------- chart at a glance
+    def card(k, v, d): return f'<td><div class="k">{k}</div><div class="v">{v}</div><div class="d">{d}</div></td>'
+    vg = [b for b, r in pos.items() if r["vargottama"] and b != "Ascendant"]
+    H.append(f"""<div class="section"><h2>The Chart at a Glance</h2><div class="h2rule"></div>
+      <table class="keygrid"><tr>
+        {card("LAGNA", asc["sign"], f'{SANSKRIT[lag_i]} · {deg_short(asc["degree"])} · {asc["nakshatra"]}')}
+        {card("MOON SIGN (RASHI)", moon["sign"], f'{SANSKRIT[SIGNS.index(moon["sign"])]} · {deg_short(moon["degree"])}')}
+        {card("JANMA NAKSHATRA", moon["nakshatra"], f'Pada {moon["pada"]} · lord {moon["nakshatra_lord"]}')}
+      </tr><tr>
+        {card("SUN SIGN (SIDEREAL)", sun["sign"], f'{SANSKRIT[SIGNS.index(sun["sign"])]} · {deg_short(sun["degree"])}')}
+        {card("VIMSHOTTARI NOW", f'{md["mahadasha"]} · {ad["antardasha"]}', (f'Pratyantar {pd["pratyantar"]} · ' if pd else "") + f'until {short_date(ad["end"])}')}
+        {card("CHARA DASHA NOW", ch["sign"] if ch else "", f'until {short_date(ch["end"])}' if ch else "")}
+      </tr><tr>
+        {card("YOGINI DASHA NOW", f'{ym["yogini"]} · {ya["yogini"]}' if ym and ya else "", f'{ym["lord"]} · {ya["lord"]} · until {short_date(ya["end"])}' if ym and ya else "")}
+        {card("DASHA AT BIRTH", chart["dasha_at_birth"]["periods"].replace("-", " · "), f'balance {chart["dasha_at_birth"]["balance"]}')}
+        {card("AYANAMSA", chart["settings"]["ayanamsa_value"], "Lahiri (Chitrapaksha)")}
+      </tr></table>
+      <h3>Chara karakas</h3>
+      <p>In the Jaimini system the planets take on personal roles according to their degree within a sign. The planet with the highest degree becomes the Atmakaraka, the significator of the soul, and the others follow in order.</p>
+      <table><tr><th>Karaka</th><th>Planet</th><th>Signifies</th></tr>""")
+    for k, p in chart["chara_karakas"].items():
+        H.append(f"<tr><td><b>{k}</b></td><td>{p}</td><td>{KARAKA_MEANING.get(k, '')}</td></tr>")
+    H.append("</table></div>")
+
+    # ---------------- rasi & navamsa
+    H.append(f"""<div class="section"><h2>Rasi and Navamsa</h2><div class="h2rule"></div>
+      <p>The Rasi chart (D1) is the foundation of every reading: it shows the body, the personality and the overall course of life. The Navamsa (D9) is its most important companion. It reveals the inner strength of each planet, the nature of marriage and partnership, and the fruit a planet gives as life matures. A planet that is well placed in both is a dependable source of support.</p>
+      <table class="charts2"><tr>
+        <td>{chart_svg(vcs['D1'], 245)}<div class="cap">RASI CHART · D1</div><div class="capsub">Lagna {vcs['D1']['lagna']}</div></td>
+        <td>{chart_svg(vcs['D9'], 245)}<div class="cap">NAVAMSA · D9</div><div class="capsub">Lagna {vcs['D9']['lagna']}</div></td>
+      </tr></table>
+      <h3>Planetary positions</h3>
+      <table class="pp"><tr><th>Graha</th><th>Karaka</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th class="c">Pada</th><th>Navamsa</th><th class="c">Amsa</th><th>Hoda</th><th>Flags</th></tr>""")
+    KAB = {"Atmakaraka": "AK", "Amatyakaraka": "AmK", "Bhratrikaraka": "BK", "Matrikaraka": "MK",
+           "Putrakaraka": "PK", "Gnatikaraka": "GK", "Darakaraka": "DK"}
+    kar = {p: KAB.get(k, k) for k, p in (chart.get("chara_karakas") or {}).items()}
+    gi = (chart.get("graha_info") or {}).get("grahas", {})
+    dash = '<span class="muted">–</span>'
+    def tag(f):
+        red = any(w in f for w in ("Mrityu", "Gandanta", "Combust", "yuddha", "shunya"))
+        return f'<span class="flag{" r" if red else ""}">{esc(f)}</span>'
+    for b, r in pos.items():
+        x = gi.get(b, {})
+        label = "Lagna" if b == "Ascendant" else b
+        tags = ('<span class="flag r">R</span>' if r["retrograde"] else "") + \
+               ('<span class="flag">Vargottama</span>' if r["vargottama"] and b != "Ascendant" else "")
+        flags = " ".join(tag(f) for f in x.get("flags", []) if "CK replacement" not in f) or dash
+        H.append(f"<tr><td><b>{label}</b>{tags}</td><td>{('<b>' + kar[b] + '</b>') if b in kar else dash}</td>"
+                 f"<td>{r['sign']}</td><td>{r['degree']}</td><td>{r['nakshatra']}</td><td class='c'>{r['pada']}</td>"
+                 f"<td>{r['D9']}</td><td class='c'>{x.get('amsa', '')}</td><td>{esc(x.get('hoda', ''))}</td><td>{flags}</td></tr>")
+    H.append('</table><p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1 to 9); Hoda is the nakshatra-pada syllable.</p></div>')
+
+    # ---------------- Bhava spashta with Chandra Lagna and Bhava Chalit
+    sp = chart["special_points"]
+    bh = chart["bhava_sripati"]
+    msign = SIGNS.index(chart["chandra_lagna"][0]["sign"])
+    by_sign = {}
+    for b, r in pos.items():
+        if b != "Ascendant":
+            by_sign.setdefault(SIGNS.index(r["sign"]), []).append(ABBR[b] + ("*" if r["retrograde"] else ""))
+    bh_occ = {i + 1: [ABBR[p] + ("*" if pos[p]["retrograde"] else "") for p in x["planets"]]
+              for i, x in enumerate(bh["bhavas"])}
+    bh_occ[1] = ["Asc"] + bh_occ[1]
+    charts_cb = f"""<table class="charts2"><tr>
+        <td>{sign_chart(msign, by_sign, 250, asc_label=False)}<div class="cap">CHANDRA LAGNA</div><div class="capsub">The chart read from the Moon in {SIGNS[msign]}</div></td>
+        <td>{draw_chart(lag_i, bh_occ, 250, True)}<div class="cap">BHAVA CHALIT · SRIPATI</div><div class="capsub">Planets by house cusp</div></td>
+      </tr></table>"""
+    H.append(f"""<div class="section"><h2>Bhava Spashta</h2><div class="h2rule"></div>
+      <p>In the Sripati system each house is measured from the actual degree of the Lagna and of the Midheaven (here {bh['midheaven']}). The span between them is divided into equal thirds, and each house begins halfway between two house centres. A planet near the edge of a sign can therefore fall in a different house here than in the whole sign chart, and that shift is worth noting in a reading.</p>
+      {charts_cb}
+      <table style="margin-top:4mm"><tr><th class="c">Bhava</th><th>Begins</th><th>Middle</th><th>Ends</th><th>Planets</th></tr>""")
+    for x in bh["bhavas"]:
+        H.append(f"<tr><td class='c'><b>{x['bhava']}</b></td><td>{x['start']}</td><td>{x['middle']}</td><td>{x['end']}</td>"
+                 f"<td>{', '.join(x['planets']) or '<span class=muted>None</span>'}</td></tr>")
+    H.append("</table></div>")
+
+    # ---------------- Jaimini
+    pads = {}
+    for k, v in sp["arudha_padas"].items():
+        pads.setdefault(SIGNS.index(v), []).append({"A1": "AL", "A12": "UL"}.get(k, k))
+    ksign = SIGNS.index(sp["karakamsha"])
+    nav_by = {}
+    for b, p in vcs["D9"]["positions"].items():
+        nav_by.setdefault(SIGNS.index(p["sign"]), []).append(
+            "Asc" if b == "Ascendant" else ABBR[b] + ("*" if pos[b]["retrograde"] else ""))
+    H.append(f"""<div class="section"><h2>Jaimini System</h2><div class="h2rule"></div>
+      <p>Maharishi Jaimini's system reads the chart through signs as much as through planets. The arudha padas show how each area of life is seen by the world, the Karakamsha (the navamsa sign of the Atmakaraka) shows the soul's direction, and sign aspects describe how the houses speak to one another.</p>
+      <table class="charts2"><tr>
+        <td>{sign_chart(lag_i, pads, 250)}<div class="cap">ARUDHA PADAS</div><div class="capsub">AL Arudha Lagna · UL Upapada</div></td>
+        <td>{sign_chart(ksign, nav_by, 250, asc_label=False)}<div class="cap">SWAMSHA</div><div class="capsub">Navamsa read from the Karakamsha, {sp['karakamsha']}</div></td>
+      </tr></table>
+      <h3>Special points</h3>
+      <table><tr><th>Point</th><th>Position</th><th>Point</th><th>Position</th></tr>""")
+    rows = [("Arudha Lagna", sp["arudha_padas"].get("A1", "")), ("Upapada Lagna", sp["arudha_padas"].get("A12", "")),
+            ("Karakamsha", sp["karakamsha"]), ("Hora Lagna", sp["hora_lagna"]),
+            ("Varnada Lagna", sp["varnada_lagna"]), ("Pranapada Lagna", sp["pranapada_lagna"]),
+            ("Yogi", sp["yogi"]), ("Avayogi", sp["avayogi"]),
+            ("Maheshwara", sp["maheshwara"]), ("Dagdha Rashis", ", ".join(sp.get("dagdha_rashis") or []) or "None"),
+            ("Bhava Lagna", sp["bhava_lagna"]), ("Ghati Lagna", sp["ghati_lagna"]),
+            ("Sree Lagna", sp["sree_lagna"]), ("Gulika", sp["gulika"]),
+            ("Mandi", sp["mandi"]), ("Bhrigu Bindu", sp["bhrigu_bindu"]["position"])]
+    for i in range(0, len(rows), 2):
+        (a, b), (c_, d) = rows[i], rows[i + 1]
+        H.append(f"<tr><td><b>{a}</b></td><td>{b}</td><td><b>{c_}</b></td><td>{d}</td></tr>")
+    asp = ", ".join(x.replace("-", " and ") for x in (sp.get("jaimini_aspects") or []))
+    H.append("</table>" + (f"<h3>Sign aspects between planets</h3><p>{asp}.</p>" if asp else "") + "</div>")
+
+    # ---------------- divisional charts
+    others = [k for k in vcs if k not in ("D1", "D9")]
+    H.append("""<div class="section"><h2>Divisional Charts</h2><div class="h2rule"></div>""")
+    for i in range(0, len(others), 12):
+        if i: H.append('<div class="section">')
+        H.append('<table class="grid3">')
+        chunk = others[i:i + 12]
+        for j in range(0, len(chunk), 3):
+            H.append("<tr>")
+            for k in chunk[j:j + 3]:
+                vc = vcs[k]
+                H.append(f"<td>{chart_svg(vc, VSIZE, big=False)}<div class='cap'>{k} · {esc(vc['name'].split(' (')[0]).upper()}</div>"
+                         f"<div class='capsub'>{esc(vc.get('signifies', ''))}</div></td>")
+            H.append("</tr>")
+        H.append("</table></div>")
+
+    # ---------------- ashtakavarga
+    ak_ = chart["ashtakavarga"]; bav = ak_["bhinnashtakavarga"]; sav = ak_["sarvashtakavarga"]
+    sav_by = {i: [str(sav["bindus"][s_])] for i, s_ in enumerate(SIGNS)}
+    H.append(f"""<div class="section"><h2>Ashtakavarga</h2><div class="h2rule"></div>
+      <p>Ashtakavarga measures the support each sign receives from the seven grahas and the Lagna. Every planet has its own table of benefic points (bindus), the Bhinnashtakavarga, and their sum for each sign is the Sarvashtakavarga. A sign with 28 or more points is generally supportive for the matters of its house and for transits through it, and one with fewer asks for more effort.</p>
+      <table class="charts2"><tr><td>{sign_chart(lag_i, sav_by, 250, asc_label=False)}<div class="cap">SARVASHTAKAVARGA</div><div class="capsub">Total {sav['total']} bindus</div></td>
+      <td style="vertical-align:middle;text-align:left;padding-left:6mm"><p class="small">Read the chart like the birth chart: the top diamond is the Lagna ({asc['sign']}) and the gold numbers are the signs. The larger figure in each house is the number of bindus that sign receives.</p></td></tr></table>
+      <h3>Bindus by sign</h3><table class="vt"><tr><th>Graha</th>""" +
+             "".join(f"<th>{s_[:3]}</th>" for s_ in SIGNS) + "<th>Total</th></tr>")
+    for p_ in P7 + ["Lagna"]:
+        if p_ not in bav: continue
+        H.append(f"<tr><td>{p_}</td>" + "".join(f"<td>{bav[p_]['bindus'][s_]}</td>" for s_ in SIGNS) + f"<td><b>{bav[p_]['total']}</b></td></tr>")
+    H.append("<tr class='now'><td>SAV</td>" + "".join(f"<td>{sav['bindus'][s_]}</td>" for s_ in SIGNS) + f"<td>{sav['total']}</td></tr>")
+    H.append("""</table><p class="small muted" style="margin-top:2mm">SAV is the total of the seven grahas. The Lagna row is shown for reference and is not added to it.</p></div>""")
+
+    # ---------------- strengths
+    st_ = chart.get("strengths")
+    if st_:
+        g = st_["graha"]
+        def r2(x): return f"{x:.2f}"
+        H.append("""<div class="section"><h2>Planetary Strength</h2><div class="h2rule"></div>
+          <p>Shadbala, the six-fold strength of Parashara, measures how able each planet is to deliver its results: by position, direction, time, motion, nature and aspect. Values are in virupas (60 virupas make one rupa). A planet that reaches its required strength acts with confidence; one that falls short needs more support from the rest of the chart.</p>
+          <h3>Shadbala</h3><table class="vt"><tr><th>Bala</th>""" + "".join(f"<th>{ABBR[p]}</th>" for p in P7) + "</tr>")
+        for lab, key in [("Sthana", "sthana"), ("Dig", "dig"), ("Kala", "kala"), ("Chesta", "chesta"),
+                         ("Naisargika", "naisargika"), ("Drig", "drig")]:
+            H.append(f"<tr><td>{lab}</td>" + "".join(f"<td>{r2(g[p][key])}</td>" for p in P7) + "</tr>")
+        H.append("<tr class='now'><td>Total</td>" + "".join(f"<td>{r2(g[p]['total'])}</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>Rupas</td>" + "".join(f"<td>{r2(g[p]['rupas'])}</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>Required</td>" + "".join(f"<td>{g[p]['required']}</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>% of required</td>" + "".join(f"<td>{round(g[p]['ratio'] * 100)}%</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>Rank</td>" + "".join(f"<td>{g[p]['rank']}</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>Ishta phala</td>" + "".join(f"<td>{r2(g[p]['ishta_phala'])}</td>" for p in P7) + "</tr>")
+        H.append("<tr><td>Kashta phala</td>" + "".join(f"<td>{r2(g[p]['kashta_phala'])}</td>" for p in P7) + "</tr></table>")
+        H.append("<h3>Bhava bala and Vimshopaka bala</h3><table class='two'><tr><td>"
+                 "<table><tr><th class='c'>House</th><th>Sign</th><th class='r'>Total</th></tr>")
+        for b in st_["bhava"]:
+            H.append(f"<tr><td class='c'>{b['bhava']}</td><td>{SIGNS[b['sign_index']]}</td><td class='r'>{r2(b['total'])}</td></tr>")
+        H.append("</table></td><td>")
+        vm = st_["vimshopaka"]; P9 = P7 + ["Rahu", "Ketu"]
+        H.append("<table class='vt'><tr><th>Graha</th>" + "".join(f"<th>{s[:5].title()}</th>" for s in vm) + "</tr>")
+        for p in P9:
+            H.append(f"<tr><td>{p}</td>" + "".join(f"<td>{vm[s][p]:.1f}</td>" for s in vm) + "</tr>")
+        H.append("</table><p class='small muted' style='margin-top:2mm'>Vimshopaka bala is out of 20 in each scheme.</p></td></tr></table></div>")
+
+    # ---------------- dashas
+    H.append(f"""<div class="section"><h2>Vimshottari Dasha</h2><div class="h2rule"></div>
+      <p>The Vimshottari system divides a life of 120 years into periods ruled by the nine grahas, beginning from the nakshatra of the Moon at birth. The Moon in {moon['nakshatra']} places the start of life in the period of {chart['vimshottari'][0]['mahadasha']}. Each Mahadasha brings the themes of its planet to the foreground, and the Antardashas within it bring finer shifts of emphasis. The current period is highlighted.</p>
+      <h3>Mahadashas</h3>
+      <table><tr><th>Mahadasha</th><th>From</th><th>To</th><th class="c">Years</th></tr>""")
+    for d in chart["vimshottari"]:
+        cls = ' class="now"' if d is md else ""
+        yrs = round((datetime.strptime(d["end"], "%Y-%m-%d") - datetime.strptime(d["start"], "%Y-%m-%d")).days / 365.2425)
+        H.append(f"<tr{cls}><td>{d['mahadasha']}</td><td>{short_date(d['start'])}</td><td>{short_date(d['end'])}</td><td class='c'>{yrs}</td></tr>")
+    H.append("</table>")
+    for d in chart["vimshottari"][md_i:md_i + 2]:
+        H.append(f"<h3>Antardashas in the {d['mahadasha']} Mahadasha</h3><table><tr><th>Antardasha</th><th>From</th><th>To</th></tr>")
+        for a in d["antardashas"]:
+            cls = ' class="now"' if a is ad else ""
+            H.append(f"<tr{cls}><td>{d['mahadasha']} / {a['antardasha']}</td><td>{short_date(a['start'])}</td><td>{short_date(a['end'])}</td></tr>")
+        H.append("</table>")
+    H.append("</div>")
+
+    cd = (chart.get("chara_dasha") or {}).get("mahadashas") or []
+    yd = (chart.get("yogini_dasha") or {}).get("mahadashas") or []
+    if cd or yd:
+        H.append("""<div class="section"><h2>Chara and Yogini Dasha</h2><div class="h2rule"></div>
+          <p>Two further timing systems sit alongside Vimshottari. The Jaimini Chara dasha moves through the signs, counted from the Lagna, and describes the setting of each period of life. The Yogini dasha runs in cycles of 36 years through eight yoginis, each ruled by a graha, and is often used to confirm what Vimshottari shows. The current periods are highlighted.</p>
+          <table class='two'><tr><td>""")
+        if cd:
+            H.append("<h3>Chara dasha</h3><table><tr><th>Sign</th><th class='c'>Yrs</th><th>From</th><th>To</th></tr>")
+            for d in cd:
+                cls = ' class="now"' if d["start"] <= rdate < d["end"] else ""
+                H.append(f"<tr{cls}><td>{d['sign']}{' (2nd)' if d.get('cycle') == 2 else ''}</td><td class='c'>{d['years']}</td>"
+                         f"<td>{short_date(d['start'])}</td><td>{short_date(d['end'])}</td></tr>")
+            H.append("</table>")
+        H.append("</td><td>")
+        if yd:
+            H.append("<h3>Yogini dasha</h3><table><tr><th>Yogini</th><th>Lord</th><th>From</th><th>To</th></tr>")
+            for d in [x for x in yd if x["end"] >= chart["birth_local"][:10]][:24]:
+                cls = ' class="now"' if d["start"] <= rdate < d["end"] else ""
+                H.append(f"<tr{cls}><td>{d['yogini']}</td><td>{d['lord']}</td><td>{short_date(d['start'])}</td><td>{short_date(d['end'])}</td></tr>")
+            H.append("</table>")
+        H.append("</td></tr></table></div>")
+
+    # ---------------- Nadi progression
+    N = chart.get("nadi_progression")
+    if N:
+        at = rdate + "T12:00:00"
+        def ndeg(row, span, direction):
+            f = 1 - (datetime.fromisoformat(row["end"]) - datetime.fromisoformat(at)).total_seconds() / 86400 / span
+            x = f * 30 if direction == "forward" else 30 - f * 30
+            x = min(max(x, 0), 29.99999)
+            d = int(x); m = int((x - d) * 60); sec = int(((x - d) * 60 - m) * 60)
+            return f"{d:02d}°{m:02d}'{sec:02d}\""
+        G = [g for g in ("Jupiter", "Saturn", "Rahu", "Ketu") if g in N["grahas"]]
+        cur = {}
+        for g in G:
+            gg = N["grahas"][g]
+            mj = next((m for m in gg["majors"] if m["start"] <= at < m["end"]), None)
+            sb = next((x for x in mj["subs"] if x["start"] <= at < x["end"]), None) if mj else None
+            cur[g] = (gg, mj, sb)
+        H.append("""<div class="section"><h2>Nadi Progression</h2><div class="h2rule"></div>
+          <p>In the Nadi method the slow grahas are progressed through the zodiac, one sign for each of their own orbits: about 11.86 years for Jupiter, 29.46 years for Saturn and 18.6 years for Rahu and Ketu. Each of these major steps is divided into twelve sub-steps, which begin again from the major sign with every new major. The opening balance comes from the natal degree, and Rahu and Ketu move backward through the signs.</p>
+          <h3>Current progression</h3>
+          <table><tr><th>Graha</th><th>Major progression</th><th>Major until</th><th>Sub progression</th><th>Sub until</th><th>Direction</th></tr>""")
+        for g in G:
+            gg, mj, sb = cur[g]
+            if not mj or not sb:
+                H.append(f"<tr><td><b>{g}</b></td><td colspan='5' class='muted'>Outside the 120-year range</td></tr>"); continue
+            H.append(f"<tr><td><b>{g}</b></td><td><b>{mj['sign']}</b> {ndeg(mj, gg['full_major_days'], mj['direction'])}</td>"
+                     f"<td>{short_date(mj['end'])}</td><td><b>{sb['sign']}</b> {ndeg(sb, gg['full_sub_days'], mj['direction'])}</td>"
+                     f"<td>{short_date(sb['end'])}</td><td>{'Forward' if mj['direction'] == 'forward' else 'Backward'}</td></tr>")
+        H.append(f"</table><p class='note'>As on {nice_date(rdate)}. Current periods are highlighted.</p>")
+        H.append("<h3>Major progressions from birth</h3><table class='nm'><tr>" + "".join(f"<th>{g}</th>" for g in G) + "</tr>")
+        my = lambda x: datetime.fromisoformat(x).strftime("%b %Y")
+        def ndir(gg):
+            ds = {m["direction"] for m in gg["majors"]}
+            if ds == {"forward"}: return "Forward throughout"
+            if ds == {"backward"}: return "Backward throughout"
+            return "Backward to 0° of the natal sign, then forward"
+        for r_i in range(max(len(N["grahas"][g]["majors"]) for g in G)):
+            H.append("<tr>")
+            for g in G:
+                ms_ = N["grahas"][g]["majors"]
+                if r_i < len(ms_):
+                    m = ms_[r_i]
+                    on = m is cur[g][1]
+                    H.append(f"<td{' class=on' if on else ''}><b>{m['sign']}</b> <span class='muted'>{'from birth' if m.get('partial') else ''}</span>"
+                             f"<div class='dt'>{my(m['start'])} to {my(m['end'])}</div></td>")
+                else:
+                    H.append("<td></td>")
+            H.append("</tr>")
+        H.append("<tr>" + "".join(f"<td class='nat'>Natal {esc(N['grahas'][g]['natal'])}<br/>{ndir(N['grahas'][g])}</td>" for g in G) + "</tr></table></div>")
+        H.append("""<div class="section"><h2>Nadi Sub Progressions</h2><div class="h2rule"></div>
+          <p>The twelve sub-steps within each graha's current major progression.</p><table class='two'>""")
+        for i in range(0, len(G), 2):
+            H.append("<tr>")
+            for g in G[i:i + 2]:
+                gg, mj, sb = cur[g]
+                H.append("<td>")
+                if mj:
+                    H.append(f"<table class='nt'><tr><th>{g} in {mj['sign']}</th><th>From</th><th>To</th></tr>")
+                    for x in mj["subs"]:
+                        cls = ' class="now"' if x is sb else ""
+                        H.append(f"<tr{cls}><td>{mj['sign']} · {x['sign']}</td><td>{short_date(x['start'])}</td><td>{short_date(x['end'])}</td></tr>")
+                    H.append("</table>")
+                H.append("</td>")
+            H.append("</tr>")
+        H.append("</table></div>")
+
+    # ---------------- closing
+    H.append("""<div class="section"><h2>Taking It Further</h2><div class="h2rule"></div>
+      <p>These pages hold the calculations. A reading is something more: it weighs the Lagna and its lord, the Moon, the Atmakaraka and the strongest and most testing placements against one another, sets them against the dasha that is running, and turns the whole into guidance for the life the chart belongs to.</p>
+      <div class="callout"><p><b>A personal consultation with Griha Lok</b> brings this chart to life. It covers temperament and health, career and wealth, marriage and family, the spiritual path and the period you are in now, with one considered recommendation rather than a list of remedies. Book at www.grihalok.com/book-online.</p></div>
+      <p>If you would rather learn to read charts yourself, our courses at www.grihalok.com/courses begin from first principles. The Daily Panchang at www.grihalok.com/daily-panchang gives the tithi, nakshatra, hora and the day's timings for any town.</p>
+      <h3>A note on this report</h3>
+      <p class="small">Astrology is a framework for reflection and timing. It describes possibilities and inclinations and does not determine events. This report is not a substitute for medical, legal or financial advice, and decisions in those areas should always be taken with a qualified professional. The accuracy of the finer divisional charts depends on the accuracy of the birth time given. The details entered to prepare this report are not stored.</p>
+      <div class="closing"><div class="shubh">शुभं भवतु</div></div>
+      <div class="contact">www.grihalok.com · @griha.lok</div>
+      </div></body></html>""")
+    return "".join(H)
+
+
+def clear_background(png):
+    """Make the light background of a logo transparent so it sits cleanly on the navy cover."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(png)).convert("RGBA")
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = px[x, y]
+                lo, hi = min(r, g, b), max(r, g, b)
+                if lo > 225 and hi - lo < 22:                 # near-white, unsaturated: background
+                    px[x, y] = (r, g, b, 0)
+                elif lo > 200 and hi - lo < 30:               # soft edge
+                    px[x, y] = (r, g, b, int(a * (225 - lo) / 25))
+        out = io.BytesIO(); im.save(out, "PNG"); return out.getvalue()
+    except Exception:
+        return png
+
+
+def build_pdf(chart, place="", logo_png=None):
+    from weasyprint import HTML
+    if logo_png is None and os.path.exists(LOGO_FALLBACK):
+        with open(LOGO_FALLBACK, "rb") as f: logo_png = f.read()   # transparent gold logo, used as is
+    elif logo_png:
+        logo_png = clear_background(logo_png)
+    logo_b64 = base64.b64encode(logo_png).decode() if logo_png else None
+    return HTML(string=build(chart, place, logo_b64), base_url=HERE).write_pdf()
