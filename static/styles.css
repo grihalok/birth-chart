@@ -1,73 +1,79 @@
-/* Griha Lok birth chart: indigo-slate, brass, cream. Cinzel titles, Cormorant Garamond body. */
-@font-face { font-family: "Cinzel"; font-weight: 400; src: url(fonts/cinzel-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cinzel"; font-weight: 600; src: url(fonts/cinzel-latin-600-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cinzel"; font-weight: 700; src: url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 400; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 400; src: url(fonts/cormorant-garamond-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 500; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 600; src: url(fonts/cormorant-garamond-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 400; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2"); font-display: swap; }
+/* Griha Lok birth chart: matches grihalok.com. EB Garamond throughout (OFL), ink #2F2B26 on #FFFEF9, navy #2E3A56. */
+@font-face { font-family: "EB Garamond"; font-weight: 400; src: url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 500; src: url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; src: url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 700; src: url(fonts/eb-garamond-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 800; src: url(fonts/eb-garamond-latin-800-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 400; src: url(fonts/eb-garamond-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; src: url(fonts/eb-garamond-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; src: url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Noto Serif Devanagari"; font-weight: 400; src: url(fonts/noto-serif-devanagari-devanagari-400-normal.woff2) format("woff2"); font-display: swap; }
 
 :root {
-  --ink: #232a45;          /* indigo-slate */
-  --ink-2: #3b4468;
-  --ink-soft: #5d6585;
+  --ink: #2F2B26;          /* grihalok.com text */
+  --navy: #2E3A56;         /* grihalok.com top bar and buttons */
+  --navy-2: #3d4b6d;
+  --ink-2: #3d4b6d;
+  --ink-soft: #6b645a;
   --brass: #a97c2f;
   --brass-2: #c99a45;
   --brass-pale: #ecdcb8;
-  --cream: #faf6ee;
-  --paper: #fffdf8;
-  --line: #e4d9c3;
+  --cream: #FFFEF9;
+  --paper: #ffffff;
+  --line: #e1e1e1;
   --good: #4f7a4a;
   --warn: #a2492f;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(35,42,69,.06), 0 8px 24px rgba(35,42,69,.06);
+  --radius: 4px;
+  --shadow: 0 1px 2px rgba(47,43,38,.06), 0 8px 24px rgba(47,43,38,.06);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
-  font: 19px/1.5 "Cormorant Garamond", Georgia, serif;
+  font: 17px/1.55 "EB Garamond", Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .dev { font-family: "Noto Serif Devanagari", serif; }
-h1, h2, h3, .cinzel { font-family: "Cinzel", Georgia, serif; font-weight: 600; letter-spacing: .04em; }
-h2 { font-size: 1.05rem; color: var(--ink); margin: 0 0 .9rem; text-transform: uppercase; }
-h3 { font-size: .82rem; color: var(--brass); margin: 1.4rem 0 .6rem; text-transform: uppercase; letter-spacing: .1em; }
-a { color: var(--brass); }
+h1, h2, h3 { font-family: "EB Garamond", Georgia, serif; font-weight: 800; letter-spacing: 0; color: var(--ink); }
+h2 { font-size: 1.45rem; color: var(--ink); margin: 0 0 .8rem; line-height: 1.2; }
+h3 { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 1.4rem 0 .6rem; }
+a { color: var(--navy); }
 
-/* ---------- header */
-.top {
-  background: var(--ink); color: var(--cream);
-  border-bottom: 3px solid var(--brass);
-}
-.top .wrap { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.25rem; gap: 1rem; }
-.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--cream); }
-.brand img { height: 42px; width: auto; }
-.brand .word { font-family: "Cinzel"; font-weight: 700; font-size: 1.35rem; letter-spacing: .08em; color: var(--brass-2); }
-.brand .sub { font-size: .9rem; color: #c8cbe0; font-style: italic; }
-.top nav a { color: #d7d9ea; text-decoration: none; font-family: "Cinzel"; font-size: .72rem; letter-spacing: .12em; }
+/* ---------- header (mirrors grihalok.com) */
+.topbar { background: var(--navy); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 1.25rem; }
+.topbar .social { display: flex; gap: 20px; align-items: center; }
+.topbar .social img { width: 22px; height: 22px; display: block; }
+.topbar .cta { display: flex; gap: 12px; }
+.topbar .cta a { font: 700 13px/1 "EB Garamond", Georgia, serif; text-transform: uppercase; text-decoration: none; padding: 8px 14px; border-radius: 2px; letter-spacing: .02em; }
+.topbar .cta .o { color: var(--cream); border: 1px solid rgba(255,254,249,.55); }
+.topbar .cta .w { color: var(--navy); background: var(--cream); border: 1px solid var(--cream); }
+.sitehead { background: var(--cream); border-bottom: 1px solid var(--ink); }
+.sitehead .wrap { display: flex; align-items: center; gap: 1.6rem; min-height: 130px; padding: 0 1.25rem; }
+.sitehead .logo img { width: 276px; height: auto; display: block; }
+.sitehead nav { display: flex; flex-wrap: wrap; gap: .4rem 2.1rem; }
+.sitehead nav a { color: var(--ink); font-size: 18px; letter-spacing: .9px; text-decoration: underline; text-underline-offset: 3px; }
+.sitehead nav a:hover, .sitehead nav a.cur { color: #8a8378; }
+.menu-btn { display: none; margin-left: auto; background: none; border: 0; font: 600 16px "EB Garamond"; color: var(--ink); cursor: pointer; }
 
-.wrap { max-width: 1180px; margin: 0 auto; }
+.wrap { max-width: 1310px; margin: 0 auto; }
 main.wrap { padding: 1.25rem; }
 
 /* ---------- form */
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem 1.4rem; }
 .intro { text-align: center; margin: .8rem auto 1.4rem; max-width: 720px; }
-.intro h1 { font-size: 1.6rem; margin: .2rem 0 .3rem; color: var(--ink); }
-.intro p { margin: 0; color: var(--ink-soft); font-style: italic; }
-.rule { width: 90px; height: 2px; background: var(--brass); margin: .7rem auto; border: 0; }
+.intro h1 { font-size: 3rem; line-height: 1.15; margin: .2rem 0 .3rem; color: var(--ink); }
+.intro p { margin: 0; color: var(--ink); font-size: 18px; }
+.rule { width: 90px; height: 1px; background: var(--ink); margin: .7rem auto; border: 0; }
 
 form.birth { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .9rem 1rem; }
 form.birth .place { grid-column: 1 / -1; position: relative; }
-label { display: block; font-family: "Cinzel"; font-size: .68rem; letter-spacing: .12em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: .3rem; }
+label { display: block; font-family: "EB Garamond"; font-weight: 600; font-size: .82rem; letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: .3rem; }
 input, select {
   width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink);
-  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: .55rem .7rem;
 }
-input:focus, select:focus { outline: 2px solid var(--brass-pale); border-color: var(--brass); }
+input:focus, select:focus { outline: 2px solid rgba(46,58,86,.18); border-color: var(--navy); }
 .suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--line);
   border-radius: 8px; margin-top: 4px; box-shadow: var(--shadow); max-height: 300px; overflow: auto; display: none; }
 .suggest.open { display: block; }
@@ -76,32 +82,32 @@ input:focus, select:focus { outline: 2px solid var(--brass-pale); border-color: 
 .suggest small { color: var(--ink-soft); font-size: .85rem; }
 .placeinfo { font-size: .9rem; color: var(--ink-soft); margin-top: .3rem; min-height: 1.2em; }
 details.manual { grid-column: 1 / -1; font-size: .95rem; }
-details.manual summary { cursor: pointer; color: var(--brass); }
+details.manual summary { cursor: pointer; color: var(--navy); }
 details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: .6rem; }
 .actions { grid-column: 1 / -1; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
 .btn {
-  font-family: "Cinzel"; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
-  background: var(--ink); color: var(--cream); border: 1px solid var(--ink); border-radius: 999px;
-  padding: .75rem 1.6rem; cursor: pointer;
+  font-family: "EB Garamond"; font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--navy); color: var(--cream); border: 1px solid var(--navy); border-radius: 2px;
+  padding: .8rem 1.7rem; cursor: pointer;
 }
-.btn:hover { background: var(--ink-2); }
+.btn:hover { background: var(--navy-2); }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn.ghost:hover { border-color: var(--brass); }
+.btn.ghost:hover { border-color: var(--navy); }
 .btn:disabled { opacity: .55; cursor: wait; }
 .err { color: var(--warn); }
 
 /* ---------- results */
 #result { margin-top: 1.4rem; }
 .who { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .9rem; }
-.who h1 { font-size: 1.45rem; margin: 0; }
+.who h1 { font-size: 2.2rem; line-height: 1.15; margin: 0; }
 .who .meta { color: var(--ink-soft); font-size: 1rem; }
 .tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 1.1rem; position: sticky; top: 0; background: var(--cream); z-index: 10; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
-  font-family: "Cinzel"; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  font-family: "EB Garamond"; font-weight: 600; font-size: 1rem; letter-spacing: .02em; white-space: nowrap;
   background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-soft); padding: .8rem .9rem; cursor: pointer;
 }
-.tabs button.on { color: var(--ink); border-bottom-color: var(--brass); }
+.tabs button.on { color: var(--navy); border-bottom-color: var(--navy); font-weight: 700; }
 .pane { display: none; }
 .pane.on { display: block; }
 
@@ -109,26 +115,26 @@ details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); ga
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.1rem; }
 .key { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem .95rem; }
-.key .k { font-family: "Cinzel"; font-size: .62rem; letter-spacing: .14em; color: var(--brass); text-transform: uppercase; }
-.key .v { font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.key .k { font-family: "EB Garamond"; font-weight: 600; font-size: .74rem; letter-spacing: .1em; color: var(--navy); text-transform: uppercase; }
+.key .v { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
 .key .d { font-size: .9rem; color: var(--ink-soft); }
 
 .chartbox { text-align: center; }
 .chartbox svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
-.chartbox .cap { font-family: "Cinzel"; font-size: .72rem; letter-spacing: .14em; color: var(--ink-soft); margin-top: .4rem; }
+.chartbox .cap { font-family: "EB Garamond"; font-weight: 700; font-size: .95rem; letter-spacing: .04em; color: var(--ink-soft); margin-top: .4rem; }
 .chart-tools { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: .8rem; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.seg button { border: 0; background: #fff; font-family: "Cinzel"; font-size: .66rem; letter-spacing: .1em; padding: .45rem .8rem; cursor: pointer; color: var(--ink-soft); }
-.seg button.on { background: var(--ink); color: var(--cream); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.seg button { border: 0; background: #fff; font-family: "EB Garamond"; font-weight: 600; font-size: .85rem; letter-spacing: .03em; padding: .4rem .8rem; cursor: pointer; color: var(--ink-soft); }
+.seg button.on { background: var(--navy); color: var(--cream); }
 
 /* tables */
 .tbl-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; }
-th { font-family: "Cinzel"; font-weight: 600; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--brass-pale); white-space: nowrap; }
-td { padding: .42rem .55rem; border-bottom: 1px solid #efe7d7; white-space: nowrap; }
+th { font-family: "EB Garamond"; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td { padding: .42rem .55rem; border-bottom: 1px solid #ebe8e1; white-space: nowrap; }
 td.num, th.num { text-align: right; }
 td.c, th.c { text-align: center; }
-tr:hover td { background: #fbf7ee; }
+tr:hover td { background: #f7f5ef; }
 tr.now td { background: #f6ecd5; font-weight: 600; }
 .muted { color: var(--ink-soft); }
 .small { font-size: .88rem; }
@@ -157,8 +163,15 @@ tr.now td { background: #f6ecd5; font-weight: 600; }
 .av td.hi { background: #e9dbb6; font-weight: 600; }
 .av td.lo { color: #b4a991; }
 
-footer { text-align: center; color: var(--ink-soft); font-size: .9rem; padding: 2rem 1rem 3rem; }
-footer .dev { color: var(--brass); font-size: 1.1rem; }
+footer.site { background: var(--cream); border-top: 1px solid var(--line); color: var(--ink); font-size: 18px; margin-top: 2.5rem; }
+footer.site .wrap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem 2rem; align-items: center; padding: 2.2rem 1.25rem; }
+footer.site .follow { display: flex; gap: 14px; align-items: center; }
+footer.site .follow img { width: 24px; height: 24px; display: block; }
+footer.site .legal { display: flex; flex-direction: column; gap: .3rem; }
+footer.site .legal a, footer.site a { color: var(--ink); }
+footer.site .copy { text-align: right; }
+.calcnote { text-align: center; color: var(--ink-soft); font-size: .92rem; padding: 1.4rem 1rem .2rem; }
+.calcnote .dev { color: var(--brass); font-size: 1.1rem; }
 .note { font-size: .92rem; color: var(--ink-soft); font-style: italic; }
 .loading { text-align: center; padding: 2rem; color: var(--ink-soft); font-style: italic; }
 
@@ -168,7 +181,16 @@ footer .dev { color: var(--brass); font-size: 1.1rem; }
   .keys { grid-template-columns: 1fr 1fr; }
   form.birth { grid-template-columns: 1fr 1fr; }
   form.birth .name { grid-column: 1 / -1; }
-  .top nav { display: none; }
+  .sitehead .wrap { min-height: 88px; }
+  .sitehead .logo img { width: 170px; }
+  .menu-btn { display: block; }
+  .sitehead nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--cream); border-bottom: 1px solid var(--ink); flex-direction: column; padding: 1rem 1.25rem; z-index: 30; }
+  .sitehead.open nav { display: flex; }
+  .sitehead { position: relative; }
+  .intro h1 { font-size: 2.2rem; }
+  footer.site .wrap { grid-template-columns: 1fr; text-align: center; }
+  footer.site .follow { justify-content: center; }
+  footer.site .copy { text-align: center; }
 }
 @media (max-width: 480px) {
   main.wrap { padding: .8rem; }
@@ -177,14 +199,14 @@ footer .dev { color: var(--brass); font-size: 1.1rem; }
   details.manual .grid3 { grid-template-columns: 1fr; }
 }
 @media print {
-  .top nav, form.birth, .tabs, .no-print, .intro { display: none !important; }
+  .topbar, .sitehead, footer.site, form.birth, .tabs, .no-print, .intro { display: none !important; }
   body { background: #fff; font-size: 12pt; }
   .pane { display: block !important; page-break-before: always; }
   .pane:first-of-type { page-break-before: auto; }
   .card, .key { box-shadow: none; }
 }
 
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin-top: .9rem; font-size: .95rem; color: #5d6585; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin-top: .9rem; font-size: .95rem; color: var(--ink-soft); }
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .legend i { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
 
@@ -194,3 +216,8 @@ footer .dev { color: var(--brass); font-size: 1.1rem; }
 .grid3 > .dasha .lvl2 { padding-left: .9rem; }
 .grid3 > .dasha .lvl3 { padding-left: 1.6rem; }
 .grid3 > .dasha summary { grid-template-columns: 1.1rem 1fr auto; }
+
+/* embed mode (?embed=1): the page sits inside grihalok.com, which supplies the header and footer */
+body.embed .topbar, body.embed .sitehead, body.embed footer.site, body.embed .intro { display: none; }
+body.embed main.wrap { padding-top: .6rem; }
+body.embed .tabs { top: 0; }

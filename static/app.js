@@ -1,3 +1,15 @@
+// embed mode: inside grihalok.com the site's own header and footer are shown, so hide ours
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
+  const mb = document.querySelector(".menu-btn");
+  if (mb) mb.addEventListener("click", () => document.querySelector(".sitehead").classList.toggle("open"));
+  // tell a host page how tall we are, so it can size the frame
+  if (window.self !== window.top && "ResizeObserver" in window) {
+    new ResizeObserver(() => parent.postMessage({ type: "gl-chart-height", height: document.documentElement.scrollHeight }, "*"))
+      .observe(document.body);
+  }
+})();
 /* Griha Lok birth chart front end. Plain JavaScript, no build step (the same files go into the phone app).
    API base: same site by default; the app build sets window.GL_API = "https://charts.grihalok.com". */
 "use strict";
@@ -99,7 +111,7 @@ const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], 
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
   Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f" };
 function labelFor(b, deg, retro, showDeg) {
-  const c = PCOL[b] || "#232a45";
+  const c = PCOL[b] || "#2F2B26";
   return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}" dy="-8">R</tspan><tspan dy="8"></tspan>` : "") +
     (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "");
 }
@@ -137,11 +149,11 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
     g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
-  <style>.hs{fill:#fffdf8;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 11px Cinzel,serif;fill:#a97c2f}
-  .pn{font:700 23px 'Cormorant Garamond',serif}.rt{font:700 12px 'Cormorant Garamond',serif}
-  .dg{font:600 13px 'Cormorant Garamond',serif;fill:#5d6585}.gap{font-size:14px}.asc{font:700 12px Cinzel,serif;fill:#a97c2f}
-  .ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:600 15px Cinzel,serif;fill:#232a45}.sub{font:italic 14px 'Cormorant Garamond',serif;fill:#5d6585}</style>
-  <rect x="0" y="0" width="400" height="400" fill="#fffdf8" stroke="#232a45" stroke-width="2"/>${g}</svg>`;
+  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
+  .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 12px 'EB Garamond',serif}
+  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
+  .ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
+  <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
 function vargaBodies(n) {
   const vc = C.varga_charts[n];
