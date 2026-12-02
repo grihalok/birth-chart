@@ -339,8 +339,13 @@ body.embed .tabs { top: 0; }
   /* charts */
   .chartbox svg { max-width: 62mm; }
   .grid2 .chartbox svg { max-width: 80mm; }
-  .vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 5mm; }
-  .vgrid .chartbox svg { max-width: 100%; }
+  .vgrid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 3mm 6mm; break-inside: avoid; page-break-inside: avoid; }
+  .vgrid + .vgrid { break-before: page; page-break-before: always; }
+  .vgrid .chartbox { margin: 0; }
+  .vgrid .chartbox svg { max-width: 60mm; width: 100%; }
+  .vgrid .chartbox .cap { margin-top: .5mm; }
+  .bhava-top { grid-template-columns: 1fr !important; }
+  .bhava-top .chartbox svg { max-width: 90mm; }
   .chartbox .cap { font-size: 8pt; margin-top: 1mm; }
   .legend { font-size: 8pt; margin-top: 2mm; }
 
