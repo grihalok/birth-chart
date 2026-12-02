@@ -198,12 +198,6 @@ footer.site .copy { text-align: right; }
   .key .v { font-size: 1.12rem; }
   details.manual .grid3 { grid-template-columns: 1fr; }
 }
-@media print {
-  .topbar, .sitehead, footer.site, form.birth, .tabs, .no-print, .intro { display: none !important; }
-  body { background: #fff; font-size: 12pt; }
-  .pane { display: block !important; page-break-before: always; }
-  .pane:first-of-type { page-break-before: auto; }
-  .card, .key { box-shadow: none; }
 }
 
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; margin-top: .9rem; font-size: .95rem; color: var(--ink-soft); }
@@ -242,6 +236,7 @@ body.embed .tabs { top: 0; }
 .tabs.fr { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .tabs.fl { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
 .tabs.fl.fr { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.print-only { display: none; }
 .handoff { grid-column: 1 / -1; background: var(--cream); border: 1px solid var(--line); border-radius: 2px; padding: .7rem .9rem; font-size: 1rem; }
 .handoff a { font-weight: 700; }
 
@@ -290,4 +285,83 @@ body.embed .tabs { top: 0; }
   .who h1 { font-size: 1.5rem; }
   .tabs button { padding: .65rem .55rem; font-size: .9rem; }
   .dates { font-size: .78rem; }
+}
+
+/* ---------- print and PDF (A4). Comes last so it overrides the narrow-screen rules, which an A4 page would otherwise trigger */
+@page { size: A4; margin: 12mm 11mm 13mm; }
+@media print {
+  html, body { background: #fff !important; }
+  body { font-size: 9.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .topbar, .sitehead, footer.site, .intro, main.wrap > .card, form.birth, .tabs, .no-print, .seg, .handoff, .err { display: none !important; }
+  .print-only { display: block !important; }
+  main.wrap { padding: 0 !important; max-width: none; }
+  #result { margin-top: 0; }
+  .card, .key { box-shadow: none !important; border-color: #ddd8cc; }
+  .card { padding: 3.5mm 4mm; }
+  h2 { font-size: 12.5pt; margin-bottom: 2mm; }
+  h3 { font-size: 10.5pt; margin: 3mm 0 1.5mm; }
+  .note { font-size: 8pt; }
+
+  /* first-page heading */
+  .print-head { display: flex !important; align-items: center; justify-content: space-between; border-bottom: 1.5pt solid var(--navy); padding-bottom: 3mm; margin-bottom: 4mm; }
+  .print-head img { width: 46mm; height: auto; }
+  .print-head .ph-r { text-align: right; }
+  .print-head .ph-t { font-weight: 800; font-size: 16pt; color: var(--navy); letter-spacing: .02em; }
+  .print-head .ph-s { font-size: 9pt; color: var(--ink-soft); }
+  .who { display: block; margin-bottom: 4mm; }
+  .who h1 { font-size: 20pt; }
+  .who .meta { font-size: 10pt; }
+
+  /* every section on a new page, with its name */
+  .pane { display: block !important; break-before: page; }
+  .pane[data-pane="overview"] { break-before: auto; }
+  .pane[data-pane="overview"] .pane-title { display: none !important; }
+  .pane-title { font-size: 15pt; color: var(--navy); border-bottom: 1pt solid var(--brass); padding-bottom: 1.5mm; margin: 0 0 4mm; }
+
+  /* keep the screen's columns on paper */
+  .grid2 { grid-template-columns: 1fr 1fr !important; gap: 4mm; }
+  .grid3 { grid-template-columns: repeat(3, 1fr) !important; gap: 4mm; }
+  .pane[data-pane="strength"] .grid2 { grid-template-columns: 1fr !important; }   /* Bhava bala is too wide for half a page */
+  .keys { grid-template-columns: repeat(3, 1fr) !important; gap: 2.5mm; margin-bottom: 4mm; }
+  .key { padding: 2mm 3mm; }
+  .key .v { font-size: 11.5pt; }
+  .key .d { font-size: 8.5pt; }
+  [style*="margin-top:1.1rem"] { margin-top: 4mm !important; }
+
+  /* tables: compact, never cut off at the side */
+  table { font-size: 8.5pt; }
+  th { font-size: 7pt; padding: 1.2mm 1.4mm; }
+  td { padding: 1mm 1.4mm; }
+  .tbl-wrap { overflow: visible; background: none; }
+  tr:hover td { background: none; }
+  .av td.c { min-width: 0; }
+
+  /* charts */
+  .chartbox svg { max-width: 62mm; }
+  .grid2 .chartbox svg { max-width: 80mm; }
+  .vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 5mm; }
+  .vgrid .chartbox svg { max-width: 100%; }
+  .chartbox .cap { font-size: 8pt; margin-top: 1mm; }
+  .legend { font-size: 8pt; margin-top: 2mm; }
+
+  /* dashas in three narrow columns */
+  .grid3 > .dasha { font-size: 7.6pt; padding: 3mm; }
+  .grid3 > .dasha .dates, .dasha .dates { font-size: 7pt; }
+  .dasha summary { padding: .6mm .5mm; grid-template-columns: 2.5mm minmax(0, 1fr) auto; gap: 1.5mm; }
+  .dasha .row { padding: .4mm .5mm; }
+  .dasha .lvl2 { padding-left: 3mm; } .dasha .lvl3 { padding-left: 6mm; }
+  .chev { visibility: hidden; }
+  .dasha .lvl3, .small, .muted.small { font-size: 1em; }
+  .dasha .row { grid-template-columns: minmax(0, 1fr) auto; }
+
+  /* form controls print as plain text */
+  input, select { border: 0 !important; background: none !important; padding: 0 !important; -webkit-appearance: none; appearance: none; font-size: 9.5pt; width: auto !important; }
+  input::-webkit-calendar-picker-indicator { display: none; }
+  .chart-tools { margin-bottom: 2mm; }
+
+  /* sensible page breaks */
+  h2, h3, .chart-tools { break-after: avoid; }
+  .key, .chartbox, tr, .dasha summary, .dasha .row, .kv dt, .kv dd { break-inside: avoid; }
+  .card:not(.dasha) { break-inside: avoid; }
+  .calcnote { break-before: avoid; font-size: 8pt; padding-top: 4mm; }
 }

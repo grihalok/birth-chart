@@ -360,8 +360,10 @@ function paneVarsha() {
 
 function paneVargas() {
   const opts = Object.keys(C.varga_charts).map(k => `<option value="${k}">${k} · ${VARGA_NAMES[k]}</option>`).join("");
-  let h = `<div class="card"><div class="chart-tools"><select id="vsel" style="max-width:320px">${opts}</select>${styleSwitch("vg")}</div>
+  let h = `<div class="card no-print"><div class="chart-tools"><select id="vsel" style="max-width:320px">${opts}</select>${styleSwitch("vg")}</div>
     <div class="grid2"><div class="chartbox" id="vchart"></div><div id="vinfo"></div></div></div>
+    <div class="card print-only"><div class="vgrid">${Object.keys(C.varga_charts).map(k =>
+      `<div class="chartbox">${vargaSVG(k, false)}<div class="cap">${VARGA_NAMES[k]} · ${k}</div></div>`).join("")}</div></div>
     <div class="card" style="margin-top:1.1rem"><h2>All divisional charts at a glance</h2>`;
   const vk = Object.keys(C.varga_charts);
   h += table(["Varga", ...C.positions.map(p => PAB[p.body])], vk.map(k =>
@@ -500,7 +502,8 @@ const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, 
   jaimini: paneJaimini, bhava: paneBhava, nadi: paneNadi, varsha: paneVarsha };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
 function renderAll(tab) {
-  $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}">${PANES[k]()}</section>`).join("");
+  const title = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
+  $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}"><h2 class="pane-title print-only">${esc(title(k))}</h2>${PANES[k]()}</section>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === tab));
   const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; }
 }
