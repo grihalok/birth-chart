@@ -218,6 +218,7 @@ footer.site .copy { text-align: right; }
 .grid3 > .dasha summary { grid-template-columns: 1.1rem 1fr auto; }
 
 /* embed mode (?embed=1): the page sits inside grihalok.com, which supplies the header and footer */
-body.embed .topbar, body.embed .sitehead, body.embed footer.site, body.embed .intro { display: none; }
+body.embed .topbar, body.embed .sitehead, body.embed footer.site { display: none; }
+body.embed .intro { margin-top: .4rem; }
 body.embed main.wrap { padding-top: .6rem; }
 body.embed .tabs { top: 0; }
