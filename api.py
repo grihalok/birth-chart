@@ -1,0 +1,136 @@
+"""Griha Lok birth chart web API.
+
+Serves the front end (static/) and two endpoints:
+  GET  /api/places?q=pani        -> towns matching the text, with state, country, coordinates, timezone
+  POST /api/chart                -> the full chart.py output for one birth
+Run locally:  uvicorn api:app --reload      (then open http://localhost:8000)
+"""
+import gzip, json, os, sys, unicodedata
+from datetime import datetime, timezone
+from typing import Optional
+from zoneinfo import ZoneInfo
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "engine"))
+import chart  # noqa: E402  (engine/chart.py, the same file as the desktop calculator)
+
+app = FastAPI(title="Griha Lok Birth Chart", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.add_middleware(GZipMiddleware, minimum_size=2000)
+# the phone app (Capacitor) calls the API from its own origin
+app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type"],
+                   allow_origins=os.environ.get("CORS_ORIGINS", "capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com").split(","))
+
+
+# ---------------------------------------------------------------- places
+def _norm(s):
+    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if c.isalnum() or c == " ").strip()
+
+
+with gzip.open(os.path.join(HERE, "engine", "places.json.gz"), "rt", encoding="utf-8") as f:
+    _P = json.load(f)
+COUNTRIES = _P["countries"]
+PLACES = _P["places"]                       # [name, state, cc, lat, lon, tz, population, alt names]
+NAMES = [[_norm(p[0])] + p[7] for p in PLACES]
+
+
+@app.get("/api/places")
+def places(q: str = Query(..., min_length=2, max_length=60), limit: int = 10):
+    """Towns whose name (or a known alternate spelling) starts with q; biggest first."""
+    parts = [x.strip() for x in q.split(",")]
+    needle, hint = _norm(parts[0]), _norm(" ".join(parts[1:]))
+    # rank: main name exact, main name prefix, alternate exact, alternate prefix; biggest town first in each
+    buckets = ([], [], [], [])
+    for p, names in zip(PLACES, NAMES):
+        main = names[0]
+        if main == needle: k = 0
+        elif main.startswith(needle): k = 1
+        elif needle in names[1:]: k = 2
+        elif any(n.startswith(needle) for n in names[1:]): k = 3
+        else: continue
+        if hint and hint not in _norm(f"{p[1]} {COUNTRIES.get(p[2], '')} {p[2]}"): continue
+        if len(buckets[k]) < limit: buckets[k].append(p)       # PLACES is sorted by population
+    res = [p for b in buckets for p in b][:limit]
+    return [{"name": p[0], "state": p[1], "country": COUNTRIES.get(p[2], p[2]), "cc": p[2],
+             "lat": p[3], "lon": p[4], "timezone": p[5],
+             "label": ", ".join(x for x in (p[0], p[1], COUNTRIES.get(p[2], p[2])) if x)} for p in res]
+
+
+# ---------------------------------------------------------------- chart
+class BirthIn(BaseModel):
+    name: str = Field("", max_length=80)
+    date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(..., pattern=r"^\d{2}:\d{2}(:\d{2})?$")
+    lat: float = Field(..., ge=-66.5, le=66.5)          # beyond the polar circles houses break down
+    lon: float = Field(..., ge=-180, le=180)
+    timezone: Optional[str] = None                          # IANA name, e.g. "Asia/Kolkata"
+    utc_offset: Optional[float] = Field(None, ge=-14, le=14)  # hours; overrides timezone when given
+    place: str = Field("", max_length=160)
+
+
+@app.post("/api/chart")
+def make_chart(b: BirthIn):
+    try:
+        local = datetime.strptime(f"{b.date} {b.time}", "%Y-%m-%d %H:%M:%S" if b.time.count(":") == 2 else "%Y-%m-%d %H:%M")
+    except ValueError:
+        raise HTTPException(422, "Please check the date and time.")
+    if not 1800 <= local.year <= 2399:
+        raise HTTPException(422, "Dates from 1800 to 2399 are supported.")
+    if b.utc_offset is not None:
+        tz, tz_note = b.utc_offset, "entered by hand"
+    elif b.timezone:
+        try:
+            off = ZoneInfo(b.timezone).utcoffset(local)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+        tz, tz_note = off.total_seconds() / 3600, b.timezone
+    else:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    # Varshaphala: only the years around today are sent; others come from /api/varsha on demand
+    age = datetime.now(timezone.utc).year - local.year
+    yrs = [y for y in range(age - 1, age + 3) if 1 <= y <= chart.VARSHA_YEARS]
+    c = chart.compute(b.name.strip() or "Chart", b.date, b.time, tz, b.lat, b.lon, varsha_years=yrs)
+    c["input"] = {"place": b.place, "timezone": tz_note, "utc_offset": tz,
+                  "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    return c
+
+
+class VarshaIn(BaseModel):
+    date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(..., pattern=r"^\d{2}:\d{2}(:\d{2})?$")
+    lat: float = Field(..., ge=-66.5, le=66.5)
+    lon: float = Field(..., ge=-180, le=180)
+    utc_offset: float = Field(..., ge=-14, le=14)
+    year: int = Field(..., ge=1, le=100)
+
+
+@app.post("/api/varsha")
+def varsha_year(b: VarshaIn):
+    """One Varshaphala year for a birth already cast (the page asks for years outside the first set)."""
+    c = chart.compute("Chart", b.date, b.time, b.utc_offset, b.lat, b.lon, varsha_years=[b.year])
+    return c["varshaphala"]["years"][0]
+
+
+# ---------------------------------------------------------------- front end
+STATIC = os.path.join(HERE, "static")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.middleware("http")
+async def no_stale_pages(request, call_next):
+    """Browsers must re-check the page and its files each time, so updates show without a hard refresh."""
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.get("/")
+def index():
+    return FileResponse(os.path.join(STATIC, "index.html"))

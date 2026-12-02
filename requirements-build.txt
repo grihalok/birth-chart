@@ -1,0 +1,3 @@
+# only for building engine/places.json.gz with build_places.py (the Dockerfile does it)
+geonamescache==3.0.2
+reverse_geocoder==1.5.1
