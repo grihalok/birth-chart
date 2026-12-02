@@ -24,8 +24,9 @@ import chart  # noqa: E402  (engine/chart.py, the same file as the desktop calcu
 app = FastAPI(title="Griha Lok Birth Chart", docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 # the phone app (Capacitor) calls the API from its own origin
+# www-grihalok-com.filesusr.com serves the Wix "Embed code" blocks (the Daily Panchang uses /api/places)
 app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type"],
-                   allow_origins=os.environ.get("CORS_ORIGINS", "capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com").split(","))
+                   allow_origins=os.environ.get("CORS_ORIGINS", "capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com,https://www-grihalok-com.filesusr.com").split(","))
 
 
 # ---------------------------------------------------------------- places
