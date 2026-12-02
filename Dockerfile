@@ -15,4 +15,4 @@ COPY --from=places /b/engine/places.json.gz ./engine/places.json.gz
 COPY static ./static
 ENV PORT=8000
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT} --workers 2 --proxy-headers"]
+CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_CONCURRENCY:-1} --proxy-headers"]
