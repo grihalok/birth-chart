@@ -242,7 +242,7 @@ function paneOverview() {
       <td>${kar[p.body] ? `<b title="${Object.keys(KAB).find(k => KAB[k] === kar[p.body])}">${kar[p.body]}</b>` : '<span class="muted">—</span>'}</td>
       <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td>${p.D9}</td>
       <td class="num">${x.amsa ?? ""}</td><td>${esc(x.hoda || "")}</td>
-      <td>${(x.flags || []).map(f => `<span class="${tagcls(f)}">${esc(f)}</span>`).join(" ") || '<span class="muted">—</span>'}</td></tr>`; }));
+      <td>${(x.flags || []).filter(f => !/CK replacement/.test(f)).map(f => `<span class="${tagcls(f)}">${esc(f)}</span>`).join(" ") || '<span class="muted">—</span>'}</td></tr>`; }));
   h += `<p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1–9); Hoda is the nakshatra-pada syllable.</p></div>`;
   return h + `<div style="margin-top:1.1rem">${panePanchang()}</div>`;
 }
@@ -362,9 +362,11 @@ function paneVargas() {
   const opts = Object.keys(C.varga_charts).map(k => `<option value="${k}">${k} · ${VARGA_NAMES[k]}</option>`).join("");
   let h = `<div class="card no-print"><div class="chart-tools"><select id="vsel" style="max-width:320px">${opts}</select>${styleSwitch("vg")}</div>
     <div class="grid2"><div class="chartbox" id="vchart"></div><div id="vinfo"></div></div></div>
-    <div class="card print-only"><div class="vgrid">${Object.keys(C.varga_charts).map(k =>
-      `<div class="chartbox">${vargaSVG(k, false)}<div class="cap">${VARGA_NAMES[k]} · ${k}</div></div>`).join("")}</div></div>
-    <div class="card" style="margin-top:1.1rem"><h2>All divisional charts at a glance</h2>`;
+    <div class="print-only">${(() => { const ks = Object.keys(C.varga_charts), out = [];
+      for (let i = 0; i < ks.length; i += 12) out.push(`<div class="vgrid">${ks.slice(i, i + 12).map(k =>
+        `<div class="chartbox">${vargaSVG(k, false)}<div class="cap">${VARGA_NAMES[k]} · ${k}</div></div>`).join("")}</div>`);
+      return out.join(""); })()}</div>
+    <div class="card no-print" style="margin-top:1.1rem"><h2>All divisional charts at a glance</h2>`;
   const vk = Object.keys(C.varga_charts);
   h += table(["Varga", ...C.positions.map(p => PAB[p.body])], vk.map(k =>
     `<tr><td><b>${k}</b> <span class="muted small">${VARGA_NAMES[k]}</span></td>${C.positions.map(p => {
@@ -466,7 +468,7 @@ function paneJaimini() {
 }
 
 function paneBhava() {
-  let h = `<div class="grid2"><div class="card"><h2>Houses (whole sign)</h2>` + table(["House", "Sign", "Lord", "Occupants"],
+  let h = `<div class="grid2 bhava-top"><div class="card no-print"><h2>Houses (whole sign)</h2>` + table(["House", "Sign", "Lord", "Occupants"],
     C.houses.map(x => `<tr><td class="c">${x.house}</td><td>${x.sign}</td><td>${x.lord}</td><td>${x.occupants.join(", ")}</td></tr>`));
   h += `</div><div class="card"><div class="chart-tools"><h2 style="margin:0">Chandra Lagna</h2>${styleSwitch("cl")}</div><div class="chartbox">${
     chartSVG(si(pos("Moon").sign), C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })), "Chandra Lagna")
@@ -555,6 +557,26 @@ function show(c) {
   }
   $("#birth").requestSubmit();
 })();
+/* branded PDF report, made on the server from the same birth details (nothing is stored) */
+$("#dl-pdf").addEventListener("click", async () => {
+  if (!C) return;
+  const btn = $("#dl-pdf"), label = btn.textContent;
+  const [date, time] = C.birth_local.split(" ");
+  const body = { name: C.name === "Chart" ? "" : C.name, date, time, lat: +C.lat, lon: +C.lon,
+    utc_offset: +C.tz, place: (C.input && C.input.place) || "" };
+  btn.disabled = true; btn.textContent = "Preparing the PDF…";
+  try {
+    const r = await fetch(`${API}/api/report`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = `Griha Lok - ${(body.name || "Birth Chart").replace(/[^\w\s-]/g, "").trim() || "Birth Chart"}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    btn.textContent = label;
+  } catch { btn.textContent = "Could not prepare it, please try again"; setTimeout(() => { btn.textContent = label; }, 4000); }
+  finally { btn.disabled = false; }
+});
 $("#dl-json").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: "application/json" }));
