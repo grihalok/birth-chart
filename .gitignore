@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+preview/
+charts/
+.DS_Store
+engine/places.json.gz
