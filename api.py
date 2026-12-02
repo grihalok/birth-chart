@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -100,6 +100,41 @@ def make_chart(b: BirthIn):
     c["input"] = {"place": b.place, "timezone": tz_note, "utc_offset": tz,
                   "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     return c
+
+
+# ---------------------------------------------------------------- branded PDF report
+_LOGO = {"png": None, "tried": False}
+LOGO_URL = ("https://static.wixstatic.com/media/7a5db7_c9dd8d5e8c5f4e5e94169cbacfc0779b~mv2.png/v1/crop/"
+            "x_0,y_426,w_1400,h_548/7a5db7_c9dd8d5e8c5f4e5e94169cbacfc0779b~mv2.png")
+
+
+def _logo():
+    """The full-size Griha Lok logo from the Wix media library, fetched once; None falls back to the bundled copy."""
+    if not _LOGO["tried"]:
+        _LOGO["tried"] = True
+        try:
+            import urllib.request
+            with urllib.request.urlopen(LOGO_URL, timeout=6) as r:
+                data = r.read()
+            if data[:8] == b"\x89PNG\r\n\x1a\n":
+                _LOGO["png"] = data
+        except Exception:
+            pass
+    return _LOGO["png"]
+
+
+@app.post("/api/report")
+def make_report(b: BirthIn):
+    """The same chart as /api/chart, as a Griha Lok branded A4 PDF. Nothing is stored."""
+    import report
+    c = make_chart(b)
+    if not b.name.strip():
+        c["name"] = ""
+    pdf = report.build_pdf(c, b.place)
+    safe = "".join(ch for ch in (b.name.strip() or "Birth Chart") if ch.isalnum() or ch in " -_").strip() or "Birth Chart"
+    return Response(pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="Griha Lok - {safe}.pdf"',
+        "Cache-Control": "no-store"})
 
 
 class VarshaIn(BaseModel):
