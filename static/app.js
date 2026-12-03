@@ -231,6 +231,13 @@ function styleSwitch(id) {
   return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button></span>`;
 }
 document.addEventListener("click", e => {
+  const ob = e.target.closest("[data-ov]");
+  if (ob) {   // phones: one small chart at a time under the Rasi chart; tap again to close
+    const k = ob.dataset.ov, open = window._ovOpen === k ? "" : k; window._ovOpen = open;
+    document.querySelectorAll("[data-ov]").forEach(b => { b.classList.toggle("on", b.dataset.ov === open); b.setAttribute("aria-expanded", b.dataset.ov === open); });
+    document.querySelectorAll("[data-ovc]").forEach(c => c.classList.toggle("open", c.dataset.ovc === open));
+    return;
+  }
   if (e.target.id === "tr-now" && C) { loadTransit(); return; }
   const b = e.target.closest("[data-style-switch] button");
   if (!b) return;
@@ -272,11 +279,13 @@ function paneOverview() {
     ${key("Dasha at birth", C.dasha_at_birth.periods.replace(/-/g, " · "), `balance ${C.dasha_at_birth.balance}`)}
     ${key("Ayanamsa", C.settings.ayanamsa_value, "Lahiri (Chitrapaksha)")}
   </div>
-  <div class="card"><div class="chart-tools"><h2 style="margin:0">Rasi, Bhava and Navamsa</h2>${styleSwitch("ov")}</div>
-  <div class="grid2 ov4"><div class="chartbox">${vargaSVG("D1")}<div class="cap">Rasi · D1</div></div>
-  <div class="chartbox">${bhavaSVG()}<div class="cap">Bhava chalit · Sripati</div></div>
-  <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div>
-  <div class="chartbox">${rtnSVG()}<div class="cap">Rasi tulya Navamsa</div></div></div>
+  <div class="card"><div class="chart-tools"><h2 style="margin:0">Rasi and key charts</h2>${styleSwitch("ov")}</div>
+  ${(() => { const open = window._ovOpen || "";
+    const sm = [["bhava", "Bhava chalit", bhavaSVG(), "Bhava chalit · Sripati"], ["d9", "Navamsa D9", vargaSVG("D9"), "Navamsa · D9"],
+      ["rtn", "Rasi tulya Navamsa", rtnSVG(), "Rasi tulya Navamsa"], ["d10", "Dasamsa D10", vargaSVG("D10"), "Dasamsa · D10"]];
+    return `<div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}<div class="cap">Rasi · D1</div></div>
+    <div class="ov-btns">${sm.map(([k, l]) => `<button type="button" data-ov="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>
+    ${sm.map(([k, , svg, cap]) => `<div class="chartbox ov-s${open === k ? " open" : ""}" data-ovc="${k}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>`; })()}
   <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rasi tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rasi Lagna. Rasi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p></div>
   <div class="card" style="margin-top:1.1rem"><h2>Planetary positions</h2>`;
   const gi = (C.graha_info || {}).grahas || {};
@@ -638,7 +647,7 @@ tabsEl.addEventListener("click", e => {
   if (top < 0) window.scrollTo({ top: window.scrollY + top - tabsEl.offsetHeight - 8 });
 });
 function show(c) {
-  C = c; window._varshaYear = undefined; window._trFilter = undefined;
+  C = c; window._ovOpen = ""; window._varshaYear = undefined; window._trFilter = undefined;
   $("#r-name").textContent = c.name;
   const [d, t] = c.birth_local.split(" ");
   const off = c.tz >= 0 ? `+${c.tz}` : `${c.tz}`;
