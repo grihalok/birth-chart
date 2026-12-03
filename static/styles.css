@@ -289,6 +289,37 @@ body.embed .tabs { top: 0; }
 
 /* ---------- print and PDF (A4). Comes last so it overrides the narrow-screen rules, which an A4 page would otherwise trigger */
 @page { size: A4; margin: 12mm 11mm 13mm; }
+/* ---------- hora (Transits tab) */
+.hora { margin: .4rem 0 1.4rem; }
+.hora-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; font-size: .95rem; color: var(--ink-soft); margin-bottom: .6rem; }
+.hora-head b { color: var(--ink); font-weight: 600; }
+.hora-row { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: .8rem; align-items: stretch; }
+.hcell { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); padding: .85rem 1rem; display: flex; flex-direction: column; gap: .35rem; }
+.hcell.prev, .hcell.next { opacity: .8; }
+.hcell.cur { background: var(--navy); border-color: var(--navy); color: var(--cream); box-shadow: var(--shadow); padding: 1rem 1.2rem; }
+.hlbl { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); font-weight: 600; }
+.hcell.cur .hlbl { color: var(--brass-pale); }
+.hmain { display: flex; align-items: center; gap: .7rem; }
+.hglyph { width: 2.3rem; height: 2.3rem; border: 1.5px solid; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; line-height: 1; background: var(--cream); flex: none; }
+.hcell.cur .hglyph { width: 2.9rem; height: 2.9rem; font-size: 1.6rem; border-color: var(--brass-2) !important; }
+.hname { display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.15; }
+.hcell.cur .hname { font-size: 1.55rem; }
+.hskt { display: block; font-size: .9rem; font-style: italic; color: var(--ink-soft); }
+.hcell.cur .hskt { color: var(--brass-pale); }
+.htime { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.htime span { color: var(--ink-soft); font-size: .85rem; }
+.hcell.cur .htime span { color: #c9cfdd; }
+.hbar { height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; overflow: hidden; margin-top: .2rem; }
+.hbar i { display: block; height: 100%; background: var(--brass-2); }
+.hleft { font-size: .82rem; color: #c9cfdd; }
+@media (max-width: 700px) {
+  .hora-row { grid-template-columns: 1fr 1fr; grid-template-areas: "cur cur" "prev next"; }
+  .hcell.cur { grid-area: cur; } .hcell.prev { grid-area: prev; } .hcell.next { grid-area: next; }
+  .hcell { padding: .7rem .8rem; } .hname { font-size: 1.05rem; } .hglyph { width: 2rem; height: 2rem; font-size: 1.05rem; }
+  .htime span { display: block; }
+}
+@media print { .hcell.cur { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--navy) !important; box-shadow: none; } .hcell.cur .hlbl, .hcell.cur .hskt, .hleft, .hcell.cur .htime span { color: var(--ink-soft) !important; } }
+
 @media print {
   html, body { background: #fff !important; }
   body { font-size: 9.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
