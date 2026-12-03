@@ -14,6 +14,16 @@
    API base: same site by default; the app build sets window.GL_API = "https://charts.grihalok.com". */
 "use strict";
 const API = (window.GL_API || "").replace(/\/$/, "");
+/* Owner's own browser: open the page once with ?gl-owner=1 and its charts and PDFs are left out of the
+   usage counter (/stats). ?gl-owner=0 undoes it. Kept only in this browser. */
+const GL_OWNER = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has("gl-owner")) { if (q.get("gl-owner") === "0") localStorage.removeItem("glOwner"); else localStorage.setItem("glOwner", "1"); }
+    return localStorage.getItem("glOwner") === "1";
+  } catch { return false; }
+})();
+const POST_HEADERS = Object.assign({ "content-type": "application/json" }, GL_OWNER ? { "x-gl-test": "1" } : {});
 const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 const SAB = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"];
 const SANSKRIT = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"];
@@ -101,7 +111,7 @@ $("#birth").addEventListener("submit", async e => {
   }
   const btn = $("#go"); btn.disabled = true; btn.textContent = "Calculating…";
   try {
-    const r = await fetch(`${API}/api/chart`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(`${API}/api/chart`, { method: "POST", headers: POST_HEADERS, body: JSON.stringify(body) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(typeof j.detail === "string" ? j.detail : "Please check the details and try again."); }
     show(await r.json());
   } catch (ex) { document.body.classList.remove("handoff-view"); err.textContent = ex.message || "The calculation could not be completed."; }
@@ -635,7 +645,7 @@ $("#dl-pdf").addEventListener("click", async () => {
     utc_offset: +C.tz, place: (C.input && C.input.place) || "" };
   btn.disabled = true; btn.textContent = "Preparing the PDF…";
   try {
-    const r = await fetch(`${API}/api/report`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(`${API}/api/report`, { method: "POST", headers: POST_HEADERS, body: JSON.stringify(body) });
     if (!r.ok) throw new Error();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(await r.blob());
