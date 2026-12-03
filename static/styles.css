@@ -256,6 +256,8 @@ body.embed .tabs { top: 0; }
   .who .meta { font-size: .92rem; }
   .who .no-print { display: flex; gap: .5rem; width: 100%; }
   .who .no-print .btn { flex: 1; padding: .65rem .6rem; font-size: 13px; }
+  .who .no-print { flex-wrap: wrap; }
+  body.handoff-view .who .no-print .btn.another { flex: 1 0 100%; justify-content: center; }
   .tabs button { font-size: .95rem; padding: .7rem .7rem; }
   h2 { font-size: 1.3rem; }
   table { font-size: .9rem; }
@@ -319,6 +321,13 @@ body.embed .tabs { top: 0; }
   .hcell { padding: .7rem .8rem; } .hname { font-size: 1.05rem; } .hglyph { width: 2rem; height: 2rem; font-size: 1.05rem; }
 }
 @media print { .hcell.cur { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--navy) !important; box-shadow: none; } .hcell.cur .hlbl, .hcell.cur .hskt, .hleft, .hcell.cur .hpos { color: var(--ink-soft) !important; } }
+
+/* ---------- a chart opened from grihalok.com in its own tab: chart only */
+.btn.another { display: none; text-decoration: none; }
+body.handoff-view .intro, body.handoff-view main > section.card { display: none; }
+body.handoff-view .btn.another { display: inline-flex; align-items: center; }
+body.handoff-view #result { margin-top: 1.6rem; }
+.sitehead nav a.on { color: var(--ink-soft); }
 
 @media print {
   html, body { background: #fff !important; }
