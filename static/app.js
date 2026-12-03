@@ -139,12 +139,22 @@ function labelFor(b, deg, retro, showDeg) {
   return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}" dy="-8">R</tspan><tspan dy="8"></tspan>` : "") +
     (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "");
 }
-function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
+function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null) {
   // bodies: [{b, sign, deg, retro, h?}]. bhava = {sign: [madhya sign of bhava 1..12]}: place by bhava, label by madhya sign
+  // natal: optional [{b, sign}] drawn under the main grahas in small black italics (transits over the birth chart)
+  const natBy = Array.from({ length: 12 }, () => []);
+  if (natal) natal.forEach(x => { if (x.b !== "Ascendant") natBy[x.sign].push(PAB[x.b]); });
   const bySign = Array.from({ length: 12 }, () => []);
   const byHouse = Array.from({ length: 13 }, () => []);
   bodies.forEach(x => { bySign[bhava ? (lagnaSign + x.h - 1) % 12 : x.sign].push(x); if (x.h) byHouse[x.h].push(x); });   // South: bhava counted from the Lagna box
-  const txt = (x, y, lines, cls) => lines.map((l, i) => `<text x="${x}" y="${y + (i - (lines.length - 1) / 2) * 25}" class="${cls}" text-anchor="middle" dominant-baseline="middle">${l}</text>`).join("");
+  const txt = (x, y, lines, cls, nat, natPer = 4) => {
+    const tight = lines.length + (nat ? Math.ceil(nat.length / natPer) : 0) > 4;
+    const items = lines.map(l => [l, tight ? 21 : 25, cls]);
+    if (nat && nat.length) { const n = Math.min(natPer, nat.length > 4 ? 3 : 4); for (let i = 0; i < nat.length; i += n) items.push([nat.slice(i, i + n).join(" "), tight ? 15 : 17, "nt"]); }
+    const total = items.reduce((a, it) => a + it[1], 0);
+    let yy = y - total / 2;
+    return items.map(([l, hgt, c]) => { const ty = yy + hgt / 2; yy += hgt; return `<text x="${x}" y="${ty}" class="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; }).join("");
+  };
   const pl = (arr, per) => {
     const lab = arr.map(x => labelFor(x.b, x.deg, x.retro, showDeg));
     const n = per || (showDeg ? 2 : 3);
@@ -154,12 +164,14 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
   const SIDE = { 3: 1, 5: 1, 9: 1, 11: 1 };      // narrow side triangles of the North Indian chart
   let g = "";
   if (STYLE === "north") {
+    let lab = "";
     for (let h = 1; h <= 12; h++) {
       const s = bhava ? bhava.sign[h] : (lagnaSign + h - 1) % 12;
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/>`;
       g += `<text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
-      g += txt(N_TXT[h][0], N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), "");
+      lab += txt(N_TXT[h][0], N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), "", natBy[s], SIDE[h] ? 2 : 4);
     }
+    g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
     g += `<text x="200" y="140" class="asc" text-anchor="middle">Asc</text>`;
   } else {
     for (let s = 0; s < 12; s++) {
@@ -168,7 +180,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
       g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
       if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
       const inBox = bySign[s].filter(x => x.b !== "Ascendant");
-      g += txt(x + 50, y + 57, pl(inBox, inBox.length <= 3 ? 1 : 2), "");
+      g += txt(x + 50, y + 57, pl(inBox, inBox.length <= 3 ? 1 : 2), "", natBy[s]);
     }
     g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
@@ -176,7 +188,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null) {
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
   .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 12px 'EB Garamond',serif}
   .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
-  .ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
+  .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
 function vargaBodies(n) {
@@ -552,7 +564,7 @@ function paneTransit() {
     <p class="note" style="margin-top:-.3rem">Lagna for ${esc(place)} at ${dt(T.at_local)} (UTC${T.utc_offset >= 0 ? "+" : ""}${T.utc_offset}). Houses are also counted from the natal Lagna (${pos("Ascendant").sign}) and natal Moon (${pos("Moon").sign}).</p>
     ${horaStrip(T.hora)}
     <div class="grid2"><div class="chartbox">${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit chart · Lagna ${T.lagna}</div></div>
-    <div class="chartbox">${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on natal")}<div class="cap">Transits from the natal Lagna</div></div></div></div>`;
+    <div class="chartbox">${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Transits from the natal Lagna · <i style="color:#111">natal grahas in small black italics</i></div></div></div></div>`;
   h += `<div class="card" style="margin-top:1.1rem"><h2>Positions</h2>` + table(["Graha", "Sign", "Degree", "Nakshatra", "Pada", ">House", ">From natal Lagna", ">From natal Moon"],
     T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
       <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td class="num">${p.house}</td>
