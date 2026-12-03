@@ -506,6 +506,26 @@ async function loadTransit(atUTC) {
   } catch { const sec = pane(); const l = sec && sec.querySelector(".loading"); if (l) l.textContent = "The transits could not be loaded. Please try again."; return; }
   const sec = pane(); if (sec) sec.innerHTML = paneTransit();
 }
+const GLYPH = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
+const SKT = { Sun: "Surya", Moon: "Chandra", Mars: "Mangala", Mercury: "Budha", Jupiter: "Guru", Venus: "Shukra", Saturn: "Shani" };
+function horaStrip(H) {
+  if (!H) return "";
+  const hm = x => x.slice(11, 16);
+  const cell = (h, kind) => {
+    const c = PCOL[h.lord], lbl = { prev: "Previous hora", cur: "Current hora", next: "Next hora" }[kind];
+    let extra = "";
+    if (kind === "cur") {
+      const pct = Math.max(0, Math.min(100, h.elapsed * 100)), left = Math.max(0, Math.round(h.minutes * (1 - h.elapsed)));
+      extra = `<div class="hbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="hleft">${left} min left of ${h.minutes}</div>`;
+    }
+    return `<div class="hcell ${kind}"><div class="hlbl">${lbl}</div>
+      <div class="hmain"><span class="hglyph" style="color:${c};border-color:${c}">${GLYPH[h.lord]}</span>
+      <span><span class="hname">${h.lord}</span><span class="hskt">${SKT[h.lord]} hora</span></span></div>
+      <div class="htime">${hm(h.start)} – ${hm(h.end)} <span>· ${h.part} ${h.number} of 12</span></div>${extra}</div>`;
+  };
+  return `<div class="hora"><div class="hora-head"><span><b>${H.vara}</b> · ruled by ${H.vara_lord}</span><span>Sunrise ${hm(H.sunrise)} · Sunset ${hm(H.sunset)}</span></div>
+    <div class="hora-row">${cell(H.previous, "prev")}${cell(H.current, "cur")}${cell(H.next, "next")}</div></div>`;
+}
 function paneTransit() {
   const T = C._transit;
   if (!T) { loadTransit(); return `<div class="card"><h2>Current transits</h2><p class="loading">Working out today's transits…</p></div>`; }
@@ -517,6 +537,7 @@ function paneTransit() {
   let h = `<div class="card"><div class="chart-tools"><h2 style="margin:0">Current transits</h2>
     <span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="datetime-local" id="tr-at" value="${T.at_local}" style="width:auto"></label><button type="button" class="btn ghost" id="tr-now" style="padding:.35rem .9rem">Now</button>${styleSwitch("tr")}</span></div>
     <p class="note" style="margin-top:-.3rem">Lagna for ${esc(place)} at ${dt(T.at_local)} (UTC${T.utc_offset >= 0 ? "+" : ""}${T.utc_offset}). Houses are also counted from the natal Lagna (${pos("Ascendant").sign}) and natal Moon (${pos("Moon").sign}).</p>
+    ${horaStrip(T.hora)}
     <div class="grid2"><div class="chartbox">${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit chart · Lagna ${T.lagna}</div></div>
     <div class="chartbox">${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on natal")}<div class="cap">Transits from the natal Lagna</div></div></div></div>`;
   h += `<div class="card" style="margin-top:1.1rem"><h2>Positions</h2>` + table(["Graha", "Sign", "Degree", "Nakshatra", "Pada", ">House", ">From natal Lagna", ">From natal Moon"],
