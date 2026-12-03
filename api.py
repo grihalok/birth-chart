@@ -25,7 +25,7 @@ app = FastAPI(title="Griha Lok Birth Chart", docs_url="/api/docs", openapi_url="
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 # the phone app (Capacitor) calls the API from its own origin
 # www-grihalok-com.filesusr.com serves the Wix "Embed code" blocks (the Daily Panchang uses /api/places)
-app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type"],
+app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type", "x-gl-test"],
                    allow_origins=os.environ.get("CORS_ORIGINS", "capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com,https://www-grihalok-com.filesusr.com").split(","))
 
 
@@ -195,6 +195,53 @@ def transits(b: TransitIn):
             pass
     idx = lambda s: transit.SIGNS.index(s) if s in transit.SIGNS else None
     return transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
+
+
+# ---------------------------------------------------------------- usage counter
+# A daily tally of charts cast and PDF reports downloaded. It counts requests only: no birth
+# details, names, places or addresses are kept. The tally lives in memory, so it starts again
+# when the server restarts or is updated; each counted request is also written to the log as a
+# "GLSTAT" line, so the full history can be added up from Render's logs.
+# Requests sent with the header "x-gl-test: 1" (the owner's own browser, see app.js) are not counted.
+IST = ZoneInfo("Asia/Kolkata")
+STATS = {"since": datetime.now(IST).strftime("%-d %b %Y, %-I:%M %p"), "days": {}}
+_COUNTED = {("POST", "/api/chart"): "charts", ("POST", "/api/report"): "pdfs"}
+
+
+@app.middleware("http")
+async def count_usage(request, call_next):
+    resp = await call_next(request)
+    kind = _COUNTED.get((request.method, request.url.path))
+    if kind and resp.status_code == 200 and request.headers.get("x-gl-test") != "1":
+        day = datetime.now(IST).strftime("%Y-%m-%d")
+        d = STATS["days"].setdefault(day, {"charts": 0, "pdfs": 0})
+        d[kind] += 1
+        print(f"GLSTAT {day} {kind}", flush=True)
+    return resp
+
+
+@app.get("/api/stats")
+def stats():
+    days = dict(sorted(STATS["days"].items(), reverse=True))
+    return {"counting_since": STATS["since"], "days": days,
+            "total": {k: sum(d[k] for d in days.values()) for k in ("charts", "pdfs")}}
+
+
+@app.get("/stats")
+def stats_page():
+    s = stats()
+    rows = "".join(f"<tr><td>{datetime.strptime(k, '%Y-%m-%d').strftime('%a %-d %b %Y')}</td><td>{v['charts']}</td><td>{v['pdfs']}</td></tr>"
+                   for k, v in s["days"].items()) or "<tr><td colspan=3>Nothing counted yet.</td></tr>"
+    html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Usage · Griha Lok Birth Chart</title>
+<style>body{{font:18px Georgia,serif;color:#2F2B26;background:#FFFEF9;max-width:640px;margin:40px auto;padding:0 20px}}
+h1{{font-size:28px;margin:0 0 4px}}p{{color:#6b645a;margin:0 0 20px}}table{{width:100%;border-collapse:collapse}}
+th{{background:#2E3A56;color:#fff;text-align:left;padding:10px;font-weight:normal}}td{{padding:10px;border-bottom:1px solid #e1d6bc}}
+td+td,th+th{{text-align:right}}tr.t td{{font-weight:bold;border-top:2px solid #a97c2f}}</style></head><body>
+<h1>Birth chart usage</h1><p>Counting since {s['counting_since']} (India time). Your own tests are not counted.</p>
+<table><tr><th>Day</th><th>Charts cast</th><th>PDF reports</th></tr>{rows}
+<tr class="t"><td>Total</td><td>{s['total']['charts']}</td><td>{s['total']['pdfs']}</td></tr></table></body></html>"""
+    return Response(html, media_type="text/html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/")
