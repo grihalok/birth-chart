@@ -411,3 +411,34 @@ body.handoff-view #result { margin-top: 1.6rem; }
   .card:not(.dasha) { break-inside: avoid; }
   .calcnote { break-before: avoid; font-size: 8pt; padding-top: 4mm; }
 }
+
+/* Overview: big Rasi chart with four smaller charts (desktop), Rasi plus chart buttons (phones) */
+.ovlay { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .9rem 1rem; align-items: start; }
+.ovlay > * { min-width: 0; }
+.ovlay .ov-main { grid-column: 1; grid-row: 1 / span 2; }
+.ovlay .ov-main svg { max-width: 600px; }
+.ovlay .ov-s svg { max-width: 100%; }
+.ovlay .ov-s .cap { font-size: .85rem; margin-top: .25rem; }
+.ov-btns { display: none; }
+@media (max-width: 860px) {
+  .ovlay { grid-template-columns: 1fr 1fr; }
+  .ovlay .ov-main { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 600px) {
+  .ovlay { grid-template-columns: 1fr; }
+  .ov-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .ov-btns button { font: 600 .95rem "EB Garamond", serif; padding: .6rem .4rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+  .ov-btns button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .ovlay .ov-s { display: none; }
+  .ovlay .ov-s.open { display: block; }
+  .ovlay .ov-s svg { max-width: 420px; }
+  .ovlay .ov-s .cap { font-size: .95rem; }
+}
+@media print {
+  .ovlay { grid-template-columns: 2fr 1fr 1fr !important; gap: 3mm; }
+  .ovlay .ov-main { grid-column: 1 !important; grid-row: 1 / span 2 !important; }
+  .ovlay .ov-s { display: block !important; }
+  .ov-btns { display: none !important; }
+  .ovlay .ov-main svg { max-width: 92mm !important; }
+  .ovlay .ov-s svg { max-width: 44mm !important; }
+}
