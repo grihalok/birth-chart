@@ -122,6 +122,58 @@ def events(jd0, days, natal_lagna=None, natal_moon=None):
     return out
 
 
+HORA_CYCLE = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"]   # each hora hands over to the next in this order
+WEEKDAY_LORD = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun"]   # Python weekday(): Monday = 0
+VARA = ["Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara", "Ravivara"]
+
+
+def _sun_event(jd, lat, lon, kind):
+    """First Hindu sunrise or sunset (centre of the disc, no refraction, as panchang.py) after jd."""
+    fl = (swe.CALC_RISE if kind == "rise" else swe.CALC_SET) | swe.BIT_HINDU_RISING
+    return swe.rise_trans(jd, swe.SUN, fl, (lon, lat, 0))[1][0]
+
+
+def horas(jd, lat, lon, tz_hours):
+    """Previous, current and next hora at jd. Day (sunrise to sunset) and night (sunset to next sunrise)
+    are each split into 12 equal horas. The first hora of the Vedic day (from sunrise) belongs to the
+    weekday lord, and each hora passes to the next graha in the order Sun, Venus, Mercury, Moon, Saturn,
+    Jupiter, Mars."""
+    r0 = _sun_event(jd - 1.2, lat, lon, "rise")             # the sunrise that starts the current Vedic day
+    while True:
+        nxt = _sun_event(r0 + 0.01, lat, lon, "rise")
+        if nxt > jd: break
+        r0 = nxt
+    r_prev = _sun_event(r0 - 1.2, lat, lon, "rise")
+    while True:
+        n2 = _sun_event(r_prev + 0.01, lat, lon, "rise")
+        if n2 >= r0 - 0.001: break
+        r_prev = n2
+    s_prev = _sun_event(r_prev, lat, lon, "set")
+    s0 = _sun_event(r0, lat, lon, "set")
+    r1 = _sun_event(s0, lat, lon, "rise")
+    s1 = _sun_event(r1, lat, lon, "set")
+    local = lambda j: _utc(j) + timedelta(hours=tz_hours)
+    wd = local(r0).weekday()
+    start = HORA_CYCLE.index(WEEKDAY_LORD[wd])
+    seq = []                                                 # 48 horas: previous night, day, night, next day
+    for k, (a, b, part, off) in enumerate([(s_prev, r0, "night", -12), (r0, s0, "day", 0), (s0, r1, "night", 12), (r1, s1, "day", 24)]):
+        step = (b - a) / 12
+        for i in range(12):
+            seq.append({"lord": HORA_CYCLE[(start + off + i) % 7], "part": part, "number": i + 1,
+                        "start_jd": a + i * step, "end_jd": a + (i + 1) * step})
+    i = next(k for k, h in enumerate(seq) if h["start_jd"] <= jd < h["end_jd"])
+    fmt = lambda j: local(j).strftime("%Y-%m-%dT%H:%M")
+    out = []
+    for h in seq[i - 1:i + 2]:
+        out.append({"lord": h["lord"], "part": h["part"], "number": h["number"],
+                    "start": fmt(h["start_jd"]), "end": fmt(h["end_jd"]),
+                    "minutes": round((h["end_jd"] - h["start_jd"]) * 1440)})
+    cur = seq[i]
+    out[1]["elapsed"] = round((jd - cur["start_jd"]) / (cur["end_jd"] - cur["start_jd"]), 4)
+    return {"vara": VARA[wd], "vara_lord": WEEKDAY_LORD[wd], "sunrise": fmt(r0), "sunset": fmt(s0),
+            "previous": out[0], "current": out[1], "next": out[2]}
+
+
 def transit(lat, lon, when_utc=None, tz_hours=0.0, natal_lagna=None, natal_moon=None, days=730):
     """Positions and Lagna at `when_utc` for the place (lat, lon), plus the events in the next `days` days.
     natal_lagna / natal_moon: sign index 0-11 of the natal Lagna and Moon, to count houses from them."""
@@ -136,9 +188,13 @@ def transit(lat, lon, when_utc=None, tz_hours=0.0, natal_lagna=None, natal_moon=
         rows.append(_row(body, lonv, sp, lag_sign, natal_lagna, natal_moon))
     local = lambda j: (_utc(j) + timedelta(hours=tz_hours)).strftime("%Y-%m-%dT%H:%M")
     ev = events(jd, days, natal_lagna, natal_moon)
+    try:
+        hora = horas(jd, lat, lon, tz_hours)
+    except Exception:
+        hora = None
     for e in ev:
         e["local"] = local(e.pop("jd"))
     return {"at_local": (when_utc + timedelta(hours=tz_hours)).strftime("%Y-%m-%dT%H:%M"),
             "at_utc": when_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "utc_offset": tz_hours,
             "ayanamsa": _dms(swe.get_ayanamsa_ex_ut(jd, swe.FLG_SWIEPH)[1]),
-            "lagna": SIGNS[lag_sign], "positions": rows, "events": ev, "days": days}
+            "lagna": SIGNS[lag_sign], "positions": rows, "events": ev, "days": days, "hora": hora}
