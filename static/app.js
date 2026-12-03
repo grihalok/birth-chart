@@ -104,7 +104,7 @@ $("#birth").addEventListener("submit", async e => {
     const r = await fetch(`${API}/api/chart`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(typeof j.detail === "string" ? j.detail : "Please check the details and try again."); }
     show(await r.json());
-  } catch (ex) { err.textContent = ex.message || "The calculation could not be completed."; }
+  } catch (ex) { document.body.classList.remove("handoff-view"); err.textContent = ex.message || "The calculation could not be completed."; }
   finally { btn.disabled = false; btn.textContent = "Cast the chart"; }
 });
 
@@ -616,6 +616,7 @@ function show(c) {
   const m = location.hash.match(/^#c=(.+)$/); if (!m) return;
   let b; try { b = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch { return; }
   history.replaceState(null, "", location.pathname + location.search);
+  document.body.classList.add("handoff-view");   // a chart opened from grihalok.com: show the chart only, not the form
   $("#f-name").value = b.name || ""; $("#f-date").value = b.date || ""; $("#f-time").value = b.time || "";
   fPlace.value = b.place || ""; $("#f-lat").value = b.lat ?? ""; $("#f-lon").value = b.lon ?? "";
   $("#f-off").value = b.utc_offset ?? "";
