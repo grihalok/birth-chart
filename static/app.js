@@ -508,6 +508,7 @@ async function loadTransit(atUTC) {
 }
 const GLYPH = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
 const SKT = { Sun: "Surya", Moon: "Chandra", Mars: "Mangala", Mercury: "Budha", Jupiter: "Guru", Venus: "Shukra", Saturn: "Shani" };
+const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
 function horaStrip(H) {
   if (!H) return "";
   const hm = x => x.slice(11, 16);
@@ -521,7 +522,7 @@ function horaStrip(H) {
     return `<div class="hcell ${kind}"><div class="hlbl">${lbl}</div>
       <div class="hmain"><span class="hglyph" style="color:${c};border-color:${c}">${GLYPH[h.lord]}</span>
       <span><span class="hname">${h.lord}</span><span class="hskt">${SKT[h.lord]} hora</span></span></div>
-      <div class="htime">${hm(h.start)} – ${hm(h.end)} <span>· ${h.part} ${h.number} of 12</span></div>${extra}</div>`;
+      <div class="htime">${hm(h.start)} – ${hm(h.end)}</div><div class="hpos">${nth(h.number)} hora of the ${h.part}</div>${extra}</div>`;
   };
   return `<div class="hora"><div class="hora-head"><span><b>${H.vara}</b> · ruled by ${H.vara_lord}</span><span>Sunrise ${hm(H.sunrise)} · Sunset ${hm(H.sunset)}</span></div>
     <div class="hora-row">${cell(H.previous, "prev")}${cell(H.current, "cur")}${cell(H.next, "next")}</div></div>`;
