@@ -28,6 +28,12 @@ const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "
 const SAB = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"];
 const SANSKRIT = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"];
 const PAB = { Ascendant: "As", Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju", Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke" };
+// nakshatra abbreviations for the Rasi chart (JHora style)
+const NAK_AB = { "Ashwini": "Ash", "Bharani": "Bha", "Krittika": "Kri", "Rohini": "Roh", "Mrigashira": "Mri", "Ardra": "Ard", "Punarvasu": "Pun",
+  "Pushya": "Pus", "Ashlesha": "Asl", "Magha": "Mag", "Purva Phalguni": "PPh", "Uttara Phalguni": "UPh", "Hasta": "Has", "Chitra": "Chi",
+  "Swati": "Swa", "Vishakha": "Vis", "Anuradha": "Anu", "Jyeshtha": "Jye", "Mula": "Mul", "Purva Ashadha": "PSh", "Uttara Ashadha": "USh",
+  "Shravana": "Shr", "Dhanishta": "Dha", "Shatabhisha": "Sha", "Purva Bhadrapada": "PBh", "Uttara Bhadrapada": "UBh", "Revati": "Rev" };
+PAB.Lagna = "As"; PAB.BB = "BB";
 const P7 = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 const VARGA_NAMES = { D1: "Rasi", D2: "Hora", D3: "Drekkana", D4: "Chaturthamsa", D5: "Panchamsa", D6: "Shashthamsa", D7: "Saptamsa",
   D8: "Ashtamsa", D9: "Navamsa", D10: "Dasamsa", D11: "Rudramsa", D12: "Dwadasamsa", D16: "Shodasamsa", D20: "Vimsamsa",
@@ -133,11 +139,12 @@ const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], 
 
 // graha colours, chosen to stay readable on the cream chart background
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
-  Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f" };
-function labelFor(b, deg, retro, showDeg) {
+  Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f", Lagna: "#a97c2f", BB: "#111111" };
+function labelFor(b, deg, retro, showDeg, nk) {
   const c = PCOL[b] || "#2F2B26";
   return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}" dy="-8">R</tspan><tspan dy="8"></tspan>` : "") +
-    (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "");
+    (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "") +
+    (nk ? `<tspan class="nk" dx="3">${nk}</tspan>` : "");
 }
 function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null) {
   // bodies: [{b, sign, deg, retro, h?}]. bhava = {sign: [madhya sign of bhava 1..12]}: place by bhava, label by madhya sign
@@ -156,8 +163,8 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
     return items.map(([l, hgt, c]) => { const ty = yy + hgt / 2; yy += hgt; return `<text x="${x}" y="${ty}" class="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; }).join("");
   };
   const pl = (arr, per) => {
-    const lab = arr.map(x => labelFor(x.b, x.deg, x.retro, showDeg));
-    const n = per || (showDeg ? 2 : 3);
+    const lab = arr.map(x => labelFor(x.b, x.deg, x.retro, showDeg, x.nk));
+    const n = arr.some(x => x.nk) ? 1 : per || (showDeg ? 2 : 3);   // with nakshatras: one graha per line
     const lines = []; for (let i = 0; i < lab.length; i += n) lines.push(lab.slice(i, i + n).join('<tspan class="gap"> </tspan>'));
     return lines;
   };
@@ -165,11 +172,12 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   let g = "";
   if (STYLE === "north") {
     let lab = "";
+    const hasNk = bodies.some(x => x.nk);   // longer labels: pull the side triangles' text in from the edge
     for (let h = 1; h <= 12; h++) {
       const s = bhava ? bhava.sign[h] : (lagnaSign + h - 1) % 12;
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/>`;
       g += `<text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
-      lab += txt(N_TXT[h][0], N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), "", natBy[s], SIDE[h] ? 2 : 4);
+      lab += txt(N_TXT[h][0] + (SIDE[h] && hasNk ? (h === 3 || h === 5 ? 4 : -4) : 0), N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), SIDE[h] && hasNk ? "sm" : "", natBy[s], SIDE[h] ? 2 : 4);
     }
     g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
     g += `<text x="200" y="140" class="asc" text-anchor="middle">Asc</text>`;
@@ -187,7 +195,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
   .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 12px 'EB Garamond',serif}
-  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
+  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.sm .pn{font-size:17px}.sm .dg,.sm .nk{font-size:11px}.sm .rt{font-size:10px}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
   .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
@@ -195,9 +203,17 @@ function vargaBodies(n) {
   const vc = C.varga_charts[n];
   return C.positions.map(p => ({ b: p.body, sign: si(vc.positions[p.body].sign), deg: n === "D1" ? p.degree : vc.positions[p.body].degree, retro: p.retrograde }));
 }
+const degNum = d => { const m = String(d || "").match(/(\d+)°(\d+)'(\d+)?/); return m ? +m[1] + m[2] / 60 + (m[3] || 0) / 3600 : 0; };
+// Rasi chart (D1) in full: Lagna, grahas and Bhrigu Bindu, each with degree and nakshatra, in degree order within a house
+function rasiBodies() {
+  const bb = C.special_points && C.special_points.bhrigu_bindu;
+  const out = C.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, nk: NAK_AB[p.nakshatra] || "" }));
+  if (bb && bb.position) { const [sg, dg] = bb.position.split(" "); out.push({ b: "BB", sign: si(sg), deg: dg, nk: NAK_AB[bb.nakshatra] || "" }); }
+  return out.sort((a, b) => degNum(a.deg) - degNum(b.deg));
+}
 function vargaSVG(n, showDeg = true) {
   const vc = C.varga_charts[n];
-  return chartSVG(si(vc.lagna), vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg);
+  return chartSVG(si(vc.lagna), n === "D1" && showDeg ? rasiBodies() : vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg);
 }
 // Rasi tulya Navamsa: navamsa signs of the grahas, read from the Rasi (D1) Lagna
 function rtnSVG() {
@@ -261,7 +277,7 @@ function paneOverview() {
   <div class="chartbox">${bhavaSVG()}<div class="cap">Bhava chalit · Sripati</div></div>
   <div class="chartbox">${vargaSVG("D9")}<div class="cap">Navamsa · D9</div></div>
   <div class="chartbox">${rtnSVG()}<div class="cap">Rasi tulya Navamsa</div></div></div>
-  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rasi tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rasi Lagna.</p></div>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rasi tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rasi Lagna. Rasi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p></div>
   <div class="card" style="margin-top:1.1rem"><h2>Planetary positions</h2>`;
   const gi = (C.graha_info || {}).grahas || {};
   const tagcls = f => /Mrityu|Gandanta|Combust|yuddha|shunya/.test(f) ? "tag r" : "tag";
