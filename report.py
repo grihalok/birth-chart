@@ -147,7 +147,7 @@ CSS = """
 @page cover { margin: 0; background: #FFFDF8;
   @top-left { content: none; } @top-right { content: none; }
   @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
-html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.5pt; font-weight: 500; color: #16161D; line-height: 1.45; }
+html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.9pt; font-weight: 500; color: #16161D; line-height: 1.6; }
 .cover { page: cover; height: 297mm; position: relative; color: #1F2940; text-align: center; }
 .cover .frame { position: absolute; top: 12mm; left: 12mm; right: 12mm; bottom: 12mm; border: 1.2pt solid #B08D57; }
 .cover .frame2 { position: absolute; top: 15mm; left: 15mm; right: 15mm; bottom: 15mm; border: 0.5pt solid #B08D57; }
@@ -170,13 +170,13 @@ h2 + .h2rule { border-top: 1.2pt solid #B08D57; width: 30mm; margin: 0 0 6mm 0; 
 h3 { font-family: Cinzel; font-weight: 600; font-size: 12.5pt; color: #1F2940; letter-spacing: 1pt; margin: 7mm 0 2.5mm 0; break-after: avoid; }
 .section { break-before: page; }
 p { margin: 0 0 3mm 0; text-align: justify; hyphens: auto; }
-.lead { font-size: 14pt; }
+.lead { font-size: 14.5pt; }
 .muted { color: #484D5A; }
-.small { font-size: 11.5pt; }
+.small { font-size: 12pt; }
 
 table { border-collapse: collapse; width: 100%; break-inside: avoid; }
-th { font-family: Cinzel; font-weight: 600; font-size: 9.5pt; letter-spacing: 0.8pt; color: #F7F1E3; background: #2F3B55; padding: 1.6mm 2mm; text-align: left; }
-td { font-variant-numeric: lining-nums; line-height: 1.25; padding: 1.1mm 2mm; border-bottom: 0.5pt solid #E2D6BC; font-size: 12pt; vertical-align: top; }
+th { font-family: Cinzel; font-weight: 600; font-size: 10pt; letter-spacing: 0.8pt; color: #F7F1E3; background: #2F3B55; padding: 1.6mm 2mm; text-align: left; }
+td { font-variant-numeric: lining-nums; line-height: 1.3; padding: 1.15mm 2mm; border-bottom: 0.5pt solid #E2D6BC; font-size: 12.5pt; vertical-align: top; }
 tr:nth-child(even) td { background: #F8F2E4; }
 td.c, th.c { text-align: center; }
 td.r, th.r { text-align: right; }
@@ -186,24 +186,25 @@ table.long tr { break-inside: avoid; }
 
 .pp { margin-top: 1mm; }
 .pp td, .pp th { padding: 1.3mm 1.4mm; }
-.pp td { font-size: 10.5pt; line-height: 1.25; }
+.pp td { font-size: 10.5pt; line-height: 1.25; padding-top: .9mm; padding-bottom: .9mm; }
 .pp td:not(:last-child) { white-space: nowrap; }
-.pp th { font-size: 8.5pt; }
+.pp th { font-size: 8pt; letter-spacing: .3pt; padding-left: 1.5mm; padding-right: 1.5mm; }
+.pp td { padding-left: 1.5mm; padding-right: 1.5mm; }
 .pp .flag { font-size: 8.5pt; margin-top: .2mm; margin-bottom: .2mm; }
 .flag { display: inline-block; background: #EFE3C4; color: #5A4A28; border-radius: 1.2mm; padding: 0 1.4mm; margin: .4mm 0 .4mm 1.2mm; font-size: 9.5pt; white-space: nowrap; }
 .pp td:last-child .flag { margin-left: 0; margin-right: 1mm; }
 .flag.r { background: #EBD6CF; color: #6E3B2E; }
-.note { font-size: 10.5pt; font-style: italic; color: #484D5A; margin-top: 2mm; }
+.note { font-size: 11.5pt; font-style: italic; color: #484D5A; margin-top: 2mm; }
 .keygrid { width: 100%; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
 .keygrid td { background: #F8F2E4 !important; border: 0.6pt solid #E2D6BC; border-top: 2pt solid #B08D57; padding: 3mm 3.5mm; width: 33%; vertical-align: top; }
 .keygrid .k { font-family: Cinzel; font-weight: 600; font-size: 9pt; letter-spacing: 1pt; color: #8A6A33; }
-.keygrid .v { font-size: 16pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
-.keygrid .d { font-size: 10.5pt; color: #484D5A; white-space: nowrap; }
+.keygrid .v { font-size: 17pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
+.keygrid .d { font-size: 12pt; color: #484D5A; white-space: nowrap; }
 
 .charts2 { width: 100%; }
 .charts2 td { border: none; background: none !important; text-align: center; width: 50%; padding: 0; }
 .cap { font-family: Cinzel; font-weight: 600; font-size: 11pt; letter-spacing: 1pt; color: #1F2940; margin-top: 2mm; }
-.capsub { font-size: 11.5pt; font-style: italic; color: #484D5A; }
+.capsub { font-size: 12.5pt; font-style: italic; color: #484D5A; }
 .grid3 { width: 100%; break-inside: auto; }
 .grid3 td { border: none; background: none !important; text-align: center; width: 33.3%; padding: 0 0 1.2mm 0; }
 .grid3 .cap { font-size: 9.5pt; margin-top: .4mm; line-height: 1.1; }
@@ -213,26 +214,32 @@ table.long tr { break-inside: avoid; }
 
 .callout { background: #F8F2E4; border-left: 3pt solid #B08D57; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; }
 .callout p:last-child { margin-bottom: 0; }
-.vt td, .vt th { font-size: 10.5pt; padding: .8mm 1mm; text-align: center; }
+.vt td, .vt th { font-size: 11.5pt; padding: 1.1mm 1mm; text-align: center; }
 .vt td:first-child, .vt th:first-child { text-align: left; }
 .vt td:first-child { font-family: Cinzel; font-weight: 600; font-size: 9.5pt; color: #1F2940; }
-.kv td { font-size: 11.5pt; padding: .8mm 2mm; }
+.kv td { font-size: 12pt; padding: 1.5mm 2mm; }
 .kv td.k { font-family: Cinzel; font-weight: 600; font-size: 9pt; letter-spacing: 0.6pt; color: #1F2940; width: 17%; }
 .nt { margin-bottom: 2mm; }
-.nm td { width: 25%; padding: .3mm 2mm; font-size: 10pt; line-height: 1.1; vertical-align: top; background: none !important; border-bottom: .4pt solid #E2D6BC; }
+.nm td { width: 25%; padding: 1mm 2mm; font-size: 11.5pt; line-height: 1.25; vertical-align: top; background: none !important; border-bottom: .4pt solid #E2D6BC; }
 .nm td.on { background: #F0E2C2 !important; }
-.nm .dt { font-size: 9pt; color: #484D5A; }
+.nm .dt { font-size: 10.5pt; color: #484D5A; }
 .nm td.nat { font-size: 9.5pt; font-style: italic; color: #484D5A; background: none !important; }
-.nt td, .nt th { padding: .35mm 1.6mm; font-size: 10pt; line-height: 1.2; }
+.nt td, .nt th { padding: 1mm 1.6mm; font-size: 11.5pt; line-height: 1.3; }
 .nt th { font-size: 8.5pt; }
-.two { width: 100%; border-collapse: separate; border-spacing: 0; }
+.sp td { padding-top: .8mm; padding-bottom: .8mm; }
+.sp td:nth-child(-n+3) { white-space: nowrap; }
+.keep, .keep table { break-inside: avoid; }
+.two { width: 100%; border-collapse: separate; border-spacing: 0; break-inside: auto; }
+.two table { break-inside: auto; }
+.two table tr { break-inside: avoid; }
+.two td td, .nt td { white-space: nowrap; }
 .two > tbody > tr > td, .two > tr > td { width: 50%; border: none; background: none !important; padding: 0 2.5mm 0 0; vertical-align: top; }
 .two > tbody > tr > td + td, .two > tr > td + td { padding: 0 0 0 2.5mm; }
-.two td td { font-size: 11pt; padding: .55mm 1.5mm; line-height: 1.2; }
+.two td td { font-size: 11.8pt; padding: .6mm 1.5mm; line-height: 1.3; }
 .two th { font-size: 9pt; padding: 1.2mm 1.5mm; }
 .closing { text-align: center; margin-top: 12mm; }
 .closing .shubh { font-family: 'Noto Serif Devanagari'; font-size: 16pt; color: #B08D57; }
-.contact { text-align: center; font-size: 11.5pt; color: #484D5A; margin-top: 3mm; }
+.contact { text-align: center; font-size: 12pt; color: #484D5A; margin-top: 3mm; }
 """
 
 
@@ -341,8 +348,8 @@ def build(chart, place="", logo_b64=None, today=None):
     H.append(f"""<div class="section"><h2>Rasi and Navamsa</h2><div class="h2rule"></div>
       <p>The Rasi chart (D1) is the foundation of every reading: it shows the body, the personality and the overall course of life. The Navamsa (D9) is its most important companion. It reveals the inner strength of each planet, the nature of marriage and partnership, and the fruit a planet gives as life matures. A planet that is well placed in both is a dependable source of support.</p>
       <table class="charts2"><tr>
-        <td>{chart_svg(vcs['D1'], 245)}<div class="cap">RASI CHART · D1</div><div class="capsub">Lagna {vcs['D1']['lagna']}</div></td>
-        <td>{chart_svg(vcs['D9'], 245)}<div class="cap">NAVAMSA · D9</div><div class="capsub">Lagna {vcs['D9']['lagna']}</div></td>
+        <td>{chart_svg(vcs['D1'], 212)}<div class="cap">RASI CHART · D1</div><div class="capsub">Lagna {vcs['D1']['lagna']}</div></td>
+        <td>{chart_svg(vcs['D9'], 212)}<div class="cap">NAVAMSA · D9</div><div class="capsub">Lagna {vcs['D9']['lagna']}</div></td>
       </tr></table>
       <h3>Planetary positions</h3>
       <table class="pp"><tr><th>Graha</th><th>Karaka</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th class="c">Pada</th><th>Navamsa</th><th class="c">Amsa</th><th>Hoda</th><th>Flags</th></tr>""")
@@ -401,11 +408,11 @@ def build(chart, place="", logo_b64=None, today=None):
     H.append(f"""<div class="section"><h2>Jaimini System</h2><div class="h2rule"></div>
       <p>Maharishi Jaimini's system reads the chart through signs as much as through planets. The arudha padas show how each area of life is seen by the world, the Karakamsha (the navamsa sign of the Atmakaraka) shows the soul's direction, and sign aspects describe how the houses speak to one another.</p>
       <table class="charts2"><tr>
-        <td>{sign_chart(lag_i, pads, 250)}<div class="cap">ARUDHA PADAS</div><div class="capsub">AL Arudha Lagna · UL Upapada</div></td>
-        <td>{sign_chart(ksign, nav_by, 250, asc_label=False)}<div class="cap">SWAMSHA</div><div class="capsub">Navamsa read from the Karakamsha, {sp['karakamsha']}</div></td>
+        <td>{sign_chart(lag_i, pads, 205)}<div class="cap">ARUDHA PADAS</div><div class="capsub">AL Arudha Lagna · UL Upapada</div></td>
+        <td>{sign_chart(ksign, nav_by, 205, asc_label=False)}<div class="cap">SWAMSHA</div><div class="capsub">Navamsa read from the Karakamsha, {sp['karakamsha']}</div></td>
       </tr></table>
       <h3>Special points</h3>
-      <table><tr><th>Point</th><th>Position</th><th>Point</th><th>Position</th></tr>""")
+      <table class="sp"><tr><th>Point</th><th>Position</th><th>Point</th><th>Position</th></tr>""")
     rows = [("Arudha Lagna", sp["arudha_padas"].get("A1", "")), ("Upapada Lagna", sp["arudha_padas"].get("A12", "")),
             ("Karakamsha", sp["karakamsha"]), ("Hora Lagna", sp["hora_lagna"]),
             ("Varnada Lagna", sp["varnada_lagna"]), ("Pranapada Lagna", sp["pranapada_lagna"]),
@@ -441,7 +448,7 @@ def build(chart, place="", logo_b64=None, today=None):
     sav_by = {i: [str(sav["bindus"][s_])] for i, s_ in enumerate(SIGNS)}
     H.append(f"""<div class="section"><h2>Ashtakavarga</h2><div class="h2rule"></div>
       <p>Ashtakavarga measures the support each sign receives from the seven grahas and the Lagna. Every planet has its own table of benefic points (bindus), the Bhinnashtakavarga, and their sum for each sign is the Sarvashtakavarga. A sign with 28 or more points is generally supportive for the matters of its house and for transits through it, and one with fewer asks for more effort.</p>
-      <table class="charts2"><tr><td>{sign_chart(lag_i, sav_by, 250, asc_label=False)}<div class="cap">SARVASHTAKAVARGA</div><div class="capsub">Total {sav['total']} bindus</div></td>
+      <table class="charts2"><tr><td>{sign_chart(lag_i, sav_by, 232, asc_label=False)}<div class="cap">SARVASHTAKAVARGA</div><div class="capsub">Total {sav['total']} bindus</div></td>
       <td style="vertical-align:middle;text-align:left;padding-left:6mm"><p class="small">Read the chart like the birth chart: the top diamond is the Lagna ({asc['sign']}) and the gold numbers are the signs. The larger figure in each house is the number of bindus that sign receives.</p></td></tr></table>
       <h3>Bindus by sign</h3><table class="vt"><tr><th>Graha</th>""" +
              "".join(f"<th>{s_[:3]}</th>" for s_ in SIGNS) + "<th>Total</th></tr>")
@@ -469,7 +476,7 @@ def build(chart, place="", logo_b64=None, today=None):
         H.append("<tr><td>Rank</td>" + "".join(f"<td>{g[p]['rank']}</td>" for p in P7) + "</tr>")
         H.append("<tr><td>Ishta phala</td>" + "".join(f"<td>{r2(g[p]['ishta_phala'])}</td>" for p in P7) + "</tr>")
         H.append("<tr><td>Kashta phala</td>" + "".join(f"<td>{r2(g[p]['kashta_phala'])}</td>" for p in P7) + "</tr></table>")
-        H.append("<h3>Bhava bala and Vimshopaka bala</h3><table class='two'><tr><td>"
+        H.append("<div class='keep'><h3>Bhava bala and Vimshopaka bala</h3><table class='two' style='break-inside: avoid'><tr><td>"
                  "<table><tr><th class='c'>House</th><th>Sign</th><th class='r'>Total</th></tr>")
         for b in st_["bhava"]:
             H.append(f"<tr><td class='c'>{b['bhava']}</td><td>{SIGNS[b['sign_index']]}</td><td class='r'>{r2(b['total'])}</td></tr>")
@@ -514,7 +521,7 @@ def build(chart, place="", logo_b64=None, today=None):
         H.append("</td><td>")
         if yd:
             H.append("<h3>Yogini dasha</h3><table><tr><th>Yogini</th><th>Lord</th><th>From</th><th>To</th></tr>")
-            for d in [x for x in yd if x["end"] >= chart["birth_local"][:10]][:24]:
+            for d in [x for x in yd if x["end"] >= chart["birth_local"][:10]][:23]:
                 cls = ' class="now"' if d["start"] <= rdate < d["end"] else ""
                 H.append(f"<tr{cls}><td>{d['yogini']}</td><td>{d['lord']}</td><td>{short_date(d['start'])}</td><td>{short_date(d['end'])}</td></tr>")
             H.append("</table>")
