@@ -442,3 +442,16 @@ body.handoff-view #result { margin-top: 1.6rem; }
   .ovlay .ov-main svg { max-width: 92mm !important; }
   .ovlay .ov-s svg { max-width: 44mm !important; }
 }
+
+/* Divisional charts: style toggle centred over the chart, chart picker over the table */
+.vg-lay { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "sw sel" "chart info"; gap: .9rem 1.1rem; }
+.vg-lay > * { min-width: 0; }
+.vg-sw { grid-area: sw; display: flex; justify-content: center; align-items: center; }
+.vg-sel { grid-area: sel; display: flex; justify-content: flex-end; align-items: center; }
+.vg-sel select { max-width: 320px; }
+.vg-chart { grid-area: chart; }
+.vg-info { grid-area: info; }
+@media (max-width: 860px) {
+  .vg-lay { grid-template-columns: 1fr; grid-template-areas: "sel" "sw" "chart" "info"; }
+  .vg-sel select { max-width: 100%; width: 100%; }
+}
