@@ -308,7 +308,8 @@ body.embed .tabs { top: 0; }
 .hcell.cur .hskt { color: var(--brass-pale); }
 .htime { font-size: .95rem; font-variant-numeric: tabular-nums; }
 .htime span { color: var(--ink-soft); font-size: .85rem; }
-.hcell.cur .htime span { color: #c9cfdd; }
+.hpos { font-size: .88rem; font-style: italic; color: var(--ink-soft); margin-top: -.2rem; }
+.hcell.cur .hpos { color: #c9cfdd; }
 .hbar { height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; overflow: hidden; margin-top: .2rem; }
 .hbar i { display: block; height: 100%; background: var(--brass-2); }
 .hleft { font-size: .82rem; color: #c9cfdd; }
@@ -316,9 +317,8 @@ body.embed .tabs { top: 0; }
   .hora-row { grid-template-columns: 1fr 1fr; grid-template-areas: "cur cur" "prev next"; }
   .hcell.cur { grid-area: cur; } .hcell.prev { grid-area: prev; } .hcell.next { grid-area: next; }
   .hcell { padding: .7rem .8rem; } .hname { font-size: 1.05rem; } .hglyph { width: 2rem; height: 2rem; font-size: 1.05rem; }
-  .htime span { display: block; }
 }
-@media print { .hcell.cur { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--navy) !important; box-shadow: none; } .hcell.cur .hlbl, .hcell.cur .hskt, .hleft, .hcell.cur .htime span { color: var(--ink-soft) !important; } }
+@media print { .hcell.cur { background: #fff !important; color: var(--ink) !important; border: 1.5px solid var(--navy) !important; box-shadow: none; } .hcell.cur .hlbl, .hcell.cur .hskt, .hleft, .hcell.cur .hpos { color: var(--ink-soft) !important; } }
 
 @media print {
   html, body { background: #fff !important; }
