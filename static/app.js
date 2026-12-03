@@ -435,6 +435,18 @@ function drawVarga(n) {
     table(["Graha", "Sign", "House", "Degree", "Dignity", ...(hasDev ? ["Deity"] : [])], C.positions.map(p => { const x = vc.positions[p.body];
       return `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${x.sign}</td><td class="c">${x.house}</td><td>${x.degree || "<span class='muted'>n/a</span>"}</td><td>${x.dignity || ""}</td>${hasDev ? `<td>${esc(dev(p.body) || "")}</td>` : ""}</tr>`; })) +
     `<p class="note">Rule used: ${esc(vc.rule)}.${hasDev ? " Deity: the presiding deity of the part of the sign each graha occupies in this chart (BPHS)." : " Parashara names no presiding deities for this chart."}</p>`;
+  requestAnimationFrame(fitVarga);
+}
+/* Divisional charts on wide screens: chart top level with the heading, bottom level with the last table row */
+function fitVarga() {
+  const box = $("#vchart"), svg = box && box.querySelector("svg"), h3 = $("#vinfo h3"), tb = $("#vinfo .tbl-wrap");
+  if (!svg) return;
+  svg.style.width = ""; svg.style.maxWidth = ""; svg.style.marginTop = "";
+  if (window.innerWidth <= 860 || !box.offsetParent || !h3 || !tb) return;
+  const top = h3.getBoundingClientRect().top, want = tb.getBoundingClientRect().bottom - top;
+  const w = Math.max(400, Math.min(want, box.clientWidth));
+  svg.style.maxWidth = "none"; svg.style.width = `${w}px`;
+  svg.style.marginTop = `${Math.max(0, top - box.getBoundingClientRect().top)}px`;
 }
 
 function paneDashas() {
@@ -633,9 +645,9 @@ function fitOv() {
   }
 }
 let _fitT = null;
-window.addEventListener("resize", () => { clearTimeout(_fitT); _fitT = setTimeout(fitOv, 80); });
-window.addEventListener("beforeprint", () => document.querySelectorAll(".ov-s svg").forEach(x => { x.style.width = ""; }));
-window.addEventListener("afterprint", fitOv);
+window.addEventListener("resize", () => { clearTimeout(_fitT); _fitT = setTimeout(() => { fitOv(); fitVarga(); }, 80); });
+window.addEventListener("beforeprint", () => document.querySelectorAll(".ov-s svg, #vchart svg").forEach(x => { x.style.width = ""; x.style.maxWidth = ""; x.style.marginTop = ""; }));
+window.addEventListener("afterprint", () => { fitOv(); fitVarga(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOv);
 document.addEventListener("change", e => {
   if (e.target.id === "tr-filter") { window._trFilter = e.target.value; const sec = document.querySelector('.pane[data-pane="transit"]'); if (sec) sec.innerHTML = paneTransit(); return; }
@@ -659,6 +671,7 @@ window.addEventListener("resize", tabFade);
 tabsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.p === "overview") requestAnimationFrame(fitOv);
+  if (b.dataset.p === "vargas") requestAnimationFrame(fitVarga);
   tabsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
   // keep the chosen tab in view, and start the new pane from its top
