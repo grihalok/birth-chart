@@ -1,7 +1,7 @@
 """Griha Lok birth chart report (PDF), website edition.
 
 Adapted from the Griha Lok client report (report.py in the Birth Chart Calculator
-project). Same design: indigo cover with the gold logo, Cinzel headings,
+project). Same design: cream cover with the gold logo, Cinzel headings,
 Cormorant Garamond text, brass rules. The hand-written parts of a client report
 (the reading, guidance and signature) are left out here; the last page points
 to a consultation instead.
@@ -113,15 +113,15 @@ def sign_chart(lag, by_sign, size=300, big=True, asc_label=True):
 
 
 def draw_chart(lag, occ, size, big):
-    fs = 15 if big else 17
+    fs = 16 if big else 18
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 308 308" width="{size}" height="{size}">',
              '<rect x="0" y="0" width="300" height="300" fill="#FBF7EE" stroke="#2F3B55" stroke-width="2"/>',
              '<path d="M0 0 L300 300 M300 0 L0 300 M150 0 L300 150 L150 300 L0 150 Z" '
              'fill="none" stroke="#B08D57" stroke-width="1.3"/>']
     for h in range(1, 13):
         sx, sy = NUM[h]
-        lines.append(f'<text x="{sx}" y="{sy}" font-family="Cinzel" font-size="11" '
-                     f'fill="#B08D57" text-anchor="middle">{(lag + h - 1) % 12 + 1}</text>')
+        lines.append(f'<text x="{sx}" y="{sy}" font-family="Cinzel" font-weight="600" font-size="12.5" '
+                     f'fill="#8A6A33" text-anchor="middle">{(lag + h - 1) % 12 + 1}</text>')
         bodies = occ[h]
         per = 2 if h in (2, 3, 5, 6, 8, 9, 11, 12) else 3
         rows = [bodies[i:i + per] for i in range(0, len(bodies), per)]
@@ -129,7 +129,7 @@ def draw_chart(lag, occ, size, big):
         y0 = cy - (len(rows) - 1) * fs * 0.55
         for i, r in enumerate(rows):
             lines.append(f'<text x="{cx}" y="{y0 + i * fs * 1.1 + 5:.1f}" font-family="Cormorant Garamond" '
-                         f'font-weight="600" font-size="{fs}" fill="#1F2940" text-anchor="middle">'
+                         f'font-weight="600" font-size="{fs}" fill="#141B2E" text-anchor="middle">'
                          f'{" ".join(r)}</text>')
     lines.append("</svg>")
     return "".join(lines)
@@ -138,45 +138,45 @@ def draw_chart(lag, occ, size, big):
 # ------------------------------------------------------------------ styles
 CSS = """
 @page { size: A4; margin: 22mm 18mm 20mm 18mm; background: #FFFDF8;
-  @top-left { content: "GRIHA LOK"; font-family: Cinzel; font-size: 8.5pt; color: #B08D57; letter-spacing: 2pt; }
-  @top-right { content: "__CLIENT__"; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 10pt; color: #2F3B55; }
-  @bottom-center { content: counter(page); font-family: Cinzel; font-size: 8.5pt; color: #2F3B55; }
-  @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Cormorant Garamond'; font-size: 9pt; color: #8A8F9C; }
-  @bottom-left { content: "www.grihalok.com"; font-family: 'Cormorant Garamond'; font-size: 9pt; color: #8A8F9C; }
+  @top-left { content: "GRIHA LOK"; font-family: Cinzel; font-size: 9.5pt; color: #8A6A33; letter-spacing: 2pt; }
+  @top-right { content: "__CLIENT__"; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 11pt; color: #1F2940; }
+  @bottom-center { content: counter(page); font-family: Cinzel; font-size: 10pt; color: #2F3B55; }
+  @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
+  @bottom-left { content: "www.grihalok.com"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
 }
-@page cover { margin: 0; background: #1F2940;
+@page cover { margin: 0; background: #FFFDF8;
   @top-left { content: none; } @top-right { content: none; }
   @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
-html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 12pt; color: #2A2A33; line-height: 1.45; }
-.cover { page: cover; height: 297mm; position: relative; color: #F7F1E3; text-align: center; }
+html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.5pt; font-weight: 500; color: #16161D; line-height: 1.45; }
+.cover { page: cover; height: 297mm; position: relative; color: #1F2940; text-align: center; }
 .cover .frame { position: absolute; top: 12mm; left: 12mm; right: 12mm; bottom: 12mm; border: 1.2pt solid #B08D57; }
 .cover .frame2 { position: absolute; top: 15mm; left: 15mm; right: 15mm; bottom: 15mm; border: 0.5pt solid #B08D57; }
 .cover .inner { position: absolute; top: 46mm; left: 25mm; right: 25mm; }
 .wordmark { font-family: Cinzel; font-weight: 700; font-size: 34pt; letter-spacing: 6pt; color: #C9A45C; }
 .cover .logo { width: 95mm; }
-.cover .tag { font-family: 'Cormorant Garamond'; font-style: italic; font-size: 13pt; color: #E8DCC0; margin-top: 2mm; }
+.cover .tag { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-size: 14pt; color: #5A4A28; margin-top: 2mm; }
 .cover .rule { width: 60mm; margin: 14mm auto; border-top: 0.8pt solid #B08D57; }
-.cover h1 { font-family: Cinzel; font-weight: 400; font-size: 25pt; letter-spacing: 3pt; color: #F7F1E3; margin: 0; }
+.cover h1 { font-family: Cinzel; font-weight: 600; font-size: 27pt; letter-spacing: 3pt; color: #1F2940; margin: 0; }
 .cover .sub { font-family: Cinzel; font-size: 10pt; letter-spacing: 3pt; color: #C9A45C; margin-top: 4mm; }
-.cover .name { font-family: 'Cormorant Garamond'; font-weight: 600; font-size: 26pt; color: #F7F1E3; margin-top: 22mm; }
-.cover .birth { font-size: 13pt; color: #E8DCC0; margin-top: 3mm; line-height: 1.6; }
-.cover .foot { position: absolute; bottom: 26mm; left: 0; right: 0; font-size: 11pt; color: #E8DCC0; }
-.cover .foot .by { font-family: Cinzel; font-size: 9pt; letter-spacing: 2pt; color: #C9A45C; }
+.cover .name { font-family: 'Cormorant Garamond'; font-weight: 600; font-size: 28pt; color: #1F2940; margin-top: 22mm; }
+.cover .birth { font-size: 15pt; font-weight: 500; color: #2A2A33; margin-top: 3mm; line-height: 1.6; }
+.cover .foot { position: absolute; bottom: 26mm; left: 0; right: 0; font-size: 12.5pt; font-weight: 500; color: #2A2A33; }
+.cover .foot .by { font-family: Cinzel; font-weight: 600; font-size: 10.5pt; letter-spacing: 2pt; color: #8A6A33; }
 .dev { font-family: 'Noto Serif Devanagari'; }
-.cover .shubh { font-family: 'Noto Serif Devanagari'; font-size: 15pt; color: #C9A45C; margin-top: 5mm; }
+.cover .shubh { font-family: 'Noto Serif Devanagari'; font-size: 16pt; color: #8A6A33; margin-top: 5mm; }
 
-h2 { font-family: Cinzel; font-weight: 600; font-size: 17pt; color: #2F3B55; letter-spacing: 1.5pt; margin: 0 0 1mm 0; break-after: avoid; }
+h2 { font-family: Cinzel; font-weight: 600; font-size: 18pt; color: #1F2940; letter-spacing: 1.5pt; margin: 0 0 1mm 0; break-after: avoid; }
 h2 + .h2rule { border-top: 1.2pt solid #B08D57; width: 30mm; margin: 0 0 6mm 0; }
-h3 { font-family: Cinzel; font-weight: 600; font-size: 11.5pt; color: #2F3B55; letter-spacing: 1pt; margin: 7mm 0 2.5mm 0; break-after: avoid; }
+h3 { font-family: Cinzel; font-weight: 600; font-size: 12.5pt; color: #1F2940; letter-spacing: 1pt; margin: 7mm 0 2.5mm 0; break-after: avoid; }
 .section { break-before: page; }
 p { margin: 0 0 3mm 0; text-align: justify; hyphens: auto; }
-.lead { font-size: 13pt; }
-.muted { color: #6B7080; }
-.small { font-size: 10.5pt; }
+.lead { font-size: 14pt; }
+.muted { color: #484D5A; }
+.small { font-size: 11.5pt; }
 
 table { border-collapse: collapse; width: 100%; break-inside: avoid; }
-th { font-family: Cinzel; font-weight: 600; font-size: 8.5pt; letter-spacing: 0.8pt; color: #F7F1E3; background: #2F3B55; padding: 2.2mm 2mm; text-align: left; }
-td { font-variant-numeric: lining-nums; padding: 1.7mm 2mm; border-bottom: 0.5pt solid #E2D6BC; font-size: 11pt; vertical-align: top; }
+th { font-family: Cinzel; font-weight: 600; font-size: 9.5pt; letter-spacing: 0.8pt; color: #F7F1E3; background: #2F3B55; padding: 1.6mm 2mm; text-align: left; }
+td { font-variant-numeric: lining-nums; line-height: 1.25; padding: 1.1mm 2mm; border-bottom: 0.5pt solid #E2D6BC; font-size: 12pt; vertical-align: top; }
 tr:nth-child(even) td { background: #F8F2E4; }
 td.c, th.c { text-align: center; }
 td.r, th.r { text-align: right; }
@@ -186,53 +186,53 @@ table.long tr { break-inside: avoid; }
 
 .pp { margin-top: 1mm; }
 .pp td, .pp th { padding: 1.3mm 1.4mm; }
-.pp td { font-size: 9.5pt; line-height: 1.25; }
+.pp td { font-size: 10.5pt; line-height: 1.25; }
 .pp td:not(:last-child) { white-space: nowrap; }
-.pp th { font-size: 7.5pt; }
-.pp .flag { font-size: 7.5pt; margin-top: .2mm; margin-bottom: .2mm; }
-.flag { display: inline-block; background: #EFE3C4; color: #5A4A28; border-radius: 1.2mm; padding: 0 1.4mm; margin: .4mm 0 .4mm 1.2mm; font-size: 8.5pt; white-space: nowrap; }
+.pp th { font-size: 8.5pt; }
+.pp .flag { font-size: 8.5pt; margin-top: .2mm; margin-bottom: .2mm; }
+.flag { display: inline-block; background: #EFE3C4; color: #5A4A28; border-radius: 1.2mm; padding: 0 1.4mm; margin: .4mm 0 .4mm 1.2mm; font-size: 9.5pt; white-space: nowrap; }
 .pp td:last-child .flag { margin-left: 0; margin-right: 1mm; }
 .flag.r { background: #EBD6CF; color: #6E3B2E; }
-.note { font-size: 9.5pt; font-style: italic; color: #6B7080; margin-top: 2mm; }
+.note { font-size: 10.5pt; font-style: italic; color: #484D5A; margin-top: 2mm; }
 .keygrid { width: 100%; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
 .keygrid td { background: #F8F2E4 !important; border: 0.6pt solid #E2D6BC; border-top: 2pt solid #B08D57; padding: 3mm 3.5mm; width: 33%; vertical-align: top; }
-.keygrid .k { font-family: Cinzel; font-size: 8pt; letter-spacing: 1pt; color: #B08D57; }
-.keygrid .v { font-size: 15pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
-.keygrid .d { font-size: 9.5pt; color: #6B7080; white-space: nowrap; }
+.keygrid .k { font-family: Cinzel; font-weight: 600; font-size: 9pt; letter-spacing: 1pt; color: #8A6A33; }
+.keygrid .v { font-size: 16pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
+.keygrid .d { font-size: 10.5pt; color: #484D5A; white-space: nowrap; }
 
 .charts2 { width: 100%; }
 .charts2 td { border: none; background: none !important; text-align: center; width: 50%; padding: 0; }
-.cap { font-family: Cinzel; font-size: 10pt; letter-spacing: 1pt; color: #2F3B55; margin-top: 2mm; }
-.capsub { font-size: 10.5pt; font-style: italic; color: #6B7080; }
+.cap { font-family: Cinzel; font-weight: 600; font-size: 11pt; letter-spacing: 1pt; color: #1F2940; margin-top: 2mm; }
+.capsub { font-size: 11.5pt; font-style: italic; color: #484D5A; }
 .grid3 { width: 100%; break-inside: auto; }
-.grid3 td { border: none; background: none !important; text-align: center; width: 33.3%; padding: 0 0 2.5mm 0; }
-.grid3 .cap { font-size: 8.5pt; margin-top: .8mm; line-height: 1.2; }
-.grid3 .capsub { font-size: 9pt; line-height: 1.2; }
+.grid3 td { border: none; background: none !important; text-align: center; width: 33.3%; padding: 0 0 1.2mm 0; }
+.grid3 .cap { font-size: 9.5pt; margin-top: .4mm; line-height: 1.1; }
+.grid3 .capsub { font-size: 10pt; line-height: 1.1; }
 .grid3 tr { page-break-inside: avoid; }
 .vintro { margin-bottom: 2mm; }
 
 .callout { background: #F8F2E4; border-left: 3pt solid #B08D57; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; }
 .callout p:last-child { margin-bottom: 0; }
-.vt td, .vt th { font-size: 9.5pt; padding: 1.2mm 1mm; text-align: center; }
+.vt td, .vt th { font-size: 10.5pt; padding: .8mm 1mm; text-align: center; }
 .vt td:first-child, .vt th:first-child { text-align: left; }
-.vt td:first-child { font-family: Cinzel; font-size: 8.5pt; color: #2F3B55; }
-.kv td { font-size: 10.5pt; padding: 1.4mm 2mm; }
-.kv td.k { font-family: Cinzel; font-size: 8pt; letter-spacing: 0.6pt; color: #2F3B55; width: 17%; }
+.vt td:first-child { font-family: Cinzel; font-weight: 600; font-size: 9.5pt; color: #1F2940; }
+.kv td { font-size: 11.5pt; padding: .8mm 2mm; }
+.kv td.k { font-family: Cinzel; font-weight: 600; font-size: 9pt; letter-spacing: 0.6pt; color: #1F2940; width: 17%; }
 .nt { margin-bottom: 2mm; }
-.nm td { width: 25%; padding: .5mm 2mm; font-size: 9pt; line-height: 1.15; vertical-align: top; background: none !important; border-bottom: .4pt solid #E2D6BC; }
+.nm td { width: 25%; padding: .3mm 2mm; font-size: 10pt; line-height: 1.1; vertical-align: top; background: none !important; border-bottom: .4pt solid #E2D6BC; }
 .nm td.on { background: #F0E2C2 !important; }
-.nm .dt { font-size: 8pt; color: #6B7080; }
-.nm td.nat { font-size: 8.5pt; font-style: italic; color: #6B7080; background: none !important; }
-.nt td, .nt th { padding: .6mm 1.6mm; font-size: 9pt; line-height: 1.25; }
-.nt th { font-size: 7.5pt; }
+.nm .dt { font-size: 9pt; color: #484D5A; }
+.nm td.nat { font-size: 9.5pt; font-style: italic; color: #484D5A; background: none !important; }
+.nt td, .nt th { padding: .35mm 1.6mm; font-size: 10pt; line-height: 1.2; }
+.nt th { font-size: 8.5pt; }
 .two { width: 100%; border-collapse: separate; border-spacing: 0; }
 .two > tbody > tr > td, .two > tr > td { width: 50%; border: none; background: none !important; padding: 0 2.5mm 0 0; vertical-align: top; }
 .two > tbody > tr > td + td, .two > tr > td + td { padding: 0 0 0 2.5mm; }
-.two td td { font-size: 10pt; padding: 1.2mm 1.5mm; }
-.two th { font-size: 8pt; padding: 1.8mm 1.5mm; }
+.two td td { font-size: 11pt; padding: .55mm 1.5mm; line-height: 1.2; }
+.two th { font-size: 9pt; padding: 1.2mm 1.5mm; }
 .closing { text-align: center; margin-top: 12mm; }
 .closing .shubh { font-family: 'Noto Serif Devanagari'; font-size: 16pt; color: #B08D57; }
-.contact { text-align: center; font-size: 10.5pt; color: #6B7080; margin-top: 3mm; }
+.contact { text-align: center; font-size: 11.5pt; color: #484D5A; margin-top: 3mm; }
 """
 
 
