@@ -617,7 +617,26 @@ function renderAll(tab) {
   $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}"><h2 class="pane-title print-only">${esc(title(k))}</h2>${PANES[k]()}</section>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === tab));
   const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; }
+  requestAnimationFrame(fitOv);
 }
+/* Overview on wide screens: size the four small charts so the bottom of the lower pair lines up with the bottom of the Rasi chart */
+function fitOv() {
+  const L = $(".ovlay"); if (!L) return;
+  const m = L.querySelector(".ov-main svg"), ss = [...L.querySelectorAll(".ov-s svg")];
+  ss.forEach(x => { x.style.width = ""; });
+  if (window.innerWidth <= 860 || !L.offsetParent || ss.length < 4) return;
+  for (let i = 0; i < 4; i++) {
+    const d = m.getBoundingClientRect().bottom - ss[3].getBoundingClientRect().bottom;
+    if (Math.abs(d) < 0.5) break;
+    const w = ss[0].getBoundingClientRect().width + d / 2;
+    ss.forEach(x => { x.style.width = `${w}px`; });
+  }
+}
+let _fitT = null;
+window.addEventListener("resize", () => { clearTimeout(_fitT); _fitT = setTimeout(fitOv, 80); });
+window.addEventListener("beforeprint", () => document.querySelectorAll(".ov-s svg").forEach(x => { x.style.width = ""; }));
+window.addEventListener("afterprint", fitOv);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOv);
 document.addEventListener("change", e => {
   if (e.target.id === "tr-filter") { window._trFilter = e.target.value; const sec = document.querySelector('.pane[data-pane="transit"]'); if (sec) sec.innerHTML = paneTransit(); return; }
   if (e.target.id === "tr-at" && e.target.value && C._transit) {
@@ -639,6 +658,7 @@ tabsEl.addEventListener("scroll", tabFade, { passive: true });
 window.addEventListener("resize", tabFade);
 tabsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.p === "overview") requestAnimationFrame(fitOv);
   tabsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
   // keep the chosen tab in view, and start the new pane from its top
