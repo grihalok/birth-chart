@@ -85,15 +85,19 @@ $("#birth").addEventListener("submit", async e => {
     timezone: place && off === "" ? place.timezone : null, utc_offset: off === "" ? null : parseFloat(off),
     place: place ? place.label : `${lat}, ${lon}` };
   if (window.GL_PREVIEW) { err.textContent = "Preview only: new charts work once the server is running at charts.grihalok.com."; return; }
-  // On a phone inside grihalok.com the frame is a small fixed box, so open the full chart in its own tab.
-  // The details travel after "#", which the browser never sends to the server.
-  if (document.body.classList.contains("embed") && window.matchMedia("(max-width: 600px)").matches) {
+  // Inside grihalok.com the frame is a fixed box, so the chart opens on its own full page (styled like the site):
+  // in the same tab on a computer, in a new tab on a phone. The details travel after "#", which the browser never
+  // sends to the server.
+  if (document.body.classList.contains("embed")) {
     const url = `${location.origin}${location.pathname}#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
-    const w = window.open(url, "_blank");
+    const phone = window.matchMedia("(max-width: 600px)").matches;
+    let w = null;
+    try { w = window.open(url, phone ? "_blank" : "_top"); } catch { w = null; }
+    if (!w && !phone) { try { w = window.open(url, "_blank"); } catch { w = null; } }
     const old = $(".handoff"); if (old) old.remove();
     const note = document.createElement("div"); note.className = "handoff";
-    note.innerHTML = w ? `Your chart has opened in a new tab. <a href="${url}" target="_blank" rel="noopener">Open it again</a>`
-                       : `<a href="${url}" target="_blank" rel="noopener">Tap here to open your chart</a>`;
+    note.innerHTML = w ? `Your chart is opening. <a href="${url}" target="_top">Open it again</a>`
+                       : `<a href="${url}" target="_blank" rel="noopener">Click here to open your chart</a>`;
     $(".actions").after(note);
     return;
   }
