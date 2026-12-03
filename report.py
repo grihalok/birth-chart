@@ -1,7 +1,7 @@
 """Griha Lok birth chart report (PDF), website edition.
 
 Adapted from the Griha Lok client report (report.py in the Birth Chart Calculator
-project). Same design: cream cover with the gold logo, Cinzel headings,
+project). Same design: white cover with the gold logo, Cinzel headings,
 Cormorant Garamond text, brass rules. The hand-written parts of a client report
 (the reading, guidance and signature) are left out here; the last page points
 to a consultation instead.
@@ -137,14 +137,14 @@ def draw_chart(lag, occ, size, big):
 
 # ------------------------------------------------------------------ styles
 CSS = """
-@page { size: A4; margin: 22mm 18mm 20mm 18mm; background: #FFFDF8;
+@page { size: A4; margin: 22mm 18mm 20mm 18mm; background: #FFFFFF;
   @top-left { content: "GRIHA LOK"; font-family: Cinzel; font-size: 9.5pt; color: #8A6A33; letter-spacing: 2pt; }
   @top-right { content: "__CLIENT__"; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 11pt; color: #1F2940; }
   @bottom-center { content: counter(page); font-family: Cinzel; font-size: 10pt; color: #2F3B55; }
   @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
   @bottom-left { content: "www.grihalok.com"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
 }
-@page cover { margin: 0; background: #FFFDF8;
+@page cover { margin: 0; background: #FFFFFF;
   @top-left { content: none; } @top-right { content: none; }
   @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
 html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.9pt; font-weight: 500; color: #16161D; line-height: 1.6; }
