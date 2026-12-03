@@ -166,7 +166,8 @@ tr.now td { background: #f6ecd5; font-weight: 600; }
 footer.site { background: var(--cream); border-top: 1px solid var(--line); color: var(--ink); font-size: 18px; margin-top: 2.5rem; }
 footer.site .wrap { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem 2rem; align-items: center; padding: 2.2rem 1.25rem; }
 footer.site .follow { display: flex; gap: 14px; align-items: center; }
-footer.site .follow img { width: 24px; height: 24px; display: block; }
+footer.site .follow img, footer.site .follow svg { width: 24px; height: 24px; display: block; }
+footer.site .follow .xicon { width: 21px; height: 21px; }
 footer.site .legal { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 3rem; }
 footer.site .legal a, footer.site a { color: var(--ink); }
 footer.site .copy { text-align: right; }
