@@ -154,33 +154,50 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   const bySign = Array.from({ length: 12 }, () => []);
   const byHouse = Array.from({ length: 13 }, () => []);
   bodies.forEach(x => { bySign[bhava ? (lagnaSign + x.h - 1) % 12 : x.sign].push(x); if (x.h) byHouse[x.h].push(x); });   // South: bhava counted from the Lagna box
-  const txt = (x, y, lines, cls, nat, natPer = 4) => {
-    const tight = lines.length + (nat ? Math.ceil(nat.length / natPer) : 0) > 4;
-    const items = lines.map(l => [l, tight ? 21 : 25, cls]);
-    if (nat && nat.length) { const n = Math.min(natPer, nat.length > 4 ? 3 : 4); for (let i = 0; i < nat.length; i += n) items.push([nat.slice(i, i + n).join(" "), tight ? 15 : 17, "nt"]); }
+  /* Fit each house's labels inside a safe box: try one, two or three grahas per line, keep the layout that needs the
+     least shrinking, and scale the whole stack down only if it still does not fit. Widths are estimated in chart units. */
+  const estW = x => 25 + (x.retro ? 7 : 0) + (showDeg && x.deg ? 20 : 0) + (x.nk ? 24 : 0);
+  const place = (box, arr, nat, pref) => {
+    const [x0, y0, x1, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, bw = x1 - x0, bh = y1 - y0;
+    if (!arr.length && !(nat && nat.length)) return "";
+    const lab = arr.map(x => ({ h: labelFor(x.b, x.deg, x.retro, showDeg, x.nk), w: estW(x) }));
+    const natLines = []; if (nat && nat.length) { const n = nat.length > 4 ? 3 : 4; for (let i = 0; i < nat.length; i += n) natLines.push(nat.slice(i, i + n)); }
+    const layout = per => {
+      const lines = []; for (let i = 0; i < lab.length; i += per) lines.push(lab.slice(i, i + per));
+      const w = Math.max(0, ...lines.map(l => l.reduce((a, b) => a + b.w, 0) + 5 * (l.length - 1)), ...natLines.map(l => l.length * 18));
+      const hgt = lines.length * 25 + natLines.length * 17;
+      return { lines, scale: Math.min(1, bw / (w || 1), bh / (hgt || 1)) };
+    };
+    let best = layout(Math.min(pref, Math.max(1, lab.length)));
+    for (const per of [1, 2, 3]) {
+      if (per > Math.max(1, lab.length) || best.scale >= 1) continue;
+      const o = layout(per); if (o.scale > best.scale + 0.01) best = o;
+    }
+    const items = best.lines.map(l => [l.map(z => z.h).join('<tspan class="gap"> </tspan>'), 25, ""]).concat(natLines.map(l => [l.join(" "), 17, "nt"]));
     const total = items.reduce((a, it) => a + it[1], 0);
-    let yy = y - total / 2;
-    return items.map(([l, hgt, c]) => { const ty = yy + hgt / 2; yy += hgt; return `<text x="${x}" y="${ty}" class="${c}" text-anchor="middle" dominant-baseline="middle">${l}</text>`; }).join("");
+    let yy = cy - total / 2;
+    const out = items.map(([l, hgt, c]) => { const ty = yy + hgt / 2; yy += hgt; return `<text x="${cx}" y="${ty}"${c ? ` class="${c}"` : ""} text-anchor="middle" dominant-baseline="middle">${l}</text>`; }).join("");
+    const k = +best.scale.toFixed(3);
+    return k < 1 ? `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${out}</g>` : out;
   };
-  const pl = (arr, per) => {
-    const lab = arr.map(x => labelFor(x.b, x.deg, x.retro, showDeg, x.nk));
-    const n = arr.some(x => x.nk) ? 1 : per || (showDeg ? 2 : 3);   // with nakshatras: one graha per line
-    const lines = []; for (let i = 0; i < lab.length; i += n) lines.push(lab.slice(i, i + n).join('<tspan class="gap"> </tspan>'));
-    return lines;
-  };
+  const prefPer = arr => (arr.some(x => x.nk) ? 1 : showDeg ? 2 : 3);
+  // safe box for the labels of each North Indian house: [x0, y0, x1, y1]
+  const N_BOX = { 1: [135, 22, 265, 144], 2: [30, 6, 170, 68], 3: [4, 42, 78, 158], 4: [35, 132, 165, 258], 5: [4, 242, 78, 358],
+    6: [30, 332, 170, 394], 7: [135, 232, 265, 356], 8: [230, 332, 370, 394], 9: [322, 242, 396, 358], 10: [235, 132, 365, 258],
+    11: [322, 42, 396, 158], 12: [230, 6, 370, 68] };
   const SIDE = { 3: 1, 5: 1, 9: 1, 11: 1 };      // narrow side triangles of the North Indian chart
   let g = "";
   if (STYLE === "north") {
     let lab = "";
-    const hasNk = bodies.some(x => x.nk);   // longer labels: pull the side triangles' text in from the edge
     for (let h = 1; h <= 12; h++) {
       const s = bhava ? bhava.sign[h] : (lagnaSign + h - 1) % 12;
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/>`;
       g += `<text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
-      lab += txt(N_TXT[h][0] + (SIDE[h] && hasNk ? (h === 3 || h === 5 ? 4 : -4) : 0), N_TXT[h][1], pl((bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant"), SIDE[h]), SIDE[h] && hasNk ? "sm" : "", natBy[s], SIDE[h] ? 2 : 4);
+      const arr = (bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant");
+      lab += place(N_BOX[h], arr, natBy[s], SIDE[h] ? 1 : prefPer(arr));
     }
     g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
-    g += `<text x="200" y="140" class="asc" text-anchor="middle">Asc</text>`;
+    g += `<text x="200" y="157" class="asc" text-anchor="middle">Asc</text>`;
   } else {
     for (let s = 0; s < 12; s++) {
       const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
@@ -188,14 +205,14 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
       if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
       const inBox = bySign[s].filter(x => x.b !== "Ascendant");
-      g += txt(x + 50, y + 57, pl(inBox, inBox.length <= 3 ? 1 : 2), "", natBy[s]);
+      g += place([x + 4, y + 20, x + 96, y + 96], inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
     }
     g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
   .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 12px 'EB Garamond',serif}
-  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.sm .pn{font-size:17px}.sm .dg,.sm .nk{font-size:11px}.sm .rt{font-size:10px}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
+  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
   .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
