@@ -455,3 +455,58 @@ body.handoff-view #result { margin-top: 1.6rem; }
   .vg-lay { grid-template-columns: 1fr; grid-template-areas: "sel" "sw" "chart" "info"; }
   .vg-sel select { max-width: 100%; width: 100%; }
 }
+
+/* information tabs (Overview, Dashas) */
+.it-bar { display: flex; flex-wrap: wrap; gap: .45rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.it-bar button { font: 600 .98rem "EB Garamond", serif; letter-spacing: .02em; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 2px;
+  background: #fff; color: var(--ink-soft); cursor: pointer; }
+.it-bar button:hover { border-color: var(--navy); color: var(--navy); }
+.it-bar button.on { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+.it-p { display: none; padding-top: 1rem; }
+.it-p.on { display: block; }
+.it-p .keys { margin-bottom: 0; }
+.it-h { margin-top: 0; }
+.it-grid { gap: .4rem 2.2rem; }
+.card.dasha .it-p { max-width: 760px; }
+@media (max-width: 600px) {
+  .it-bar { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .it-bar button { padding: .55rem .4rem; font-size: .95rem; }
+  .it-grid > div + div { margin-top: .6rem; }
+}
+@media print {
+  .it-bar { display: none !important; }
+  .it-p { display: block !important; padding-top: 2mm; }
+  .it-pt { font-size: 11pt; color: var(--navy); margin: 3mm 0 1.5mm; }
+  .card.dasha .it-p { max-width: none; }
+}
+
+.sw-centre { display: flex; justify-content: center; margin: .9rem 0 .6rem; }
+.sav-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+.sav-head .seg { grid-column: 2; }
+.sav-box svg { max-width: 440px; }
+@media (max-width: 600px) { .sav-head { grid-template-columns: 1fr; justify-items: center; } .sav-head .seg { grid-column: auto; } }
+@media print { .sw-centre { display: none; } .sav-head .seg { display: none; } .sav-box svg { max-width: 80mm; } }
+
+/* Jaimini & Special Points tiles, and gold badges on the Key Info boxes */
+.jtiles{display:grid;gap:.7rem}.jtiles.k7{grid-template-columns:repeat(4,1fr)}.jtiles.k3{grid-template-columns:repeat(3,1fr)}
+.jt{position:relative;border:1px solid var(--line);border-radius:4px;padding:.8rem .9rem;background:#fff}
+.jt.small{padding:.55rem .7rem}.jt-n{font:600 .74rem "EB Garamond",serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.jt-g{font-size:1.3rem;line-height:1.25;margin-top:.15rem}.jt.small .jt-g{font-size:1.08rem}.jt-m{font-size:.9rem;color:var(--ink-soft);font-style:italic}
+.jbadge{position:absolute;top:.7rem;right:.75rem;min-width:2.3rem;height:2.3rem;padding:0 .3rem;border-radius:50%;display:grid;place-items:center;
+  background:#f6ecd5;color:#8a6a33;font:700 .82rem "EB Garamond",serif;border:1px solid #e1c98f}
+.jbadge.sm{position:static;display:inline-grid;min-width:2.1rem;height:2.1rem}
+.jchips{display:flex;flex-wrap:wrap;gap:.45rem}.jchip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border:1px solid var(--line);border-radius:999px;background:#fbf8f1;font-size:1rem}
+.jx{color:var(--brass);font-size:.9rem}
+.jstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-bottom:1rem}.jk{text-align:center;border:1px solid var(--line);border-radius:4px;padding:.45rem .2rem;background:#fbf8f1}
+.jk-a{display:block;font:700 .76rem "EB Garamond",serif;letter-spacing:.08em;color:#8a6a33}.jab{display:inline-block;min-width:2rem;font:700 .8rem "EB Garamond",serif;color:#8a6a33}
+.card.jc h2{border-bottom:1px solid var(--brass);padding-bottom:.45rem}
+@media (max-width:860px){.jtiles.k7{grid-template-columns:1fr 1fr}.jtiles.k3{grid-template-columns:1fr 1fr}.jstrip{grid-template-columns:repeat(4,1fr)}}
+.key.kb { position: relative; padding-right: 3.4rem; }
+.key .jbadge { top: .65rem; right: .7rem; }
+@media print { .jbadge { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .jtiles.k7 { grid-template-columns: repeat(4, 1fr) !important; } }
+@media (max-width: 600px) {
+  .jt .jbadge, .key .jbadge { position: static; display: inline-grid; width: auto; min-width: 2rem; padding: 0 .35rem; border-radius: 999px; height: 2rem; font-size: .74rem; margin-bottom: .35rem; }
+  .key.kb { padding-right: .7rem; }
+  .jt { padding: .7rem .75rem; }
+  .jt-n { letter-spacing: .06em; }
+}

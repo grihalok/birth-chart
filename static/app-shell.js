@@ -39,7 +39,7 @@
   nav.className = "appnav";
   nav.innerHTML = TABS.map(([k, l]) => `<button type="button" data-scr="${k}" class="${k === "chart" ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></button>`).join("");
   document.body.appendChild(nav);
-  const SUB = { chart: "Vedic Birth Chart", saved: "Saved charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
+  const SUB = { chart: "Vedic Birth Chart", saved: "Saved Charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
   let current = "chart";
   function go(k) {
     current = k;
@@ -99,7 +99,7 @@
   function drawSaved(filter = (document.getElementById("sv-q") || {}).value || "") {
     const all = loadAll(), q = filter.trim().toLowerCase();
     const list = q ? all.filter(x => `${x.name} ${x.place}`.toLowerCase().includes(q)) : all;
-    saved.innerHTML = `<div class="card"><h2>Saved charts</h2>
+    saved.innerHTML = `<div class="card"><h2>Saved Charts</h2>
       <p class="note" style="margin-top:-.4rem">Every chart you cast is kept here, on this phone only. Nothing is sent to Griha Lok.</p>
       ${all.length > 5 ? `<input id="sv-q" type="search" placeholder="Search by name or place" value="${escH(filter)}" style="margin-bottom:.8rem">` : ""}
       ${list.length ? `<ul class="svlist">${list.map(x => `<li data-id="${escH(x.id)}"><button type="button" class="sv-open"><b>${escH(x.name || "Unnamed chart")}</b>
@@ -168,8 +168,8 @@
       ${d.hora ? `<div class="card">${horaStrip(d.hora)}</div>` : ""}
       <div class="card pj-limbs">${limb("Tithi", d.tithi)}${limb("Nakshatra", d.nakshatra)}${limb("Yoga", d.yoga)}${limb("Karana", d.karana)}
         <div class="pj-limb"><div class="k">Sun and Moon</div><div class="pj-row"><span>Sun in ${escH(d.sun_sign)}</span><span>Moon in ${escH(d.moon_sign)}</span></div></div></div>
-      <div class="card"><h3 style="margin-top:0">Times of the day</h3>
-        ${win("Abhijit muhurta", d.abhijit, "good")}${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}</div>
+      <div class="card"><h3 style="margin-top:0">Times of the Day</h3>
+        ${win("Abhijit Muhurta", d.abhijit, "good")}${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}</div>
       <p class="note" style="text-align:center">For ${escH(PJ.place.label)}. Times in local time; the day runs from sunrise to the next sunrise. Swiss Ephemeris, Lahiri ayanamsa.</p>`;
   }
   const shift = n => { const d = new Date(PJ.date + "T12:00:00"); d.setDate(d.getDate() + n); loadPanchang(d.toISOString().slice(0, 10)); };
@@ -205,23 +205,22 @@
 
   /* ------------------------------------------------------------ more */
   const LINKS = [
-    ["Book a consultation", "A personal reading of your chart with Griha Lok", `${SITE}/book-online`],
-    ["Detailed written reports", "Order a full report on your chart", `${SITE}/reports`],
+    ["Book a Consultation", "A personal reading of your chart with Griha Lok", `${SITE}/book-online`],
     ["Courses", "Learn Vedic astrology, Vastu, numerology and graphology", `${SITE}/courses`],
     ["Blog", "Articles on astrology, Vastu and more", `${SITE}/blog`],
     ["Contact", "Write to us or call", `${SITE}/contact`],
     ["Visit grihalok.com", "", SITE]];
   mk("more", `<div class="card"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
-    <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the app</h3>
+    <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
       <button type="button" class="btn" id="share-app">Share Griha Lok</button></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">About</h3>
       <p class="small" style="margin-top:0">Charts are calculated with the Swiss Ephemeris (© Astrodienst AG), Lahiri (Chitrapaksha) ayanamsa, true nodes and whole-sign houses. Birth details are used only to calculate the chart and are not stored on our server.</p>
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
-      <li><a href="https://github.com/grihalok/birth-chart"><b>Source code</b><span>GNU AGPL v3</span></a></li></ul>
+      <li><a href="https://github.com/grihalok/birth-chart"><b>Source Code</b><span>GNU AGPL v3</span></a></li></ul>
       <p class="small muted" id="app-ver" style="margin-bottom:0"></p></div>`);
   document.getElementById("share-app").addEventListener("click", async () => {
-    const text = "Cast your Vedic birth chart with the Griha Lok app: Rasi, Navamsa, all divisional charts, dashas, transits and a PDF report.";
+    const text = "Cast your Vedic birth chart with the Griha Lok app: Rashi, Navamsa, all divisional charts, dashas, transits and a PDF report.";
     const url = "https://play.google.com/store/apps/details?id=com.grihalok.app";
     try { if (CP.Share) await CP.Share.share({ title: "Griha Lok", text, url, dialogTitle: "Share Griha Lok" }); else if (navigator.share) await navigator.share({ title: "Griha Lok", text, url }); } catch {}
   });
