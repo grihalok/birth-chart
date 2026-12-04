@@ -6,7 +6,7 @@ Serves the front end (static/) and two endpoints:
 Run locally:  uvicorn api:app --reload      (then open http://localhost:8000)
 """
 import gzip, json, os, sys, unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from zoneinfo import ZoneInfo
 
@@ -26,7 +26,7 @@ app.add_middleware(GZipMiddleware, minimum_size=2000)
 # the phone app (Capacitor) calls the API from its own origin
 # www-grihalok-com.filesusr.com serves the Wix "Embed code" blocks (the Daily Panchang uses /api/places)
 app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type", "x-gl-test"],
-                   allow_origins=os.environ.get("CORS_ORIGINS", "capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com,https://www-grihalok-com.filesusr.com").split(","))
+                   allow_origins=os.environ.get("CORS_ORIGINS", "https://localhost,capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com,https://www-grihalok-com.filesusr.com").split(","))
 
 
 # ---------------------------------------------------------------- places
@@ -197,6 +197,34 @@ def transits(b: TransitIn):
     return transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
 
 
+# ---------------------------------------------------------------- daily panchang (the app's Panchang screen)
+@app.get("/api/panchang")
+def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
+                   timezone_name: Optional[str] = Query(None, alias="timezone"), date: Optional[str] = None,
+                   utc_offset: Optional[float] = Query(None, ge=-14, le=14)):
+    import daily
+    if timezone_name:
+        try:
+            tzinfo = ZoneInfo(timezone_name)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+    elif utc_offset is None:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    try:
+        if date:
+            day = datetime.strptime(date, "%Y-%m-%d")
+        elif timezone_name:
+            day = datetime.now(tzinfo).replace(tzinfo=None)
+        else:
+            day = (datetime.now(timezone.utc) + timedelta(hours=utc_offset)).replace(tzinfo=None)
+    except ValueError:
+        raise HTTPException(422, "Please check the date.")
+    if not 1800 <= day.year <= 2397:
+        raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
+    tz = tzinfo.utcoffset(day.replace(hour=12)).total_seconds() / 3600 if timezone_name else utc_offset
+    return daily.daily(day.strftime("%Y-%m-%d"), lat, lon, tz)
+
+
 # ---------------------------------------------------------------- usage counter
 # A daily tally of charts cast and PDF reports downloaded. It counts requests only: no birth
 # details, names, places or addresses are kept. The tally lives in memory, so it starts again
@@ -205,7 +233,7 @@ def transits(b: TransitIn):
 # Requests sent with the header "x-gl-test: 1" (the owner's own browser, see app.js) are not counted.
 IST = ZoneInfo("Asia/Kolkata")
 STATS = {"since": datetime.now(IST).strftime("%-d %b %Y, %-I:%M %p"), "days": {}}
-_COUNTED = {("POST", "/api/chart"): "charts", ("POST", "/api/report"): "pdfs"}
+_COUNTED = {("POST", "/api/chart"): "charts", ("POST", "/api/report"): "pdfs", ("GET", "/api/panchang"): "panchang"}
 
 
 @app.middleware("http")
@@ -214,8 +242,8 @@ async def count_usage(request, call_next):
     kind = _COUNTED.get((request.method, request.url.path))
     if kind and resp.status_code == 200 and request.headers.get("x-gl-test") != "1":
         day = datetime.now(IST).strftime("%Y-%m-%d")
-        d = STATS["days"].setdefault(day, {"charts": 0, "pdfs": 0})
-        d[kind] += 1
+        d = STATS["days"].setdefault(day, {"charts": 0, "pdfs": 0, "panchang": 0})
+        d[kind] = d.get(kind, 0) + 1
         print(f"GLSTAT {day} {kind}", flush=True)
     return resp
 
@@ -224,14 +252,14 @@ async def count_usage(request, call_next):
 def stats():
     days = dict(sorted(STATS["days"].items(), reverse=True))
     return {"counting_since": STATS["since"], "days": days,
-            "total": {k: sum(d[k] for d in days.values()) for k in ("charts", "pdfs")}}
+            "total": {k: sum(d.get(k, 0) for d in days.values()) for k in ("charts", "pdfs", "panchang")}}
 
 
 @app.get("/stats")
 def stats_page():
     s = stats()
-    rows = "".join(f"<tr><td>{datetime.strptime(k, '%Y-%m-%d').strftime('%a %-d %b %Y')}</td><td>{v['charts']}</td><td>{v['pdfs']}</td></tr>"
-                   for k, v in s["days"].items()) or "<tr><td colspan=3>Nothing counted yet.</td></tr>"
+    rows = "".join(f"<tr><td>{datetime.strptime(k, '%Y-%m-%d').strftime('%a %-d %b %Y')}</td><td>{v['charts']}</td><td>{v['pdfs']}</td><td>{v.get('panchang', 0)}</td></tr>"
+                   for k, v in s["days"].items()) or "<tr><td colspan=4>Nothing counted yet.</td></tr>"
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Usage · Griha Lok Birth Chart</title>
 <style>body{{font:18px Georgia,serif;color:#2F2B26;background:#FFFEF9;max-width:640px;margin:40px auto;padding:0 20px}}
@@ -239,8 +267,8 @@ h1{{font-size:28px;margin:0 0 4px}}p{{color:#6b645a;margin:0 0 20px}}table{{widt
 th{{background:#2E3A56;color:#fff;text-align:left;padding:10px;font-weight:normal}}td{{padding:10px;border-bottom:1px solid #e1d6bc}}
 td+td,th+th{{text-align:right}}tr.t td{{font-weight:bold;border-top:2px solid #a97c2f}}</style></head><body>
 <h1>Birth chart usage</h1><p>Counting since {s['counting_since']} (India time). Your own tests are not counted.</p>
-<table><tr><th>Day</th><th>Charts cast</th><th>PDF reports</th></tr>{rows}
-<tr class="t"><td>Total</td><td>{s['total']['charts']}</td><td>{s['total']['pdfs']}</td></tr></table></body></html>"""
+<table><tr><th>Day</th><th>Charts cast</th><th>PDF reports</th><th>App Panchang</th></tr>{rows}
+<tr class="t"><td>Total</td><td>{s['total']['charts']}</td><td>{s['total']['pdfs']}</td><td>{s['total']['panchang']}</td></tr></table></body></html>"""
     return Response(html, media_type="text/html", headers={"Cache-Control": "no-store"})
 
 
