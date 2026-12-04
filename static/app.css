@@ -99,3 +99,4 @@ body.app #result { scroll-margin-top: calc(var(--sat) + 58px); }
 @media (max-width: 860px) { .pj-tiles { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .pj-t { padding-right: .75rem; } .pj-tiles .jt-g { font-size: 1.15rem; } }
 .pj-win b span { text-transform: none; letter-spacing: 0; display: inline; font-weight: 400; }
+.pj-h { background: #faf8f3; }

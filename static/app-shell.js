@@ -173,7 +173,13 @@
       <span class="pj-cg" style="color:${QCOL[c.quality]};border-color:${QCOL[c.quality]}">${GL[c.lord]}</span>
       <span class="pj-cn"><b>${c.name}</b><small>${c.quality === "best" ? "Most auspicious" : c.quality === "good" ? "Auspicious" : c.quality === "neutral" ? "Neutral" : "Avoid"}</small></span>
       <span class="pj-ct">${hm(c.start)} – ${hm(c.end)}</span>${isNow(c) ? '<i class="pj-now">Now</i>' : ""}</div>`).join("")}</div>`;
-    if (window._it && !window._it.chog && now >= d.sunset && now < d.next_sunrise) window._it.chog = "night";
+    const night = now >= d.sunset && now < d.next_sunrise;
+    if (window._it && !window._it.chog && night) window._it.chog = "night";
+    if (window._it && !window._it.hor && night) window._it.hor = "night";
+    const hRows = arr => `<div class="pj-chog">${arr.map(h => `<div class="pj-c pj-h${isNow(h) ? " now" : ""}">
+      <span class="pj-cg" style="color:${PCOL[h.lord]};border-color:${PCOL[h.lord]}">${GL[h.lord]}</span>
+      <span class="pj-cn"><b style="color:${PCOL[h.lord]}">${h.lord}</b><small>${nth(h.number)} hora</small></span>
+      <span class="pj-ct">${hm(h.start)} – ${hm(h.end)}</span>${isNow(h) ? '<i class="pj-now">Now</i>' : ""}</div>`).join("")}</div>`;
     document.getElementById("pj-out").innerHTML = `
       <div class="card pj-head"><div class="pj-day">${escH(d.weekday)}, ${nice(d.date)}</div>
         <div class="pj-sub">${escH(d.vara)} · ${escH(d.paksha)} Paksha · ${escH(d.month_purnimanta)} (Purnimanta) / ${escH(d.month_amanta)} (Amanta)</div>
@@ -184,7 +190,7 @@
         <div><span class="pj-si" style="color:#c2410c">☀</span><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
         <div><span class="pj-si" style="color:#3f6ea8">☽</span><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div>
         <div><span class="pj-si" style="color:#3f6ea8">☽</span><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div>
-      ${d.hora ? `<div class="card">${horaStrip(d.hora)}</div>` : ""}
+
       <div class="card"><h2>Panchang</h2><div class="jtiles pj-tiles">
         ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
         ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}
@@ -198,6 +204,8 @@
           ${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}
           ${many("Varjyam", d.varjyam, "bad")}
           <div class="pj-win bad"><span class="pj-wn">Disha Shool<small>avoid setting out towards</small></span><b>${escH(d.disha_shool)}</b></div></div></div>
+      <div class="card"><h2>Hora</h2>${d.hora && d.hora.vara !== d.vara ? `<p class="note" style="margin-top:-.4rem">Before today's sunrise the night horas of ${escH(d.hora.vara)} are still running.</p>` : ""}${d.hora ? horaStrip(d.hora) : ""}
+        ${d.horas ? itabs("hor", [["day", "Day Horas", hRows(d.horas.day)], ["night", "Night Horas", hRows(d.horas.night)]]) : ""}</div>
       <div class="card"><h2>Choghadiya</h2>${itabs("chog", [["day", "Day", cRows(ch.day)], ["night", "Night", cRows(ch.night)]])}</div>
       <p class="note" style="text-align:center">For ${escH(PJ.place.label)}. Times in local time; the day runs from sunrise to the next sunrise. Swiss Ephemeris, Lahiri ayanamsa.</p>`;
   }
