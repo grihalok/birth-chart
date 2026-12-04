@@ -267,7 +267,7 @@ h1{{font-size:28px;margin:0 0 4px}}p{{color:#6b645a;margin:0 0 20px}}table{{widt
 th{{background:#2E3A56;color:#fff;text-align:left;padding:10px;font-weight:normal}}td{{padding:10px;border-bottom:1px solid #e1d6bc}}
 td+td,th+th{{text-align:right}}tr.t td{{font-weight:bold;border-top:2px solid #a97c2f}}</style></head><body>
 <h1>Birth chart usage</h1><p>Counting since {s['counting_since']} (India time). Your own tests are not counted.</p>
-<table><tr><th>Day</th><th>Charts cast</th><th>PDF reports</th><th>App Panchang</th></tr>{rows}
+<table><tr><th>Day</th><th>Charts cast</th><th>PDF reports</th><th>Panchang</th></tr>{rows}
 <tr class="t"><td>Total</td><td>{s['total']['charts']}</td><td>{s['total']['pdfs']}</td><td>{s['total']['panchang']}</td></tr></table></body></html>"""
     return Response(html, media_type="text/html", headers={"Cache-Control": "no-store"})
 
@@ -275,3 +275,9 @@ td+td,th+th{{text-align:right}}tr.t td{{font-weight:bold;border-top:2px solid #a
 @app.get("/")
 def index():
     return FileResponse(os.path.join(STATIC, "index.html"))
+
+
+@app.get("/panchang")
+def panchang_page():
+    """The website's Daily Panchang (embedded at grihalok.com/daily-panchang)."""
+    return FileResponse(os.path.join(STATIC, "panchang.html"))
