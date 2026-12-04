@@ -33,6 +33,16 @@ AMRIT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 28, 38,
 # Dur Muhurta: muhurtas (1-15 of the day, sunrise to sunset; "n" = of the night) for each weekday, Monday
 # first, as Drik Panchang gives them
 DUR_MUHURTA = [[9, 12], [4, "n7"], [8], [6, 12], [4, 9], [1, 2], [14]]
+# Tithi groups (1-15 within each paksha; Purnima and Amavasya are Purna)
+TITHI_TYPE = ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"]
+# Special yogas of weekday, nakshatra (and tithi), Monday first. Nakshatra numbers 0-26 from Ashwini.
+SARVARTHA = [[21, 3, 4, 7, 16], [0, 25, 2, 8], [3, 16, 12, 2, 4], [26, 16, 0, 6, 7], [26, 16, 0, 6, 21],
+             [21, 3, 14], [12, 18, 11, 20, 25, 7, 0]]
+AMRIT_SIDDHI = [4, 0, 16, 7, 26, 3, 12]
+RAVI_COUNTS = {4, 6, 9, 10, 13, 20}                 # Moon's nakshatra counted from the Sun's, Sun's = 1
+PUSHKAR_DAYS = {1, 5, 6}                            # Tuesday, Saturday, Sunday
+DWIPUSHKAR_NAK = {4, 13, 22}                        # Mrigashira, Chitra, Dhanishta
+TRIPUSHKAR_NAK = {2, 6, 11, 15, 20, 24}             # Krittika, Punarvasu, U. Phalguni, Vishakha, U. Ashadha, P. Bhadrapada
 # Disha Shool: direction to avoid setting out in, Monday first
 DISHA_SHOOL = ["East", "North", "North", "South", "West", "East", "West"]
 
@@ -76,6 +86,53 @@ def _nak_windows(sr, nsr, iso):
             if b > sr and a < nsr:
                 out[key].append({"start": iso(a), "end": iso(b), "nakshatra": P.NAKS[idx]})
         start = end
+    return out
+
+
+def _segments(f, width, a, b):
+    """(index, start, end) of every limb running between jd a and b, clipped to [a, b]."""
+    out, jd = [], a
+    while jd < b:
+        idx = int(f(jd + 1e-7) // width)
+        end = min(P.boundary(f, width, jd + 1e-7), b)
+        out.append((idx, jd, end))
+        jd = end
+    return out
+
+
+def _special_yogas(sr, nsr, wd, iso):
+    naks = _segments(P.a_nak, NAK_W, sr, nsr)
+    tits = _segments(P.a_tithi, 12, sr, nsr)
+    out = []
+    def add(name, kind, a, b, why):
+        if b - a > 1 / 1440:
+            if out and out[-1]["name"] == name and out[-1]["_b"] >= a - 1e-6:   # join touching pieces
+                out[-1]["_b"] = b; out[-1]["end"] = iso(b); return
+            out.append({"name": name, "kind": kind, "start": iso(a), "end": iso(b), "why": why, "_b": b})
+    vara = T.VARA[wd]
+    for n, a, b in naks:
+        nk = P.NAKS[n]
+        if n in SARVARTHA[wd]: add("Sarvartha Siddhi Yoga", "good", a, b, f"{vara} with {nk}")
+        if n == AMRIT_SIDDHI[wd]: add("Amrit Siddhi Yoga", "good", a, b, f"{vara} with {nk}")
+        sun_n = int(P.sid((a + b) / 2, swe.SUN) // NAK_W)
+        cnt = (n - sun_n) % 27 + 1
+        if cnt in RAVI_COUNTS: add("Ravi Yoga", "good", a, b, f"Moon in {nk}, {cnt}th from the Sun's nakshatra")
+        if wd in PUSHKAR_DAYS and (n in DWIPUSHKAR_NAK or n in TRIPUSHKAR_NAK):
+            for t, c, d in tits:
+                lo, hi = max(a, c), min(b, d)
+                if lo < hi and (t % 15) + 1 in (2, 7, 12):
+                    nm = "Dwipushkar Yoga" if n in DWIPUSHKAR_NAK else "Tripushkar Yoga"
+                    add(nm, "amplify", lo, hi, f"{vara}, {P.tithi_name(t + 1)}, {nk}")
+    for x in out: x.pop("_b")
+    return out
+
+
+def _tithi_types(sr, nsr, iso):
+    out = []
+    for t, a, b in _segments(P.a_tithi, 12, sr, nsr):
+        k = t % 15
+        typ = "Purna" if k == 14 else TITHI_TYPE[k % 5]
+        out.append({"tithi": P.tithi_name(t + 1), "type": typ, "start": iso(a), "end": iso(b)})
     return out
 
 
@@ -156,6 +213,8 @@ def daily(date, lat, lon, tz, now_utc=None):
         "nishita_muhurta": win(ss + 7 * nmuh, ss + 8 * nmuh),
         "choghadiya": choghadiya,
         "horas": _hora_table(sr, ss, nsr, wd, iso),
+        "special_yogas": _special_yogas(sr, nsr, wd, iso),
+        "tithi_types": _tithi_types(sr, nsr, iso),
         "disha_shool": DISHA_SHOOL[wd],
         "dur_muhurta": [win(ss + (int(k[1:]) - 1) * nmuh, ss + int(k[1:]) * nmuh) if isinstance(k, str)
                         else win(sr + (k - 1) * muh, sr + k * muh) for k in DUR_MUHURTA[wd]],
