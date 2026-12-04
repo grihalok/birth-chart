@@ -30,6 +30,9 @@ CHOG_NIGHT0 = ["Char", "Kaal", "Udveg", "Amrit", "Rog", "Labh", "Shubh"]
 # the window opens this many ghatis (out of 60 for the whole nakshatra) after the nakshatra begins and lasts 4.
 VARJYAM = [50, 24, 30, 40, 14, 21, 30, 20, 32, 30, 20, 18, 21, 20, 14, 14, 10, 14, 56, 24, 20, 10, 10, 18, 16, 24, 30]
 AMRIT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 28, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54]
+# Dur Muhurta: muhurtas (1-15 of the day, sunrise to sunset; "n" = of the night) for each weekday, Monday
+# first, as Drik Panchang gives them
+DUR_MUHURTA = [[9, 12], [4, "n7"], [8], [6, 12], [4, 9], [1, 2], [14]]
 # Disha Shool: direction to avoid setting out in, Monday first
 DISHA_SHOOL = ["East", "North", "North", "South", "West", "East", "West"]
 
@@ -154,6 +157,8 @@ def daily(date, lat, lon, tz, now_utc=None):
         "choghadiya": choghadiya,
         "horas": _hora_table(sr, ss, nsr, wd, iso),
         "disha_shool": DISHA_SHOOL[wd],
+        "dur_muhurta": [win(ss + (int(k[1:]) - 1) * nmuh, ss + int(k[1:]) * nmuh) if isinstance(k, str)
+                        else win(sr + (k - 1) * muh, sr + k * muh) for k in DUR_MUHURTA[wd]],
         **_nak_windows(sr, nsr, iso),
     }
     # the running hora, when the date asked for is today at the place
