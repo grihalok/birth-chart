@@ -705,6 +705,7 @@ function show(c) {
   $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t)} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
   $("#result").hidden = false;
   renderAll("overview");
+  if (window.GL_ON_CHART) window.GL_ON_CHART(c);   // phone app: keep it in the saved charts
   tabsEl.scrollLeft = 0; tabFade();
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -735,11 +736,14 @@ $("#dl-pdf").addEventListener("click", async () => {
   try {
     const r = await fetch(`${API}/api/report`, { method: "POST", headers: POST_HEADERS, body: JSON.stringify(body) });
     if (!r.ok) throw new Error();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(await r.blob());
-    a.download = `Griha Lok - ${(body.name || "Birth Chart").replace(/[^\w\s-]/g, "").trim() || "Birth Chart"}.pdf`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const blob = await r.blob(), fname = `Griha Lok - ${(body.name || "Birth Chart").replace(/[^\w\s-]/g, "").trim() || "Birth Chart"}.pdf`;
+    if (window.GL_SAVE_FILE) { await window.GL_SAVE_FILE(blob, fname); }   // phone app: share sheet
+    else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
     btn.textContent = label;
   } catch { btn.textContent = "Could not prepare it, please try again"; setTimeout(() => { btn.textContent = label; }, 4000); }
   finally { btn.disabled = false; }
