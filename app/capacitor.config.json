@@ -8,6 +8,6 @@
   },
   "plugins": {
     "SystemBars": { "insetsHandling": "css", "style": "DARK" },
-    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#2E3A56", "showSpinner": false }
+    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#FFFEF9", "showSpinner": false }
   }
 }
