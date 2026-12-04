@@ -26,7 +26,7 @@
     panchang: '<circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     more: '<circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/>'
   };
-  const TABS = [["chart", "Chart"], ["saved", "Saved"], ["panchang", "Panchang"], ["more", "More"]];
+  const TABS = [["panchang", "Panchang"], ["chart", "Chart"], ["saved", "Saved"], ["more", "More"]];
   const head = document.createElement("header");
   head.className = "apphead";
   head.innerHTML = `<div class="ah-brand"><img src="static/app-logo.png" alt="Griha Lok" width="120" height="31"></div><div class="ah-sub" id="ah-sub">Vedic Birth Chart</div>`;
@@ -154,22 +154,51 @@
       drawPanchang(await r.json()); PJ.loaded = true;
     } catch { out.innerHTML = `<div class="card"><p class="loading">The Panchang could not be loaded. Please check the internet connection and try again.</p></div>`; }
   }
+  const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; } catch { return ""; } };
+  const QCOL = { best: "#a16207", good: "#3f6b38", neutral: "#3d4b6d", bad: "#a2492f" };
+  const GL = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
   function drawPanchang(d) {
-    const limb = (title, rows) => `<div class="pj-limb"><div class="k">${title}</div>${rows.map((x, i) =>
-      `<div class="pj-row${i ? " later" : ""}"><span>${escH(x.name)}</span><span class="muted">${x.beyond ? "beyond tomorrow's sunrise" : "until " + hm(x.end) + dayOf(x.end, d.date)}</span></div>`).join("")}</div>`;
-    const win = (t, w, cls = "") => `<div class="pj-win ${cls}"><span>${t}</span><b>${hm(w.start)} – ${hm(w.end)}</b></div>`;
+    const now = nowAt(PJ.place.timezone), isNow = w => w && now && w.start <= now && now < w.end;
+    const until = x => x.beyond ? "beyond the next sunrise" : `until ${hm(x.end)}${dayOf(x.end, d.date)}`;
+    const tile = (badge, col, title, rows) => `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>
+      <div class="jt-g"><b>${escH(rows[0].name)}</b></div><div class="jt-m">${until(rows[0])}</div>
+      ${rows.slice(1).map(x => `<div class="pj-next">then <b>${escH(x.name)}</b> ${until(x).replace(/^until/, "until")}</div>`).join("")}</div>`;
+    const simple = (badge, col, title, val, sub) => `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>
+      <div class="jt-g"><b>${val}</b></div><div class="jt-m">${sub}</div></div>`;
+    const span = w => `${hm(w.start)} – ${hm(w.end)}${w.end.slice(0, 10) !== d.date && w.start.slice(0, 10) !== w.end.slice(0, 10) ? ' <span class="muted small">(next day)</span>' : w.start.slice(0, 10) !== d.date ? ' <span class="muted small">(' + nice(w.start.slice(0, 10)).replace(/ \d{4}$/, "") + ")</span>" : ""}`;
+    const win = (t, w, cls, note) => w ? `<div class="pj-win ${cls}${isNow(w) ? " now" : ""}"><span class="pj-wn">${t}${note ? `<small>${note}</small>` : ""}</span><b>${span(w)}</b>${isNow(w) ? '<i class="pj-now">Now</i>' : ""}</div>` : "";
+    const many = (t, arr, cls) => (arr || []).map(w => win(t, w, cls, `for ${escH(w.nakshatra)}`)).join("");
+    const ch = d.choghadiya, cRows = arr => `<div class="pj-chog">${arr.map(c => `<div class="pj-c q-${c.quality}${isNow(c) ? " now" : ""}">
+      <span class="pj-cg" style="color:${QCOL[c.quality]};border-color:${QCOL[c.quality]}">${GL[c.lord]}</span>
+      <span class="pj-cn"><b>${c.name}</b><small>${c.quality === "best" ? "Most auspicious" : c.quality === "good" ? "Auspicious" : c.quality === "neutral" ? "Neutral" : "Avoid"}</small></span>
+      <span class="pj-ct">${hm(c.start)} – ${hm(c.end)}</span>${isNow(c) ? '<i class="pj-now">Now</i>' : ""}</div>`).join("")}</div>`;
+    if (window._it && !window._it.chog && now >= d.sunset && now < d.next_sunrise) window._it.chog = "night";
     document.getElementById("pj-out").innerHTML = `
       <div class="card pj-head"><div class="pj-day">${escH(d.weekday)}, ${nice(d.date)}</div>
-        <div class="muted">${escH(d.vara)} · ${escH(d.paksha)} paksha · ${escH(d.month_purnimanta)} (Purnimanta) / ${escH(d.month_amanta)} (Amanta)</div>
-        <div class="muted small">Vikram Samvat ${d.vikram_samvat} · Saka ${d.saka_samvat} · ${escH(d.ritu)} ritu · ${escH(d.ayana)}</div></div>
+        <div class="pj-sub">${escH(d.vara)} · ${escH(d.paksha)} Paksha · ${escH(d.month_purnimanta)} (Purnimanta) / ${escH(d.month_amanta)} (Amanta)</div>
+        <div class="jchips pj-chips"><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
+        <span class="jchip">${escH(d.ritu)} Ritu</span><span class="jchip">${escH(d.ayana)}</span></div></div>
       <div class="card pj-sun">
-        <div><span class="k">Sunrise</span><b>${hm(d.sunrise)}</b></div><div><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
-        <div><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div><div><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div>
+        <div><span class="pj-si" style="color:#c2410c">☀</span><span class="k">Sunrise</span><b>${hm(d.sunrise)}</b></div>
+        <div><span class="pj-si" style="color:#c2410c">☀</span><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
+        <div><span class="pj-si" style="color:#3f6ea8">☽</span><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div>
+        <div><span class="pj-si" style="color:#3f6ea8">☽</span><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div>
       ${d.hora ? `<div class="card">${horaStrip(d.hora)}</div>` : ""}
-      <div class="card pj-limbs">${limb("Tithi", d.tithi)}${limb("Nakshatra", d.nakshatra)}${limb("Yoga", d.yoga)}${limb("Karana", d.karana)}
-        <div class="pj-limb"><div class="k">Sun and Moon</div><div class="pj-row"><span>Sun in ${escH(d.sun_sign)}</span><span>Moon in ${escH(d.moon_sign)}</span></div></div></div>
-      <div class="card"><h3 style="margin-top:0">Times of the Day</h3>
-        ${win("Abhijit Muhurta", d.abhijit, "good")}${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}</div>
+      <div class="card"><h2>Panchang</h2><div class="jtiles pj-tiles">
+        ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
+        ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}
+        ${simple("Va", PCOL[d.vara_lord] || "#2E3A56", "Vara", escH(d.vara), `Lord <b style="color:${PCOL[d.vara_lord] || "inherit"}">${escH(d.vara_lord)}</b>`)}
+        ${simple("Mo", "#3f6ea8", "Moon Sign", escH(d.moon_sign), `Sun in <b style="color:#c2410c">${escH(d.sun_sign)}</b>`)}</div></div>
+      <div class="grid2 pj-times">
+        <div class="card pj-good"><h2>Auspicious Times</h2>
+          ${win("Brahma Muhurta", d.brahma_muhurta, "good")}${win("Abhijit Muhurta", d.abhijit, "good")}${win("Vijaya Muhurta", d.vijaya_muhurta, "good")}
+          ${many("Amrit Kalam", d.amrit_kalam, "good")}${win("Nishita Muhurta", d.nishita_muhurta, "good")}</div>
+        <div class="card pj-bad"><h2>Inauspicious Times</h2>
+          ${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}
+          ${many("Varjyam", d.varjyam, "bad")}
+          <div class="pj-win bad"><span class="pj-wn">Disha Shool<small>avoid setting out towards</small></span><b>${escH(d.disha_shool)}</b></div></div></div>
+      <div class="card"><h2>Choghadiya</h2>${itabs("chog", [["day", "Day", cRows(ch.day)], ["night", "Night", cRows(ch.night)]])}</div>
       <p class="note" style="text-align:center">For ${escH(PJ.place.label)}. Times in local time; the day runs from sunrise to the next sunrise. Swiss Ephemeris, Lahiri ayanamsa.</p>`;
   }
   const shift = n => { const d = new Date(PJ.date + "T12:00:00"); d.setDate(d.getDate() + n); loadPanchang(d.toISOString().slice(0, 10)); };
@@ -230,9 +259,10 @@
   if (CP.App) CP.App.addListener("backButton", () => {
     const sug = document.querySelector(".suggest.open");
     if (sug) { sug.classList.remove("open"); return; }
-    if (current !== "chart") { go("chart"); return; }
-    if (!document.getElementById("result").hidden && window.scrollY > 200) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (window.scrollY > 200) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (current !== "panchang") { go("panchang"); return; }   // the Panchang is the home screen
     CP.App.exitApp();
   });
+  go("panchang");   // the app opens on today's Panchang
   if (CP.SplashScreen) setTimeout(() => CP.SplashScreen.hide(), 150);
 })();
