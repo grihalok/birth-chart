@@ -202,6 +202,7 @@
           ${many("Amrit Kalam", d.amrit_kalam, "good")}${win("Nishita Muhurta", d.nishita_muhurta, "good")}</div>
         <div class="card pj-bad"><h2>Inauspicious Times</h2>
           ${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}
+          ${(d.dur_muhurta || []).map(w => win("Dur Muhurta", w, "bad", w.start >= d.sunset ? "at night" : "")).join("")}
           ${many("Varjyam", d.varjyam, "bad")}
           <div class="pj-win bad"><span class="pj-wn">Disha Shool<small>avoid setting out towards</small></span><b>${escH(d.disha_shool)}</b></div></div></div>
       <div class="card"><h2>Hora</h2>${d.hora && d.hora.vara !== d.vara ? `<p class="note" style="margin-top:-.4rem">Before today's sunrise the night horas of ${escH(d.hora.vara)} are still running.</p>` : ""}${d.hora ? horaStrip(d.hora) : ""}
