@@ -1,0 +1,13 @@
+{
+  "appId": "com.grihalok.app",
+  "appName": "Griha Lok",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFFEF9"
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
+    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#2E3A56", "showSpinner": false }
+  }
+}
