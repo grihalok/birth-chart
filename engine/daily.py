@@ -76,6 +76,18 @@ def _nak_windows(sr, nsr, iso):
     return out
 
 
+def _hora_table(sr, ss, nsr, wd, iso):
+    """All 24 horas of the Vedic day: 12 from sunrise to sunset, 12 from sunset to the next sunrise.
+    The first belongs to the weekday lord; each passes to the next graha in T.HORA_CYCLE."""
+    k0 = T.HORA_CYCLE.index(T.WEEKDAY_LORD[wd])
+    out = {}
+    for part, a, b, off in (("day", sr, ss, 0), ("night", ss, nsr, 12)):
+        step = (b - a) / 12
+        out[part] = [{"lord": T.HORA_CYCLE[(k0 + off + i) % 7], "number": i + 1,
+                      "start": iso(a + i * step), "end": iso(a + (i + 1) * step)} for i in range(12)]
+    return out
+
+
 def daily(date, lat, lon, tz, now_utc=None):
     """date: 'YYYY-MM-DD' (civil date at the place); tz: UTC offset in hours on that date."""
     _setup()
@@ -140,13 +152,16 @@ def daily(date, lat, lon, tz, now_utc=None):
         "vijaya_muhurta": win(sr + 10 * muh, sr + 11 * muh),
         "nishita_muhurta": win(ss + 7 * nmuh, ss + 8 * nmuh),
         "choghadiya": choghadiya,
+        "horas": _hora_table(sr, ss, nsr, wd, iso),
         "disha_shool": DISHA_SHOOL[wd],
         **_nak_windows(sr, nsr, iso),
     }
     # the running hora, when the date asked for is today at the place
     now = now_utc or datetime.now(timezone.utc)
     jd_now = T._jd(now)
-    if sr <= jd_now < nsr:
+    # shown whenever the date asked for is today at the place, before sunrise too (then it is the
+    # night hora of the Vedic day that began at yesterday's sunrise)
+    if sr <= jd_now < nsr or local_midnight <= jd_now < local_midnight + 1:
         try:
             out["hora"] = T.horas(jd_now, lat, lon, tz)
         except Exception:
