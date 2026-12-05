@@ -9,9 +9,9 @@ let html = readFileSync("../static/index.html", "utf8");
 html = html
   .replace(/<meta name="robots"[^>]*>\n?/, "")
   .replace(/<title>[^<]*<\/title>/, "<title>Griha Lok</title>")
-  .replace(/(<link rel="stylesheet" href="static\/styles\.css[^"]*">)/, '$1\n<link rel="stylesheet" href="static/panchang.css">\n<link rel="stylesheet" href="static/app.css">')
+  .replace(/(<link rel="stylesheet" href="static\/styles\.css[^"]*">)/, '$1\n<link rel="stylesheet" href="static/panchang.css">\n<link rel="stylesheet" href="static/ephemeris.css">\n<link rel="stylesheet" href="static/app.css">')
   .replace(/(<script src="static\/app\.js[^"]*"><\/script>)/,
-    `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;</script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/app-shell.js"></script>`);
-if (!html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css")) throw new Error("index.html layout changed: app build markers not found");
+    `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;</script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/ephemeris-view.js"></script>\n<script src="static/app-shell.js"></script>`);
+if (!html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css")) throw new Error("index.html layout changed: app build markers not found");
 writeFileSync("www/index.html", html);
 console.log(`www built (API ${API})`);
