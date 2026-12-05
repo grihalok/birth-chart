@@ -2,13 +2,15 @@
   "name": "griha-lok-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Griha Lok phone app: the birth chart calculator, saved charts and the daily panchang",
+  "description": "Griha Lok phone app (Android and iPhone): the birth chart calculator, saved charts and the daily panchang",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "build": "node build-www.mjs",
     "assets": "capacitor-assets generate --android --iconBackgroundColor '#FFFEF9' --splashBackgroundColor '#FFFEF9'",
-    "sync": "npm run build && cap sync android"
+    "sync": "npm run build && cap sync android",
+    "assets:ios": "capacitor-assets generate --ios --iconBackgroundColor '#FFFEF9' --splashBackgroundColor '#FFFEF9'",
+    "sync:ios": "npm run build && cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "8.3.7",
@@ -16,6 +18,7 @@
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.3.7",
     "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.3.7",
     "@capacitor/share": "8.0.3",
     "@capacitor/splash-screen": "8.0.2"
   },
