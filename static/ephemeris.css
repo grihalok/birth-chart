@@ -1,0 +1,73 @@
+/* Griha Lok monthly Ephemeris (ephemeris-view.js) */
+.eph-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: .1rem 0 .55rem; }
+.eph-nav { border: 0; background: none; font: 400 2rem/1 "EB Garamond", serif; color: var(--navy); height: 44px; cursor: pointer; }
+.eph-title { position: relative; display: block; margin: 0; text-align: center; font: 800 1.5rem/1.2 "EB Garamond", serif; color: var(--navy); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.eph-title span::after { content: ""; display: inline-block; width: .38em; height: .38em; margin: 0 0 .18em .4em; border: solid var(--brass); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.eph-title input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.eph-bar { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+.eph-seg { flex: 1; display: flex; }
+.eph-seg button { flex: 1; padding: .45rem .3rem; font-size: .9rem; }
+.eph-today { border: 1px solid var(--line); background: #fff; font: 600 .9rem "EB Garamond", serif; color: var(--navy); padding: .42rem .7rem; border-radius: 2px; cursor: pointer; }
+.eph-gear { border: 0; background: none; color: var(--navy); padding: .2rem; line-height: 0; cursor: pointer; }
+
+/* the grid: dates stay on the left and graha names stay on top while it scrolls */
+.eph-scroll { overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+  box-shadow: var(--shadow); max-height: 70vh; overscroll-behavior: contain; }
+.eph-scroll .loading { padding: 2rem 1rem; text-align: center; }
+.eph-t th { text-transform: none; letter-spacing: .01em; }
+.eph-t { border-collapse: separate; border-spacing: 0; font: 500 .98rem "EB Garamond", serif; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; min-width: 100%; }
+.eph-t thead th { position: sticky; top: 0; z-index: 2; background: var(--navy); color: var(--cream); font-weight: 700; font-size: .95rem; letter-spacing: .02em;
+  padding: .55rem .7rem; border-bottom: 3px solid var(--pc, var(--brass)); cursor: pointer; }
+.eph-t thead th.on { background: var(--pc, var(--brass)); }
+.eph-t thead th.eph-corner { left: 0; z-index: 3; background: var(--cream); color: var(--brass); border-bottom: 3px solid var(--brass); font-size: .85rem; cursor: default; }
+.eph-t tbody th { position: sticky; left: 0; z-index: 1; background: #f5f2ea; color: var(--ink); text-align: left; font-weight: 700; padding: .5rem .55rem .5rem .6rem;
+  border-right: 1px solid var(--line); border-bottom: 1px solid #ebe8e1; min-width: 3.6rem; }
+.eph-d { display: inline-block; min-width: 1.25em; text-align: right; font-size: 1.05rem; }
+.eph-wd { font-weight: 500; color: var(--ink-soft); font-size: .85rem; }
+.eph-t td { position: relative; padding: .5rem 1.45rem .5rem .7rem; border-bottom: 1px solid #ebe8e1; border-right: 1px solid #f1eee7; color: var(--ink); cursor: pointer; }
+.eph-t td b { font-weight: 700; color: var(--navy); }
+.eph-t tbody tr:nth-child(even) td { background: #fdfcf8; }
+.eph-t td[data-on] { background: #f8f1e1 !important; }
+.eph-t td.ch { background: #fbf0d6 !important; box-shadow: inset 3px 0 0 var(--brass); }
+.eph-t td.ch b { color: var(--brass); }
+.eph-t td.r { color: #8a3a22; }
+.eph-r, .eph-st { position: absolute; top: .2rem; right: .2rem; font: 700 .62rem/1 "EB Garamond", serif; font-style: normal; color: var(--warn); }
+.eph-st { background: var(--warn); color: #fff; padding: .12rem .2rem; border-radius: 2px; }
+.eph-pada { display: inline-block; min-width: 1.1em; text-align: center; font-size: .82rem; font-weight: 700; color: var(--brass); background: var(--brass-pale); border-radius: 2px; margin-left: .15rem; }
+.eph-spd td { text-align: right; }
+.eph-t tr.today th { background: var(--brass); color: #fff; }
+.eph-t tr.today th .eph-wd { color: rgba(255,255,255,.85); }
+.eph-t tr.today td { background: #fff7e6 !important; border-bottom-color: var(--brass-2); }
+.eph-t tr.today td.ch { background: #fbecc8 !important; }
+.eph-foot { font-size: .82rem; color: var(--ink-soft); margin: .5rem .1rem 1rem; line-height: 1.5; }
+.eph-key { display: block; margin-top: .15rem; }
+.eph-key .k { display: inline-block; vertical-align: middle; margin: 0 .15rem 0 .6rem; font: 700 .65rem/1 "EB Garamond", serif; }
+.eph-key .k:first-child { margin-left: 0; }
+.eph-key .k.ch { width: 1rem; height: .8rem; background: #fbf0d6; box-shadow: inset 3px 0 0 var(--brass); }
+.eph-key .k.r { color: var(--warn); }
+.eph-key .k.st { background: var(--warn); color: #fff; padding: .12rem .2rem; border-radius: 2px; }
+
+/* this month's sign changes and stations */
+.eph-ev h3 { margin-top: 0; }
+.eph-ev ul { list-style: none; margin: 0; padding: 0; }
+.eph-ev li { display: grid; grid-template-columns: 6.6rem 1fr; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid #ebe8e1; font-size: 1rem; }
+.eph-ev li:last-child { border-bottom: 0; }
+.eph-evt { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* bottom sheet: details of one cell, and settings */
+.eph-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(30,34,45,.42); display: flex; align-items: flex-end; justify-content: center; }
+.eph-sheet[hidden] { display: none; }
+.eph-sheet-in { position: relative; width: 100%; max-width: 560px; background: var(--cream); border-radius: 12px 12px 0 0; padding: 1.2rem 1.3rem calc(1.2rem + var(--sab, 0px));
+  box-shadow: 0 -6px 24px rgba(0,0,0,.18); max-height: 85vh; overflow: auto; animation: eph-up .18s ease-out; }
+@keyframes eph-up { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+.eph-sheet-in h3 { margin: 0 0 .6rem; font-size: 1.35rem; }
+.eph-x { position: absolute; top: .7rem; right: .8rem; border: 0; background: none; font-size: 1.1rem; color: var(--ink-soft); cursor: pointer; padding: .3rem; }
+.eph-sheet dl { display: grid; grid-template-columns: 6.2rem 1fr; gap: .45rem .6rem; margin: .8rem 0 0; font-size: 1.05rem; }
+.eph-sheet dt { color: var(--ink-soft); }
+.eph-sheet dd { margin: 0; font-variant-numeric: tabular-nums; }
+.eph-note { margin: .9rem 0 0; padding: .55rem .7rem; background: #fbf0d6; border-left: 3px solid var(--brass); font-size: .98rem; }
+.eph-opts { display: grid; gap: .7rem; font-size: 1.05rem; }
+.eph-sheet label { display: flex; align-items: center; gap: .6rem; margin: 0; font: 400 1.08rem "EB Garamond", serif; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.eph-sheet input[type=radio], .eph-sheet input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none; accent-color: var(--navy); }
+.eph-custom input[type=time] { margin-left: auto; width: 8.5rem; padding: .3rem .5rem; font-size: 1rem; }
+.eph-chk { font-size: 1.05rem; }

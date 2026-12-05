@@ -24,9 +24,10 @@
     chart: '<path d="M4 4h16v16H4z M4 4l16 16 M20 4L4 20 M12 4l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
     saved: '<path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
     panchang: '<circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    ephemeris: '<circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="9.4" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(-28 12 12)"/><circle cx="19.6" cy="8" r="1.6" fill="currentColor"/>',
     more: '<circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/>'
   };
-  const TABS = [["panchang", "Panchang"], ["chart", "Chart"], ["saved", "Saved"], ["more", "More"]];
+  const TABS = [["panchang", "Panchang"], ["chart", "Chart"], ["ephemeris", "Ephemeris"], ["saved", "Saved"], ["more", "More"]];
   const head = document.createElement("header");
   head.className = "apphead";
   head.innerHTML = `<div class="ah-brand"><img src="static/app-logo.png" alt="Griha Lok" width="120" height="31"></div><div class="ah-sub" id="ah-sub">Vedic Birth Chart</div>`;
@@ -39,7 +40,7 @@
   nav.className = "appnav";
   nav.innerHTML = TABS.map(([k, l]) => `<button type="button" data-scr="${k}" class="${k === "chart" ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></button>`).join("");
   document.body.appendChild(nav);
-  const SUB = { chart: "Vedic Birth Chart", saved: "Saved Charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
+  const SUB = { chart: "Vedic Birth Chart", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
   let current = "chart";
   function go(k) {
     current = k;
@@ -48,6 +49,7 @@
     document.getElementById("ah-sub").textContent = SUB[k];
     if (k === "saved") drawSaved();
     if (k === "panchang" && !PJ.loaded) loadPanchang();
+    if (k === "ephemeris") showEphemeris();
     window.scrollTo(0, 0);
     if (k === "chart") requestAnimationFrame(() => { if (typeof fitOv === "function") fitOv(); });
   }
@@ -187,6 +189,15 @@
     loadPanchang(todayAt(p.timezone));
   });
   document.addEventListener("click", e => { if (!e.target.closest("#scr-panchang .place")) pjBox.classList.remove("open"); });
+
+  /* ------------------------------------------------------------ ephemeris (ephemeris-view.js): daily positions for a month, at the Panchang's place */
+  const eph = mk("ephemeris", "");
+  let ephOn = false;
+  function showEphemeris() {
+    if (!window.GLEphemeris) return;
+    if (!ephOn) { ephOn = true; window.GLEphemeris.mount(eph, { api: API, headers: GL_OWNER ? { "x-gl-test": "1" } : {}, getPlace: () => PJ.place }); }
+    else requestAnimationFrame(() => window.GLEphemeris.refresh());
+  }
 
   /* ------------------------------------------------------------ more */
   const LINKS = [
