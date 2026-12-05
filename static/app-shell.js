@@ -206,7 +206,9 @@
       <p class="small muted" id="app-ver" style="margin-bottom:0"></p></div>`);
   document.getElementById("share-app").addEventListener("click", async () => {
     const text = "Cast your Vedic birth chart with the Griha Lok app: Rashi, Navamsa, all divisional charts, dashas, transits and a PDF report.";
-    const url = "https://play.google.com/store/apps/details?id=com.grihalok.app";
+    // iPhone: the website until the App Store listing exists; Android: the Play Store listing
+    const ios = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios";
+    const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
     try { if (CP.Share) await CP.Share.share({ title: "Griha Lok", text, url, dialogTitle: "Share Griha Lok" }); else if (navigator.share) await navigator.share({ title: "Griha Lok", text, url }); } catch {}
   });
   if (CP.App) CP.App.getInfo().then(i => { document.getElementById("app-ver").textContent = `Version ${i.version} (${i.build})`; }).catch(() => {});
