@@ -11,6 +11,12 @@
 .pj-head { background: var(--navy); color: var(--cream); border-color: var(--navy); display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: center; }
 .pj-head .pj-day { font: 800 1.6rem/1.2 "EB Garamond", serif; color: var(--cream); }
 .pj-head .pj-sub { color: #d9dce6; font-size: .98rem; margin: .15rem 0 .6rem; }
+.pj-fest { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; border-top: 1px solid rgba(255,254,249,.2); padding-top: .85rem; }
+.pj-fl { font: 600 .78rem/1 "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #e8c98a; margin-right: .35rem; }
+.pj-f { display: inline-flex; align-items: baseline; gap: .4rem; padding: .28rem .75rem; border-radius: 999px; border: 1px solid rgba(255,254,249,.28); background: rgba(255,254,249,.08); color: var(--cream); font-size: .95rem; }
+.pj-f.festival { border-color: #c9a35a; background: rgba(201,163,90,.2); }
+.pj-f small { color: #c9cfdd; font-size: .78rem; }
+.pj-f small .muted { color: inherit; }
 .pj-chips .jchip { background: rgba(255,254,249,.1); border-color: rgba(255,254,249,.28); color: var(--cream); font-size: .9rem; padding: .2rem .65rem; }
 .pj-sun { display: grid; grid-template-columns: repeat(4, auto); gap: .4rem 1.4rem; text-align: center; }
 .pj-sun .k { display: block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }

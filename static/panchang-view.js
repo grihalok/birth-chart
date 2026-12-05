@@ -107,6 +107,10 @@
       <div class="pj-why">${esc(y.why)}</div><p>${SY[y.name] || ""}</p></div>`).join("")
       || `<p class="muted pj-none">No Sarvartha Siddhi, Amrit Siddhi, Ravi, Dwipushkar or Tripushkar yoga falls on this day.</p>`;
 
+    const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
+    const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>
+      `<span class="pj-f ${esc(f.kind)}"><b>${esc(f.name)}</b>${f.time ? ` <small>Sun enters at ${hm(f.time)}${dayOf(f.time, d.date)}</small>` : FK[f.kind] ? ` <small>${FK[f.kind]}</small>` : ""}</span>`).join("")}</div>` : "";
+
     return `
       <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>
         <div class="pj-sub">${esc(d.vara)} · ${esc(d.paksha)} Paksha · ${esc(d.month_purnimanta)} (Purnimanta) / ${esc(d.month_amanta)} (Amanta)</div>
@@ -116,7 +120,7 @@
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${hm(d.sunrise)}</b></div>
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div>
-          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div></div>
+          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div>${fest}</div>
       <div class="card"><h2>Panchang</h2><div class="jtiles pj-tiles">
         ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
         ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}
