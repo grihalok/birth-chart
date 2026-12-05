@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vedic Horoscope Generator | Griha Lok</title>
+<link rel="stylesheet" href="static/styles.css?v=20261205a">
+<style>
+/* "Vedic Horoscope Generator" block for the grihalok.com home page (embedded in a navy Wix section) */
+html, body { background: transparent; margin: 0; }
+body { font-family: "EB Garamond", serif; color: var(--cream); }
+.k { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-areas: "txt chart" "list chart" "go chart"; column-gap: 56px; align-items: center; padding: 8px 10px 10px; }
+.txt { grid-area: txt; } .list { grid-area: list; } .go { grid-area: go; } .chart { grid-area: chart; }
+.eyebrow { font: 600 .82rem "EB Garamond"; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-2); }
+.eyebrow .dev { font-family: "Noto Serif Devanagari", serif; letter-spacing: 0; text-transform: none; font-size: .95rem; margin-right: .45rem; }
+.newtag { display: inline-block; font: 700 .68rem "EB Garamond"; letter-spacing: .1em; text-transform: uppercase; background: var(--brass-2); color: var(--navy); padding: .1rem .5rem; border-radius: 999px; margin-left: .5rem; vertical-align: 2px; }
+h2 { color: var(--cream); font-size: 2.3rem; line-height: 1.1; margin: .5rem 0 1rem; }
+.lead { font-size: 1.2rem; color: #e4e6ee; margin: 0 0 1.4rem; line-height: 1.5; }
+.list { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.6rem; font-size: 1.08rem; }
+.list li { padding-left: 1.3rem; position: relative; }
+.list li::before { content: "✦"; color: var(--brass-2); position: absolute; left: 0; top: .2rem; font-size: .8rem; }
+.go { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-block; background: var(--cream); color: var(--navy); font: 700 14px "EB Garamond"; letter-spacing: .07em; text-transform: uppercase; padding: .85rem 1.5rem; border-radius: 2px; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--brass-pale); }
+.fine { font-size: .95rem; color: #c9cfdd; font-style: italic; }
+.chart { width: 100%; max-width: 360px; justify-self: center; display: block; }
+@media (max-width: 720px) {
+  .k { grid-template-columns: 1fr; grid-template-areas: "txt" "chart" "list" "go"; padding: 4px 2px 8px; }
+  h2 { font-size: 1.8rem; }
+  .lead { font-size: 1.1rem; margin-bottom: 1.1rem; }
+  .chart { max-width: 230px; margin: 0 auto 1.3rem; }
+  .list { grid-template-columns: 1fr; margin-bottom: 1.4rem; }
+  .go { flex-direction: column; align-items: stretch; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="k" id="k">
+  <div class="txt">
+    <div class="eyebrow"><span class="dev">जन्म कुंडली</span>Vedic Horoscope Generator<span class="newtag">New</span></div>
+    <h2>Your Janam Kundali, Calculated the Way We Read It</h2>
+    <p class="lead">The same calculations we use in our own consultations, ready in seconds for any birth date, time and place.</p>
+  </div>
+  <ul class="list">
+    <li>Lagna, Navamsa and 22 divisional charts</li><li>Vimshottari, Yogini and Chara dashas</li>
+    <li>Shadbala and Ashtakavarga</li><li>Varshaphala and current transits</li>
+    <li>Panchang at birth</li><li>A branded PDF report to keep</li>
+  </ul>
+  <div class="go"><a class="btn" href="https://www.grihalok.com/birth-chart" target="_top">Cast Your Kundli</a><span class="fine">No sign-up, and nothing is stored.</span></div>
+  <svg class="chart" viewBox="0 0 400 400" fill="none" stroke="#c99a45" stroke-width="1.6" role="img" aria-label="North Indian style chart">
+    <rect x="10" y="10" width="380" height="380"/><line x1="10" y1="10" x2="390" y2="390"/><line x1="390" y1="10" x2="10" y2="390"/>
+    <polygon points="200,10 390,200 200,390 10,200"/>
+    <g fill="#ecdcb8" stroke="none" font-family="EB Garamond" font-size="17" text-anchor="middle">
+      <text x="200" y="178">1</text><text x="105" y="88">2</text><text x="85" y="108">3</text><text x="178" y="205">4</text>
+      <text x="85" y="300">5</text><text x="105" y="320">6</text><text x="200" y="228">7</text><text x="295" y="320">8</text>
+      <text x="315" y="300">9</text><text x="222" y="205">10</text><text x="315" y="108">11</text><text x="295" y="88">12</text></g>
+    <g stroke="none" font-family="EB Garamond" text-anchor="middle">
+      <text x="200" y="120" fill="#FFFEF9" font-size="20" font-weight="700">As</text><text x="200" y="146" fill="#c9cfdd" font-size="15">Lagna</text></g>
+  </svg>
+</div>
+</body>
+</html>

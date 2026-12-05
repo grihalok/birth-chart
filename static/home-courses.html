@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Courses | Griha Lok</title>
+<link rel="stylesheet" href="static/styles.css?v=20261205a">
+<style>
+/* "Study With Us" courses block for the grihalok.com home page (embedded) */
+html, body { background: transparent; margin: 0; }
+body { font-family: "EB Garamond", serif; color: var(--ink); padding: 6px 8px 12px; }
+.eyebrow { font: 600 .82rem "EB Garamond"; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+h2 { font-size: 2.6rem; margin: .45rem 0 .8rem; color: var(--ink); line-height: 1.1; }
+.lead { font-size: 1.2rem; line-height: 1.55; max-width: 640px; margin: 0 0 2rem; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.c { background: #fff; border: 1px solid #e6dfcf; border-top: 3px solid var(--c); border-radius: 4px; padding: 1.2rem 1.15rem 1.3rem; box-shadow: var(--shadow); text-decoration: none; color: inherit; display: block; }
+.c:hover { border-color: var(--c); }
+.c .bd { width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 1px solid var(--c); color: var(--c); background: #fbf7ee; display: grid; place-items: center; font: 700 .82rem "EB Garamond"; margin-bottom: .8rem; }
+.c .for { font: 600 .74rem "EB Garamond"; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.c h3 { font-size: 1.32rem; color: var(--ink); margin: .2rem 0 .5rem; line-height: 1.15; }
+.c p { font-size: 1.02rem; line-height: 1.45; margin: 0; color: #4a443c; }
+.mentor { margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; border: 1px solid var(--navy); border-radius: 4px; padding: 1.1rem 1.4rem; background: #f7f5ef; }
+.mentor b { font-size: 1.3rem; } .mentor p { margin: .2rem 0 0; font-size: 1.05rem; color: #4a443c; }
+.facts { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: 1.05rem; color: var(--ink-soft); margin: 1.6rem 0 1.8rem; }
+.facts span::before { content: "✦"; color: var(--brass); margin-right: .45rem; font-size: .75rem; vertical-align: 2px; }
+.row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn { display: inline-block; font: 700 14px "EB Garamond"; letter-spacing: .07em; text-transform: uppercase; padding: .85rem 1.5rem; border-radius: 2px; text-decoration: none; white-space: nowrap; text-align: center; }
+.btn.navy { background: var(--navy); color: var(--cream); } .btn.navy:hover { background: var(--navy-2); }
+.btn.ghost { border: 1px solid var(--brass); color: var(--navy); background: transparent; } .btn.ghost:hover { background: #f6ecd5; }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) {
+  body { padding: 4px 2px 10px; }
+  h2 { font-size: 1.9rem; }
+  .lead { font-size: 1.1rem; margin-bottom: 1.4rem; }
+  .cards { grid-template-columns: 1fr; gap: .8rem; }
+  .c { padding: .9rem 1rem 1rem; }
+  .c .bd { display: none; }
+  .c h3 { font-size: 1.25rem; margin-bottom: .35rem; }
+  .mentor { flex-direction: column; align-items: stretch; gap: .9rem; padding: 1rem; }
+  .facts { gap: .5rem 1.2rem; margin: 1.3rem 0 1.4rem; }
+  .row { flex-direction: column; } .btn { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<div class="eyebrow">Study With Us</div>
+<h2>Learn to Read It for Yourself</h2>
+<p class="lead">Consultations are one half of Griha Lok. The other half is teaching: live classes, worked from real charts and real homes, with the reasoning shown rather than the conclusion announced.</p>
+<div class="cards">
+  <a class="c" style="--c:#a97c2f" href="https://www.grihalok.com/courses" target="_top"><span class="bd">Pa</span><span class="for">For students of astrology</span><h3>Mysteries of Panchang</h3><p>The five limbs of time in the birth chart and the calendar, the 27 nakshatras, and Muhurta from the local sunrise.</p></a>
+  <a class="c" style="--c:#2E3A56" href="https://www.grihalok.com/courses" target="_top"><span class="bd">As</span><span class="for">For students of BNN</span><h3>Advance Predictive Astrology</h3><p>All 36 two-planet yutis in detail, divisional charts to fine-tune predictions, and the timing of events.</p></a>
+  <a class="c" style="--c:#3f6b38" href="https://www.grihalok.com/courses" target="_top"><span class="bd">Va</span><span class="for">Vedic and Astro Vastu</span><h3>Complete Vastu</h3><p>Read a home's layout against the horoscope of the people living in it, and design remedies that answer both.</p></a>
+  <a class="c" style="--c:#a2492f" href="https://www.grihalok.com/courses" target="_top"><span class="bd">Nu</span><span class="for">Pythagorean and Chaldean</span><h3>Complete Numerology</h3><p>The Lo Shu Grid and the Kabbalah under one roof, including the complete process of name change.</p></a>
+</div>
+<div class="mentor"><div><b>One to One Mentorship</b><p>A course gives you the map. Mentorship is how you learn to walk the ground, on charts you bring yourself, at your own pace.</p></div>
+  <a class="btn ghost" href="https://www.grihalok.com/contact" target="_top">Ask About Mentorship</a></div>
+<div class="facts"><span>Taught live online</span><span>Once a week</span><span>Recordings of every class</span></div>
+<div class="row"><a class="btn navy" href="https://www.grihalok.com/courses" target="_top">See the Courses</a><a class="btn ghost" href="https://www.grihalok.com/contact" target="_top">Ask About the Next Batch</a></div>
+</body>
+</html>
