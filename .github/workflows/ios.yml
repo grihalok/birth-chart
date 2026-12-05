@@ -35,6 +35,15 @@ jobs:
           npm run build
           npx cap add ios
           npm run assets:ios
+          # dark mode icon (iOS 18 and later): add assets/icon-dark.png to the app icon set
+          node -e '
+            const fs = require("fs"), dir = "ios/App/App/Assets.xcassets/AppIcon.appiconset";
+            fs.copyFileSync("assets/icon-dark.png", dir + "/AppIcon-dark-1024.png");
+            const c = JSON.parse(fs.readFileSync(dir + "/Contents.json", "utf8"));
+            c.images.push({ filename: "AppIcon-dark-1024.png", idiom: "universal", platform: "ios", size: "1024x1024",
+                            appearances: [{ appearance: "luminosity", value: "dark" }] });
+            fs.writeFileSync(dir + "/Contents.json", JSON.stringify(c, null, 2));
+            console.log(JSON.stringify(c.images));'
           npx cap sync ios
 
       - name: Version number and settings

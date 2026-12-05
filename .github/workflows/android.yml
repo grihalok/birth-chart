@@ -38,6 +38,9 @@ jobs:
           npm run build
           npx cap add android
           npm run assets
+          # dark mode icon: night versions of the launcher icons (launchers that follow dark mode pick them up)
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 assets/night_icons.py
           npx cap sync android
 
       - name: Version number
