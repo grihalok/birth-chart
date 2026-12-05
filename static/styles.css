@@ -73,6 +73,12 @@ input, select {
   width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink);
   background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: .55rem .7rem;
 }
+/* iPhone Safari gives date and time fields a fixed minimum width, so they spill out of their grid cell. Let them shrink. */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%;
+  min-height: calc(1.05rem * 1.55 + 1.1rem + 2px); }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+form.birth > div, .pj-date > * { min-width: 0; }
+.pj-date input[type="date"]::-webkit-date-and-time-value { text-align: center; }
 input:focus, select:focus { outline: 2px solid rgba(46,58,86,.18); border-color: var(--navy); }
 .suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--line);
   border-radius: 8px; margin-top: 4px; box-shadow: var(--shadow); max-height: 300px; overflow: auto; display: none; }
