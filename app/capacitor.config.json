@@ -1,6 +1,6 @@
 {
   "appId": "com.grihalok.app",
-  "appName": "Siddhant",
+  "appName": "Navgraha",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,
