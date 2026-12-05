@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Today's Panchang | Griha Lok</title>
+<link rel="stylesheet" href="static/styles.css?v=20261205a">
+<style>
+/* Today's Panchang card for the grihalok.com home page (embedded); same engine as /panchang */
+html, body { background: transparent; margin: 0; }
+body { padding: 6px 8px 14px; }
+.hc { font-family: "EB Garamond", serif; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+.eyebrow { font: 600 .78rem "EB Garamond"; letter-spacing: .14em; text-transform: uppercase; color: var(--brass-2); }
+.eyebrow .dev { letter-spacing: 0; text-transform: none; font-size: .95rem; margin-right: .4rem; }
+.top { background: var(--navy); color: var(--cream); padding: 1.3rem 1.6rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: center; }
+.top h3 { color: var(--cream); font-size: 1.7rem; margin: .25rem 0 .15rem; }
+.top .sub { color: #d9dce6; font-size: 1rem; }
+.place { font-size: .95rem; color: #d9dce6; text-align: right; margin-bottom: .6rem; position: relative; }
+.place button { background: none; border: 0; padding: 0; font: inherit; color: var(--brass-pale); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.place button + button { margin-left: .5rem; }
+.sun { display: flex; gap: 1.4rem; text-align: center; justify-content: flex-end; }
+.sun .k { display: block; font: 600 .7rem "EB Garamond"; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }
+.sun b { font-size: 1.2rem; } .sun i { display: block; font-style: normal; font-size: 1.2rem; line-height: 1; }
+.body { padding: 1.3rem 1.6rem 1.4rem; }
+.limbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; }
+.limb { border: 1px solid var(--line); border-radius: 4px; padding: .7rem 3rem .75rem .8rem; position: relative; min-width: 0; }
+.limb .k { font: 600 .72rem "EB Garamond"; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
+.limb .v { font-size: 1.22rem; font-weight: 700; line-height: 1.2; margin-top: .1rem; }
+.limb .d { font-size: .88rem; font-style: italic; color: var(--ink-soft); }
+.badge { position: absolute; top: .6rem; right: .6rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font: 700 .72rem "EB Garamond"; background: #f6ecd5; border: 1px solid; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-top: .9rem; }
+.cw { position: relative; display: flex; align-items: center; gap: .6rem; padding: .55rem .8rem; border-radius: 4px; min-height: 4.2rem; }
+.cw small { display: block; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.cw b { font-size: 1.08rem; }
+.cw.bad { background: #f6ece8; border-left: 3px solid #a2492f; } .cw.bad small { color: #a2492f; }
+.cw.good { background: #eef3ea; border-left: 3px solid #3f6b38; } .cw.good small { color: #3f6b38; }
+.cw.hr { background: #f7f5ef; border-left: 3px solid var(--navy); } .cw.hr small { color: var(--navy); }
+.cw.now { box-shadow: inset 0 0 0 1.5px var(--navy); }
+.gl { width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px solid; display: grid; place-items: center; background: #fff; font-size: 1.05rem; flex: none; }
+.nowtag { position: absolute; top: -.55rem; right: .5rem; font: 700 .66rem "EB Garamond"; letter-spacing: .08em; text-transform: uppercase; background: var(--navy); color: var(--cream); padding: .05rem .45rem; border-radius: 999px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.yl { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.yl > .lbl { font: 600 .75rem "EB Garamond"; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-right: .2rem; }
+.ypill { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .7rem; border-radius: 999px; font-size: .95rem; border: 1px solid; }
+.ypill i { font-size: .85rem; }
+.ypill.tt { background: #f6ecd5; border-color: #e1c98f; color: #8a6a33; }
+.ypill.good { background: #f6f9f3; border-color: #b9cdb2; color: #2f5228; }
+.ypill.amplify { background: #fbf5e6; border-color: #e1c98f; color: #6e4f10; }
+.ypill.now { box-shadow: 0 0 0 1.5px var(--navy); }
+.cta { display: inline-block; background: var(--navy); color: var(--cream); font: 700 14px "EB Garamond"; letter-spacing: .06em; text-transform: uppercase; padding: .8rem 1.4rem; border-radius: 2px; text-decoration: none; white-space: nowrap; }
+.cta:hover { background: var(--navy-2); }
+.msg { padding: 2.5rem 1rem; text-align: center; font-style: italic; color: var(--ink-soft); }
+.search { position: absolute; right: 0; top: 1.6rem; width: 300px; z-index: 5; text-align: left; }
+.search input { width: 100%; font-size: 1rem; padding: .45rem .6rem; }
+.search .suggest { position: static; display: none; }
+.search .suggest.open { display: block; }
+@media (max-width: 720px) {
+  body { padding: 4px 4px 10px; }
+  .top { grid-template-columns: 1fr; padding: 1.1rem 1.1rem; }
+  .top h3 { font-size: 1.4rem; }
+  .place { text-align: left; }
+  .sun { justify-content: space-between; border-top: 1px solid rgba(255,254,249,.2); padding-top: .7rem; }
+  .search { left: 0; right: auto; width: 100%; }
+  .body { padding: 1rem 1rem 1.1rem; }
+  .limbs { grid-template-columns: 1fr 1fr; }
+  .limb { padding-right: .8rem; } .badge { display: none; }
+  .row3 { grid-template-columns: 1fr; }
+  .foot { flex-direction: column; align-items: stretch; }
+  .cta { text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="hc" id="card"><div class="msg">Working out today's Panchang…</div></div>
+<script>
+"use strict";
+(function () {
+  const PC = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207", Venus: "#be185d", Saturn: "#1e3a8a" };
+  const GL = { Sun: "☉", Moon: "☽", Mars: "♂", Mercury: "☿", Jupiter: "♃", Venus: "♀", Saturn: "♄" };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const FULL = "https://www.grihalok.com/daily-panchang";
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hm = s => s ? s.slice(11, 16) : "–";
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const OWNER = store.get("glOwner") === "1";
+  const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`; } catch { return ""; } };
+  let place = null;
+  try { place = JSON.parse(store.get("gl-pj-place") || "null"); } catch {}
+  if (!place) place = { label: "New Delhi, Delhi, India", lat: 28.6139, lon: 77.209, timezone: "Asia/Kolkata" };
+  const card = document.getElementById("card");
+  // tell a host page how tall the card is
+  if (window.self !== window.top && "ResizeObserver" in window)
+    new ResizeObserver(() => parent.postMessage({ type: "gl-panchang-card-height", height: document.documentElement.scrollHeight }, "*")).observe(document.body);
+
+  async function load(counted) {
+    try {
+      const q = new URLSearchParams({ lat: place.lat, lon: place.lon, timezone: place.timezone });   // no date: today at the place
+      const r = await fetch(`/api/panchang?${q}`, { headers: OWNER || !counted ? { "x-gl-test": "1" } : {} });
+      if (!r.ok) throw new Error();
+      draw(await r.json());
+    } catch { card.innerHTML = `<div class="msg">Today's Panchang could not be loaded. <a href="${FULL}" target="_top">Open the Daily Panchang</a></div>`; }
+  }
+  function draw(d) {
+    const now = nowAt(place.timezone), isNow = w => w && now && w.start <= now && now < w.end;
+    const until = x => x.beyond ? "beyond the next sunrise" : `until ${hm(x.end)}${x.end.slice(0, 10) !== d.date ? " (next day)" : ""}`;
+    const [y, m, dd] = d.date.split("-");
+    const hora = d.hora ? d.hora.current : null;
+    const tile = (k, b, c, r) => `<div class="limb"><span class="badge" style="color:${c};border-color:${c}">${b}</span><div class="k">${k}</div><div class="v">${esc(r[0].name)}</div><div class="d">${until(r[0])}</div></div>`;
+    const win = (cls, t, w) => `<div class="cw ${cls}${isNow(w) ? " now" : ""}">${isNow(w) ? '<span class="nowtag">Now</span>' : ""}<div><small>${t}</small><b>${hm(w.start)} – ${hm(w.end)}</b></div></div>`;
+    const tt = (d.tithi_types || []).find(isNow) || (d.tithi_types || [])[0];
+    const yp = (d.special_yogas || []).map(s => `<span class="ypill ${s.kind}${isNow(s) ? " now" : ""}">${esc(s.name.replace(/ Yoga$/, ""))} <i>${hm(s.start)}–${hm(s.end)}</i></span>`).join("");
+    card.innerHTML = `
+      <div class="top"><div><div class="eyebrow"><span class="dev">आज का पंचांग</span>Today's Panchang</div>
+        <h3>${esc(d.weekday)}, ${+dd} ${MONTHS[+m - 1]} ${y}</h3>
+        <div class="sub">${esc(d.month_purnimanta)} ${esc(d.paksha)} Paksha · Vikram Samvat ${d.vikram_samvat} · ${esc(d.ritu)} Ritu</div></div>
+        <div><div class="place">${esc(place.label.split(",").slice(0, 2).join(","))} · <button type="button" id="chg">Change</button><button type="button" id="here">Use My Location</button>
+          <div class="search" id="search" hidden><input id="q" placeholder="Start typing a town or city" autocomplete="off"><div class="suggest" id="sug"></div></div></div>
+          <div class="sun"><div><i style="color:#f0a35e">☀</i><span class="k">Sunrise</span><b>${hm(d.sunrise)}</b></div>
+            <div><i style="color:#f0a35e">☀</i><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
+            <div><i style="color:#a9c3e6">☽</i><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div></div></div></div>
+      <div class="body"><div class="limbs">${tile("Tithi", "Ti", "#a97c2f", d.tithi)}${tile("Nakshatra", "Nk", "#3f6ea8", d.nakshatra)}${tile("Yoga", "Yo", "#15803d", d.yoga)}${tile("Karana", "Ka", "#be185d", d.karana)}</div>
+        <div class="row3">${win("bad", "Rahu Kaal", d.rahu_kaal)}${win("good", "Abhijit Muhurta", d.abhijit)}
+          ${hora ? `<div class="cw hr"><span class="gl" style="color:${PC[hora.lord]};border-color:${PC[hora.lord]}">${GL[hora.lord]}</span><div><small>Hora Now</small><b>${hora.lord}</b> <span class="muted">until ${hm(hora.end)}</span></div></div>`
+                 : win("good", "Vijaya Muhurta", d.vijaya_muhurta)}</div>
+        <div class="foot"><div class="yl"><span class="lbl">Yogas Today</span>${tt ? `<span class="ypill tt">${tt.type} Tithi</span>` : ""}${yp}</div>
+          <a class="cta" href="${FULL}" target="_top">See the Full Panchang</a></div></div>`;
+    bind();
+  }
+  function choose(p) { place = p; store.set("gl-pj-place", JSON.stringify(p)); load(true); }
+  function bind() {
+    const s = document.getElementById("search"), q = document.getElementById("q"), sug = document.getElementById("sug");
+    document.getElementById("chg").onclick = () => { s.hidden = !s.hidden; if (!s.hidden) q.focus(); };
+    document.getElementById("here").onclick = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
+        let tz = "UTC"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch {}
+        choose({ label: "Your location", lat, lon, timezone: tz });
+      }, () => {}, { timeout: 10000 });
+    };
+    let t = null, items = [];
+    q.oninput = () => {
+      clearTimeout(t); const v = q.value.trim(); if (v.length < 2) { sug.classList.remove("open"); return; }
+      t = setTimeout(async () => {
+        try { const r = await fetch(`/api/places?q=${encodeURIComponent(v)}&limit=6`); items = r.ok ? await r.json() : []; } catch { items = []; }
+        sug.innerHTML = items.length ? items.map((p, i) => `<button type="button" data-i="${i}">${esc(p.name)}<br><small>${esc([p.state, p.country].filter(Boolean).join(", "))}</small></button>`).join("")
+          : `<div class="loading" style="padding:.6rem">No match. Try another spelling.</div>`;
+        sug.classList.add("open");
+      }, 180);
+    };
+    sug.onclick = e => { const b = e.target.closest("button"); if (!b) return; const p = items[+b.dataset.i]; choose({ label: p.label, lat: p.lat, lon: p.lon, timezone: p.timezone }); };
+  }
+  load(true);
+  setInterval(() => load(false), 5 * 60 * 1000);   // keep "Now" and the hora fresh; refreshes are not counted
+})();
+</script>
+</body>
+</html>
