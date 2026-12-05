@@ -10,6 +10,7 @@ import swisseph as swe
 
 import panchang as P
 import transit as T
+import festivals as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EPHE_DIR = os.path.join(HERE, "ephe")
@@ -29,7 +30,7 @@ CHOG_NIGHT0 = ["Char", "Kaal", "Udveg", "Amrit", "Rog", "Labh", "Shubh"]
 # Varjyam (Nakshatra Tyajyam, Drik Panchang table) and Amrit Kalam (Amrita ghatis, Prashnamarga):
 # the window opens this many ghatis (out of 60 for the whole nakshatra) after the nakshatra begins and lasts 4.
 VARJYAM = [50, 24, 30, 40, 14, 21, 30, 20, 32, 30, 20, 18, 21, 20, 14, 14, 10, 14, 56, 24, 20, 10, 10, 18, 16, 24, 30]
-AMRIT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 28, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54]
+AMRIT = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48, 44, 34, 34, 42, 40, 48, 54]
 # Dur Muhurta: muhurtas (1-15 of the day, sunrise to sunset; "n" = of the night) for each weekday, Monday
 # first, as Drik Panchang gives them
 DUR_MUHURTA = [[9, 12], [4, "n7"], [8], [6, 12], [4, 9], [1, 2], [14]]
@@ -219,6 +220,9 @@ def daily(date, lat, lon, tz, now_utc=None):
         "dur_muhurta": [win(ss + (int(k[1:]) - 1) * nmuh, ss + int(k[1:]) * nmuh) if isinstance(k, str)
                         else win(sr + (k - 1) * muh, sr + k * muh) for k in DUR_MUHURTA[wd]],
         **_nak_windows(sr, nsr, iso),
+        "festivals": [{"name": f["name"], "kind": f["kind"],
+                       **({"time": iso(f["ingress_jd"])} if "ingress_jd" in f else {})}
+                      for f in F.festivals(date, lat, lon, tz)],
     }
     # the running hora, when the date asked for is today at the place
     now = now_utc or datetime.now(timezone.utc)
