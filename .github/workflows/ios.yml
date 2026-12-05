@@ -1,0 +1,64 @@
+# Builds the Griha Lok iPhone app from app/ (Capacitor) and the website front end in static/, on a GitHub Mac.
+# For now every run makes an unsigned simulator build, to check that the iPhone project compiles.
+# Signing and the upload to App Store Connect (TestFlight) are added once the Apple Developer account exists.
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "static/**", ".github/workflows/ios.yml"]
+
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Create the iPhone project
+        run: |
+          npm run build
+          npx cap add ios
+          npm run assets:ios
+          npx cap sync ios
+
+      - name: Version number and settings
+        working-directory: app/ios/App
+        run: |
+          VNAME=$(node -p "require('../../package.json').version")
+          PL=App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VNAME" $PL
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" $PL
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Griha Lok" $PL || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Griha Lok" $PL
+          # HTTPS only, no custom encryption: answers App Store Connect's export compliance question
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+          plutil -p $PL | grep -E "CFBundle(ShortVersionString|Version|DisplayName|Identifier)|ITSApp"
+          # iPhone only (it still runs on iPads in iPhone mode), so the store needs no iPad screenshots
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/' App.xcodeproj/project.pbxproj
+          grep -c "TARGETED_DEVICE_FAMILY = 1;" App.xcodeproj/project.pbxproj
+
+      - name: Simulator build (unsigned)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
+
+      - name: Zip the simulator app
+        working-directory: app/ios/App/build/Build/Products/Debug-iphonesimulator
+        run: ditto -c -k --keepParent App.app griha-lok-ios-simulator.zip
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: griha-lok-ios-simulator
+          path: app/ios/App/build/Build/Products/Debug-iphonesimulator/griha-lok-ios-simulator.zip
