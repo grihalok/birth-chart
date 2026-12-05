@@ -3,6 +3,7 @@
 Serves the front end (static/) and two endpoints:
   GET  /api/places?q=pani        -> towns matching the text, with state, country, coordinates, timezone
   POST /api/chart                -> the full chart.py output for one birth
+  GET  /api/ephemeris?year=2026&month=12&at=05:30&timezone=Asia/Kolkata -> daily sidereal positions for a month
 Run locally:  uvicorn api:app --reload      (then open http://localhost:8000)
 """
 import gzip, json, os, sys, unicodedata
@@ -223,6 +224,27 @@ def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Quer
         raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
     tz = tzinfo.utcoffset(day.replace(hour=12)).total_seconds() / 3600 if timezone_name else utc_offset
     return daily.daily(day.strftime("%Y-%m-%d"), lat, lon, tz)
+
+
+# ---------------------------------------------------------------- monthly ephemeris (the app's Ephemeris screen)
+@app.get("/api/ephemeris")
+def monthly_ephemeris(year: int = Query(..., ge=1800, le=2397), month: int = Query(..., ge=1, le=12),
+                      at: str = Query("05:30", pattern=r"^(sunrise|([01]\d|2[0-3]):[0-5]\d)$"),
+                      timezone_name: Optional[str] = Query(None, alias="timezone"),
+                      utc_offset: Optional[float] = Query(None, ge=-14, le=14),
+                      lat: Optional[float] = Query(None, ge=-66.5, le=66.5), lon: Optional[float] = Query(None, ge=-180, le=180),
+                      outer: bool = False):
+    import ephemeris
+    if timezone_name:
+        try:
+            ZoneInfo(timezone_name)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+    elif utc_offset is None:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    if at == "sunrise" and (lat is None or lon is None):
+        raise HTTPException(422, "Sunrise needs a place.")
+    return ephemeris.month(year, month, at, timezone_name, utc_offset, lat, lon, outer)
 
 
 # ---------------------------------------------------------------- usage counter
