@@ -1,6 +1,6 @@
 {
   "appId": "com.grihalok.app",
-  "appName": "Navgraha",
+  "appName": "NavGraha",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,
