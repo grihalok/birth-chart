@@ -198,18 +198,18 @@
   mk("more", `<div class="card"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
-      <button type="button" class="btn" id="share-app">Share Griha Lok</button></div>
+      <button type="button" class="btn" id="share-app">Share Siddhanta</button></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">About</h3>
       <p class="small" style="margin-top:0">Charts are calculated with the Swiss Ephemeris (© Astrodienst AG), Lahiri (Chitrapaksha) ayanamsa, true nodes and whole-sign houses. Birth details are used only to calculate the chart and are not stored on our server.</p>
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
       <li><a href="https://github.com/grihalok/birth-chart"><b>Source Code</b><span>GNU AGPL v3</span></a></li></ul>
       <p class="small muted" id="app-ver" style="margin-bottom:0"></p></div>`);
   document.getElementById("share-app").addEventListener("click", async () => {
-    const text = "Cast your Vedic birth chart with the Griha Lok app: Rashi, Navamsa, all divisional charts, dashas, transits and a PDF report.";
+    const text = "Cast your Vedic birth chart with Siddhanta by Griha Lok: Rashi, Navamsa, all divisional charts, dashas, transits and a PDF report.";
     // iPhone: the website until the App Store listing exists; Android: the Play Store listing
     const ios = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios";
     const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
-    try { if (CP.Share) await CP.Share.share({ title: "Griha Lok", text, url, dialogTitle: "Share Griha Lok" }); else if (navigator.share) await navigator.share({ title: "Griha Lok", text, url }); } catch {}
+    try { if (CP.Share) await CP.Share.share({ title: "Siddhanta by Griha Lok", text, url, dialogTitle: "Share Siddhanta" }); else if (navigator.share) await navigator.share({ title: "Siddhanta by Griha Lok", text, url }); } catch {}
   });
   if (CP.App) CP.App.getInfo().then(i => { document.getElementById("app-ver").textContent = `Version ${i.version} (${i.build})`; }).catch(() => {});
 
