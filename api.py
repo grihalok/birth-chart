@@ -277,6 +277,12 @@ def index():
     return FileResponse(os.path.join(STATIC, "index.html"))
 
 
+@app.get("/panchang-card")
+def panchang_card():
+    """Today's Panchang card for the grihalok.com home page (embedded)."""
+    return FileResponse(os.path.join(STATIC, "panchang-card.html"))
+
+
 @app.get("/panchang")
 def panchang_page():
     """The website's Daily Panchang (embedded at grihalok.com/daily-panchang)."""
