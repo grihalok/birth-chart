@@ -289,6 +289,12 @@ def home_kundli():
     return FileResponse(os.path.join(STATIC, "home-kundli.html"))
 
 
+@app.get("/courses-tribute")
+def courses_tribute():
+    """The tribute to Shri Rajeev Arora Ji for the grihalok.com Courses page (embedded)."""
+    return FileResponse(os.path.join(STATIC, "courses-tribute.html"))
+
+
 @app.get("/home-courses")
 def home_courses():
     """The Study With Us courses block for the grihalok.com home page (embedded)."""
