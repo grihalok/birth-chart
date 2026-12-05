@@ -283,6 +283,18 @@ def panchang_card():
     return FileResponse(os.path.join(STATIC, "panchang-card.html"))
 
 
+@app.get("/home-kundli")
+def home_kundli():
+    """The Vedic Horoscope Generator block for the grihalok.com home page (embedded)."""
+    return FileResponse(os.path.join(STATIC, "home-kundli.html"))
+
+
+@app.get("/home-courses")
+def home_courses():
+    """The Study With Us courses block for the grihalok.com home page (embedded)."""
+    return FileResponse(os.path.join(STATIC, "home-courses.html"))
+
+
 @app.get("/panchang")
 def panchang_page():
     """The website's Daily Panchang (embedded at grihalok.com/daily-panchang)."""
