@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 const API = process.env.GL_API || "https://charts.grihalok.com";
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www", { recursive: true });
-cpSync("../static", "www/static", { recursive: true, filter: s => !/og-birth-chart|sample\.json|static\/index\.html$|static\/panchang\.html$|panchang-page\.js$/.test(s) });
+cpSync("../static", "www/static", { recursive: true, filter: s => !/og-birth-chart|sample\.json|static\/index\.html$|static\/panchang\.html$|panchang-page\.js$|panchang-card\.html$|home-kundli\.html$|home-courses\.html$/.test(s) });
 let html = readFileSync("../static/index.html", "utf8");
 html = html
   .replace(/<meta name="robots"[^>]*>\n?/, "")
