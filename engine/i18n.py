@@ -25,7 +25,7 @@ def _data(lang):
 
 _RULES = [
     (r"^(Ruling|Dying) bird (\w+)$", lambda m, c: ("शासक पक्षी " if m[1] == "Ruling" else "मरण पक्षी ") + c(m[2])),
-    (r"^(Sunrise|Sunset|Next sunrise) (\d\d:\d\d)$", lambda m, c: c(m[1]) + " " + m[2]),
+    (r"^(Sunrise|Sunset|Next sunrise) (\d{1,2}:\d\d(?: [ap]m)?)$", lambda m, c: c(m[1]) + " " + m[2]),
     (r"^(\d+)(?:st|nd|rd|th) hora of the day$", lambda m, c: f"दिन की {m[1]}वीं होरा"),
     (r"^(\d+)(?:st|nd|rd|th) hora$", lambda m, c: f"{m[1]}वीं होरा"),
     (r"^(\d+)(?:st|nd|rd|th) year$", lambda m, c: f"{m[1]}वाँ वर्ष"),
@@ -94,7 +94,12 @@ def tr(s, lang):
     if lang == "en" or not s or not re.search(r"[A-Za-z]", s):
         return s
     m = re.match(r"^(\s*)(.*?)(\s*)$", s, re.S)
-    return m[1] + core(re.sub(r"\s+", " ", m[2]), lang) + m[3]
+    return m[1] + ampm(core(re.sub(r"\s+", " ", m[2]), lang)) + m[3]
+
+
+def ampm(s):
+    """12-hour times in Hindi: "7:04 am" -> "7:04 पूर्वाह्न", "7:19 pm" -> "7:19 अपराह्न"."""
+    return re.sub(r"\b(\d{1,2}:\d{2}(?::\d{2})?) (am|pm)\b", lambda m: f"{m[1]} {'पूर्वाह्न' if m[2] == 'am' else 'अपराह्न'}", s)
 
 
 _TAG_TEXT = re.compile(r">([^<>]+)<")
