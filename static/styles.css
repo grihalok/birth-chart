@@ -331,6 +331,9 @@ body.embed .tabs { top: 0; }
 
 /* ---------- a chart opened from grihalok.com in its own tab: chart only */
 .btn.another { display: none; text-decoration: none; }
+/* once a chart is cast the form is put away (Arcchit, 7 Dec 2026): "Cast a New Chart" beside the PDF report brings back an empty form */
+body.chart-on #birth-card, body.chart-on .intro { display: none; }
+body.chart-on .btn.another { display: inline-flex; align-items: center; justify-content: center; }
 body.handoff-view .intro, body.handoff-view main > section.card { display: none; }
 body.handoff-view .btn.another { display: inline-flex; align-items: center; }
 body.handoff-view #result { margin-top: 1.6rem; }
@@ -479,13 +482,17 @@ body.handoff-view #result { margin-top: 1.6rem; }
 html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carry the meaning */
 .nt-good .nt-t { border-left-color: #2E6B47; }
 .nt-bad .nt-t { border-left-color: #9A3A2C; }
-.nt-n { background: #F6F1E7; border-radius: 6px; padding: .45rem .65rem; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .45rem; }
-.nt-n > span:first-child { font-weight: 500; }
-.nt-g { font-weight: 700; font-size: .85rem; }
+/* every nakshatra box the same size: the number and the grahas on a small top line, the name below (up to two lines) */
+.nt-n { background: #F6F1E7; border-radius: 6px; padding: .4rem .65rem .5rem; display: flex; flex-direction: column; gap: .1rem; min-height: 3.6rem; }
+.nt-top { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem; min-height: 1.1rem; }
+.nt-k { font: 600 .78rem/1 "EB Garamond", serif; color: var(--brass); letter-spacing: .04em; }
+.nt-gs { display: flex; gap: .3rem; }
+.nt-nm { font-weight: 500; line-height: 1.2; }
+.nt-g { font-weight: 700; font-size: .85rem; line-height: 1; }
 @media (max-width: 600px) {
   .nt-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .nt-t { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: .5rem; padding: .5rem .2rem .1rem .6rem; }
-  .nt-n { font-size: .92rem; padding: .4rem .5rem; }
+  .nt-n { font-size: .92rem; padding: .35rem .5rem .45rem; min-height: 4.5rem; }   /* room for a two-line name */
 }
 .it-p { display: none; padding-top: 1rem; }
 .it-p.on { display: block; }

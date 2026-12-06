@@ -61,7 +61,7 @@
     e.preventDefault(); e.stopPropagation();
     document.getElementById("birth").reset(); place = null;
     const pi = document.getElementById("placeinfo"); if (pi) pi.textContent = "";
-    document.getElementById("result").hidden = true;
+    document.getElementById("result").hidden = true; document.body.classList.remove("chart-on");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, true);
 

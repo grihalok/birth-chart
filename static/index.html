@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, indexifembedded">
 <meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. Free, no sign-up.">
 <meta name="theme-color" content="#2E3A56">
-<link rel="stylesheet" href="static/styles.css?v=20261206d">
+<link rel="stylesheet" href="static/styles.css?v=20261207a">
 <link rel="icon" href="static/favicon.png">
 </head>
 <body>
@@ -49,7 +49,7 @@
     <p>Enter the date, time and place of birth. Every figure is calculated afresh and nothing you enter is stored.</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="birth-card">
     <form class="birth" id="birth" autocomplete="off">
       <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
       <div><label for="f-date">Date of birth</label><input id="f-date" type="date" min="1800-01-01" max="2399-12-31" required></div>
@@ -84,7 +84,7 @@
     <div class="who">
       <div><h1 id="r-name"></h1><div class="meta" id="r-meta"></div></div>
       <div class="no-print">
-        <a class="btn ghost another" href="https://www.grihalok.com/birth-chart">Cast another chart</a>
+        <a class="btn ghost another" href="https://www.grihalok.com/birth-chart">Cast a New Chart</a>
         <button class="btn" id="dl-pdf" type="button">PDF report</button>
         <button class="btn ghost" id="dl-json" type="button">Download data</button>
       </div>
@@ -125,6 +125,6 @@
     <div class="copy">© 2026 by Arcchit Agarwal</div>
   </div>
 </footer>
-<script src="static/app.js?v=20261206e"></script>
+<script src="static/app.js?v=20261207a"></script>
 </body>
 </html>

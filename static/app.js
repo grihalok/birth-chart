@@ -129,6 +129,16 @@ $("#birth").addEventListener("submit", async e => {
   finally { btn.disabled = false; btn.textContent = "Cast the chart"; }
 });
 
+/* "Cast a New Chart": an empty form again (the chart just cast is already in Saved on the phone app).
+   On a hand-off page (a chart opened from the grihalok.com embed) the link goes back to grihalok.com/birth-chart instead. */
+document.querySelector(".another")?.addEventListener("click", e => {
+  if (document.body.classList.contains("handoff-view")) return;
+  e.preventDefault();
+  $("#birth").reset(); place = null; $("#placeinfo").textContent = ""; $("#formerr").textContent = "";
+  $("#result").hidden = true; document.body.classList.remove("chart-on");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 /* ================================================================ chart drawings */
 // North Indian: houses fixed, signs rotate. Box 0..400.
 const N_POLY = {
@@ -339,7 +349,7 @@ function navaTaraHTML(base) {
     .map(g => `<option value="${g}"${g === base ? " selected" : ""}>${g}</option>`).join("");
   const rows = TARAS.map(([n, en, q], t) => {
     const cells = [0, 1, 2].map(c => { const k = (b0 + t + 9 * c) % 27;
-      return `<div class="nt-n"><span>${k + 1}. ${NAKS[k]}</span>${(occ[k] || []).map(chip).join("")}</div>`; }).join("");
+      return `<div class="nt-n"><div class="nt-top"><span class="nt-k">${k + 1}</span><span class="nt-gs">${(occ[k] || []).map(chip).join("")}</span></div><span class="nt-nm">${NAKS[k]}</span></div>`; }).join("");
     return `<div class="nt-row nt-${q}"><div class="nt-t"><b><span class="nt-no">${t + 1}.</span> <span>${n}</span></b><span class="nt-en">${en}</span></div>${cells}</div>`;
   }).join("");
   return `<div class="ntara" id="nt-box"><div class="nt-head"><label for="nt-base">Counted from</label>
@@ -889,6 +899,7 @@ function show(c) {
   const off = c.tz >= 0 ? `+${c.tz}` : `${c.tz}`;
   $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t12(t))} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
   $("#result").hidden = false;
+  document.body.classList.add("chart-on");   // the form is put away until "Cast a New Chart"
   renderAll("overview");
   if (window.GL_ON_CHART) window.GL_ON_CHART(c);   // phone app: keep it in the saved charts
   tabsEl.scrollLeft = 0; tabFade();
