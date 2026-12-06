@@ -39,10 +39,17 @@ struct WDay: Codable {
     let festivals: [Fest]?
 }
 
+struct PSub: Codable { let bird: String; let activity: String; let start: String; let end: String }
+struct PYama: Codable { let activity: String; let start: String; let end: String; let subs: [PSub] }
+struct PHalf: Codable { let yamas: [PYama] }
+struct PDay: Codable { let day: PHalf; let night: PHalf }
+struct PFeed: Codable { let bird: String; let days: [PDay] }
+
 struct WData: Codable {
     let timezone: String
     let days: [WDay]
     let upcoming: [UpDay]
+    let pakshi: PFeed?
 }
 
 // ---------------------------------------------------------------- the place, chosen in the widget's settings
@@ -99,6 +106,24 @@ enum WLang: String, AppEnum {
     static var caseDisplayRepresentations: [WLang: DisplayRepresentation] = [.en: "English", .hi: "हिन्दी"]
 }
 
+enum WBird: String, AppEnum {
+    case unset, Vulture, Owl, Crow, Cock, Peacock
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Bird"
+    static var caseDisplayRepresentations: [WBird: DisplayRepresentation] = [
+        .unset: "Not chosen", .Vulture: "Vulture", .Owl: "Owl", .Crow: "Crow", .Cock: "Cock", .Peacock: "Peacock"]
+}
+
+// the Pancha Pakshi widget: the same settings plus the birth bird (shown in the app's chart, Pancha Pakshi tab)
+struct PakshiIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Pancha Pakshi Settings"
+    static var description = IntentDescription("Your birth bird, the town, and the widget's background.")
+    @Parameter(title: "Birth Bird", default: .unset) var bird: WBird
+    @Parameter(title: "Place") var place: PlaceEntity?
+    @Parameter(title: "Background", default: .card) var background: BgStyle
+    @Parameter(title: "Language", default: .en) var language: WLang
+    init() {}
+}
+
 struct PlaceIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Widget Settings"
     static var description = IntentDescription("The town the Panchang is worked out for, and the widget's background.")
@@ -110,11 +135,12 @@ struct PlaceIntent: WidgetConfigurationIntent {
 
 // ---------------------------------------------------------------- fetching, with a saved copy for when the phone is offline
 enum Feed {
-    static func load(_ p: PlaceEntity, _ lang: WLang = .en) async -> WData? {
-        let key = "feed.\(lang.rawValue).\(p.id)"
+    static func load(_ p: PlaceEntity, _ lang: WLang = .en, bird: WBird = .unset) async -> WData? {
+        let key = "feed.\(lang.rawValue).\(bird.rawValue).\(p.id)"
         var c = URLComponents(string: "\(API)/api/widget")!
         c.queryItems = [URLQueryItem(name: "lat", value: String(p.lat)), URLQueryItem(name: "lon", value: String(p.lon)),
                         URLQueryItem(name: "timezone", value: p.timezone), URLQueryItem(name: "lang", value: lang.rawValue)]
+        if bird != .unset { c.queryItems?.append(URLQueryItem(name: "bird", value: bird.rawValue)) }
         if let url = c.url {
             do {
                 let (data, resp) = try await URLSession.shared.data(from: url)
@@ -197,6 +223,20 @@ struct Now {
     var hora: (Hora?, Hora?) { current(day.horas, { $0.start }, { $0.end }, next: nextDay?.horas) }
     var chog: (Chog?, Chog?) { current(day.choghadiya, { $0.start }, { $0.end }, next: nextDay?.choghadiya) }
 
+    /// (main activity, until, sub-period bird, its activity, until) for the chosen bird at this moment
+    var pakshi: (String, String, String, String, String)? {
+        guard let pk = data.pakshi else { return nil }
+        for d in pk.days {
+            for y in d.day.yamas + d.night.yamas {
+                guard let a = clock.d(y.start), let b = clock.d(y.end), at >= a, at < b else { continue }
+                if let s = y.subs.first(where: { (clock.d($0.start) ?? .distantFuture) <= at && at < (clock.d($0.end) ?? .distantPast) }) {
+                    return (y.activity, y.end, s.bird, s.activity, s.end)
+                }
+            }
+        }
+        return nil
+    }
+
     var todayCivil: String { clock.civil(at) }
     var upcoming: [UpDay] { data.upcoming.filter { $0.date >= todayCivil } }
     var nextMajor: (UpDay, [Fest])? {
@@ -233,6 +273,7 @@ struct Entry: TimelineEntry {
     let place: PlaceEntity
     var style: BgStyle = .card
     var lang: WLang = .en
+    var bird: WBird = .unset
     var now: Now? { data.map { Now($0, date, lang) } }
 }
 
@@ -269,6 +310,34 @@ struct Provider: AppIntentTimelineProvider {
     }
 }
 
+struct PakshiProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> Entry { Entry(date: Date(), data: nil, place: .newDelhi) }
+
+    func snapshot(for configuration: PakshiIntent, in context: Context) async -> Entry {
+        let p = configuration.place ?? .newDelhi
+        return Entry(date: Date(), data: await Feed.load(p, configuration.language, bird: configuration.bird), place: p,
+                     style: configuration.background, lang: configuration.language, bird: configuration.bird)
+    }
+
+    func timeline(for configuration: PakshiIntent, in context: Context) async -> Timeline<Entry> {
+        let p = configuration.place ?? .newDelhi
+        let now = Date()
+        let mk = { (d: Date, w: WData?) in Entry(date: d, data: w, place: p, style: configuration.background,
+                                                lang: configuration.language, bird: configuration.bird) }
+        guard configuration.bird != .unset, let data = await Feed.load(p, configuration.language, bird: configuration.bird) else {
+            return Timeline(entries: [mk(now, nil)], policy: .after(now.addingTimeInterval(1800)))
+        }
+        let c = Clock(data.timezone)
+        var marks = Set<Date>()
+        for d in data.pakshi?.days ?? [] {
+            for y in d.day.yamas + d.night.yamas { for s in y.subs { if let x = c.d(s.start) { marks.insert(x) } } }
+        }
+        let horizon = now.addingTimeInterval(12 * 3600)
+        let times = [now] + marks.filter { $0 > now && $0 <= horizon }.sorted()
+        return Timeline(entries: times.prefix(70).map { mk($0, data) }, policy: .after(min(horizon, now.addingTimeInterval(6 * 3600))))
+    }
+}
+
 // ---------------------------------------------------------------- the widgets' own words
 let HINDI: [String: String] = [
     "Today": "आज", "Tomorrow": "कल", "Hora": "होरा", "Choghadiya": "चौघड़िया", "Now": "अभी", "Right now": "अभी",
@@ -278,5 +347,8 @@ let HINDI: [String: String] = [
     "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
     "No major festival in the next six weeks": "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं",
     "None in the next weeks": "आने वाले सप्ताहों में कोई नहीं", "Rahu Kaal ": "राहुकाल ",
+    "Pancha Pakshi": "पंच पक्षी", "Sub-period": "उप-काल", "Vulture": "गिद्ध", "Owl": "उल्लू", "Crow": "कौआ",
+    "Cock": "मुर्गा", "Peacock": "मोर", "Ruling": "शासन", "Eating": "भोजन", "Walking": "गमन", "Sleeping": "शयन",
+    "Dying": "मरण", "Choose your birth bird in Edit Widget": "विजेट संपादित करें में अपना जन्म पक्षी चुनें",
 ]
 func L(_ s: String, _ lang: WLang) -> String { lang == .hi ? (HINDI[s] ?? s) : s }

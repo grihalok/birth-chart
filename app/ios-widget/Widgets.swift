@@ -311,6 +311,66 @@ struct LockHoraView: View {
     }
 }
 
+// ---------------------------------------------------------------- Pancha Pakshi
+func pakshiColour(_ a: String, _ t: Theme) -> Color {
+    switch a {
+    case "Ruling": return t.good
+    case "Eating": return t.dark ? Color(hex: 0xB8D98A) : Color(hex: 0x4F7A2A)
+    case "Walking": return t.label
+    case "Sleeping": return t.muted
+    case "Dying": return t.bad
+    default: return t.title
+    }
+}
+
+struct PakshiView: View {
+    let entry: Entry
+    @Environment(\.colorScheme) var scheme
+    @Environment(\.widgetFamily) var family
+    var body: some View {
+        let t = Theme(scheme, entry.style), lg = entry.lang
+        Group {
+            if entry.bird == .unset {
+                VStack(alignment: .leading, spacing: 6) {
+                    Eyebrow(text: L("Pancha Pakshi", lg), t: t)
+                    Text(L("Choose your birth bird in Edit Widget", lg)).font(serif(14)).foregroundStyle(t.muted)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else if let n = entry.now, let p = n.pakshi {
+                if family == .accessoryRectangular {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(L(entry.bird.rawValue, lg)) · \(L(p.0, lg))").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Text(until(n.clock, p.1, lg)).lineLimit(1)
+                        Text("\(L(p.2, lg)) · \(L(p.3, lg))").lineLimit(1)
+                    }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Eyebrow(text: "\(L("Pancha Pakshi", lg)) · \(L(entry.bird.rawValue, lg))", t: t)
+                        Spacer(minLength: 4)
+                        Text(L(p.0, lg)).font(serif(24, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(until(n.clock, p.1, lg)).font(serif(12)).foregroundStyle(t.muted)
+                        Spacer(minLength: 6)
+                        Text(L("Sub-period", lg)).font(serif(11)).foregroundStyle(t.muted)
+                        (Text(L(p.2, lg)).font(serif(15, .bold)).foregroundStyle(t.title)
+                            + Text(" · " + L(p.3, lg)).font(serif(14)).foregroundStyle(pakshiColour(p.3, t))).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(until(n.clock, p.4, lg)).font(serif(12)).foregroundStyle(t.muted)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else { Waiting(t: t, lang: lg) }
+        }.containerBackground(for: .widget) {
+            if family == .accessoryRectangular { Color.clear } else { CardBackground(style: entry.style) }
+        }
+    }
+}
+
+struct PakshiWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "PanchaPakshi", intent: PakshiIntent.self, provider: PakshiProvider()) { PakshiView(entry: $0) }
+            .configurationDisplayName("Pancha Pakshi")
+            .description("Your birth bird's activity and sub-period now.")
+            .supportedFamilies([.systemSmall, .accessoryRectangular])
+    }
+}
+
 // ---------------------------------------------------------------- the widget list
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
@@ -375,5 +435,6 @@ struct NavGrahaWidgets: WidgetBundle {
         CountdownWidget()
         LockWidget()
         LockHoraWidget()
+        PakshiWidget()
     }
 }
