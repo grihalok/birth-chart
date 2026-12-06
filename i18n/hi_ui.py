@@ -29,7 +29,7 @@ PHRASES = {
     "Current Hora": "वर्तमान होरा", "Previous Hora": "पिछली होरा", "Next Hora": "अगली होरा", "Hora Now": "अभी की होरा",
     "Day Horas": "दिन की होरा", "Night Horas": "रात की होरा", "Day": "दिन", "Night": "रात", "Day/Night": "दिन/रात",
     "Most auspicious": "सर्वोत्तम", "Auspicious": "शुभ", "Avoid": "त्याज्य", "Better avoided:": "इनसे बचें:",
-    "Favoured:": "अनुकूल:", "beyond the next sunrise": "अगले सूर्योदय के बाद तक", "(next day)": "(अगले दिन)", "Already running at sunrise.": "सूर्योदय के समय से चल रही है।",
+    "Favoured:": "अनुकूल:", "beyond the next sunrise": "अगले सूर्योदय के बाद तक", "(next day)": "(अगले दिन)", "am": "पूर्वाह्न", "pm": "अपराह्न", "Already running at sunrise.": "सूर्योदय के समय से चल रही है।",
     "then": "फिर", "until": "तक", "Now": "अभी", "Office": "पद",
     "avoid setting out towards": "इस दिशा में यात्रा से बचें:",
     "No Sarvartha Siddhi, Amrit Siddhi, Ravi, Dwipushkar or Tripushkar yoga falls on this day.":
