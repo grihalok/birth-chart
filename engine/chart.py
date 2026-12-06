@@ -346,6 +346,38 @@ def ashtakavarga(sign_of):
     return {"bhinnashtakavarga": bav, "sarvashtakavarga": {"bindus": sav, "total": sum(sav.values())}}
 
 # ---------------------------------------------------------------- other
+
+TARAS = [("Janma", "Birth", "mixed"), ("Sampat", "Wealth", "favourable"), ("Vipat", "Danger", "unfavourable"),
+         ("Kshema", "Well-being", "favourable"), ("Pratyak", "Obstacles", "unfavourable"),
+         ("Sadhana", "Achievement", "favourable"), ("Naidhana", "Destruction", "unfavourable"),
+         ("Mitra", "Friend", "favourable"), ("Parama Mitra", "Great Friend", "favourable")]
+
+
+def nava_tara(rows, bases=("Moon", "Ascendant")):
+    """Nava Tara: the 27 nakshatras counted from the nakshatra of a base point (Moon, Lagna);
+    tara = (count - 1) mod 9. Gives every nakshatra's tara and every graha's tara from each base."""
+    nk_of = {r["body"]: NAKS.index(r["nakshatra"]) for r in rows}
+    out = {}
+    for b in bases:
+        b0 = nk_of[b]
+        taras = []
+        for t, (name, meaning, nature) in enumerate(TARAS):
+            naks = []
+            for c in range(3):
+                k = (b0 + t + 9 * c) % 27
+                naks.append({"count": t + 1 + 9 * c, "nakshatra": NAKS[k], "nakshatra_no": k + 1,
+                             "grahas": [g for g, v in nk_of.items() if v == k]})
+            taras.append({"tara_no": t + 1, "tara": name, "meaning": meaning, "nature": nature, "nakshatras": naks})
+        grahas = {}
+        for g, k in nk_of.items():
+            n = (k - b0) % 27 + 1
+            grahas[g] = {"nakshatra": NAKS[k], "count": n, "tara": TARAS[(n - 1) % 9][0],
+                         "nature": TARAS[(n - 1) % 9][2]}
+        out["from_" + ("lagna" if b == "Ascendant" else b.lower())] = {
+            "base": "Lagna" if b == "Ascendant" else b, "base_nakshatra": NAKS[b0],
+            "taras": taras, "grahas": grahas}
+    return out
+
 def nak(lon):
     i = int(lon // (360 / 27))
     pada = int((lon % (360 / 27)) // (360 / 108)) + 1
@@ -743,6 +775,7 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "nadi_progression": nadi.nadi_progression(bodies, local),
             "varshaphala": varshaphala(jd, bodies, asc, lat, lon, tz, lagna_at, varsha_years),
             "pancha_pakshi": pakshi.natal(jd, bodies["Moon"][0], lat, lon, tz),
+            "nava_tara": nava_tara(rows),
             "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local)}
 
 
