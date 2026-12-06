@@ -207,8 +207,8 @@
   /* ------------------------------------------------------------ more */
   const LINKS = [
     ["Book a Consultation", "A personal reading of your chart with Griha Lok", `${SITE}/book-online`],
-    ["Courses", "Learn Vedic astrology, Vastu, numerology and graphology", `${SITE}/courses`],
-    ["Blog", "Articles on astrology, Vastu and more", `${SITE}/blog`],
+    ["Courses", "Learn Vedic Astrology, Vastu, Numerology and Graphology", `${SITE}/courses`],
+    ["Blog", "Articles on Astrology, Vastu and more", `${SITE}/blog`],
     ["Contact", "Write to us or call", `${SITE}/contact`],
     ["Visit grihalok.com", "", SITE]];
   mk("more", `<div class="card" id="lang-card"><h3 style="margin-top:0">Language</h3>
