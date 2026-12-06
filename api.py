@@ -4,10 +4,12 @@ Serves the front end (static/) and two endpoints:
   GET  /api/places?q=pani        -> towns matching the text, with state, country, coordinates, timezone
   POST /api/chart                -> the full chart.py output for one birth
   GET  /api/ephemeris?year=2026&month=12&at=05:30&timezone=Asia/Kolkata -> daily sidereal positions for a month
+  GET  /api/widget?lat=28.61&lon=77.21&timezone=Asia/Kolkata -> what the phone widgets show (today, tomorrow, festivals ahead)
 Run locally:  uvicorn api:app --reload      (then open http://localhost:8000)
 """
 import gzip, json, os, sys, unicodedata
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Optional
 from zoneinfo import ZoneInfo
 
@@ -245,6 +247,53 @@ def monthly_ephemeris(year: int = Query(..., ge=1800, le=2397), month: int = Que
     if at == "sunrise" and (lat is None or lon is None):
         raise HTTPException(422, "Sunrise needs a place.")
     return ephemeris.month(year, month, at, timezone_name, utc_offset, lat, lon, outer)
+
+
+# ---------------------------------------------------------------- home screen widgets (the phone app's widgets)
+_WIDGET_KEYS = ("date", "utc_offset", "weekday", "sunrise", "sunset", "next_sunrise", "moonrise", "moonset",
+                "tithi", "nakshatra", "yoga", "paksha", "month_amanta", "month_purnimanta", "moon_sign",
+                "rahu_kaal", "yamaganda", "gulika", "abhijit", "horas", "choghadiya", "festivals")
+
+
+def _major(f):
+    """Countdown widget: yearly festivals and the named Ekadashis."""
+    return f["kind"] == "festival" or f["name"].endswith("Ekadashi")
+
+
+@lru_cache(maxsize=512)
+def _widget(day, lat, lon, tzname):
+    import daily, festivals
+    tzinfo = ZoneInfo(tzname)
+    d0 = datetime.strptime(day, "%Y-%m-%d")
+    days = []
+    for k in (-1, 0, 1):                     # yesterday's Vedic day runs until this morning's sunrise
+        d = d0 + timedelta(days=k)
+        tz = tzinfo.utcoffset(d.replace(hour=12)).total_seconds() / 3600
+        p = daily.daily(d.strftime("%Y-%m-%d"), lat, lon, tz)
+        days.append({key: p.get(key) for key in _WIDGET_KEYS})
+    upcoming = []
+    for k in range(0, 46):
+        d = d0 + timedelta(days=k)
+        tz = tzinfo.utcoffset(d.replace(hour=12)).total_seconds() / 3600
+        fs = [{"name": f["name"], "kind": f["kind"], "major": _major(f)} for f in festivals.festivals(d.strftime("%Y-%m-%d"), lat, lon, tz)]
+        if fs:
+            upcoming.append({"date": d.strftime("%Y-%m-%d"), "festivals": fs})
+    return {"timezone": tzname, "days": days, "upcoming": upcoming}
+
+
+@app.get("/api/widget")
+def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
+           timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Everything the home screen widgets show, for yesterday, today and tomorrow at one place, plus the festivals
+    of the next 45 days. Rounded to about 100 m so nearby requests share the cache."""
+    try:
+        tzinfo = ZoneInfo(timezone_name)
+    except Exception:
+        raise HTTPException(422, "Unknown timezone.")
+    day = date or datetime.now(tzinfo).strftime("%Y-%m-%d")
+    if not 1800 <= int(day[:4]) <= 2396:
+        raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
+    return _widget(day, round(lat, 3), round(lon, 3), timezone_name)
 
 
 # ---------------------------------------------------------------- usage counter
