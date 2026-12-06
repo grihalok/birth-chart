@@ -124,9 +124,11 @@ $("#birth").addEventListener("submit", async e => {
   try {
     const r = await fetch(`${API}/api/chart`, { method: "POST", headers: POST_HEADERS, body: JSON.stringify(body) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(typeof j.detail === "string" ? j.detail : "Please check the details and try again."); }
-    show(await r.json());
+    const c = await r.json();
+    document.body.classList.remove("editing");
+    show(c);
   } catch (ex) { document.body.classList.remove("handoff-view"); err.textContent = ex.message || "The calculation could not be completed."; }
-  finally { btn.disabled = false; btn.textContent = "Cast the chart"; }
+  finally { btn.disabled = false; btn.textContent = document.body.classList.contains("editing") ? "Update the Chart" : "Cast the chart"; }
 });
 
 /* "Cast a New Chart": an empty form again (the chart just cast is already in Saved on the phone app).
@@ -134,9 +136,42 @@ $("#birth").addEventListener("submit", async e => {
 document.querySelector(".another")?.addEventListener("click", e => {
   if (document.body.classList.contains("handoff-view")) return;
   e.preventDefault();
+  endEdit();
   $("#birth").reset(); place = null; $("#placeinfo").textContent = ""; $("#formerr").textContent = "";
   $("#result").hidden = true; document.body.classList.remove("chart-on");
   window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* "Edit Details" (7 Dec 2026): the form again, filled with this chart's details, to correct a time or a place.
+   "Update the Chart" casts the corrected chart (on the phone it replaces the old one in Saved);
+   "Back to the Chart" returns to the chart as it was. */
+const chartId = c => `${c.birth_local.split(" ")[0]} ${c.birth_local.split(" ")[1]} ${(+c.lat).toFixed(3)} ${(+c.lon).toFixed(3)}`;
+function editDetails() {
+  if (!C) return;
+  const [d, t] = C.birth_local.split(" "), inp = C.input || {};
+  $("#f-name").value = C.name === "Chart" ? "" : C.name;
+  $("#f-date").value = d; $("#f-time").value = t;
+  $("#f-place").value = inp.place || ""; $("#f-lat").value = C.lat; $("#f-lon").value = C.lon;
+  const byHand = !inp.timezone || inp.timezone === "entered by hand";
+  $("#f-off").value = byHand ? C.tz : "";
+  place = byHand ? null : { label: inp.place || "", lat: +C.lat, lon: +C.lon, timezone: inp.timezone };
+  $("#placeinfo").textContent = ""; $("#formerr").textContent = "";
+  if (byHand) $("details.manual").open = true;
+  window.GL_EDIT_FROM = chartId(C);
+  $("#go").textContent = "Update the Chart";
+  document.body.classList.add("editing"); document.body.classList.remove("chart-on");
+  $("#result").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function endEdit() {
+  window.GL_EDIT_FROM = null;
+  document.body.classList.remove("editing");
+  $("#go").textContent = "Cast the chart";
+}
+document.querySelector(".btn.edit")?.addEventListener("click", editDetails);
+$("#edit-cancel")?.addEventListener("click", () => {
+  endEdit(); document.body.classList.add("chart-on"); $("#result").hidden = false;
+  $("#result").scrollIntoView({ block: "start" });
 });
 
 /* ================================================================ chart drawings */

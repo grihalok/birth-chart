@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vedic Birth Chart Calculator: Kundli Online, Free | Griha Lok</title>
+<title>Vedic Birth Chart Calculator: Kundli Online | Griha Lok</title>
 <meta name="robots" content="noindex, indexifembedded">
-<meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. Free, no sign-up.">
+<meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. No sign-up needed.">
 <meta name="theme-color" content="#2E3A56">
-<link rel="stylesheet" href="static/styles.css?v=20261207b">
+<link rel="stylesheet" href="static/styles.css?v=20261207d">
 <link rel="icon" href="static/favicon.png">
 </head>
 <body>
@@ -50,6 +50,7 @@
   </section>
 
   <section class="card" id="birth-card">
+    <h2 class="edit-head">Edit Birth Details</h2>
     <form class="birth" id="birth" autocomplete="off">
       <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
       <div><label for="f-date">Date of birth</label><input id="f-date" type="date" min="1800-01-01" max="2399-12-31" required></div>
@@ -71,6 +72,7 @@
       </details>
       <div class="actions">
         <button class="btn" id="go" type="submit">Cast the chart</button>
+        <button class="btn ghost" id="edit-cancel" type="button">Back to the Chart</button>
         <span class="err" id="formerr"></span>
       </div>
     </form>
@@ -84,6 +86,7 @@
     <div class="who">
       <div><h1 id="r-name"></h1><div class="meta" id="r-meta"></div></div>
       <div class="no-print">
+        <button class="btn ghost edit" type="button">Edit Details</button>
         <a class="btn ghost another" href="https://www.grihalok.com/birth-chart">Cast a New Chart</a>
         <button class="btn" id="dl-pdf" type="button">PDF report</button>
         <button class="btn ghost" id="dl-json" type="button">Download data</button>
@@ -125,6 +128,6 @@
     <div class="copy">© 2026 by Arcchit Agarwal</div>
   </div>
 </footer>
-<script src="static/app.js?v=20261207b"></script>
+<script src="static/app.js?v=20261207c"></script>
 </body>
 </html>

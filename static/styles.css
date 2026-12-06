@@ -265,6 +265,10 @@ body.embed .tabs { top: 0; }
   .who .no-print .btn { flex: 1; padding: .65rem .6rem; font-size: 13px; }
   .who .no-print { flex-wrap: wrap; }
   body.handoff-view .who .no-print .btn.another { flex: 1 0 100%; justify-content: center; }
+  /* phones: the chart buttons sit two to a row, all the same size (Edit Details, Cast a New Chart; PDF report, Download data) */
+  body.chart-on .who .no-print { display: grid; grid-template-columns: 1fr 1fr; }
+  body.chart-on .who .no-print .btn { justify-content: center; text-align: center; white-space: nowrap; }
+  body.app.chart-on .who .no-print #dl-pdf { grid-column: 1 / -1; }
   .tabs button { font-size: .95rem; padding: .7rem .7rem; }
   h2 { font-size: 1.3rem; }
   table { font-size: .9rem; }
@@ -336,6 +340,13 @@ body.chart-on #birth-card, body.chart-on .intro { display: none; }
 body.chart-on .btn.another { display: inline-flex; align-items: center; justify-content: center; }
 body.handoff-view .intro, body.handoff-view main > section.card { display: none; }
 body.handoff-view .btn.another { display: inline-flex; align-items: center; }
+/* "Edit Details" (7 Dec 2026): the form comes back filled with the chart's details; "Back to the Chart" leaves it unchanged */
+.btn.edit, #edit-cancel, .edit-head { display: none; }
+body.chart-on .btn.edit { display: inline-flex; align-items: center; justify-content: center; }
+body.editing #birth-card { display: block; }
+body.editing .intro { display: none; }
+body.editing #edit-cancel { display: inline-flex; align-items: center; justify-content: center; }
+body.editing .edit-head { display: block; margin: 0 0 .8rem; }
 body.handoff-view #result { margin-top: 1.6rem; }
 .sitehead nav a.on { color: var(--ink-soft); }
 

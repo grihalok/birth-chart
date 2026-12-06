@@ -60,6 +60,8 @@
   if (another) another.addEventListener("click", e => {
     e.preventDefault(); e.stopPropagation();
     document.getElementById("birth").reset(); place = null;
+    window.GL_EDIT_FROM = null; document.body.classList.remove("editing");
+    document.getElementById("go").textContent = "Cast the chart";
     const pi = document.getElementById("placeinfo"); if (pi) pi.textContent = "";
     document.getElementById("result").hidden = true; document.body.classList.remove("chart-on");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -90,7 +92,8 @@
     const id = `${rec.date} ${rec.time} ${rec.lat.toFixed(3)} ${rec.lon.toFixed(3)}`;
     const all = loadAll(), prev = all.find(x => x.id === id);
     if (prev && prev.name && !rec.name) rec.name = prev.name;      // reopening a saved chart keeps its name
-    const rest = all.filter(x => x.id !== id);
+    const from = window.GL_EDIT_FROM; window.GL_EDIT_FROM = null;   // "Edit Details": the corrected chart replaces the old one
+    const rest = all.filter(x => x.id !== id && x.id !== from);
     rest.unshift(Object.assign({ id }, rec));
     const all2 = rest;
     saveAll(all2.slice(0, 200));
