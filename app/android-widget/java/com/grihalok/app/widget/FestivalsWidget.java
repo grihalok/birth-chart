@@ -14,8 +14,8 @@ public class FestivalsWidget extends BaseWidget {
         JSONArray up = n.upcoming();
         int[] rows = { R.id.w_l1, R.id.w_l2, R.id.w_l3 };
         if (up.length() == 0) {
-            v.setTextViewText(R.id.w_head, "FESTIVALS");
-            v.setTextViewText(R.id.w_first, "None in the next weeks");
+            v.setTextViewText(R.id.w_head, WidgetCore.L("FESTIVALS"));
+            v.setTextViewText(R.id.w_first, WidgetCore.L("None in the next weeks"));
             for (int r : rows) v.setViewVisibility(r, View.GONE);
             return;
         }

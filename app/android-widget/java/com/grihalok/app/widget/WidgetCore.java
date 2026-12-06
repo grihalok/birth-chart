@@ -30,6 +30,29 @@ public final class WidgetCore {
 
     private WidgetCore() {}
 
+    // ---------------------------------------------------------------- language (More > Language in the app, saved as "widget-lang")
+    static String lang = "en";
+    static String lang(Context c) {
+        String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-lang", "en");
+        return "hi".equals(s) ? "hi" : "en";
+    }
+    static Locale locale() { return "hi".equals(lang) ? new Locale("hi", "IN") : Locale.UK; }
+    private static final String[][] HINDI = {
+        {"Today", "आज"}, {"Tomorrow", "कल"}, {"Hora", "होरा"}, {"Choghadiya", "चौघड़िया"}, {"Now", "अभी"},
+        {"Right now", "अभी"}, {"then", "फिर"}, {"Abhijit ", "अभिजित "}, {"Rahu Kaal ", "राहुकाल "},
+        {"SUNRISE", "सूर्योदय"}, {"SUNSET", "सूर्यास्त"}, {"MOONRISE", "चंद्रोदय"}, {"MOONSET", "चंद्रास्त"},
+        {"COMING UP", "आगामी"}, {"day", "दिन"}, {"days", "दिन"}, {"and", "और"}, {"FESTIVALS", "त्योहार"},
+        {"Connecting to the Panchang…", "पंचांग से जुड़ रहे हैं…"},
+        {"No major festival in the next six weeks", "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं"},
+        {"None in the next weeks", "आने वाले सप्ताहों में कोई नहीं"},
+    };
+    static String L(String en) {
+        if (!"hi".equals(lang)) return en;
+        for (String[] x : HINDI) if (x[0].equals(en)) return x[1];
+        return en;
+    }
+    static String to(String hm) { return "hi".equals(lang) ? hm + " तक" : "to " + hm; }
+
     /** The Panchang place chosen in the app (saved by the app through Capacitor Preferences), else New Delhi. */
     static JSONObject place(Context c) {
         try {
@@ -53,7 +76,8 @@ public final class WidgetCore {
     static JSONObject data(Context c) {
         SharedPreferences sp = c.getSharedPreferences("navgraha-widget", Context.MODE_PRIVATE);
         JSONObject p = place(c);
-        String key = placeKey(p);
+        lang = lang(c);
+        String key = lang + "|" + placeKey(p);
         JSONObject saved = null;
         try {
             String s = sp.getString("feed", null);
@@ -63,7 +87,7 @@ public final class WidgetCore {
         if (saved != null && age < 6 * 3600_000L && hasToday(saved)) return saved;
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
-                    + URLEncoder.encode(p.optString("timezone"), "UTF-8");
+                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang;
             HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
             h.setConnectTimeout(8000); h.setReadTimeout(8000);
             if (h.getResponseCode() == 200) {
@@ -122,7 +146,7 @@ public final class WidgetCore {
         }
         static String hm(String s) { return s == null || s.length() < 16 || s.equals("null") ? "–" : s.substring(11, 16); }
         String hm(Date x) { SimpleDateFormat g = new SimpleDateFormat("HH:mm", Locale.UK); g.setTimeZone(tz); return g.format(x); }
-        String fmt(Date x, String pattern) { SimpleDateFormat g = new SimpleDateFormat(pattern, Locale.UK); g.setTimeZone(tz); return g.format(x); }
+        String fmt(Date x, String pattern) { SimpleDateFormat g = new SimpleDateFormat(pattern, locale()); g.setTimeZone(tz); return g.format(x); }
 
         /** The Vedic day (sunrise to sunrise) running now; -1 if the data does not cover this moment. */
         int dayIndex() {
@@ -146,7 +170,7 @@ public final class WidgetCore {
             return a.optJSONObject(a.length() - 1);
         }
         String name(JSONObject o) { return o == null ? "" : o.optString("name"); }
-        String until(JSONObject o) { return o == null ? "" : "to " + hm(o.optString("end")); }
+        String until(JSONObject o) { return o == null ? "" : to(hm(o.optString("end"))); }
 
         /** [current, next] hora or choghadiya; key = "horas" or "choghadiya". */
         JSONObject[] period(String key) {
@@ -180,8 +204,8 @@ public final class WidgetCore {
         }
         String when(String date) {
             int n = daysUntil(date);
-            if (n == 0) return "Today";
-            if (n == 1) return "Tomorrow";
+            if (n == 0) return L("Today");
+            if (n == 1) return L("Tomorrow");
             Date x = d(date + "T12:00");
             return x == null ? date : fmt(x, n < 7 ? "EEE" : "d MMM");
         }

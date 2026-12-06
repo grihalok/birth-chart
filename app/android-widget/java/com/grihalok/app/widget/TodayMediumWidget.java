@@ -11,6 +11,10 @@ import org.json.JSONObject;
 public class TodayMediumWidget extends BaseWidget {
     @Override protected int layout() { return R.layout.w_today_medium; }
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        label(v, R.id.w_k_sunrise, "SUNRISE");
+        label(v, R.id.w_k_sunset, "SUNSET");
+        label(v, R.id.w_k_moonrise, "MOONRISE");
+        label(v, R.id.w_k_moonset, "MOONSET");
         JSONObject d = n.day(), t = n.running("tithi"), k = n.running("nakshatra"), y = n.running("yoga");
         v.setTextViewText(R.id.w_head, (n.fmt(n.at, "EEEE d MMM") + " · " + shortPlace(place)).toUpperCase());
         v.setTextViewText(R.id.w_month, d.optString("month_purnimanta", ""));

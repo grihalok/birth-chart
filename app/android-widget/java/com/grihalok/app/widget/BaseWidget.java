@@ -46,6 +46,8 @@ public abstract class BaseWidget extends AppWidgetProvider {
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        WidgetCore.lang = WidgetCore.lang(c);
+        v.setTextViewText(R.id.w_wait, WidgetCore.L("Connecting to the Panchang…"));
         if (n == null) {
             v.setViewVisibility(R.id.w_body, View.GONE);
             v.setViewVisibility(R.id.w_wait, View.VISIBLE);
@@ -130,4 +132,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
         if ("bad".equals(q)) return c.getColor(R.color.w_bad);
         return c.getColor(R.color.w_title);
     }
+
+    /** A fixed label in the layout, in the chosen language (only for ids the widget's own layout has). */
+    protected static void label(RemoteViews v, int id, String en) { v.setTextViewText(id, WidgetCore.L(en)); }
 }
