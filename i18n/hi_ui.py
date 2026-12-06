@@ -29,7 +29,7 @@ PHRASES = {
     "Current Hora": "वर्तमान होरा", "Previous Hora": "पिछली होरा", "Next Hora": "अगली होरा", "Hora Now": "अभी की होरा",
     "Day Horas": "दिन की होरा", "Night Horas": "रात की होरा", "Day": "दिन", "Night": "रात", "Day/Night": "दिन/रात",
     "Most auspicious": "सर्वोत्तम", "Auspicious": "शुभ", "Avoid": "त्याज्य", "Better avoided:": "इनसे बचें:",
-    "Favoured:": "अनुकूल:", "beyond the next sunrise": "अगले सूर्योदय के बाद तक", "(next day)": "(अगले दिन)",
+    "Favoured:": "अनुकूल:", "beyond the next sunrise": "अगले सूर्योदय के बाद तक", "(next day)": "(अगले दिन)", "Already running at sunrise.": "सूर्योदय के समय से चल रही है।",
     "then": "फिर", "until": "तक", "Now": "अभी", "Office": "पद",
     "avoid setting out towards": "इस दिशा में यात्रा से बचें:",
     "No Sarvartha Siddhi, Amrit Siddhi, Ravi, Dwipushkar or Tripushkar yoga falls on this day.":
@@ -58,7 +58,7 @@ PHRASES = {
     # Ephemeris
     "Longitude": "भोगांश", "Speed": "गति", "Per day": "प्रतिदिन", "This Month": "इस माह", "Choose a month": "माह चुनें",
     "Previous month": "पिछला माह", "Next month": "अगला माह", "Ephemeris settings": "ग्रह स्पष्ट सेटिंग्स",
-    "Positions Calculated At": "गणना का समय", "Midnight, 00:00": "मध्यरात्रि, 00:00", "Noon, 12:00": "दोपहर, 12:00",
+    "Positions Calculated At": "गणना का समय", "Midnight, 12:00 am": "मध्यरात्रि, 12:00 पूर्वाह्न", "Noon, 12:00 pm": "दोपहर, 12:00 अपराह्न",
     "Another time": "अन्य समय", "Also show Uranus, Neptune and Pluto": "हर्षल, नेपच्यून और प्लूटो भी दिखाएँ",
     "Columns": "स्तंभ", "Enters": "प्रवेश", "enters": "प्रवेश", "Turns direct": "मार्गी होता है",
     "Turns retrograde": "वक्री होता है", "turns": "होता है", "station": "स्तंभन", "new sign": "नई राशि",
