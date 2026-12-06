@@ -1,6 +1,6 @@
 {
   "name": "griha-lok-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Griha Lok phone app (Android and iPhone): the birth chart calculator, saved charts and the daily panchang",
   "license": "AGPL-3.0-or-later",
