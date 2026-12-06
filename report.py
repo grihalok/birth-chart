@@ -310,11 +310,12 @@ table.long tr { break-inside: avoid; }
 .pp td:last-child .flag { margin-left: 0; margin-right: 1mm; }
 .flag.r { background: #EBD6CF; color: #6E3B2E; }
 .note { font-size: 11.5pt; font-style: italic; color: #484D5A; margin-top: 2mm; }
-.keygrid { width: 100%; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
-.keygrid td { background: #F8F2E4 !important; border: 0.6pt solid #E2D6BC; border-top: 2pt solid #B08D57; padding: 3mm 3.5mm; width: 33%; vertical-align: top; }
-.keygrid .k { font-family: Cinzel; font-weight: 600; font-size: 9pt; letter-spacing: 1pt; color: #8A6A33; }
-.keygrid .v { font-size: 17pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
-.keygrid .d { font-size: 12pt; color: #484D5A; white-space: nowrap; }
+.keygrid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
+.keygrid td, .keygrid td div { overflow-wrap: anywhere; white-space: normal !important; }
+.keygrid td { background: #F8F2E4 !important; border: 0.6pt solid #E2D6BC; border-top: 2pt solid #B08D57; padding: 3mm 3mm; vertical-align: top; }
+.keygrid .k { font-family: Cinzel; font-weight: 600; font-size: 8pt; letter-spacing: .6pt; color: #8A6A33; }
+.keygrid .v { font-size: 15pt; font-weight: 600; color: #1F2940; line-height: 1.2; margin-top: 1mm; }
+.keygrid .d { font-size: 10.5pt; color: #484D5A; line-height: 1.35; margin-top: .5mm; }
 
 .charts2 { width: 100%; }
 .charts2.rn td.rn1 { width: 60%; } .charts2.rn td.rn2 { width: 40%; vertical-align: middle; }
@@ -447,11 +448,9 @@ def build(chart, place="", logo_b64=None, today=None):
         {card("LAGNA", asc["sign"], f'{SANSKRIT[lag_i]} · {deg_short(asc["degree"])} · {asc["nakshatra"]}')}
         {card("MOON SIGN (RASHI)", moon["sign"], f'{SANSKRIT[SIGNS.index(moon["sign"])]} · {deg_short(moon["degree"])}')}
         {card("JANMA NAKSHATRA", moon["nakshatra"], f'Pada {moon["pada"]} · lord {moon["nakshatra_lord"]}')}
-      </tr><tr>
         {card("SUN SIGN (SIDEREAL)", sun["sign"], f'{SANSKRIT[SIGNS.index(sun["sign"])]} · {deg_short(sun["degree"])}')}
-        {card("VIMSHOTTARI NOW", f'{md["mahadasha"]} · {ad["antardasha"]}', (f'Pratyantar {pd["pratyantar"]} · ' if pd else "") + f'until {short_date(ad["end"])}')}
-        {card("CHARA DASHA NOW", ch["sign"] if ch else "", f'until {short_date(ch["end"])}' if ch else "")}
       </tr><tr>
+        {card("VIMSHOTTARI NOW", f'{md["mahadasha"]} · {ad["antardasha"]}', (f'Pratyantar {pd["pratyantar"]} · ' if pd else "") + f'until {short_date(ad["end"])}')}
         {card("YOGINI DASHA NOW", f'{ym["yogini"]} · {ya["yogini"]}' if ym and ya else "", f'{ym["lord"]} · {ya["lord"]} · until {short_date(ya["end"])}' if ym and ya else "")}
         {card("DASHA AT BIRTH", chart["dasha_at_birth"]["periods"].replace("-", " · "), f'balance {chart["dasha_at_birth"]["balance"]}')}
         {card("AYANAMSA", chart["settings"]["ayanamsa_value"], "Lahiri (Chitrapaksha)")}
