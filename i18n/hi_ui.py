@@ -93,7 +93,7 @@ PHRASES = {
     "Casting the annual chart…": "वर्ष कुंडली बन रही है…", "That year could not be loaded. Please try again.": "वह वर्ष नहीं खुल सका। कृपया फिर से प्रयास करें।",
     "Outside the 120-year range": "120 वर्ष की सीमा से बाहर", "Preparing the PDF…": "PDF तैयार हो रही है…",
     "Could not prepare it, please try again": "तैयार नहीं हो सकी, कृपया फिर से प्रयास करें", "PDF report": "PDF रिपोर्ट",
-    "Share the PDF report": "PDF रिपोर्ट साझा करें", "Download data": "डेटा डाउनलोड करें", "Open it again": "फिर से खोलें",
+    "Share the PDF report": "PDF रिपोर्ट साझा करें", "Download data": "डेटा डाउनलोड करें", "Cast a New Chart": "नई कुंडली बनाएँ", "Edit Details": "विवरण बदलें", "Update the Chart": "कुंडली अपडेट करें", "Back to the Chart": "कुंडली पर वापस जाएँ", "Edit Birth Details": "जन्म विवरण बदलें", "Open it again": "फिर से खोलें",
     "Unnamed chart": "बिना नाम की कुंडली", "Sample": "नमूना",
     "This chart came from an older version of the calculator. Restart the server, then cast the chart again.":
         "यह कुंडली पुराने संस्करण की है। कृपया कुंडली फिर से बनाएँ।",
