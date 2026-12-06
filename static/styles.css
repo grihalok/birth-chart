@@ -467,6 +467,7 @@ body.handoff-view #result { margin-top: 1.6rem; }
 
 /* information tabs (Overview, Dashas) */
 .it-bar { display: flex; flex-wrap: wrap; gap: .45rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
+.itabs.closed > .it-bar { padding-bottom: 0; border-bottom: 0; }   /* Overview with its panel closed */
 .it-bar button { font: 600 .98rem "EB Garamond", serif; letter-spacing: .02em; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 2px;
   background: #fff; color: var(--ink-soft); cursor: pointer; }
 .it-bar button:hover { border-color: var(--navy); color: var(--navy); }

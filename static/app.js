@@ -265,8 +265,11 @@ function styleSwitch(id) {
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-itk]");
   if (tb) {   // information tabs: one panel at a time
-    const box = tb.closest(".itabs"), k = tb.dataset.itk; window._it[box.dataset.it] = k;
-    box.querySelectorAll(":scope > .it-bar [data-itk]").forEach(b => { b.classList.toggle("on", b === tb); b.setAttribute("aria-selected", b === tb); });
+    const box = tb.closest(".itabs");
+    // Overview only: the open tab, tapped again, closes its panel; any tab opens it again
+    const k = box.dataset.it === "ov" && tb.classList.contains("on") ? "" : tb.dataset.itk; window._it[box.dataset.it] = k;
+    box.classList.toggle("closed", !k);
+    box.querySelectorAll(":scope > .it-bar [data-itk]").forEach(b => { const on = !!k && b === tb; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     box.querySelectorAll(":scope > .it-p").forEach(p => p.classList.toggle("on", p.dataset.itp === k));
     return;
   }
@@ -311,8 +314,11 @@ const currentChara = date => C.chara_dasha.mahadashas.find(x => x.start <= date 
 /* tabbed panels (Overview information, Dashas); the chosen tab is kept while the chart is open */
 window._it = window._it || {};
 function itabs(id, tabs) {
-  const on = tabs.some(t => t[0] === window._it[id]) ? window._it[id] : tabs[0][0];
-  return `<div class="itabs" data-it="${id}"><div class="it-bar" role="tablist">${tabs.map(([k, l]) =>
+  // Overview: tapping the open tab again closes the panel (the charts move up); window._it.ov === "" means closed
+  // Overview starts with every panel closed (Arcchit, 7 Dec 2026), so the Rashi chart is the first thing seen
+  const cur = window._it[id] === undefined && id === "ov" ? "" : window._it[id];
+  const on = cur === "" ? "" : tabs.some(t => t[0] === cur) ? cur : tabs[0][0];
+  return `<div class="itabs${on ? "" : " closed"}" data-it="${id}"><div class="it-bar" role="tablist">${tabs.map(([k, l]) =>
     `<button type="button" role="tab" data-itk="${k}" class="${k === on ? "on" : ""}" aria-selected="${k === on}">${l}</button>`).join("")}</div>
     ${tabs.map(([k, l, html]) => `<div class="it-p${k === on ? " on" : ""}" data-itp="${k}"><h3 class="print-only it-pt">${l}</h3>${html}</div>`).join("")}</div>`;
 }
