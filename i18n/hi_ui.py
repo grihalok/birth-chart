@@ -104,8 +104,8 @@ PHRASES = {
     "Search by name or place": "नाम या स्थान से खोजें", "No chart matches that search.": "इस खोज से कोई कुंडली नहीं मिली।",
     # More
     "Book a Consultation": "परामर्श बुक करें", "A personal reading of your chart with Griha Lok": "गृह लोक के साथ आपकी कुंडली का व्यक्तिगत विश्लेषण",
-    "Courses": "पाठ्यक्रम", "Learn Vedic astrology, Vastu, numerology and graphology": "वैदिक ज्योतिष, वास्तु, अंक ज्योतिष और हस्तलेख विज्ञान सीखें",
-    "Blog": "ब्लॉग", "Articles on astrology, Vastu and more": "ज्योतिष, वास्तु और अन्य विषयों पर लेख",
+    "Courses": "पाठ्यक्रम", "Learn Vedic Astrology, Vastu, Numerology and Graphology": "वैदिक ज्योतिष, वास्तु, अंक ज्योतिष और हस्तलेख विज्ञान सीखें",
+    "Blog": "ब्लॉग", "Articles on Astrology, Vastu and more": "ज्योतिष, वास्तु और अन्य विषयों पर लेख",
     "Contact": "संपर्क", "Write to us or call": "हमें लिखें या फ़ोन करें", "Visit grihalok.com": "grihalok.com पर जाएँ",
     "Share the App": "ऐप साझा करें", "Know someone who would like to see their birth chart?": "क्या कोई परिचित अपनी जन्म कुंडली देखना चाहेगा?",
     "Share NavGraha": "नवग्रह साझा करें", "About": "परिचय", "Privacy Policy": "गोपनीयता नीति", "Terms of Use": "उपयोग की शर्तें",
