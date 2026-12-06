@@ -30,7 +30,7 @@ Open http://localhost:8000. `http://localhost:8000/?demo` shows a sample chart w
    Render shows a CNAME target.
 4. In Wix: Domains → grihalok.com → Manage DNS records → CNAME: host `charts`, value = the Render target.
    HTTPS is set up automatically within an hour.
-5. On grihalok.com add a menu item or button "Free Birth Chart" linking to https://charts.grihalok.com.
+5. On grihalok.com add a menu item or button "Birth Chart" linking to https://charts.grihalok.com.
 
 Google Cloud Run works the same way with the Dockerfile and costs little at low traffic.
 
