@@ -12,7 +12,7 @@
     <TextView android:id="@+id/w_nak" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" />
     <TextView android:id="@+id/w_yoga" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" />
   </LinearLayout>
-  <View android:id="@+id/w_rule2" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginEnd="10dp" android:background="@color/w_rule"/>
+  <FrameLayout android:id="@+id/w_rule2" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginEnd="10dp" android:background="@color/w_rule"/>
   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
   <TextView android:id="@+id/w_k_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="9sp" android:letterSpacing="0.08" android:textColor="@color/w_muted" android:text="SUNRISE"/>
