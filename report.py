@@ -74,6 +74,11 @@ def fonts_css():
 def nice_date(s): return datetime.strptime(s, "%Y-%m-%d").strftime("%-d %B %Y")
 def short_date(s): return datetime.strptime(s[:10], "%Y-%m-%d").strftime("%-d %b %Y")
 def nice_time(s): return datetime.strptime(s[:5], "%H:%M").strftime("%-I:%M %p").lower()
+def t12(s):
+    """ "19:04", "19:04:12" or "2026-12-06T19:04" -> "7:04 pm" / "7:04:12 pm" (12-hour clock, 6 Dec 2026)"""
+    m = re.search(r"(?:T| |^)(\d{1,2}):(\d{2})(?::(\d{2}))?", str(s or ""))
+    if not m: return s
+    h = int(m[1]); return f"{h % 12 or 12}:{m[2]}{':' + m[3] if m[3] else ''} {'am' if h < 12 else 'pm'}"
 
 
 def dm(x, pos, neg):
@@ -411,12 +416,12 @@ def build(chart, place="", logo_b64=None, today=None):
         return "".join(out) + "</table>"
     H.append("""<div class="section"><h2>Birth Particulars</h2><div class="h2rule"></div><h3>Birth Details</h3>""" + kv([
         ("Date of birth", nice_date(bdate)), ("Day", hc["hindu_weekday"]),
-        ("Time of birth", f"{btime} hrs"), ("Place", esc(place) or "Not given"),
+        ("Time of birth", t12(btime)), ("Place", esc(place) or "Not given"),
         ("Latitude", dm(chart["lat"], "N", "S")), ("Longitude", dm(chart["lon"], "E", "W")),
-        ("Time zone", f"UTC +{chart['tz']}" if chart["tz"] >= 0 else f"UTC {chart['tz']}"), ("GMT at birth", bpx["gmt"]),
-        ("Local mean time", bpx["local_mean_time"]), ("Sidereal time", bpx["sidereal_time"]),
+        ("Time zone", f"UTC +{chart['tz']}" if chart["tz"] >= 0 else f"UTC {chart['tz']}"), ("GMT at birth", t12(bpx["gmt"])),
+        ("Local mean time", t12(bpx["local_mean_time"])), ("Sidereal time", bpx["sidereal_time"]),
         ("Ishtkaal", f"{bpx['ishtkaal_ghatis']} ghatis"), ("Ayanamsa", f"{chart['settings']['ayanamsa_value']} Lahiri"),
-        ("Sunrise", bpx["sunrise"]), ("Sunset", bpx["sunset"]),
+        ("Sunrise", t12(bpx["sunrise"])), ("Sunset", t12(bpx["sunset"])),
         ("Western sun sign", bpx["sunsign_western"]), ("Dasha at birth", f"{chart['dasha_at_birth']['periods']} · balance {chart['dasha_at_birth']['balance']}")])
       + "<h3>Panchang at Birth</h3>" + kv([
         ("Vikram Samvat", f"{hc['vikram_samvat_chaitradi']} (Chaitradi) · {hc['vikram_samvat_kartikadi']} (Kartikadi)"),
@@ -723,10 +728,10 @@ def build(chart, place="", logo_b64=None, today=None):
         for half, label in ((B["day"], "Day"), (B["night"], "Night")):
             H.append(f"<td><table class='nt pp'><tr><th colspan='4'>{label} · Ruling bird {half['ruling_bird']} · Dying bird {half['dying_bird']}</th></tr>")
             for y in half["yamas"]:
-                H.append(f"<tr class='ppy'><td colspan='4'><b>{y['activity']}</b> {y['start'][11:16]} – {y['end'][11:16]}</td></tr>")
+                H.append(f"<tr class='ppy'><td colspan='4'><b>{y['activity']}</b> {t12(y['start'][11:16])} – {t12(y['end'][11:16])}</td></tr>")
                 for x in y["subs"]:
                     cls = ' class="now"' if run and x["start"] == run.get("from") else ""
-                    H.append(f"<tr{cls}><td>{x['bird']}</td><td>{x['activity']}</td><td>{x['relation']}</td><td>{x['start'][11:19]}</td></tr>")
+                    H.append(f"<tr{cls}><td>{x['bird']}</td><td>{x['activity']}</td><td>{x['relation']}</td><td>{t12(x['start'][11:19])}</td></tr>")
             H.append("</table></td>")
         H.append("</tr></table></div>")
 
