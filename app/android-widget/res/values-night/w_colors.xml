@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#2E3A56</color>
+    <color name="w_title">#F3EBDD</color>
+    <color name="w_label">#D9AE5C</color>
+    <color name="w_muted">#AEB4C4</color>
+    <color name="w_text">#ECE6DA</color>
+    <color name="w_rule">#24FFFFFF</color>
+    <color name="w_good">#86CFA0</color>
+    <color name="w_bad">#F0A090</color>
+    <color name="w_pill">#2ED9AE5C</color>
+    <color name="w_good_bg">#2286CFA0</color>
+    <color name="w_bad_bg">#22F0A090</color>
+</resources>
