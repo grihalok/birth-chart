@@ -105,7 +105,7 @@ PHRASES = {
         "कुंडलियों की गणना स्विस एफ़ेमेरिस (© Astrodienst AG), लाहिड़ी (चित्रपक्ष) अयनांश, स्पष्ट राहु-केतु और पूर्ण राशि भाव से होती है। जन्म विवरण केवल गणना के लिए उपयोग होते हैं और हमारे सर्वर पर सहेजे नहीं जाते।",
     "Home Screen Widgets": "होम स्क्रीन विजेट", "Widget Background": "विजेट पृष्ठभूमि", "Widget background": "विजेट पृष्ठभूमि",
     "Card": "कार्ड", "Clear, Light Text": "पारदर्शी, हल्के अक्षर", "Clear, Dark Text": "पारदर्शी, गहरे अक्षर",
-    "Language": "भाषा", "App Language": "ऐप की भाषा", "Tamil and Telugu are coming soon.": "तमिल और तेलुगु जल्द आ रही हैं।",
+    "Language": "भाषा", "App Language": "ऐप की भाषा",
     "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place or a clear background, touch and hold the widget and tap Edit Widget.":
         "होम स्क्रीन से नवग्रह विजेट जोड़ें: किसी खाली जगह को दबाकर रखें, Edit और फिर Add Widget दबाएँ। विजेट का स्थान, भाषा या पारदर्शी पृष्ठभूमि चुनने के लिए विजेट को दबाकर रखें और Edit Widget दबाएँ।",
     "Add NavGraha widgets from the home screen: touch and hold an empty spot and tap Widgets. They show the Panchang for the place chosen on the Panchang screen.":
