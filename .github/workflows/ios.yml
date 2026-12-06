@@ -68,9 +68,16 @@ jobs:
           # HTTPS only, no custom encryption: answers App Store Connect's export compliance question
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
           plutil -p $PL | grep -E "CFBundle(ShortVersionString|Version|DisplayName|Identifier)|ITSApp"
-          # iPhone only (it still runs on iPads in iPhone mode), so the store needs no iPad screenshots
-          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/' App.xcodeproj/project.pbxproj
-          grep -c "TARGETED_DEVICE_FAMILY = 1;" App.xcodeproj/project.pbxproj
+          # iPhone and iPad (6 Dec 2026). The iPad layout lives in static/app.css (768px and wider).
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2";/' App.xcodeproj/project.pbxproj
+          grep -c 'TARGETED_DEVICE_FAMILY = "1,2";' App.xcodeproj/project.pbxproj
+          # iPad: all four orientations, so the app can share the screen (Split View, Slide Over)
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations~ipad" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations~ipad array" $PL
+          for o in Portrait PortraitUpsideDown LandscapeLeft LandscapeRight; do
+            /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations~ipad: string UIInterfaceOrientation$o" $PL
+          done
+          plutil -p $PL | grep -A5 "ipad"
 
       - name: Simulator build (unsigned)
         working-directory: app/ios/App
