@@ -479,6 +479,15 @@ body.handoff-view #result { margin-top: 1.6rem; }
   .it-bar button { padding: .55rem .4rem; font-size: .95rem; }
   .it-grid > div + div { margin-top: .6rem; }
 }
+/* when the two halves stack (phones, iPad upright), their labels and values share one column line (6 Dec 2026) */
+@media (max-width: 860px) {
+  @supports (grid-template-columns: subgrid) {
+    .it-grid { grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.1rem; }
+    .it-grid > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-content: start; }
+    .it-grid > div > * { grid-column: 1 / -1; }
+    .it-grid > div > .kv { grid-template-columns: subgrid; row-gap: .25rem; }
+  }
+}
 @media print {
   .it-bar { display: none !important; }
   .it-p { display: block !important; padding-top: 2mm; }
