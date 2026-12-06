@@ -468,9 +468,29 @@ body.handoff-view #result { margin-top: 1.6rem; }
   background: #fff; color: var(--ink-soft); cursor: pointer; }
 .it-bar button:hover { border-color: var(--navy); color: var(--navy); }
 .it-bar button.on { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+/* Nava Tara (Overview) */
+.nt-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin-bottom: .9rem; }
+.nt-head label { margin: 0; color: var(--ink-soft); }
+.nt-head select { width: auto; min-width: 8rem; }
+.nt-grid { display: grid; gap: .45rem; }
+.nt-row { display: grid; grid-template-columns: 11rem repeat(3, minmax(0, 1fr)); gap: .45rem; align-items: stretch; }
+.nt-t { display: flex; flex-direction: column; justify-content: center; padding: .45rem .7rem; border-left: 3px solid var(--brass); }
+.nt-t > span { font-size: .9rem; color: var(--ink-soft); }
+html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carry the meaning */
+.nt-good .nt-t { border-left-color: #2E6B47; }
+.nt-bad .nt-t { border-left-color: #9A3A2C; }
+.nt-n { background: #F6F1E7; border-radius: 6px; padding: .45rem .65rem; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .45rem; }
+.nt-n > span:first-child { font-weight: 500; }
+.nt-g { font-weight: 700; font-size: .85rem; }
+@media (max-width: 600px) {
+  .nt-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nt-t { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: .5rem; padding: .5rem .2rem .1rem .6rem; }
+  .nt-n { font-size: .92rem; padding: .4rem .5rem; }
+}
 .it-p { display: none; padding-top: 1rem; }
 .it-p.on { display: block; }
 .it-p .keys { margin-bottom: 0; }
+@media (min-width: 861px) { .it-p .keys { grid-template-columns: repeat(4, 1fr); } }   /* eight boxes: 4 + 4 on wide screens, 2 a row on phones */
 .it-h { margin-top: 0; }
 .it-grid { gap: .4rem 2.2rem; }
 .card.dasha .it-p { max-width: 760px; }

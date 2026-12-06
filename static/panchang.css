@@ -85,7 +85,14 @@
   .pj-head .pj-day { font-size: 1.45rem; }
   .pj-yw { margin-left: 0; flex-basis: 100%; }
 }
-@media (max-width: 380px) { .pj-sun { grid-template-columns: 1fr 1fr; row-gap: .7rem; } }
+/* phones: the four sun and moon times stay in one row on every screen width and display size, shrinking with the screen
+   (Arcchit, 6 Dec 2026: an Oppo Find X9 Pro with a larger display size showed them as 2 × 2) */
+@media (max-width: 600px) {
+  .pj-sun { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: .25rem; }
+  .pj-sun .k { font-size: clamp(.56rem, 2.6vw, .72rem); letter-spacing: .06em; }
+  .pj-sun b { font-size: clamp(.95rem, 4.7vw, 1.2rem); }
+  .pj-fl { flex-basis: 100%; margin: 0 0 .1rem; }   /* "Festivals and Vrats" on its own line, the same on every phone */
+}
 
 /* website page */
 .pj-page .pj-webtools { grid-template-columns: 1.4fr 1.2fr auto; align-items: end; }

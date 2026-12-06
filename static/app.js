@@ -322,9 +322,41 @@ function positionsHTML() {
   h += `<p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1–9); Hoda is the nakshatra-pada syllable.</p>`;
   return h;
 }
+/* Nava Tara (6 Dec 2026): the 27 nakshatras counted from the nakshatra of a chosen graha (the Moon by default),
+   in nine groups of three: the tara of each nakshatra is its count from the base, (n - 1) mod 9. */
+const TARAS = [["Janma", "Birth", "mixed"], ["Sampat", "Wealth", "good"], ["Vipat", "Danger", "bad"], ["Kshema", "Well-being", "good"],
+  ["Pratyak", "Obstacles", "bad"], ["Sadhana", "Achievement", "good"], ["Naidhana", "Destruction", "bad"], ["Mitra", "Friend", "good"],
+  ["Parama Mitra", "Great Friend", "good"]];
+function navaTaraHTML(base) {
+  base = base || window._ntBase || "Moon";
+  const NAKS = Object.keys(NAK_AB);
+  const bp = C.positions.find(p => (p.body === "Ascendant" ? "Lagna" : p.body) === base) || pos("Moon");
+  const b0 = NAKS.indexOf(bp.nakshatra);
+  const occ = {};   // natal grahas in each nakshatra
+  C.positions.forEach(p => { const k = NAKS.indexOf(p.nakshatra); (occ[k] = occ[k] || []).push(p.body === "Ascendant" ? "Lagna" : p.body); });
+  const chip = g => `<span class="nt-g" style="color:${PCOL[g] || "inherit"}">${PAB[g] || g}</span>`;
+  const opts = ["Moon", "Lagna", "Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+    .map(g => `<option value="${g}"${g === base ? " selected" : ""}>${g}</option>`).join("");
+  const rows = TARAS.map(([n, en, q], t) => {
+    const cells = [0, 1, 2].map(c => { const k = (b0 + t + 9 * c) % 27;
+      return `<div class="nt-n"><span>${k + 1}. ${NAKS[k]}</span>${(occ[k] || []).map(chip).join("")}</div>`; }).join("");
+    return `<div class="nt-row nt-${q}"><div class="nt-t"><b><span class="nt-no">${t + 1}.</span> <span>${n}</span></b><span class="nt-en">${en}</span></div>${cells}</div>`;
+  }).join("");
+  return `<div class="ntara" id="nt-box"><div class="nt-head"><label for="nt-base">Counted from</label>
+      <select id="nt-base">${opts}</select><span><span class="muted">Base nakshatra:</span> <b>${bp.nakshatra}</b></span></div>
+    <div class="nt-grid">${rows}</div>
+    <p class="note">Each nakshatra's tara is its count from the base nakshatra: the 1st, 10th and 19th are Janma, the 2nd, 11th and 20th Sampat, and so on. Sampat, Kshema, Sadhana, Mitra and Parama Mitra are favourable; Vipat, Pratyak and Naidhana are not; Janma is mixed. The grahas of the chart are shown beside the nakshatra they occupy.</p></div>`;
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "nt-base") return;
+  window._ntBase = e.target.value;
+  const box = document.getElementById("nt-box");
+  if (box) box.outerHTML = navaTaraHTML(window._ntBase);
+  if (window.GL_I18N && window.GL_I18N.apply) try { window.GL_I18N.apply(document.querySelector('[data-itp="nt"]')); } catch {}
+});
 function paneOverview() {
   const asc = pos("Ascendant"), moon = pos("Moon"), sun = pos("Sun");
-  const t = todayISO(), v = currentVim(t), ch = currentChara(t);
+  const t = todayISO(), v = currentVim(t);   // Chara Dasha Now box removed (Arcchit, 6 Dec 2026): eight boxes
   const y = currentYogini(t);
   const BP = birthParts();
   const keysHTML = `<div class="keys">
@@ -333,13 +365,12 @@ function paneOverview() {
     ${key("Janma Nakshatra", moon.nakshatra, `Pada ${moon.pada} · lord ${colourG(moon.nakshatra_lord)}`, "Nk")}
     ${key("Sun Sign (Sidereal)", `<span style="color:${PCOL.Sun}">${sun.sign}</span>`, `${SANSKRIT[si(sun.sign)]} · ${shortDeg(sun.degree)}`, "Su")}
     ${key("Vimshottari Now", v.md ? colourG(`${v.md.mahadasha} · ${v.ad.antardasha}`) : "", v.md ? `Pratyantar ${colourG(v.pd.pratyantar || "")} · until ${fmtDate(v.ad.end)}` : "", "VD")}
-    ${key("Chara Dasha Now", ch ? ch.sign : "", ch ? `until ${fmtDate(ch.end)}` : "", "CD")}
     ${key("Yogini Dasha Now", y ? `${y.md.yogini} · ${y.ad.yogini}` : "", y ? `${colourG(y.md.lord)} · ${colourG(y.ad.lord)} · until ${fmtDate(y.ad.end)}` : "", "YD")}
     ${key("Dasha at Birth", colourG(C.dasha_at_birth.periods.replace(/-/g, " · ")), `balance ${C.dasha_at_birth.balance}`, "DB")}
     ${key("Ayanamsa", C.settings.ayanamsa_value, "Lahiri (Chitrapaksha)", "Ay")}
   </div>`;
   let h = `<div class="card itcard">${itabs("ov", [["key", "Key Info", keysHTML], ["pos", "Planetary Positions", positionsHTML()],
-    ["pan", "Birth Panchang", BP.pan], ["cal", "Hindu Calendar", BP.cal], ["ava", "Avakhada Chakra", BP.ava]])}</div>
+    ["pan", "Birth Panchang", BP.pan], ["cal", "Hindu Calendar", BP.cal], ["ava", "Avakhada Chakra", BP.ava], ["nt", "Nava Tara", navaTaraHTML()]])}</div>
   <div class="card" style="margin-top:1.1rem"><div class="chart-tools"><h2 style="margin:0">Rashi &amp; Key Charts</h2>${styleSwitch("ov")}</div>
   ${(() => { const open = window._ovOpen || "";
     const sm = [["bhava", "Bhava Chalit", bhavaSVG(), "Bhava Chalit · Sripati"], ["d9", "Navamsa D9", vargaSVG("D9"), "Navamsa · D9"],
