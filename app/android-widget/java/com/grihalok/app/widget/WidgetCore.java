@@ -154,8 +154,23 @@ public final class WidgetCore {
             if (s == null || s.length() < 16 || s.equals("null")) return null;
             try { return f.parse(s.substring(0, 16)); } catch (Exception e) { return null; }
         }
-        static String hm(String s) { return s == null || s.length() < 16 || s.equals("null") ? "–" : s.substring(11, 16); }
-        String hm(Date x) { SimpleDateFormat g = new SimpleDateFormat("HH:mm", Locale.UK); g.setTimeZone(tz); return g.format(x); }
+        static String hm(String s) { return s == null || s.length() < 16 || s.equals("null") ? "–" : t12(s.substring(11, 16)); }
+        String hm(Date x) { SimpleDateFormat g = new SimpleDateFormat("HH:mm", Locale.UK); g.setTimeZone(tz); return t12(g.format(x)); }
+        /** "4:02–5:19 pm" (one am/pm when both ends share it), else "11:51 am–12:32 pm". */
+        static String span(String a, String b) {
+            String x = hm(a), y = hm(b); int i = x.indexOf(' '), j = y.indexOf(' ');
+            if (i > 0 && j > 0 && x.substring(i).equals(y.substring(j))) return x.substring(0, i) + "–" + y;
+            return x + "–" + y;
+        }
+        /** 12-hour clock (6 Dec 2026): "19:04" -> "7:04 pm"; in Hindi "7:04 अपराह्न". */
+        static String t12(String hhmm) {
+            try {
+                int h = Integer.parseInt(hhmm.substring(0, 2));
+                boolean hi = "hi".equals(lang);
+                String ap = h < 12 ? (hi ? "पूर्वाह्न" : "am") : (hi ? "अपराह्न" : "pm");
+                return (h % 12 == 0 ? 12 : h % 12) + hhmm.substring(2, 5) + " " + ap;
+            } catch (Exception e) { return hhmm; }
+        }
         String fmt(Date x, String pattern) { SimpleDateFormat g = new SimpleDateFormat(pattern, locale()); g.setTimeZone(tz); return g.format(x); }
 
         /** The Vedic day (sunrise to sunrise) running now; -1 if the data does not cover this moment. */

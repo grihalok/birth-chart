@@ -26,9 +26,9 @@ public class NowMediumWidget extends BaseWidget {
                 + (ch[1] == null ? "" : ", " + WidgetCore.L("then") + " " + ch[1].optString("name")));
         JSONObject a = d.optJSONObject("abhijit"), r = d.optJSONObject("rahu_kaal");
         if (a != null) {
-            v.setTextViewText(R.id.w_abhijit, WidgetCore.Now.hm(a.optString("start")) + "–" + WidgetCore.Now.hm(a.optString("end")));
+            v.setTextViewText(R.id.w_abhijit, WidgetCore.Now.span(a.optString("start"), a.optString("end")));
             v.setViewVisibility(R.id.w_abhijit_box, View.VISIBLE);
         } else v.setViewVisibility(R.id.w_abhijit_box, View.GONE);
-        if (r != null) v.setTextViewText(R.id.w_rahu, WidgetCore.Now.hm(r.optString("start")) + "–" + WidgetCore.Now.hm(r.optString("end")));
+        if (r != null) v.setTextViewText(R.id.w_rahu, WidgetCore.Now.span(r.optString("start"), r.optString("end")));
     }
 }
