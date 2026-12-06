@@ -783,7 +783,7 @@ function panePakshi() {
   return `<div class="card"><h2>Pancha Pakshi</h2>
     <div class="pp-bird"><div class="pp-name">${P.bird}</div><div class="pp-kv">${kv("Birth bird", P.bird)}${kv("Moon's nakshatra at birth", nak)}${kv("Paksha at birth", `${P.paksha} Paksha`)}${kv("Friends", P.friends.join(" · "))}${kv("Enemies", P.enemies.join(" · "))}</div></div></div>
     <div class="card itcard" style="margin-top:1.1rem">${itabs("pp", [["birth", "Day of Birth", ppTables(P.birth_day, "At birth")], ["now", "Gochara", goc]])}
-    <p class="note">Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying. Tables as Parashara's Light.</p></div>`;
+    <p class="note">Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying.</p></div>`;
 }
 
 /* ================================================================ render */
