@@ -93,21 +93,28 @@ enum BgStyle: String, AppEnum {
         .card: "Card", .clearLight: "Clear, Light Text", .clearDark: "Clear, Dark Text"]
 }
 
+enum WLang: String, AppEnum {
+    case en, hi
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Language"
+    static var caseDisplayRepresentations: [WLang: DisplayRepresentation] = [.en: "English", .hi: "हिन्दी"]
+}
+
 struct PlaceIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Widget Settings"
     static var description = IntentDescription("The town the Panchang is worked out for, and the widget's background.")
     @Parameter(title: "Place") var place: PlaceEntity?
     @Parameter(title: "Background", default: .card) var background: BgStyle
+    @Parameter(title: "Language", default: .en) var language: WLang
     init() {}
 }
 
 // ---------------------------------------------------------------- fetching, with a saved copy for when the phone is offline
 enum Feed {
-    static func load(_ p: PlaceEntity) async -> WData? {
-        let key = "feed.\(p.id)"
+    static func load(_ p: PlaceEntity, _ lang: WLang = .en) async -> WData? {
+        let key = "feed.\(lang.rawValue).\(p.id)"
         var c = URLComponents(string: "\(API)/api/widget")!
         c.queryItems = [URLQueryItem(name: "lat", value: String(p.lat)), URLQueryItem(name: "lon", value: String(p.lon)),
-                        URLQueryItem(name: "timezone", value: p.timezone)]
+                        URLQueryItem(name: "timezone", value: p.timezone), URLQueryItem(name: "lang", value: lang.rawValue)]
         if let url = c.url {
             do {
                 let (data, resp) = try await URLSession.shared.data(from: url)
@@ -146,7 +153,9 @@ struct Now {
     let data: WData
     let at: Date
     let clock: Clock
-    init(_ data: WData, _ at: Date) { self.data = data; self.at = at; clock = Clock(data.timezone) }
+    let lang: WLang
+    init(_ data: WData, _ at: Date, _ lang: WLang = .en) { self.data = data; self.at = at; self.lang = lang; clock = Clock(data.timezone) }
+    var locale: Locale { Locale(identifier: lang == .hi ? "hi_IN" : "en_GB") }
 
     // the Vedic day (sunrise to sunrise) running at this moment
     var dayIndex: Int {
@@ -162,14 +171,21 @@ struct Now {
     var yoga: Span? { running(day.yoga) }
     var tithiNumber: Int? {
         guard let n = tithi?.name else { return nil }
-        let names = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami",
-                     "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
-        if n.contains("Purnima") || n.contains("Amavasya") { return 15 }
+        let names = lang == .hi
+            ? ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी",
+               "द्वादशी", "त्रयोदशी", "चतुर्दशी"]
+            : ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami",
+               "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
+        if n.contains("Purnima") || n.contains("Amavasya") || n.contains("पूर्णिमा") || n.contains("अमावस्या") { return 15 }
         for (i, x) in names.enumerated() where n.hasSuffix(x) { return i + 1 }
         return nil
     }
     var tithiShort: String { tithi?.name.components(separatedBy: " ").last ?? "" }
-    var pakshaLetter: String { (tithi?.name.hasPrefix("Krishna") ?? false) || (tithi?.name.contains("Amavasya") ?? false) ? "K" : "S" }
+    var pakshaLetter: String {
+        let n = tithi?.name ?? ""
+        let k = n.hasPrefix("Krishna") || n.contains("Amavasya") || n.hasPrefix("कृष्ण") || n.contains("अमावस्या")
+        return lang == .hi ? (k ? "कृ" : "शु") : (k ? "K" : "S")
+    }
 
     private func current<T>(_ h: Halves<T>, _ start: (T) -> String, _ end: (T) -> String, next nh: Halves<T>?) -> (T?, T?) {
         let all = h.day + h.night
@@ -193,19 +209,19 @@ struct Now {
     }
     func when(_ date: String) -> String {
         let n = daysUntil(date)
-        if n == 0 { return "Today" }
-        if n == 1 { return "Tomorrow" }
+        if n == 0 { return L("Today", lang) }
+        if n == 1 { return L("Tomorrow", lang) }
         guard let d = clock.d(date + "T12:00") else { return date }
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_GB"); f.timeZone = clock.tz
+        let f = DateFormatter(); f.locale = locale; f.timeZone = clock.tz
         f.dateFormat = n < 7 ? "EEE" : "d MMM"
         return f.string(from: d)
     }
     var dateLine: String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_GB"); f.timeZone = clock.tz; f.dateFormat = "EEE d MMM"
+        let f = DateFormatter(); f.locale = locale; f.timeZone = clock.tz; f.dateFormat = "EEE d MMM"
         return f.string(from: at)
     }
     var longDateLine: String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_GB"); f.timeZone = clock.tz; f.dateFormat = "EEEE d MMM"
+        let f = DateFormatter(); f.locale = locale; f.timeZone = clock.tz; f.dateFormat = "EEEE d MMM"
         return f.string(from: at)
     }
 }
@@ -216,7 +232,8 @@ struct Entry: TimelineEntry {
     let data: WData?
     let place: PlaceEntity
     var style: BgStyle = .card
-    var now: Now? { data.map { Now($0, date) } }
+    var lang: WLang = .en
+    var now: Now? { data.map { Now($0, date, lang) } }
 }
 
 struct Provider: AppIntentTimelineProvider {
@@ -224,14 +241,16 @@ struct Provider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: PlaceIntent, in context: Context) async -> Entry {
         let p = configuration.place ?? .newDelhi
-        return Entry(date: Date(), data: await Feed.load(p), place: p, style: configuration.background)
+        return Entry(date: Date(), data: await Feed.load(p, configuration.language), place: p, style: configuration.background,
+                     lang: configuration.language)
     }
 
     func timeline(for configuration: PlaceIntent, in context: Context) async -> Timeline<Entry> {
         let p = configuration.place ?? .newDelhi
         let now = Date()
-        guard let data = await Feed.load(p) else {
-            return Timeline(entries: [Entry(date: now, data: nil, place: p, style: configuration.background)], policy: .after(now.addingTimeInterval(1800)))
+        guard let data = await Feed.load(p, configuration.language) else {
+            return Timeline(entries: [Entry(date: now, data: nil, place: p, style: configuration.background, lang: configuration.language)],
+                            policy: .after(now.addingTimeInterval(1800)))
         }
         // a new entry at every change the widgets show: each hora and choghadiya, sunrise, tithi, nakshatra, yoga, midnight
         let c = Clock(data.timezone)
@@ -245,7 +264,19 @@ struct Provider: AppIntentTimelineProvider {
         }
         let horizon = now.addingTimeInterval(12 * 3600)
         let times = [now] + marks.filter { $0 > now && $0 <= horizon }.sorted()
-        let entries = times.prefix(70).map { Entry(date: $0, data: data, place: p, style: configuration.background) }
+        let entries = times.prefix(70).map { Entry(date: $0, data: data, place: p, style: configuration.background, lang: configuration.language) }
         return Timeline(entries: entries, policy: .after(min(horizon, now.addingTimeInterval(6 * 3600))))
     }
 }
+
+// ---------------------------------------------------------------- the widgets' own words
+let HINDI: [String: String] = [
+    "Today": "आज", "Tomorrow": "कल", "Hora": "होरा", "Choghadiya": "चौघड़िया", "Now": "अभी", "Right now": "अभी",
+    "to": "तक", "then": "फिर", "Abhijit": "अभिजित", "Rahu Kaal": "राहुकाल", "Sunrise": "सूर्योदय", "Sunset": "सूर्यास्त",
+    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Coming up": "आगामी",
+    "day": "दिन", "days": "दिन", "and": "और", "Festivals": "त्योहार", "HORA": "होरा",
+    "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
+    "No major festival in the next six weeks": "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं",
+    "None in the next weeks": "आने वाले सप्ताहों में कोई नहीं", "Rahu Kaal ": "राहुकाल ",
+]
+func L(_ s: String, _ lang: WLang) -> String { lang == .hi ? (HINDI[s] ?? s) : s }

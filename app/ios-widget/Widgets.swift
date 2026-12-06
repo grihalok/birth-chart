@@ -56,16 +56,17 @@ struct Eyebrow: View {
 
 struct Waiting: View {
     let t: Theme
+    var lang: WLang = .en
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Eyebrow(text: "NavGraha", t: t)
             Spacer()
-            Text("Connecting to the Panchang…").font(serif(15)).foregroundStyle(t.muted)
+            Text(L("Connecting to the Panchang…", lang)).font(serif(15)).foregroundStyle(t.muted)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
-func until(_ c: Clock, _ s: String?) -> String { "to " + c.hm(s) }
+func until(_ c: Clock, _ s: String?, _ lang: WLang = .en) -> String { lang == .hi ? c.hm(s) + " तक" : "to " + c.hm(s) }
 
 // ---------------------------------------------------------------- Today's Panchang
 struct TodayView: View {
@@ -77,7 +78,7 @@ struct TodayView: View {
         Group {
             if let n = entry.now {
                 if family == .systemMedium { medium(n, t) } else { small(n, t) }
-            } else { Waiting(t: t) }
+            } else { Waiting(t: t, lang: entry.lang) }
         }.containerBackground(for: .widget) { CardBackground(style: entry.style) }
     }
 
@@ -88,7 +89,7 @@ struct TodayView: View {
             Text(n.tithi?.name.components(separatedBy: " ").first ?? "").font(serif(13)).foregroundStyle(t.muted)
             Text(n.tithiShort).font(serif(23, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
             Text("\(n.nakshatra?.name ?? "") ").font(serif(14)).foregroundStyle(t.text)
-                + Text(until(n.clock, n.nakshatra?.end)).font(serif(13)).foregroundStyle(t.muted)
+                + Text(until(n.clock, n.nakshatra?.end, n.lang)).font(serif(13)).foregroundStyle(t.muted)
             Spacer(minLength: 4)
             Rectangle().fill(t.rule).frame(height: 1)
             HStack {
@@ -109,13 +110,13 @@ struct TodayView: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(n.tithi?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
-                    row("Nakshatra", "\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end))", t)
-                    row("Yoga", n.yoga?.name ?? "", t)
+                    row(L("Nakshatra", n.lang), "\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end, n.lang))", t)
+                    row(L("Yoga", n.lang), n.yoga?.name ?? "", t)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Rectangle().fill(t.rule).frame(width: 1)
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 4) {
-                    GridRow { stat("Sunrise", n.clock.hm(n.day.sunrise), t); stat("Sunset", n.clock.hm(n.day.sunset), t) }
-                    GridRow { stat("Moonrise", n.clock.hm(n.day.moonrise), t); stat("Moonset", n.clock.hm(n.day.moonset), t) }
+                    GridRow { stat(L("Sunrise", n.lang), n.clock.hm(n.day.sunrise), t); stat(L("Sunset", n.lang), n.clock.hm(n.day.sunset), t) }
+                    GridRow { stat(L("Moonrise", n.lang), n.clock.hm(n.day.moonrise), t); stat(L("Moonset", n.lang), n.clock.hm(n.day.moonset), t) }
                 }
             }
             Spacer(minLength: 0)
@@ -152,38 +153,38 @@ struct RightNowView: View {
         Group {
             if let n = entry.now {
                 if family == .systemMedium { medium(n, t) } else { small(n, t) }
-            } else { Waiting(t: t) }
+            } else { Waiting(t: t, lang: entry.lang) }
         }.containerBackground(for: .widget) { CardBackground(style: entry.style) }
     }
 
     func small(_ n: Now, _ t: Theme) -> some View {
         let (h, _) = n.hora, (c, _) = n.chog
         return VStack(alignment: .leading, spacing: 0) {
-            Eyebrow(text: "Now · " + n.clock.hm(entry.date), t: t)
+            Eyebrow(text: L("Now", n.lang) + " · " + n.clock.hm(entry.date), t: t)
             Spacer(minLength: 4)
-            Text("Hora").font(serif(11)).foregroundStyle(t.muted)
+            Text(L("Hora", n.lang)).font(serif(11)).foregroundStyle(t.muted)
             Text(h?.lord ?? "–").font(serif(21, .bold)).foregroundStyle(t.title)
-            Text(until(n.clock, h?.end)).font(serif(12)).foregroundStyle(t.muted)
+            Text(until(n.clock, h?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)
             Spacer(minLength: 4)
-            Text("Choghadiya").font(serif(11)).foregroundStyle(t.muted)
+            Text(L("Choghadiya", n.lang)).font(serif(11)).foregroundStyle(t.muted)
             (Text(c?.name ?? "–").font(serif(17, .bold)).foregroundStyle(t.quality(c?.quality))
-                + Text("  " + until(n.clock, c?.end)).font(serif(12)).foregroundStyle(t.muted)).lineLimit(1).minimumScaleFactor(0.8)
+                + Text("  " + until(n.clock, c?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)).lineLimit(1).minimumScaleFactor(0.8)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     func medium(_ n: Now, _ t: Theme) -> some View {
         let (h, h2) = n.hora, (c, c2) = n.chog
         return VStack(alignment: .leading, spacing: 8) {
-            Eyebrow(text: "Right now · \(n.clock.hm(entry.date)) · \(entry.place.short)", t: t)
+            Eyebrow(text: "\(L("Right now", n.lang)) · \(n.clock.hm(entry.date)) · \(entry.place.short)", t: t)
             HStack(alignment: .top, spacing: 12) {
-                block("Hora", h?.lord ?? "–", t.title, "\(until(n.clock, h?.end))" + (h2.map { ", then \($0.lord)" } ?? ""), t)
+                block(L("Hora", n.lang), h?.lord ?? "–", t.title, until(n.clock, h?.end, n.lang) + (h2.map { ", \(L("then", n.lang)) \($0.lord)" } ?? ""), t)
                 Rectangle().fill(t.rule).frame(width: 1)
-                block("Choghadiya", c?.name ?? "–", t.quality(c?.quality), "\(until(n.clock, c?.end))" + (c2.map { ", then \($0.name)" } ?? ""), t)
+                block(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), until(n.clock, c?.end, n.lang) + (c2.map { ", \(L("then", n.lang)) \($0.name)" } ?? ""), t)
             }
             Spacer(minLength: 0)
             HStack(spacing: 6) {
-                if let a = n.day.abhijit { strip("Abhijit", "\(n.clock.hm(a.start))–\(n.clock.hm(a.end))", t.good, t) }
-                if let r = n.day.rahu_kaal { strip("Rahu Kaal", "\(n.clock.hm(r.start))–\(n.clock.hm(r.end))", t.bad, t) }
+                if let a = n.day.abhijit { strip(L("Abhijit", n.lang), "\(n.clock.hm(a.start))–\(n.clock.hm(a.end))", t.good, t) }
+                if let r = n.day.rahu_kaal { strip(L("Rahu Kaal", n.lang), "\(n.clock.hm(r.start))–\(n.clock.hm(r.end))", t.bad, t) }
             }
         }
     }
@@ -210,7 +211,7 @@ struct FestivalListView: View {
     var body: some View {
         let t = Theme(scheme, entry.style)
         Group {
-            if let n = entry.now { content(n, t) } else { Waiting(t: t) }
+            if let n = entry.now { content(n, t) } else { Waiting(t: t, lang: entry.lang) }
         }.containerBackground(for: .widget) { CardBackground(style: entry.style) }
     }
     func content(_ n: Now, _ t: Theme) -> some View {
@@ -218,8 +219,8 @@ struct FestivalListView: View {
         let first = up.first
         let rest = Array(up.dropFirst().prefix(3))
         return VStack(alignment: .leading, spacing: 5) {
-            Eyebrow(text: first.map { n.when($0.date) } ?? "Festivals", t: t)
-            Text(first?.festivals.map { $0.name }.joined(separator: " · ") ?? "None in the next weeks")
+            Eyebrow(text: first.map { n.when($0.date) } ?? L("Festivals", n.lang), t: t)
+            Text(first?.festivals.map { $0.name }.joined(separator: " · ") ?? L("None in the next weeks", n.lang))
                 .font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(2).minimumScaleFactor(0.75)
             Rectangle().fill(t.rule).frame(height: 1)
             ForEach(rest, id: \.date) { u in
@@ -237,29 +238,29 @@ struct CountdownView: View {
     var body: some View {
         let t = Theme(scheme, entry.style)
         Group {
-            if let n = entry.now { content(n, t) } else { Waiting(t: t) }
+            if let n = entry.now { content(n, t) } else { Waiting(t: t, lang: entry.lang) }
         }.containerBackground(for: .widget) { CardBackground(style: entry.style) }
     }
     func content(_ n: Now, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Eyebrow(text: "Coming up", t: t)
+            Eyebrow(text: L("Coming up", n.lang), t: t)
             Spacer(minLength: 2)
             if let m = n.nextMajor {
                 let u = m.0, fs = m.1
                 let d = n.daysUntil(u.date)
                 if d == 0 {
-                    Text("Today").font(serif(34, .bold)).foregroundStyle(t.title)
+                    Text(L("Today", n.lang)).font(serif(34, .bold)).foregroundStyle(t.title)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("\(d)").font(serif(46, .bold)).foregroundStyle(t.title)
-                        Text(d == 1 ? "day" : "days").font(serif(15)).foregroundStyle(t.muted)
+                        Text(L(d == 1 ? "day" : "days", n.lang)).font(serif(15)).foregroundStyle(t.muted)
                     }
                 }
                 Spacer(minLength: 2)
                 Text(fs[0].name).font(serif(16, .bold)).foregroundStyle(t.text).lineLimit(2).minimumScaleFactor(0.8)
-                Text((fs.count > 1 ? "and \(fs[1].name) · " : "") + n.when(u.date)).font(serif(12)).foregroundStyle(t.muted).lineLimit(2)
+                Text((fs.count > 1 ? "\(L("and", n.lang)) \(fs[1].name) · " : "") + n.when(u.date)).font(serif(12)).foregroundStyle(t.muted).lineLimit(2)
             } else {
-                Text("No major festival in the next six weeks").font(serif(14)).foregroundStyle(t.muted)
+                Text(L("No major festival in the next six weeks", n.lang)).font(serif(14)).foregroundStyle(t.muted)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -283,8 +284,8 @@ struct LockView: View {
                 default:
                     VStack(alignment: .leading, spacing: 1) {
                         Text(n.tithi?.name ?? "").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text("\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end))").lineLimit(1)
-                        if let r = n.day.rahu_kaal { Text("Rahu Kaal \(n.clock.hm(r.start))").lineLimit(1) }
+                        Text("\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end, n.lang))").lineLimit(1)
+                        if let r = n.day.rahu_kaal { Text("\(L("Rahu Kaal", n.lang)) \(n.clock.hm(r.start))").lineLimit(1) }
                     }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
@@ -302,7 +303,7 @@ struct LockHoraView: View {
         Group {
             if let n = entry.now {
                 VStack(spacing: 0) {
-                    Text("HORA").font(.system(size: 9, weight: .semibold))
+                    Text(L("HORA", n.lang)).font(.system(size: 9, weight: .semibold))
                     Text(n.hora.0?.lord ?? "–").font(.system(size: 14, weight: .semibold)).minimumScaleFactor(0.6).lineLimit(1)
                 }
             } else { Text("–") }
