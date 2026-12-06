@@ -47,6 +47,13 @@ jobs:
             console.log(JSON.stringify(c.images));'
           npx cap sync ios
 
+      - name: Add the home screen widgets (WidgetKit extension from app/ios-widget)
+        working-directory: app/ios/App
+        run: |
+          cp -R ../../ios-widget NavGrahaWidget
+          gem install xcodeproj --no-document --user-install || sudo gem install xcodeproj --no-document
+          ruby NavGrahaWidget/add_widget.rb
+
       - name: Version number and settings
         working-directory: app/ios/App
         run: |
@@ -54,6 +61,9 @@ jobs:
           PL=App/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VNAME" $PL
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" $PL
+          # the widget extension carries the same version and build number as the app (App Store rule)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VNAME" NavGrahaWidget/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" NavGrahaWidget/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName NavGraha" $PL || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string NavGraha" $PL
           # HTTPS only, no custom encryption: answers App Store Connect's export compliance question
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
@@ -65,9 +75,12 @@ jobs:
       - name: Simulator build (unsigned)
         working-directory: app/ios/App
         run: |
+          set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build-sim.log 2>&1 \
+            || { grep -E "error:" build-sim.log | head -n 40; tail -n 20 build-sim.log; exit 1; }
+          tail -n 5 build-sim.log
 
       - name: Zip the simulator app
         working-directory: app/ios/App/build/Build/Products/Debug-iphonesimulator
