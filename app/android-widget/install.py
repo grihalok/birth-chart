@@ -1,0 +1,42 @@
+"""Adds the NavGraha home screen widgets to the generated Android project. Run from app/ after `npx cap sync android`."""
+import os, re, shutil
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MAIN = os.path.join("android", "app", "src", "main")
+
+shutil.copytree(os.path.join(HERE, "java"), os.path.join(MAIN, "java"), dirs_exist_ok=True)
+shutil.copytree(os.path.join(HERE, "res"), os.path.join(MAIN, "res"), dirs_exist_ok=True)
+
+# the app asks the widgets to redraw when it goes to the background (the Panchang place or the background may have changed)
+with open(os.path.join(MAIN, "java", "com", "grihalok", "app", "MainActivity.java"), "w") as f:
+    f.write("""package com.grihalok.app;
+
+import com.getcapacitor.BridgeActivity;
+import com.grihalok.app.widget.WidgetCore;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onPause() {
+        super.onPause();
+        try { WidgetCore.refreshAll(this); } catch (Exception ignored) {}
+    }
+}
+""")
+
+WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
+           ("TodayMediumWidget", "Today&#39;s Panchang, Wide", "w_info_today_medium"),
+           ("NowSmallWidget", "Right Now", "w_info_now_small"),
+           ("NowMediumWidget", "Right Now, Wide", "w_info_now_medium"),
+           ("FestivalsWidget", "Festivals", "w_info_festivals"),
+           ("CountdownWidget", "Coming Up", "w_info_countdown")]
+recv = "".join(f"""
+        <receiver android:name=".widget.{cls}" android:label="{label}" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />
+        </receiver>""" for cls, label, info in WIDGETS)
+mf = os.path.join(MAIN, "AndroidManifest.xml")
+s = open(mf).read()
+assert "TodaySmallWidget" not in s, "widgets already in the manifest"
+s = s.replace("    </application>", recv + "\n    </application>", 1)
+open(mf, "w").write(s)
+print("Widgets added:", ", ".join(w[0] for w in WIDGETS))
