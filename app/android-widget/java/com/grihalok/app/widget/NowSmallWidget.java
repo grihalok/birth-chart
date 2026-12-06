@@ -1,0 +1,20 @@
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Right Now, small: the running Hora and Choghadiya. */
+public class NowSmallWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_now_small; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
+        v.setTextViewText(R.id.w_head, ("Now · " + n.hm(n.at)).toUpperCase());
+        v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
+        v.setTextViewText(R.id.w_hora_sub, h[0] == null ? "" : "to " + WidgetCore.Now.hm(h[0].optString("end")));
+        v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
+        v.setTextColor(R.id.w_chog, qualityColour(c, ch[0] == null ? null : ch[0].optString("quality")));
+        v.setTextViewText(R.id.w_chog_sub, ch[0] == null ? "" : "to " + WidgetCore.Now.hm(ch[0].optString("end")));
+    }
+}
