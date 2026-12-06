@@ -516,3 +516,17 @@ body.handoff-view #result { margin-top: 1.6rem; }
   .jt { padding: .7rem .75rem; }
   .jt-n { letter-spacing: .06em; }
 }
+
+/* Pancha Pakshi */
+.pp-bird { display: flex; gap: 1.4rem; align-items: center; flex-wrap: wrap; }
+.pp-kv { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; }
+.pp-kv > div { display: flex; flex-direction: column; }
+.pp-run { margin: .2rem 0 0; }
+.pp-run > span:first-child { margin-right: .4rem; }
+.pp-name { font-size: 2rem; font-weight: 700; color: var(--navy, #2E3A56); }
+.pp-h { margin: 1.1rem 0 .4rem; font-size: 1.1rem; display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; }
+table.pp td.pp-main { vertical-align: middle; border-right: 1px solid #e4dccd; }
+table.pp td.pp-main span { display: block; }
+table.pp tr.pp-y td { border-top: 2px solid #d8cdb8; }
+table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
+@media (max-width: 600px) { table.pp th:last-child, table.pp td:last-child { display: none; } table.pp td.pp-main { min-width: 6.5rem; } }

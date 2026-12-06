@@ -263,6 +263,7 @@ document.addEventListener("click", e => {
     return;
   }
   if (e.target.id === "tr-now" && C) { loadTransit(); return; }
+  if (e.target.id === "pp-now" && C) { loadPakshi(null, true); return; }
   const b = e.target.closest("[data-style-switch] button");
   if (!b) return;
   STYLE = b.dataset.s; store.set("gl-style", STYLE);
@@ -739,8 +740,54 @@ function paneTransit() {
   return h;
 }
 
+/* ================================================================ Pancha Pakshi */
+const PP_COL = { Ruling: "#2E6B47", Eating: "#4F7A2A", Walking: "#8A6A33", Sleeping: "#6B6B6B", Dying: "#9A3A2C" };
+function ppHalf(H, label, now) {
+  const t = x => x.slice(11, 19), act = a => `<b style="color:${PP_COL[a]}">${a}</b>`;
+  const rows = [];
+  H.yamas.forEach(y => y.subs.forEach((s, j) => {
+    const on = now && now.from === s.start;
+    rows.push(`<tr class="${j === 0 ? "pp-y" : ""}${on ? " pp-now" : ""}">${j === 0 ? `<td rowspan="5" class="pp-main">${act(y.activity)}<span class="muted small">${t(y.start)} – ${t(y.end)}</span></td>` : ""}
+      <td>${s.bird}</td><td>${act(s.activity)}</td><td>${s.relation}</td><td class="num">${t(s.start)}</td><td class="num">${t(s.end)}</td></tr>`);
+  }));
+  return `<h3 class="pp-h"><span>${label}</span> <span class="muted small">Ruling bird ${H.ruling_bird}</span> <span class="muted small">Dying bird ${H.dying_bird}</span></h3>` +
+    table(["Main Activity", "Sub-period", "Activity", "Relation", ">From", ">To"], rows, "pp");
+}
+function ppTables(T, atLabel) {
+  const t = x => x.slice(11, 16), R = T.running;
+  return `<p class="note" style="margin-top:0">${T.weekday} · ${T.paksha} Paksha · Sunrise ${t(T.sunrise)} · Sunset ${t(T.sunset)} · Next sunrise ${t(T.next_sunrise)}</p>` +
+    (R ? `<p class="pp-run"><span>${atLabel}</span> <b style="color:${PP_COL[R.activity]}">${R.activity}</b> · ${R.sub_bird} · ${R.sub_activity} · ${t(R.from)} – ${t(R.to)}</p>` : "") +
+    ppHalf(T.day, "Day", R) + ppHalf(T.night, "Night", R);
+}
+async function loadPakshi(atLocal, show) {
+  const pane = () => document.querySelector('.pane[data-pane="pakshi"]');
+  try {
+    const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
+    const q = new URLSearchParams({ bird: C.pancha_pakshi.bird, lat: +C.lat, lon: +C.lon, ...(tzn ? { timezone: tzn } : { utc_offset: +C.tz }), ...(atLocal ? { at: atLocal } : {}) });
+    const r = await fetch(`${API}/api/pakshi?${q}`);
+    if (!r.ok) throw new Error();
+    C._pp = await r.json();
+  } catch { const sec = pane(); const l = sec && sec.querySelector(".pp-loading"); if (l) l.textContent = "The table could not be loaded. Please try again."; return; }
+  if (show) window._it.pp = "now";
+  const sec = pane(); if (sec) sec.innerHTML = panePakshi();
+}
+function panePakshi() {
+  const P = C.pancha_pakshi;
+  if (!P) return `<div class="card"><h2>Pancha Pakshi</h2><p>This chart came from an older version of the calculator. Please cast it again.</p></div>`;
+  const nak = Object.keys(NAK_AB)[P.nakshatra - 1], place = (C.input && C.input.place) || "the place of birth";
+  const G = C._pp;
+  const goc = `<div class="chart-tools" style="margin-bottom:.4rem"><span></span><span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="datetime-local" id="pp-at" value="${G ? G.moment.slice(0, 16) : ""}" style="width:auto"></label><button type="button" class="btn ghost" id="pp-now" style="padding:.35rem .9rem">Now</button></span></div>` +
+    (G ? ppTables(G, "At the moment chosen") + `<p class="note">Times in the local time of the place of birth. The paksha is taken at the moment chosen.</p>` : `<p class="pp-loading loading">Working out the table…</p>`);
+  if (!G) setTimeout(() => { if (!C._pp) loadPakshi(); }, 0);
+  const kv = (k, v) => `<div><span class="muted small">${k}</span><b>${v}</b></div>`;
+  return `<div class="card"><h2>Pancha Pakshi</h2>
+    <div class="pp-bird"><div class="pp-name">${P.bird}</div><div class="pp-kv">${kv("Birth bird", P.bird)}${kv("Moon's nakshatra at birth", nak)}${kv("Paksha at birth", `${P.paksha} Paksha`)}${kv("Friends", P.friends.join(" · "))}${kv("Enemies", P.enemies.join(" · "))}</div></div></div>
+    <div class="card itcard" style="margin-top:1.1rem">${itabs("pp", [["birth", "Day of Birth", ppTables(P.birth_day, "At birth")], ["now", "Gochara", goc]])}
+    <p class="note">Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying. Tables as Parashara's Light.</p></div>`;
+}
+
 /* ================================================================ render */
-const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, transit: paneTransit, nadi: paneNadi, varsha: paneVarsha,
+const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, transit: paneTransit, pakshi: panePakshi, nadi: paneNadi, varsha: paneVarsha,
   strength: paneStrength, ashtaka: paneAshtaka, jaimini: paneJaimini };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
 function renderAll(tab) {
@@ -775,6 +822,7 @@ document.addEventListener("change", e => {
     const utc = new Date(Date.UTC(y, mo - 1, da, hh, mi) - off * 3600e3).toISOString();
     loadTransit(utc); return;
   }
+  if (e.target.id === "pp-at" && e.target.value && C && C.pancha_pakshi) { loadPakshi(e.target.value + ":00", true); return; }
   if (e.target.id === "varsha-sel") { window._varshaYear = +e.target.value; const sec = document.querySelector('.pane[data-pane="varsha"]'); if (sec) sec.innerHTML = paneVarsha(); return; }
   if (e.target.id !== "nadi-date" || !e.target.value) return;
   window._nadiDate = e.target.value;

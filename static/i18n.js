@@ -31,6 +31,8 @@
 
   // whole-text patterns (Hindi). Captured parts are translated again with core().
   const RULES = [
+    [/^(Ruling|Dying) bird (\w+)$/, m => (m[1] === "Ruling" ? "शासक पक्षी " : "मरण पक्षी ") + core(m[2])],
+    [/^(Sunrise|Sunset|Next sunrise) (\d\d:\d\d)$/, m => core(m[1]) + " " + m[2]],
     [/^(\d+)(?:st|nd|rd|th) hora of the day$/, m => `दिन की ${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) hora$/, m => `${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) year$/, m => `${m[1]}वाँ वर्ष`],

@@ -220,7 +220,10 @@
     <div class="card" style="margin-top:1rem" id="widget-card"><h3 style="margin-top:0">Home Screen Widgets</h3>
       <p class="small muted" style="margin-top:0" id="widget-help"></p>
       <div id="widget-style" hidden><label>Widget Background</label>
-        <span class="seg" role="group" aria-label="Widget background"><button type="button" data-w="card">Card</button><button type="button" data-w="clear-light">Clear, Light Text</button><button type="button" data-w="clear-dark">Clear, Dark Text</button></span></div></div>
+        <span class="seg" role="group" aria-label="Widget background"><button type="button" data-w="card">Card</button><button type="button" data-w="clear-light">Clear, Light Text</button><button type="button" data-w="clear-dark">Clear, Dark Text</button></span>
+        <label style="margin-top:.8rem" for="widget-bird">Pancha Pakshi Bird</label>
+        <select id="widget-bird"><option value="">Not chosen</option><option>Vulture</option><option>Owl</option><option>Crow</option><option>Cock</option><option>Peacock</option></select>
+        <p class="small muted" style="margin-bottom:0">Your birth bird is shown on the Pancha Pakshi tab of your chart.</p></div></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">About</h3>
       <p class="small" style="margin-top:0">Charts are calculated with the Swiss Ephemeris (© Astrodienst AG), Lahiri (Chitrapaksha) ayanamsa, true nodes and whole-sign houses. Birth details are used only to calculate the chart and are not stored on our server.</p>
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
@@ -250,7 +253,7 @@
     const plat = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
     const help = document.getElementById("widget-help");
     if (plat === "ios") {
-      help.textContent = "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place or a clear background, touch and hold the widget and tap Edit Widget.";
+      help.textContent = "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place, a clear background or the Pancha Pakshi bird, touch and hold the widget and tap Edit Widget. Your birth bird is shown on the Pancha Pakshi tab of your chart.";
     } else if (plat === "android") {
       help.textContent = "Add NavGraha widgets from the home screen: touch and hold an empty spot and tap Widgets. They show the Panchang for the place chosen on the Panchang screen.";
       const box = document.getElementById("widget-style");
@@ -263,6 +266,9 @@
         mark(b.dataset.w);
         try { if (CP.Preferences) CP.Preferences.set({ key: "widget-style", value: b.dataset.w }); } catch {}
       });
+      const sel = document.getElementById("widget-bird");
+      if (CP.Preferences) CP.Preferences.get({ key: "widget-bird" }).then(r => { sel.value = r.value || ""; }).catch(() => {});
+      sel.addEventListener("change", () => { try { if (CP.Preferences) CP.Preferences.set({ key: "widget-bird", value: sel.value }); } catch {} });
     } else document.getElementById("widget-card").hidden = true;
   }
   if (CP.App) CP.App.getInfo().then(i => { document.getElementById("app-ver").textContent = `Version ${i.version} (${i.build})`; }).catch(() => {});
