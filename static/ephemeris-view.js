@@ -161,7 +161,8 @@ window.GLEphemeris = (function () {
     if (!box || !box.offsetParent) return;
     const top = box.getBoundingClientRect().top;
     const nav = document.querySelector(".appnav");
-    const bottom = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+    const nt = nav ? nav.getBoundingClientRect().top : Infinity;
+    const bottom = nt > window.innerHeight / 2 ? Math.min(nt, window.innerHeight) : window.innerHeight;   // iPad: the menu is a side rail, not a bottom bar
     box.style.maxHeight = Math.max(320, bottom - Math.max(top, 0) - 34) + "px";
   }
 
