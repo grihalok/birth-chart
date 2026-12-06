@@ -166,8 +166,22 @@ struct Clock {
         hmF = DateFormatter(); hmF.locale = Locale(identifier: "en_GB"); hmF.timeZone = tz; hmF.dateFormat = "HH:mm"
     }
     func d(_ s: String?) -> Date? { s.flatMap { f.date(from: String($0.prefix(16))) } }
-    func hm(_ s: String?) -> String { s.map { String($0.dropFirst(11).prefix(5)) } ?? "–" }
-    func hm(_ d: Date) -> String { hmF.string(from: d) }
+    // 12-hour clock (6 Dec 2026): "19:04" -> "7:04 pm"; in Hindi "7:04 अपराह्न"
+    static var hindi = false
+    static func t12(_ hhmm: String) -> String {
+        let p = hhmm.split(separator: ":"); guard p.count >= 2, let h = Int(p[0]) else { return hhmm }
+        let ap = h < 12 ? (hindi ? "पूर्वाह्न" : "am") : (hindi ? "अपराह्न" : "pm")
+        return "\(h % 12 == 0 ? 12 : h % 12):\(p[1]) \(ap)"
+    }
+    func hm(_ s: String?) -> String { s.map { Clock.t12(String($0.dropFirst(11).prefix(5))) } ?? "–" }
+    func hm(_ d: Date) -> String { Clock.t12(hmF.string(from: d)) }
+    /// "4:02–5:19 pm" (one am/pm when both ends share it), else "11:51 am–12:32 pm"
+    func span(_ a: String?, _ b: String?) -> String {
+        let x = hm(a), y = hm(b)
+        let xs = x.split(separator: " ", maxSplits: 1), ys = y.split(separator: " ", maxSplits: 1)
+        if xs.count == 2, ys.count == 2, xs[1] == ys[1] { return "\(xs[0])–\(y)" }
+        return "\(x)–\(y)"
+    }
     func civil(_ d: Date) -> String {
         var c = Calendar(identifier: .gregorian); c.timeZone = tz
         let x = c.dateComponents([.year, .month, .day], from: d)
@@ -180,7 +194,7 @@ struct Now {
     let at: Date
     let clock: Clock
     let lang: WLang
-    init(_ data: WData, _ at: Date, _ lang: WLang = .en) { self.data = data; self.at = at; self.lang = lang; clock = Clock(data.timezone) }
+    init(_ data: WData, _ at: Date, _ lang: WLang = .en) { self.data = data; self.at = at; self.lang = lang; Clock.hindi = lang == .hi; clock = Clock(data.timezone) }
     var locale: Locale { Locale(identifier: lang == .hi ? "hi_IN" : "en_GB") }
 
     // the Vedic day (sunrise to sunrise) running at this moment

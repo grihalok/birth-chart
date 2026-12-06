@@ -183,8 +183,8 @@ struct RightNowView: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 6) {
-                if let a = n.day.abhijit { strip(L("Abhijit", n.lang), "\(n.clock.hm(a.start))–\(n.clock.hm(a.end))", t.good, t) }
-                if let r = n.day.rahu_kaal { strip(L("Rahu Kaal", n.lang), "\(n.clock.hm(r.start))–\(n.clock.hm(r.end))", t.bad, t) }
+                if let a = n.day.abhijit { strip(L("Abhijit", n.lang), n.clock.span(a.start, a.end), t.good, t) }
+                if let r = n.day.rahu_kaal { strip(L("Rahu Kaal", n.lang), n.clock.span(r.start, r.end), t.bad, t) }
             }
         }
     }
