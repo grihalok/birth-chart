@@ -16,6 +16,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${MON[+m - 1]} ${y}`; };
   const short = d => nice(d).replace(/ \d{4}$/, "");
   const hm = s => s ? GL_T12(s.slice(11, 16)) : "–";
+  const sunT = s => hm(s).replace(/ (am|pm)$/, '<small class="pj-ap"> $1</small>');   // the navy box: a smaller am/pm keeps each time on one line
   const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
   const dayOf = (s, d) => s && s.slice(0, 10) !== d ? ` <span class="muted small">(${short(s.slice(0, 10))})</span>` : "";
   const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -130,14 +131,14 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
 
     return `
       <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>
-        <div class="pj-sub">${esc(d.vara)} · ${esc(d.paksha)} Paksha · ${esc(d.month_purnimanta)} (Purnimanta) / ${esc(d.month_amanta)} (Amanta)</div>
+        <div class="pj-sub">${esc(d.vara)} · ${esc(d.paksha)} Paksha${d.tithi && d.tithi[0] ? ` · ${esc(d.tithi[0].name.replace(/^(Shukla|Krishna) /, ""))} Tithi` : ""} · ${esc(d.month_purnimanta)} (Purnimanta) / ${esc(d.month_amanta)} (Amanta)</div>
         <div class="jchips pj-chips"><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
         <span class="jchip">${esc(d.ritu)} Ritu</span><span class="jchip">${esc(d.ayana)}</span></div></div>
         <div class="pj-sun">
-          <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${hm(d.sunrise)}</b></div>
-          <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunset</span><b>${hm(d.sunset)}</b></div>
-          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${hm(d.moonrise)}</b></div>
-          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${hm(d.moonset)}</b></div></div>${fest}</div>
+          <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${sunT(d.sunrise)}</b></div>
+          <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunset</span><b>${sunT(d.sunset)}</b></div>
+          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${sunT(d.moonrise)}</b></div>
+          <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
       ${btns}
       <div class="card ${sec("pan")}"><h2>Panchang</h2><div class="jtiles pj-tiles">
         ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
