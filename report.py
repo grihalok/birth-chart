@@ -9,7 +9,7 @@ to a consultation instead.
     from report import build_pdf
     pdf_bytes = build_pdf(chart_json, place="New Delhi, India", logo_png=bytes_or_None)
 """
-import os, base64, html
+import os, base64, html, re
 from datetime import datetime, date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -481,7 +481,7 @@ def build(chart, place="", logo_b64=None, today=None):
         flags = " ".join(tag(f) for f in x.get("flags", []) if "CK replacement" not in f) or dash
         H.append(f"<tr><td><b>{label}</b>{tags}</td><td>{('<b>' + kar[b] + '</b>') if b in kar else dash}</td>"
                  f"<td>{r['sign']}</td><td>{r['degree']}</td><td>{r['nakshatra']}</td><td class='c'>{r['pada']}</td>"
-                 f"<td>{r['D9']}</td><td class='c'>{x.get('amsa', '')}</td><td>{esc(x.get('hoda', ''))}</td><td>{flags}</td></tr>")
+                 f"<td>{r['D9']}</td><td class='c'>{x.get('amsa', '')}</td><td data-hoda='{r['nakshatra']},{r['pada']}'>{esc(x.get('hoda', ''))}</td><td>{flags}</td></tr>")
     H.append('</table><p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1 to 9); Hoda is the nakshatra-pada syllable.</p></div>')
 
     # ---------------- Bhava spashta with Chandra Lagna and Bhava Chalit
@@ -738,11 +738,24 @@ def clear_background(png):
         return png
 
 
-def build_pdf(chart, place="", logo_png=None):
+def localise(html_text, lang):
+    """Hindi edition: translate the text (engine/i18n.py) and let every font fall back to Noto Serif Devanagari."""
+    if lang == "en":
+        return html_text
+    import i18n
+    html_text = i18n.tr_html(html_text, lang)
+    dev = "'Noto Serif Devanagari'"
+    html_text = re.sub(r"font-family:\s*([^;}\"]+)", lambda m: f"font-family: {m[1].strip()}, {dev}", html_text)
+    html_text = re.sub(r'font-family="([^"]+)"', lambda m: f'font-family="{m[1]}, Noto Serif Devanagari"', html_text)
+    html_text = html_text.replace('content: "Vedic Birth Chart Report"', 'content: "' + i18n.tr("Vedic Birth Chart Report", lang) + '"')
+    return html_text.replace('<html>', f'<html lang="{lang}">', 1)
+
+
+def build_pdf(chart, place="", logo_png=None, lang="en"):
     from weasyprint import HTML
     if logo_png is None and os.path.exists(LOGO_FALLBACK):
         with open(LOGO_FALLBACK, "rb") as f: logo_png = f.read()   # transparent gold logo, used as is
     elif logo_png:
         logo_png = clear_background(logo_png)
     logo_b64 = base64.b64encode(logo_png).decode() if logo_png else None
-    return HTML(string=build(chart, place, logo_b64), base_url=HERE).write_pdf()
+    return HTML(string=localise(build(chart, place, logo_b64), lang), base_url=HERE).write_pdf()

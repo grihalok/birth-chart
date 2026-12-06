@@ -76,6 +76,7 @@ class BirthIn(BaseModel):
     timezone: Optional[str] = None                          # IANA name, e.g. "Asia/Kolkata"
     utc_offset: Optional[float] = Field(None, ge=-14, le=14)  # hours; overrides timezone when given
     place: str = Field("", max_length=160)
+    lang: str = Field("en", pattern=r"^(en|hi)$")             # language of the PDF report
 
 
 @app.post("/api/chart")
@@ -133,7 +134,7 @@ def make_report(b: BirthIn):
     c = make_chart(b)
     if not b.name.strip():
         c["name"] = ""
-    pdf = report.build_pdf(c, b.place)
+    pdf = report.build_pdf(c, b.place, lang=b.lang)
     safe = "".join(ch for ch in (b.name.strip() or "Birth Chart") if ch.isalnum() or ch in " -_").strip() or "Birth Chart"
     return Response(pdf, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="Griha Lok - {safe}.pdf"',
@@ -261,7 +262,7 @@ def _major(f):
 
 
 @lru_cache(maxsize=512)
-def _widget(day, lat, lon, tzname):
+def _widget(day, lat, lon, tzname, lang="en"):
     import daily, festivals
     tzinfo = ZoneInfo(tzname)
     d0 = datetime.strptime(day, "%Y-%m-%d")
@@ -278,12 +279,17 @@ def _widget(day, lat, lon, tzname):
         fs = [{"name": f["name"], "kind": f["kind"], "major": _major(f)} for f in festivals.festivals(d.strftime("%Y-%m-%d"), lat, lon, tz)]
         if fs:
             upcoming.append({"date": d.strftime("%Y-%m-%d"), "festivals": fs})
-    return {"timezone": tzname, "days": days, "upcoming": upcoming}
+    out = {"timezone": tzname, "days": days, "upcoming": upcoming}
+    if lang != "en":
+        import i18n
+        out = i18n.tr_obj(out, lang)          # names of tithis, nakshatras, yogas, horas, Choghadiya, festivals
+    return out
 
 
 @app.get("/api/widget")
 def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
-           timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+           timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+           lang: str = Query("en", pattern=r"^(en|hi)$")):
     """Everything the home screen widgets show, for yesterday, today and tomorrow at one place, plus the festivals
     of the next 45 days. Rounded to about 100 m so nearby requests share the cache."""
     try:
@@ -293,7 +299,7 @@ def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., g
     day = date or datetime.now(tzinfo).strftime("%Y-%m-%d")
     if not 1800 <= int(day[:4]) <= 2396:
         raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
-    return _widget(day, round(lat, 3), round(lon, 3), timezone_name)
+    return _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang)
 
 
 # ---------------------------------------------------------------- usage counter
