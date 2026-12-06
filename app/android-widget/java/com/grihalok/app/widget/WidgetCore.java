@@ -26,7 +26,7 @@ import java.util.TimeZone;
 public final class WidgetCore {
     static final String API = "https://charts.grihalok.com";
     static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
-            NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class };
+            NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class };
 
     private WidgetCore() {}
 
@@ -35,6 +35,11 @@ public final class WidgetCore {
     static String lang(Context c) {
         String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-lang", "en");
         return "hi".equals(s) ? "hi" : "en";
+    }
+    /** The birth bird for the Pancha Pakshi widget (More > Home Screen Widgets), or "" when none is chosen. */
+    static String bird(Context c) {
+        String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-bird", "");
+        return s == null || !s.matches("Vulture|Owl|Crow|Cock|Peacock") ? "" : s;
     }
     static Locale locale() { return "hi".equals(lang) ? new Locale("hi", "IN") : Locale.UK; }
     private static final String[][] HINDI = {
@@ -45,6 +50,10 @@ public final class WidgetCore {
         {"Connecting to the Panchang…", "पंचांग से जुड़ रहे हैं…"},
         {"No major festival in the next six weeks", "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं"},
         {"None in the next weeks", "आने वाले सप्ताहों में कोई नहीं"},
+        {"PANCHA PAKSHI", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
+        {"Cock", "मुर्गा"}, {"Peacock", "मोर"}, {"Ruling", "शासन"}, {"Eating", "भोजन"}, {"Walking", "गमन"},
+        {"Sleeping", "शयन"}, {"Dying", "मरण"},
+        {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
     };
     static String L(String en) {
         if (!"hi".equals(lang)) return en;
@@ -77,7 +86,8 @@ public final class WidgetCore {
         SharedPreferences sp = c.getSharedPreferences("navgraha-widget", Context.MODE_PRIVATE);
         JSONObject p = place(c);
         lang = lang(c);
-        String key = lang + "|" + placeKey(p);
+        String bird = bird(c);
+        String key = lang + "|" + bird + "|" + placeKey(p);
         JSONObject saved = null;
         try {
             String s = sp.getString("feed", null);
@@ -87,7 +97,7 @@ public final class WidgetCore {
         if (saved != null && age < 6 * 3600_000L && hasToday(saved)) return saved;
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
-                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang;
+                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird);
             HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
             h.setConnectTimeout(8000); h.setReadTimeout(8000);
             if (h.getResponseCode() == 200) {
@@ -197,6 +207,30 @@ public final class WidgetCore {
             return new JSONObject[] { null, null };
         }
 
+        /** [yama, sub-period] of the chosen bird running now, or null. */
+        JSONObject[] pakshi() {
+            JSONObject pk = data.optJSONObject("pakshi");
+            JSONArray pd = pk == null ? null : pk.optJSONArray("days");
+            for (int i = 0; pd != null && i < pd.length(); i++) {
+                for (String half : new String[] { "day", "night" }) {
+                    JSONObject h = pd.optJSONObject(i).optJSONObject(half);
+                    JSONArray ys = h == null ? null : h.optJSONArray("yamas");
+                    for (int j = 0; ys != null && j < ys.length(); j++) {
+                        JSONObject y = ys.optJSONObject(j);
+                        Date a = d(y.optString("start")), b = d(y.optString("end"));
+                        if (a == null || b == null || at.before(a) || !at.before(b)) continue;
+                        JSONArray ss = y.optJSONArray("subs");
+                        for (int k = 0; ss != null && k < ss.length(); k++) {
+                            JSONObject s = ss.optJSONObject(k);
+                            Date sa = d(s.optString("start")), sb = d(s.optString("end"));
+                            if (sa != null && sb != null && !at.before(sa) && at.before(sb)) return new JSONObject[] { y, s };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
         String todayCivil() { return fmt(at, "yyyy-MM-dd"); }
         int daysUntil(String date) {
             Date a = d(todayCivil() + "T12:00"), b = d(date + "T12:00");
@@ -240,6 +274,17 @@ public final class WidgetCore {
                     }
                 }
             }
+            JSONObject pk = data.optJSONObject("pakshi");
+            JSONArray pd = pk == null ? null : pk.optJSONArray("days");
+            for (int i = 0; pd != null && i < pd.length(); i++)
+                for (String half : new String[] { "day", "night" }) {
+                    JSONObject h = pd.optJSONObject(i).optJSONObject(half);
+                    JSONArray ys = h == null ? null : h.optJSONArray("yamas");
+                    for (int j = 0; ys != null && j < ys.length(); j++) {
+                        JSONArray ss = ys.optJSONObject(j).optJSONArray("subs");
+                        for (int k = 0; ss != null && k < ss.length(); k++) best = earlier(best, d(ss.optJSONObject(k).optString("start")));
+                    }
+                }
             Calendar c = Calendar.getInstance(tz); c.setTime(at);
             c.add(Calendar.DAY_OF_MONTH, 1); c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 5);
             return Math.min(best, c.getTimeInMillis());

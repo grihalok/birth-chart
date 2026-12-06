@@ -66,9 +66,10 @@ public abstract class BaseWidget extends AppWidgetProvider {
     private static final int[] TITLE = { R.id.w_tithi, R.id.w_hora, R.id.w_first, R.id.w_num };
     private static final int[] LABEL = { R.id.w_head };
     private static final int[] MUTED = { R.id.w_paksha, R.id.w_month, R.id.w_hora_sub, R.id.w_chog_sub, R.id.w_unit, R.id.w_sub,
-            R.id.w_k_sunrise, R.id.w_k_sunset, R.id.w_k_moonrise, R.id.w_k_moonset, R.id.w_k_hora, R.id.w_k_chog, R.id.w_wait };
+            R.id.w_k_sunrise, R.id.w_k_sunset, R.id.w_k_moonrise, R.id.w_k_moonset, R.id.w_k_hora, R.id.w_k_chog, R.id.w_wait,
+            R.id.w_pp_until, R.id.w_k_sub, R.id.w_pp_sub_until };
     private static final int[] TEXT = { R.id.w_nak, R.id.w_yoga, R.id.w_rise, R.id.w_set, R.id.w_sunrise, R.id.w_sunset,
-            R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu };
+            R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub };
     private static final int[] RULES = { R.id.w_rule, R.id.w_rule2 };
 
     static String style(Context c) {
