@@ -344,6 +344,9 @@ table.long tr { break-inside: avoid; }
 .two table { break-inside: auto; }
 .two table tr { break-inside: avoid; }
 .two td td, .nt td { white-space: nowrap; }
+.nt.pp td { padding: .25mm 1.6mm; font-size: 9.5pt; line-height: 1.2; }
+.nt.pp tr.ppy td { background: #F3EEE3; font-size: 10pt; padding-top: .8mm; }
+table.kv.ppk td { padding: 1mm 2mm; }
 .two > tbody > tr > td, .two > tr > td { width: 50%; border: none; background: none !important; padding: 0 2.5mm 0 0; vertical-align: top; }
 .two > tbody > tr > td + td, .two > tr > td + td { padding: 0 0 0 2.5mm; }
 .two td td { font-size: 11.8pt; padding: .6mm 1.5mm; line-height: 1.3; }
@@ -704,6 +707,28 @@ def build(chart, place="", logo_b64=None, today=None):
                 H.append("</td>")
             H.append("</tr>")
         H.append("</table></div>")
+
+    # ---------------- Pancha Pakshi
+    PP = chart.get("pancha_pakshi")
+    if PP:
+        B = PP["birth_day"]
+        run = B.get("running") or {}
+        H.append(f"""<div class="section"><h2>Pancha Pakshi</h2><div class="h2rule"></div>
+          <p>Each day and night is divided into five yamas, in each of which the bird has a main activity, and each yama is divided again into five sub-periods. Ruling is the strongest activity, then Eating, Walking, Sleeping and Dying.</p>
+          <table class="kv ppk"><tr><td class='k'>Birth bird</td><td><b>{PP['bird']}</b></td><td class='k'>Janma Nakshatra</td><td>{esc(list(NAK_AB)[PP['nakshatra'] - 1])}</td></tr>
+          <tr><td class='k'>Paksha</td><td>{PP['paksha']} Paksha</td><td class='k'>Vedic Day</td><td>{B['weekday']}</td></tr>
+          <tr><td class='k'>Friends</td><td>{' · '.join(PP['friends'])}</td><td class='k'>Enemies</td><td>{' · '.join(PP['enemies'])}</td></tr>
+          <tr><td class='k'>At birth</td><td colspan="3">{run.get('activity', '')} · {run.get('sub_bird', '')} · {run.get('sub_activity', '')} <span class="muted">(highlighted)</span></td></tr></table>
+          <table class='two'><tr>""")
+        for half, label in ((B["day"], "Day"), (B["night"], "Night")):
+            H.append(f"<td><table class='nt pp'><tr><th colspan='4'>{label} · Ruling bird {half['ruling_bird']} · Dying bird {half['dying_bird']}</th></tr>")
+            for y in half["yamas"]:
+                H.append(f"<tr class='ppy'><td colspan='4'><b>{y['activity']}</b> {y['start'][11:16]} – {y['end'][11:16]}</td></tr>")
+                for x in y["subs"]:
+                    cls = ' class="now"' if run and x["start"] == run.get("from") else ""
+                    H.append(f"<tr{cls}><td>{x['bird']}</td><td>{x['activity']}</td><td>{x['relation']}</td><td>{x['start'][11:19]}</td></tr>")
+            H.append("</table></td>")
+        H.append("</tr></table></div>")
 
     # ---------------- closing
     H.append("""<div class="section"><h2>Taking It Further</h2><div class="h2rule"></div>

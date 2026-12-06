@@ -229,6 +229,38 @@ def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Quer
     return daily.daily(day.strftime("%Y-%m-%d"), lat, lon, tz)
 
 
+# ---------------------------------------------------------------- Pancha Pakshi for any moment (the chart's Gochara table)
+@app.get("/api/pakshi")
+def pancha_pakshi(bird: str = Query(..., pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$"),
+                  lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
+                  timezone_name: Optional[str] = Query(None, alias="timezone"),
+                  utc_offset: Optional[float] = Query(None, ge=-14, le=14), at: Optional[str] = None):
+    """Day and night tables of the Vedic day holding `at` (local date-time, default now) for the bird,
+    with the paksha at that moment, as Parashara's Light's Gochara Panch Pakshi."""
+    import pakshi
+    if timezone_name:
+        try:
+            tzinfo = ZoneInfo(timezone_name)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+    elif utc_offset is not None:
+        tzinfo = timezone(timedelta(hours=utc_offset))
+    else:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    try:
+        local = datetime.fromisoformat(at) if at else datetime.now(tzinfo).replace(tzinfo=None)
+    except ValueError:
+        raise HTTPException(422, "Please check the date and time.")
+    if not 1800 <= local.year <= 2396:
+        raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
+    utc = local.replace(tzinfo=tzinfo).astimezone(timezone.utc)
+    jd = chart.swe.julday(utc.year, utc.month, utc.day, utc.hour + utc.minute / 60 + utc.second / 3600)
+    b = pakshi.BIRDS.index(bird)
+    out = pakshi.tables(b, jd, lat, lon, tzinfo.utcoffset(local).total_seconds() / 3600)
+    p = 0 if out["paksha"] == "Shukla" else 1
+    return {**pakshi.bird_info(b, p), **out}
+
+
 # ---------------------------------------------------------------- monthly ephemeris (the app's Ephemeris screen)
 @app.get("/api/ephemeris")
 def monthly_ephemeris(year: int = Query(..., ge=1800, le=2397), month: int = Query(..., ge=1, le=12),
@@ -261,8 +293,21 @@ def _major(f):
     return f["kind"] == "festival" or f["name"].endswith("Ekadashi")
 
 
+def _pakshi_days(bird, days, lat, lon, tzinfo):
+    """The bird's yamas and sub-periods for each widget day, with the paksha at that day's sunrise."""
+    import pakshi
+    b = pakshi.BIRDS.index(bird)
+    out = []
+    for d in days:
+        sr = datetime.fromisoformat(d["sunrise"]).replace(tzinfo=tzinfo).astimezone(timezone.utc)
+        jd = chart.swe.julday(sr.year, sr.month, sr.day, sr.hour + sr.minute / 60 + sr.second / 3600 + 1 / 3600)
+        t = pakshi.tables(b, jd, lat, lon, d["utc_offset"], pakshi.paksha_at(jd))
+        out.append({"paksha": t["paksha"], "day": t["day"], "night": t["night"]})
+    return out
+
+
 @lru_cache(maxsize=512)
-def _widget(day, lat, lon, tzname, lang="en"):
+def _widget(day, lat, lon, tzname, lang="en", bird=None):
     import daily, festivals
     tzinfo = ZoneInfo(tzname)
     d0 = datetime.strptime(day, "%Y-%m-%d")
@@ -280,6 +325,8 @@ def _widget(day, lat, lon, tzname, lang="en"):
         if fs:
             upcoming.append({"date": d.strftime("%Y-%m-%d"), "festivals": fs})
     out = {"timezone": tzname, "days": days, "upcoming": upcoming}
+    if bird:
+        out["pakshi"] = {"bird": bird, "days": _pakshi_days(bird, days, lat, lon, tzinfo)}
     if lang != "en":
         import i18n
         out = i18n.tr_obj(out, lang)          # names of tithis, nakshatras, yogas, horas, Choghadiya, festivals
@@ -289,7 +336,8 @@ def _widget(day, lat, lon, tzname, lang="en"):
 @app.get("/api/widget")
 def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
            timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
-           lang: str = Query("en", pattern=r"^(en|hi)$")):
+           lang: str = Query("en", pattern=r"^(en|hi)$"),
+           bird: Optional[str] = Query(None, pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$")):
     """Everything the home screen widgets show, for yesterday, today and tomorrow at one place, plus the festivals
     of the next 45 days. Rounded to about 100 m so nearby requests share the cache."""
     try:
@@ -299,7 +347,7 @@ def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., g
     day = date or datetime.now(tzinfo).strftime("%Y-%m-%d")
     if not 1800 <= int(day[:4]) <= 2396:
         raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
-    return _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang)
+    return _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang, bird)
 
 
 # ---------------------------------------------------------------- usage counter
