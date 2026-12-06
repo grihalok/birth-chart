@@ -145,3 +145,9 @@ body.app .svlist li, body.app .morelist li { border-bottom-color: rgba(46,58,86,
 #widget-style label { margin-bottom: .45rem; }
 #widget-style .seg { display: flex; width: 100%; }
 #widget-style .seg button { flex: 1; white-space: normal; line-height: 1.2; padding: .5rem .4rem; }
+
+/* Hindi: Devanagari needs no letter spacing or capitals (they break the joined letters) */
+body.lang-hi, body.lang-hi * { letter-spacing: 0 !important; text-transform: none !important; }
+body.lang-hi { font-family: "EB Garamond", "Noto Serif Devanagari", "Kohinoor Devanagari", serif; }
+#lang-seg { display: flex; width: 100%; margin-top: .2rem; }
+#lang-seg button { flex: 1; font-size: 1rem; padding: .55rem .4rem; }

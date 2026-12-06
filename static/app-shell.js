@@ -211,7 +211,10 @@
     ["Blog", "Articles on astrology, Vastu and more", `${SITE}/blog`],
     ["Contact", "Write to us or call", `${SITE}/contact`],
     ["Visit grihalok.com", "", SITE]];
-  mk("more", `<div class="card"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
+  mk("more", `<div class="card" id="lang-card"><h3 style="margin-top:0">Language</h3>
+      <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span>
+      <p class="small muted" style="margin-bottom:0">Tamil and Telugu are coming soon.</p></div>
+    <div class="card" style="margin-top:1rem"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
       <button type="button" class="btn" id="share-app">Share NavGraha</button></div>
@@ -231,6 +234,18 @@
     const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
     try { if (CP.Share) await CP.Share.share({ title: "NavGraha by Griha Lok", text, url, dialogTitle: "Share NavGraha" }); else if (navigator.share) await navigator.share({ title: "NavGraha by Griha Lok", text, url }); } catch {}
   });
+  // language: the whole app, the Android widgets and the PDF report (static/i18n.js)
+  {
+    const seg = document.getElementById("lang-seg");
+    const cur = () => (window.GL_I18N && window.GL_I18N.lang) || "en";
+    const mark = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === cur()));
+    const share = () => { try { if (CP.Preferences) CP.Preferences.set({ key: "widget-lang", value: cur() }); } catch {} };
+    mark(); share();
+    seg.addEventListener("click", e => {
+      const b = e.target.closest("button[data-l]"); if (!b || !window.GL_I18N) return;
+      window.GL_I18N.set(b.dataset.l); mark(); share();
+    });
+  }
   // widgets: Android takes its background from here; iPhone widgets have their own Edit menu
   {
     const plat = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";

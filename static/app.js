@@ -311,7 +311,7 @@ function positionsHTML() {
       return `<tr><td><b>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}${p.vargottama && p.body !== "Ascendant" ? '<span class="tag">Vargottama</span>' : ""}</td>
       <td>${kar[p.body] ? `<b title="${Object.keys(KAB).find(k => KAB[k] === kar[p.body])}">${kar[p.body]}</b>` : '<span class="muted">—</span>'}</td>
       <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td>${p.D9}</td>
-      <td class="num">${x.amsa ?? ""}</td><td>${esc(x.hoda || "")}</td>
+      <td class="num">${x.amsa ?? ""}</td><td data-hoda="${Object.keys(NAK_AB).indexOf(p.nakshatra)},${p.pada}">${esc(x.hoda || "")}</td>
       <td>${(x.flags || []).filter(f => !/CK replacement/.test(f)).map(f => `<span class="${tagcls(f)}">${esc(titleCase(f))}</span>`).join(" ") || '<span class="muted">—</span>'}</td></tr>`; }));
   h += `<p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1–9); Hoda is the nakshatra-pada syllable.</p>`;
   return h;
@@ -667,7 +667,7 @@ function birthParts() {
     <div><h3 class="it-h">Time</h3>${kv([["Ishtkaal", `${b.ishtkaal_ghatis} ghatis`], ["Local Mean Time", b.local_mean_time], ["GMT", b.gmt],
     ["Sidereal Time", b.sidereal_time], ["Bhayat · Bhabhog", `${b.bhayat_ghatis} · ${b.bhabhog_ghatis} ghatis`]])}</div></div>`;
   const avRows = [["Varna", av.varna], ["Vashya", av.vashya], ["Nakshatra and Pada", av.nakshatra_pada], ["Yoni", av.yoni], ["Rashi", av.rashi],
-    ["Gana", av.gana], ["Nadi", av.nadi], ["Varga", av.varga], ["Yunja", av.yunja], ["Tatwa", av.tatwa], ["Naamakshar", av.naamakshar], ["Paya (by Rashi)", av.paya_rashi]];
+    ["Gana", av.gana], ["Nadi", av.nadi], ["Varga", av.varga], ["Yunja", av.yunja], ["Tatwa", av.tatwa], ["Naamakshar", (m => m ? `<span data-hoda="${Object.keys(NAK_AB).indexOf(m.nakshatra)},${m.pada}">${esc(av.naamakshar)}</span>` : av.naamakshar)(C.positions.find(q => q.body === "Moon"))], ["Paya (by Rashi)", av.paya_rashi]];
   const ava = `<div class="grid2 it-grid"><div>${kv(avRows.slice(0, 6))}</div><div>${kv(avRows.slice(6))}</div></div>`;
   return { pan, cal, ava };
 }
@@ -832,7 +832,7 @@ $("#dl-pdf").addEventListener("click", async () => {
   const btn = $("#dl-pdf"), label = btn.textContent;
   const [date, time] = C.birth_local.split(" ");
   const body = { name: C.name === "Chart" ? "" : C.name, date, time, lat: +C.lat, lon: +C.lon,
-    utc_offset: +C.tz, place: (C.input && C.input.place) || "" };
+    utc_offset: +C.tz, place: (C.input && C.input.place) || "", lang: (window.GL_I18N && window.GL_I18N.lang) || "en" };
   btn.disabled = true; btn.textContent = "Preparing the PDF…";
   try {
     const r = await fetch(`${API}/api/report`, { method: "POST", headers: POST_HEADERS, body: JSON.stringify(body) });
