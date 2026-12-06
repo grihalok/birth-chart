@@ -90,3 +90,15 @@
 .pj-page .pj-loc .btn { padding: .6rem 1rem; text-transform: none; font-size: 1rem; white-space: nowrap; }
 .pj-page .pj-date input { min-width: 0; }
 @media (max-width: 860px) { .pj-page .pj-webtools { grid-template-columns: 1fr; } .pj-page .pj-loc .btn { width: 100%; } }
+
+/* phones: section buttons; one section open at a time (wider screens show every section) */
+.pj-btns { display: none; }
+@media (max-width: 600px) {
+  .pj-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+  .pj-btns button { font: 600 .95rem "EB Garamond", serif; padding: .7rem .4rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+  .pj-btns button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .pjv .pj-s:not(.open) { display: none; }
+  .pjv .grid2:not(:has(> .pj-s.open)) { display: none; }
+  .pjv .grid2 { margin-top: 0; }
+  .pjv .grid2 > .pj-s.open { margin-top: 1rem; }
+}

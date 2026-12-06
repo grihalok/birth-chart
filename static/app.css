@@ -98,8 +98,8 @@ body.app .seg button { border-radius: 999px; background: transparent; transition
 body.app .seg button.on { background: var(--navy); color: var(--cream); box-shadow: 0 3px 10px rgba(46,58,86,.25); }
 body.app .suggest { border-radius: 16px; }
 body.app .it-bar { border-bottom-color: rgba(46,58,86,.08); }
-body.app .it-bar button, body.app .ov-btns button { border-radius: 999px; border-color: rgba(46,58,86,.14); background: rgba(255,255,255,.8); transition: background .18s, color .18s; }
-body.app .it-bar button.on, body.app .ov-btns button.on { background: var(--navy); border-color: var(--navy); color: var(--cream); box-shadow: 0 3px 10px rgba(46,58,86,.22); }
+body.app .it-bar button, body.app .ov-btns button, body.app .pj-btns button { border-radius: 999px; border-color: rgba(46,58,86,.14); background: rgba(255,255,255,.8); transition: background .18s, color .18s; }
+body.app .it-bar button.on, body.app .ov-btns button.on, body.app .pj-btns button.on { background: var(--navy); border-color: var(--navy); color: var(--cream); box-shadow: 0 3px 10px rgba(46,58,86,.22); }
 
 /* chart tabs: a frosted strip with a pill on the chosen tab */
 body.app .tabs { background: rgba(251,248,241,.78); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 0; padding: .35rem 0; gap: .3rem; }
