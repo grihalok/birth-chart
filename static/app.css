@@ -48,6 +48,14 @@ body.app #scr-ephemeris { padding-bottom: .6rem; }
 .morelist a { display: flex; flex-direction: column; padding: .75rem .1rem; text-decoration: none; color: var(--ink); }
 .morelist a b { font-size: 1.08rem; color: var(--navy); }
 .morelist a span { font-size: .92rem; color: var(--ink-soft); }
+/* More > Follow Griha Lok (YouTube, X) */
+.morelist.follow a { flex-direction: row; align-items: center; gap: .85rem; }
+.morelist a .fl-i { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+.fl-i svg { width: 24px; height: 24px; }
+.fl-yt { background: #FF0000; }
+.fl-x { background: #111; }
+.morelist a .fl-t { flex: 1; color: var(--ink); font-size: inherit; display: flex; flex-direction: column; min-width: 0; }
+.morelist a .fl-go { flex: none; font: 600 .9rem "EB Garamond", serif; color: var(--navy); border: 1px solid rgba(46,58,86,.2); border-radius: 999px; padding: .3rem .85rem; background: rgba(255,255,255,.85); }
 #share-app { width: 100%; text-transform: none; font-size: 1.05rem; letter-spacing: .01em; }
 
 

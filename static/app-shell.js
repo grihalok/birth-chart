@@ -213,6 +213,13 @@
   mk("more", `<div class="card" id="lang-card"><h3 style="margin-top:0">Language</h3>
       <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span></div>
     <div class="card" style="margin-top:1rem"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
+    <div class="card" style="margin-top:1rem" id="follow-card"><h3 style="margin-top:0">Follow Griha Lok</h3>
+      <ul class="morelist follow">
+        <li><a href="https://www.youtube.com/@GrihaLok"><span class="fl-i fl-yt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1-5.4 3.1z"/></svg></span>
+          <span class="fl-t"><b>YouTube</b><span>@GrihaLok</span></span><span class="fl-go">Subscribe</span></a></li>
+        <li><a href="https://x.com/GrihaLok"><span class="fl-i fl-x" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg></span>
+          <span class="fl-t"><b>X</b><span>@GrihaLok</span></span><span class="fl-go">Follow</span></a></li>
+      </ul></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
       <button type="button" class="btn" id="share-app">Share NavGraha</button></div>
