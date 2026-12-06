@@ -15,7 +15,7 @@ window.GLEphemeris = (function () {
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const NODES = ["Rahu", "Ketu"];
-  const TIMES = [["00:00", "Midnight, 00:00"], ["05:30", "05:30 (as Lahiri's Indian Ephemeris)"], ["sunrise", "Sunrise at your place"], ["12:00", "Noon, 12:00"]];
+  const TIMES = [["00:00", "Midnight, 12:00 am"], ["05:30", "5:30 am (as Lahiri's Indian Ephemeris)"], ["sunrise", "Sunrise at your place"], ["12:00", "Noon, 12:00 pm"]];
   const KEY = "gl-eph";
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -134,7 +134,7 @@ window.GLEphemeris = (function () {
     const box = document.getElementById("eph-scroll");
     box.innerHTML = `<table class="eph-t eph-${S.view}"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
     el(".eph-seg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.view === S.view));
-    const when = S.at === "sunrise" ? `sunrise at ${esc(S.place.label.split(",")[0])}` : `${S.at} ${tzLabel(d)}`;
+    const when = S.at === "sunrise" ? `sunrise at ${esc(S.place.label.split(",")[0])}` : `${window.GL_T12(S.at)} ${tzLabel(d)}`;
     document.getElementById("eph-foot").innerHTML = `At ${when} · Lahiri ayanamsa ${esc(d.ayanamsa.replace(/'/g, "′").replace(/"/g, "″"))} · true node.
       <span class="eph-key"><span class="k ch"></span> ${S.view === "nak" ? "new nakshatra" : "new sign"} <span class="k r">R</span> retrograde <span class="k st">SR SD</span> station</span>`;
     drawEvents();
@@ -146,7 +146,7 @@ window.GLEphemeris = (function () {
 
   function drawEvents() {
     const ev = S.data.events;
-    const fmt = s => { const dt = new Date(s.slice(0, 10) + "T12:00:00"); return `${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0, 3)}, ${s.slice(11, 16)}`; };
+    const fmt = s => { const dt = new Date(s.slice(0, 10) + "T12:00:00"); return `${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0, 3)}, ${window.GL_T12(s.slice(11, 16))}`; };
     const line = e => e.type === "ingress"
       ? `<b style="color:${COL[e.body]}">${e.body}</b> enters <b>${e.sign}</b>${e.retrograde ? " (retrograde)" : ""}`
       : `<b style="color:${COL[e.body]}">${e.body}</b> turns <b>${e.type}</b> in ${e.sign} ${esc(e.degree.replace(/"/g, "″").replace(/'/g, "′"))}`;

@@ -105,7 +105,7 @@
       <p class="note" style="margin-top:-.4rem">Every chart you cast is kept here, on this phone only. Nothing is sent to Griha Lok.</p>
       ${all.length > 5 ? `<input id="sv-q" type="search" placeholder="Search by name or place" value="${escH(filter)}" style="margin-bottom:.8rem">` : ""}
       ${list.length ? `<ul class="svlist">${list.map(x => `<li data-id="${escH(x.id)}"><button type="button" class="sv-open"><b>${escH(x.name || "Unnamed chart")}</b>
-        <span>${nice(x.date)} · ${escH(x.time.slice(0, 5))} · ${escH(x.place.split(",")[0])}</span>
+        <span>${nice(x.date)} · ${escH(window.GL_T12(x.time.slice(0, 5)))} · ${escH(x.place.split(",")[0])}</span>
         ${x.lagna ? `<span class="sv-k">Lagna ${escH(x.lagna)} · Moon ${escH(x.moon)}</span>` : ""}</button>
         <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
         : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>`;
@@ -146,7 +146,6 @@
         <button type="button" class="btn ghost" id="pj-today">Today</button></div></div>
     <div id="pj-out" class="pjv"><p class="loading">Working out the Panchang…</p></div>`);
   const todayAt = tz => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch { return todayISO(); } };
-  const hm = s => s ? s.slice(11, 16) : "—";
   const dayOf = (s, d) => s && s.slice(0, 10) !== d ? ` <span class="muted small">(${nice(s.slice(0, 10)).replace(/ \d{4}$/, "")})</span>` : "";
   async function loadPanchang(date) {
     PJ.date = date || PJ.date || todayAt(PJ.place.timezone);

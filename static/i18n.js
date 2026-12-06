@@ -32,7 +32,7 @@
   // whole-text patterns (Hindi). Captured parts are translated again with core().
   const RULES = [
     [/^(Ruling|Dying) bird (\w+)$/, m => (m[1] === "Ruling" ? "शासक पक्षी " : "मरण पक्षी ") + core(m[2])],
-    [/^(Sunrise|Sunset|Next sunrise) (\d\d:\d\d)$/, m => core(m[1]) + " " + m[2]],
+    [/^(Sunrise|Sunset|Next sunrise) (\d{1,2}:\d\d(?: [ap]m)?)$/, m => core(m[1]) + " " + m[2]],
     [/^(\d+)(?:st|nd|rd|th) hora of the day$/, m => `दिन की ${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) hora$/, m => `${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) year$/, m => `${m[1]}वाँ वर्ष`],
@@ -40,6 +40,7 @@
     [/^(\d+)(?:st|nd|rd|th)$/, m => `${m[1]}वाँ`],
     [/^(\d+)y$/, m => `${m[1]} वर्ष`],
     [/^(?:until|till) (.+)$/, m => `${core(m[1])} तक`],
+    [/^Runs on past the next sunrise, until (.+?)\.?$/, m => `अगले सूर्योदय के बाद भी, ${core(m[1])} तक चलती है।`],
     [/^to (\d.*)$/, m => `${m[1]} तक`],
     [/^(\d+) min left of (\d+)$/, m => `${m[2]} में से ${m[1]} मिनट शेष`],
     [/^([\d.]+)% left$/, m => `${m[1]}% शेष`],
@@ -63,7 +64,7 @@
       m => `${core(m[1])} से अगले दो वर्षों में राशि परिवर्तन और वक्री-मार्गी स्तंभन, ${core(m[2])} के समय में। चंद्र हर ढाई दिन में राशि बदलता है, इसलिए वह शामिल नहीं है।`],
     [/^Times are for (.+) \((.+)\)\. The Moon changes sign every two to three days, so it is left out of this list\.$/,
       m => `समय ${core(m[1])} (${m[2]}) के हैं। चंद्र हर दो से तीन दिन में राशि बदलता है, इसलिए वह इस सूची में नहीं है।`],
-    [/^At (\d\d:\d\d) (\S+) · Lahiri ayanamsa (.+) · true node\.$/, m => `${m[1]} ${m[2]} पर · लाहिड़ी अयनांश ${m[3]} · स्पष्ट राहु।`],
+    [/^At (\d{1,2}:\d\d(?: [ap]m)?) (\S+) · Lahiri ayanamsa (.+) · true node\.$/, m => `${m[1]} ${m[2]} पर · लाहिड़ी अयनांश ${m[3]} · स्पष्ट राहु।`],
     [/^At sunrise · Lahiri ayanamsa (.+) · true node\.$/, m => `सूर्योदय पर · लाहिड़ी अयनांश ${m[1]} · स्पष्ट राहु।`],
     [/^Natal (\w+) ([^.]+)\. (.+)$/, m => `जन्म ${core(m[1])} ${m[2]}। ${core(m[3])}`],
     [/^© (\d+) by Arcchit Agarwal$/, m => `© ${m[1]} अर्चित अग्रवाल`],
@@ -87,10 +88,12 @@
       .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, "$1वाँ");
     return out;
   }
+  // 12-hour times: "7:04 am" -> "7:04 पूर्वाह्न", "7:19 pm" -> "7:19 अपराह्न"
+  const ampm = s => s.replace(/\b(\d{1,2}:\d{2}(?::\d{2})?) (am|pm)\b/g, (a, t, p) => `${t} ${p === "am" ? "पूर्वाह्न" : "अपराह्न"}`);
   function tr(s) {
     if (!D || !s || !/[A-Za-z]/.test(s)) return s;
     const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    return m[1] + core(m[2].replace(/\s+/g, " ")) + m[3];
+    return m[1] + ampm(core(m[2].replace(/\s+/g, " "))) + m[3];
   }
 
   // ---------------------------------------------------------------- the page

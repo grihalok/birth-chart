@@ -87,7 +87,7 @@ body { padding: 6px 8px 14px; }
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const FULL = "https://www.grihalok.com/daily-panchang";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const hm = s => s ? s.slice(11, 16) : "–";
+  const hm = s => { if (!s) return "–"; const h = +s.slice(11, 13); return `${h % 12 || 12}:${s.slice(14, 16)} ${h < 12 ? "am" : "pm"}`; };
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
   const OWNER = store.get("glOwner") === "1";
   const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -110,7 +110,7 @@ body { padding: 6px 8px 14px; }
   }
   function draw(d) {
     const now = nowAt(place.timezone), isNow = w => w && now && w.start <= now && now < w.end;
-    const until = x => x.beyond ? "beyond the next sunrise" : `until ${hm(x.end)}${x.end.slice(0, 10) !== d.date ? " (next day)" : ""}`;
+    const until = x => x.beyond ? "beyond the next sunrise" : `until ${hm(x.end)}${x.end.slice(0, 10) !== d.date ? ` (${+x.end.slice(8, 10)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+x.end.slice(5, 7) - 1]})` : ""}`;
     const [y, m, dd] = d.date.split("-");
     const hora = d.hora ? d.hora.current : null;
     const tile = (k, b, c, r) => `<div class="limb"><span class="badge" style="color:${c};border-color:${c}">${b}</span><div class="k">${k}</div><div class="v">${esc(r[0].name)}</div><div class="d">${until(r[0])}</div></div>`;

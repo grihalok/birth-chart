@@ -1,3 +1,8 @@
+window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:04[:ss]" -> "7:04 pm" (12-hour clock, Arcchit, 6 Dec 2026)
+  const m = String(x ?? "").match(/(?:T| |^)(\d{1,2}):(\d{2})(?::(\d{2}))?/); if (!m) return x;
+  const h = +m[1]; return `${h % 12 || 12}:${m[2]}${m[3] !== undefined ? ":" + m[3] : ""} ${h < 12 ? "am" : "pm"}`;
+};
+const t12 = window.GL_T12;
 // embed mode: inside grihalok.com the site's own header and footer are shown, so hide ours
 (function () {
   const q = new URLSearchParams(location.search);
@@ -405,7 +410,7 @@ function paneVarsha() {
   const cur = V.years.find(y => y.varsha_pravesh <= nowISO && nowISO < y.next_pravesh);
   const sel = window._varshaYear ?? (cur ? cur.year : V.years[0].year);
   const v = have[sel];
-  const dtt = x => `${fmtDate(x.slice(0, 10))} · ${x.slice(11, 19)}`;
+  const dtt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 19))}`;
   const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
   const opts = Array.from({ length: maxY }, (_, k) => k + 1).map(y => `<option value="${y}" ${y === sel ? "selected" : ""}>${birthY + y}–${birthY + y + 1} · ${ord(y)} year${cur && y === cur.year ? " · running" : ""}</option>`).join("");
   if (!v) {
@@ -658,14 +663,14 @@ function birthParts() {
   const pan = `<div class="grid2 it-grid"><div><h3 class="it-h">At Birth</h3><p class="note" style="margin-top:-.3rem">With the share of each still to run at the moment of birth.</p>${kv([
     ["Tithi", left(b.tithi_at_birth, "tithi")], ["Nakshatra", left(b.nakshatra_at_birth, "nakshatra")], ["Yoga", left(b.yoga_at_birth, "yoga")], ["Karana", left(b.karana_at_birth, "karana")],
     ["Weekday", hc.hindu_weekday], ["Paksha", hc.paksha]])}</div>
-    <div><h3 class="it-h">At Sunrise</h3>${kv([["Tithi", `${b.tithi_at_sunrise} <span class="muted">till ${b.tithi_end}</span>`], ["Nakshatra", `${b.nakshatra_at_sunrise} <span class="muted">till ${b.nakshatra_end}</span>`],
-    ["Yoga", `${b.yoga_at_sunrise} <span class="muted">till ${b.yoga_end}</span>`], ["Karana", `${b.karana_at_sunrise} <span class="muted">till ${b.karana_end}</span>`],
-    ["Sunrise", b.sunrise], ["Sunset", b.sunset], ["Next Sunrise", b.next_sunrise]])}</div></div>`;
+    <div><h3 class="it-h">At Sunrise</h3>${kv([["Tithi", `${b.tithi_at_sunrise} <span class="muted">till ${t12(b.tithi_end)}</span>`], ["Nakshatra", `${b.nakshatra_at_sunrise} <span class="muted">till ${t12(b.nakshatra_end)}</span>`],
+    ["Yoga", `${b.yoga_at_sunrise} <span class="muted">till ${t12(b.yoga_end)}</span>`], ["Karana", `${b.karana_at_sunrise} <span class="muted">till ${t12(b.karana_end)}</span>`],
+    ["Sunrise", t12(b.sunrise)], ["Sunset", t12(b.sunset)], ["Next Sunrise", t12(b.next_sunrise)]])}</div></div>`;
   const cal = `<div class="grid2 it-grid"><div><h3 class="it-h">Calendar</h3>${kv([
     ["Vikram Samvat", `${hc.vikram_samvat_chaitradi} (Chaitradi) · ${hc.vikram_samvat_kartikadi} (Kartikadi)`], ["Saka Samvat", hc.saka_samvat],
     ["Lunar Month", `${hc.lunar_month_purnimanta} (Purnimanta) · ${hc.lunar_month_amanta} (Amanta)`], ["Ayana · Gola", `${hc.ayana} · ${hc.gola}`],
     ["Season", hc.season], ["Tamil", `${tc.year}, ${tc.month} ${tc.date}, ${tc.weekday}`], ["Western Sun Sign", b.sunsign_western]])}</div>
-    <div><h3 class="it-h">Time</h3>${kv([["Ishtkaal", `${b.ishtkaal_ghatis} ghatis`], ["Local Mean Time", b.local_mean_time], ["GMT", b.gmt],
+    <div><h3 class="it-h">Time</h3>${kv([["Ishtkaal", `${b.ishtkaal_ghatis} ghatis`], ["Local Mean Time", t12(b.local_mean_time)], ["GMT", t12(b.gmt)],
     ["Sidereal Time", b.sidereal_time], ["Bhayat · Bhabhog", `${b.bhayat_ghatis} · ${b.bhabhog_ghatis} ghatis`]])}</div></div>`;
   const avRows = [["Varna", av.varna], ["Vashya", av.vashya], ["Nakshatra and Pada", av.nakshatra_pada], ["Yoni", av.yoni], ["Rashi", av.rashi],
     ["Gana", av.gana], ["Nadi", av.nadi], ["Varga", av.varga], ["Yunja", av.yunja], ["Tatwa", av.tatwa], ["Naamakshar", (m => m ? `<span data-hoda="${Object.keys(NAK_AB).indexOf(m.nakshatra)},${m.pada}">${esc(av.naamakshar)}</span>` : av.naamakshar)(C.positions.find(q => q.body === "Moon"))], ["Paya (by Rashi)", av.paya_rashi]];
@@ -691,7 +696,7 @@ const SKT = { Sun: "Surya", Moon: "Chandra", Mars: "Mangala", Mercury: "Budha", 
 const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
 function horaStrip(H) {
   if (!H) return "";
-  const hm = x => x.slice(11, 16);
+  const hm = x => t12(x.slice(11, 16));
   const cell = (h, kind) => {
     const c = PCOL[h.lord], lbl = { prev: "Previous Hora", cur: "Current Hora", next: "Next Hora" }[kind];
     let extra = "";
@@ -713,7 +718,7 @@ function paneTransit() {
   const P = name => T.positions.find(p => p.body === name);
   const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
   const place = (C.input && C.input.place) || "the place of birth";
-  const dt = x => `${fmtDate(x.slice(0, 10))} · ${x.slice(11, 16)}`;
+  const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
   const flt = window._trFilter || "slow";
   let h = `<div class="card"><div class="chart-tools"><h2 style="margin:0">Current Transits</h2>
     <span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="datetime-local" id="tr-at" value="${T.at_local}" style="width:auto"></label><button type="button" class="btn ghost" id="tr-now" style="padding:.35rem .9rem">Now</button></span></div>
@@ -743,7 +748,7 @@ function paneTransit() {
 /* ================================================================ Pancha Pakshi */
 const PP_COL = { Ruling: "#2E6B47", Eating: "#4F7A2A", Walking: "#8A6A33", Sleeping: "#6B6B6B", Dying: "#9A3A2C" };
 function ppHalf(H, label, now) {
-  const t = x => x.slice(11, 19), act = a => `<b style="color:${PP_COL[a]}">${a}</b>`;
+  const t = x => t12(x.slice(11, 19)), act = a => `<b style="color:${PP_COL[a]}">${a}</b>`;
   const rows = [];
   H.yamas.forEach(y => y.subs.forEach((s, j) => {
     const on = now && now.from === s.start;
@@ -754,7 +759,7 @@ function ppHalf(H, label, now) {
     table(["Main Activity", "Sub-period", "Activity", "Relation", ">From", ">To"], rows, "pp");
 }
 function ppTables(T, atLabel) {
-  const t = x => x.slice(11, 16), R = T.running;
+  const t = x => t12(x.slice(11, 16)), R = T.running;
   return `<p class="note" style="margin-top:0">${T.weekday} · ${T.paksha} Paksha · Sunrise ${t(T.sunrise)} · Sunset ${t(T.sunset)} · Next sunrise ${t(T.next_sunrise)}</p>` +
     (R ? `<p class="pp-run"><span>${atLabel}</span> <b style="color:${PP_COL[R.activity]}">${R.activity}</b> · ${R.sub_bird} · ${R.sub_activity} · ${t(R.from)} – ${t(R.to)}</p>` : "") +
     ppHalf(T.day, "Day", R) + ppHalf(T.night, "Night", R);
@@ -851,7 +856,7 @@ function show(c) {
   $("#r-name").textContent = c.name;
   const [d, t] = c.birth_local.split(" ");
   const off = c.tz >= 0 ? `+${c.tz}` : `${c.tz}`;
-  $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t)} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
+  $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t12(t))} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
   $("#result").hidden = false;
   renderAll("overview");
   if (window.GL_ON_CHART) window.GL_ON_CHART(c);   // phone app: keep it in the saved charts

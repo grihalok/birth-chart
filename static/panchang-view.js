@@ -1,6 +1,10 @@
 /* Griha Lok Daily Panchang: the result view, shared by the website page (panchang.html) and the phone app.
    GLPanchang.html(data, place) returns the cards for one day from /api/panchang. Plain JavaScript, no build step. */
 "use strict";
+window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:04[:ss]" -> "7:04 pm" (12-hour clock, Arcchit, 6 Dec 2026)
+  const m = String(x ?? "").match(/(?:T| |^)(\d{1,2}):(\d{2})(?::(\d{2}))?/); if (!m) return x;
+  const h = +m[1]; return `${h % 12 || 12}:${m[2]}${m[3] !== undefined ? ":" + m[3] : ""} ${h < 12 ? "am" : "pm"}`;
+};
 (function () {
   const PC = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
     Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e" };
@@ -11,7 +15,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${MON[+m - 1]} ${y}`; };
   const short = d => nice(d).replace(/ \d{4}$/, "");
-  const hm = s => s ? s.slice(11, 16) : "–";
+  const hm = s => s ? GL_T12(s.slice(11, 16)) : "–";
   const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
   const dayOf = (s, d) => s && s.slice(0, 10) !== d ? ` <span class="muted small">(${short(s.slice(0, 10))})</span>` : "";
   const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -73,8 +77,9 @@
     const tz = place && place.timezone;
     const now = tz ? nowAt(tz) : "", isNow = w => w && now && w.start <= now && now < w.end;
     const until = x => x.beyond ? "beyond the next sunrise" : `until ${hm(x.end)}${dayOf(x.end, d.date)}`;
-    const span = w => `${hm(w.start)} – ${hm(w.end)}${w.start.slice(0, 10) !== w.end.slice(0, 10) && w.start.slice(0, 10) === d.date ? ' <span class="muted small">(next day)</span>'
-      : w.start.slice(0, 10) !== d.date ? ` <span class="muted small">(${short(w.start.slice(0, 10))})</span>` : ""}`;
+    // a time on another calendar day than the Vedic day's own date carries that date, e.g. "7:04 pm – 2:22 am (7 Dec)"
+    const span = w => { const sd = w.start.slice(0, 10), ed = w.end.slice(0, 10), tag = x => ` <span class="muted small">(${short(x)})</span>`;
+      return sd === ed ? `${hm(w.start)} – ${hm(w.end)}${sd !== d.date ? tag(sd) : ""}` : `${hm(w.start)}${sd !== d.date ? tag(sd) : ""} – ${hm(w.end)}${tag(ed)}`; };
     const nowTag = w => isNow(w) ? '<i class="pj-now">Now</i>' : "";
     const tile = (badge, col, title, rows) => `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>
       <div class="jt-g"><b>${esc(rows[0].name)}</b></div><div class="jt-m">${until(rows[0])}</div>
@@ -98,13 +103,20 @@
     const btns = `<div class="pj-btns">${SECS.map(([k, l]) => `<button type="button" data-pjb="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>`;
     if (night) { if (!window._it.chog) window._it.chog = "night"; if (!window._it.hor) window._it.hor = "night"; }
 
+    // the cards show the part of each tithi inside this Vedic day; say so when the tithi began before sunrise or runs past the next one
+    const edge = t => {
+      const full = (d.tithi || []).find(x => x.name === t.tithi), notes = [];
+      if (t.start === d.sunrise) notes.push("Already running at sunrise.");
+      if (full && t.end === d.next_sunrise && full.end > t.end) notes.push(`Runs on past the next sunrise, until ${hm(full.end)}${full.end.slice(0, 10) !== d.date ? ` (${short(full.end.slice(0, 10))})` : ""}.`);
+      return notes.length ? `<p class="pj-edge muted small">${notes.map(n => `<span>${n}</span>`).join(" ")}</p>` : "";
+    };
     const tt = (d.tithi_types || []).map(t => {
       const [nick, good, avoid] = TT[t.type] || ["", "", ""];
       const amavasya = /Amavasya/.test(t.tithi);
       const av = amavasya ? "New beginnings, which are traditionally put off on Amavasya." : avoid;
       return `<div class="pj-yt${isNow(t) ? " now" : ""}">${nowTag(t)}<div class="pj-yh"><span class="pj-pill">${t.type} Tithi</span>
         <b>${esc(t.tithi.replace(/^(Shukla|Krishna) /, ""))}</b> <span class="muted">${nick}</span>
-        <span class="pj-yw">${span(t)}</span></div>
+        <span class="pj-yw">${span(t)}</span></div>${edge(t)}
         <p><b class="g">Favoured:</b> ${good}</p>${av ? `<p><b class="r">Better avoided:</b> ${av}</p>` : ""}</div>`;
     }).join("");
     const sy = (d.special_yogas || []).map(y => `<div class="pj-sy ${y.kind}${isNow(y) ? " now" : ""}">${nowTag(y)}
