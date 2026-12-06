@@ -212,6 +212,10 @@ DASHA = {
     "Patyayini": "पात्यायिनी", "Dasha": "दशा", "Dashas": "दशाएँ", "dasha": "दशा", "Chara": "चर", "Yogini": "योगिनी",
 }
 MISC_TERMS = {
+    # Pancha Pakshi (to be checked by a Hindi reader)
+    "Vulture": "गिद्ध", "Owl": "उल्लू", "Crow": "कौआ", "Cock": "मुर्गा", "Peacock": "मोर",
+    "Ruling": "शासन", "Eating": "भोजन", "Walking": "गमन", "Sleeping": "शयन", "Dying": "मरण",
+    "Self": "स्वयं", "Friend": "मित्र", "Enemy": "शत्रु",
     "Tithi": "तिथि", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Yogas": "योग", "Karana": "करण", "Paksha": "पक्ष",
     "Pada": "पाद", "pada": "पाद", "Graha": "ग्रह", "Grahas": "ग्रह", "grahas": "ग्रह", "graha": "ग्रह", "Rashis": "राशियाँ",
     "Bhava": "भाव", "Bhavas": "भाव", "bhava": "भाव", "bhavas": "भाव", "Panchang": "पंचांग", "Vedic": "वैदिक",

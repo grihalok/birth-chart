@@ -2,6 +2,15 @@
 # Exact phrases: a text matches only as a whole (after trimming). Shorter labels also work inside longer text.
 
 PHRASES = {
+    "Pancha Pakshi": "पंच पक्षी", "Pancha Pakshi Bird": "पंच पक्षी", "Not chosen": "नहीं चुना", "Your birth bird is shown on the Pancha Pakshi tab of your chart.": "आपका जन्म पक्षी आपकी कुंडली के पंच पक्षी टैब में दिखता है।", "Vedic Day": "वैदिक दिन", "Janma Nakshatra": "जन्म नक्षत्र", "Next sunrise": "अगला सूर्योदय", "Birth bird": "जन्म पक्षी", "Moon's nakshatra at birth": "जन्म के समय चंद्र नक्षत्र",
+    "Paksha at birth": "जन्म के समय पक्ष", "Friends": "मित्र", "Enemies": "शत्रु", "Day of Birth": "जन्म का दिन",
+    "Day of birth (from sunrise)": "जन्म का दिन (सूर्योदय से)", "Gochara": "आज का गोचर", "At birth": "जन्म के समय",
+    "At the moment chosen": "चुने हुए क्षण पर", "Main Activity": "मुख्य क्रिया", "Sub-period": "उप-काल",
+    "Activity": "क्रिया", "Relation": "संबंध", "Day": "दिन", "Night": "रात", "(highlighted)": "(रंगांकित)",
+    "Working out the table…": "तालिका बन रही है…", "The table could not be loaded. Please try again.": "तालिका नहीं खुल सकी। कृपया फिर प्रयास करें।",
+    "Times in the local time of the place of birth. The paksha is taken at the moment chosen.": "समय जन्म स्थान के स्थानीय समय में हैं। पक्ष चुने हुए क्षण का लिया गया है।",
+    "Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying. Tables as Parashara's Light.": "हर दिन (सूर्योदय से सूर्यास्त) और रात (सूर्यास्त से अगले सूर्योदय) में पाँच याम होते हैं। हर याम में पक्षी की एक मुख्य क्रिया होती है, और याम पाँच उप-कालों में बँटता है। शासन सबसे बलवान है, फिर भोजन, गमन, शयन और मरण। तालिकाएँ पाराशर्स लाइट के अनुसार।",
+    "Each day and night is divided into five yamas, in each of which the bird has a main activity, and each yama is divided again into five sub-periods. Ruling is the strongest activity, then Eating, Walking, Sleeping and Dying.": "हर दिन और रात पाँच यामों में बँटे हैं, हर याम में पक्षी की एक मुख्य क्रिया होती है, और हर याम फिर पाँच उप-कालों में बँटता है। शासन सबसे बलवान क्रिया है, फिर भोजन, गमन, शयन और मरण।",
     # navigation and headers
     "Panchang": "पंचांग", "Chart": "कुंडली", "Ephemeris": "ग्रह स्पष्ट", "Saved": "सहेजी", "More": "और",
     "Daily Panchang": "दैनिक पंचांग", "Vedic Birth Chart": "वैदिक जन्म कुंडली", "Saved Charts": "सहेजी कुंडलियाँ",
@@ -106,8 +115,8 @@ PHRASES = {
     "Home Screen Widgets": "होम स्क्रीन विजेट", "Widget Background": "विजेट पृष्ठभूमि", "Widget background": "विजेट पृष्ठभूमि",
     "Card": "कार्ड", "Clear, Light Text": "पारदर्शी, हल्के अक्षर", "Clear, Dark Text": "पारदर्शी, गहरे अक्षर",
     "Language": "भाषा", "App Language": "ऐप की भाषा",
-    "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place or a clear background, touch and hold the widget and tap Edit Widget.":
-        "होम स्क्रीन से नवग्रह विजेट जोड़ें: किसी खाली जगह को दबाकर रखें, Edit और फिर Add Widget दबाएँ। विजेट का स्थान, भाषा या पारदर्शी पृष्ठभूमि चुनने के लिए विजेट को दबाकर रखें और Edit Widget दबाएँ।",
+    "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place, a clear background or the Pancha Pakshi bird, touch and hold the widget and tap Edit Widget. Your birth bird is shown on the Pancha Pakshi tab of your chart.":
+        "होम स्क्रीन से नवग्रह विजेट जोड़ें: किसी खाली जगह को दबाकर रखें, Edit और फिर Add Widget दबाएँ। विजेट का स्थान, भाषा, पारदर्शी पृष्ठभूमि या पंच पक्षी चुनने के लिए विजेट को दबाकर रखें और Edit Widget दबाएँ। आपका जन्म पक्षी आपकी कुंडली के पंच पक्षी टैब में दिखता है।",
     "Add NavGraha widgets from the home screen: touch and hold an empty spot and tap Widgets. They show the Panchang for the place chosen on the Panchang screen.":
         "होम स्क्रीन से नवग्रह विजेट जोड़ें: किसी खाली जगह को दबाकर रखें और Widgets दबाएँ। विजेट पंचांग स्क्रीन पर चुने गए स्थान का पंचांग दिखाते हैं।",
     # Chart result: tabs and headings
