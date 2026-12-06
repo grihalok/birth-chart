@@ -95,7 +95,7 @@
 .pj-btns { display: none; }
 @media (max-width: 600px) {
   .pj-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
-  .pj-btns button { font: 600 .95rem "EB Garamond", serif; padding: .7rem .4rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+  .pj-btns button { font: 600 .95rem "EB Garamond", serif; text-align: left; padding: .7rem .9rem 0.7rem 1.1rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
   .pj-btns button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .pjv .pj-s:not(.open) { display: none; }
   .pjv .grid2:not(:has(> .pj-s.open)) { display: none; }
