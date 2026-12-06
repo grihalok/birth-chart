@@ -24,6 +24,8 @@ def _data(lang):
 
 
 _RULES = [
+    (r"^(Ruling|Dying) bird (\w+)$", lambda m, c: ("शासक पक्षी " if m[1] == "Ruling" else "मरण पक्षी ") + c(m[2])),
+    (r"^(Sunrise|Sunset|Next sunrise) (\d\d:\d\d)$", lambda m, c: c(m[1]) + " " + m[2]),
     (r"^(\d+)(?:st|nd|rd|th) hora of the day$", lambda m, c: f"दिन की {m[1]}वीं होरा"),
     (r"^(\d+)(?:st|nd|rd|th) hora$", lambda m, c: f"{m[1]}वीं होरा"),
     (r"^(\d+)(?:st|nd|rd|th) year$", lambda m, c: f"{m[1]}वाँ वर्ष"),

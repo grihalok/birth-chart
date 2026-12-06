@@ -19,6 +19,7 @@ import shadbala
 import grahainfo
 import nadi
 import varsha
+import pakshi
 
 SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
          "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
@@ -741,6 +742,7 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "yogini_dasha": yogini(bodies["Moon"][0], local),
             "nadi_progression": nadi.nadi_progression(bodies, local),
             "varshaphala": varshaphala(jd, bodies, asc, lat, lon, tz, lagna_at, varsha_years),
+            "pancha_pakshi": pakshi.natal(jd, bodies["Moon"][0], lat, lon, tz),
             "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local)}
 
 
