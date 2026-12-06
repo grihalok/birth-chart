@@ -140,3 +140,8 @@ body.app .svlist li, body.app .morelist li { border-bottom-color: rgba(46,58,86,
   body.app .card, body.app .key, .appnav { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { body.app .scr.on { animation: none; } }
+
+/* More > Home Screen Widgets: the background switch fills the card width */
+#widget-style label { margin-bottom: .45rem; }
+#widget-style .seg { display: flex; width: 100%; }
+#widget-style .seg button { flex: 1; white-space: normal; line-height: 1.2; padding: .5rem .4rem; }

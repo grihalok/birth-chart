@@ -135,6 +135,10 @@
   const PJ = { loaded: false, place: null, date: null };
   try { PJ.place = JSON.parse(localStorage.getItem("gl-pj-place") || "null"); } catch {}
   if (!PJ.place) PJ.place = { label: "New Delhi, Delhi, India", lat: 28.6139, lon: 77.209, timezone: "Asia/Kolkata" };
+  // Android home screen widgets show the Panchang for this place (read from Capacitor Preferences; the widgets
+  // redraw when the app goes to the background). iPhone widgets choose their place in their own Edit menu.
+  const widgetPlace = () => { try { if (CP.Preferences) CP.Preferences.set({ key: "widget-place", value: JSON.stringify(PJ.place) }); } catch {} };
+  widgetPlace();
   const pj = mk("panchang", `<div class="card pj-tools">
       <div class="place"><label for="pj-place">Place</label><input id="pj-place" autocomplete="off" value="${escH(PJ.place.label)}"><div class="suggest" id="pj-suggest"></div></div>
       <div class="pj-date"><button type="button" class="btn ghost" id="pj-prev" aria-label="Previous day">‹</button>
@@ -185,6 +189,7 @@
     const p = pjItems[+b.dataset.i];
     PJ.place = { label: p.label, lat: p.lat, lon: p.lon, timezone: p.timezone };
     try { localStorage.setItem("gl-pj-place", JSON.stringify(PJ.place)); } catch {}
+    widgetPlace();
     pjIn.value = p.label; pjBox.classList.remove("open"); pjIn.blur();
     loadPanchang(todayAt(p.timezone));
   });
@@ -210,6 +215,10 @@
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
       <button type="button" class="btn" id="share-app">Share NavGraha</button></div>
+    <div class="card" style="margin-top:1rem" id="widget-card"><h3 style="margin-top:0">Home Screen Widgets</h3>
+      <p class="small muted" style="margin-top:0" id="widget-help"></p>
+      <div id="widget-style" hidden><label>Widget Background</label>
+        <span class="seg" role="group" aria-label="Widget background"><button type="button" data-w="card">Card</button><button type="button" data-w="clear-light">Clear, Light Text</button><button type="button" data-w="clear-dark">Clear, Dark Text</button></span></div></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">About</h3>
       <p class="small" style="margin-top:0">Charts are calculated with the Swiss Ephemeris (© Astrodienst AG), Lahiri (Chitrapaksha) ayanamsa, true nodes and whole-sign houses. Birth details are used only to calculate the chart and are not stored on our server.</p>
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
@@ -222,6 +231,26 @@
     const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
     try { if (CP.Share) await CP.Share.share({ title: "NavGraha by Griha Lok", text, url, dialogTitle: "Share NavGraha" }); else if (navigator.share) await navigator.share({ title: "NavGraha by Griha Lok", text, url }); } catch {}
   });
+  // widgets: Android takes its background from here; iPhone widgets have their own Edit menu
+  {
+    const plat = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
+    const help = document.getElementById("widget-help");
+    if (plat === "ios") {
+      help.textContent = "Add NavGraha widgets from the home screen: touch and hold an empty spot, tap Edit, then Add Widget. To choose a widget's place or a clear background, touch and hold the widget and tap Edit Widget.";
+    } else if (plat === "android") {
+      help.textContent = "Add NavGraha widgets from the home screen: touch and hold an empty spot and tap Widgets. They show the Panchang for the place chosen on the Panchang screen.";
+      const box = document.getElementById("widget-style");
+      box.hidden = false;
+      const mark = v => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.w === v));
+      mark("card");
+      if (CP.Preferences) CP.Preferences.get({ key: "widget-style" }).then(r => mark(r.value || "card")).catch(() => {});
+      box.addEventListener("click", e => {
+        const b = e.target.closest("button[data-w]"); if (!b) return;
+        mark(b.dataset.w);
+        try { if (CP.Preferences) CP.Preferences.set({ key: "widget-style", value: b.dataset.w }); } catch {}
+      });
+    } else document.getElementById("widget-card").hidden = true;
+  }
   if (CP.App) CP.App.getInfo().then(i => { document.getElementById("app-ver").textContent = `Version ${i.version} (${i.build})`; }).catch(() => {});
 
   /* ------------------------------------------------------------ Android back button */
