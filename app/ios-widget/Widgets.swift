@@ -388,7 +388,7 @@ struct PakshiView: View {
                     }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        Eyebrow(text: "\(L("Pancha Pakshi", lg)) · \(L(entry.bird.rawValue, lg))", t: t)
+                        Eyebrow(text: L(entry.bird.rawValue, lg), t: t)   // the bird alone: "Pancha Pakshi · Peacock" was cut off on the iPad's small widget
                         Spacer(minLength: 4)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L(p.0, lg)).font(serif(21, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
