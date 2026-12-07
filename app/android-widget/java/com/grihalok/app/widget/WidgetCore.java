@@ -44,7 +44,7 @@ public final class WidgetCore {
     static Locale locale() { return "hi".equals(lang) ? new Locale("hi", "IN") : Locale.UK; }
     private static final String[][] HINDI = {
         {"Today", "आज"}, {"Tomorrow", "कल"}, {"Hora", "होरा"}, {"Choghadiya", "चौघड़िया"}, {"Now", "अभी"},
-        {"Right now", "अभी"}, {"then", "फिर"}, {"Abhijit ", "अभिजित "}, {"Rahu Kaal ", "राहुकाल "},
+        {"Right now", "अभी"}, {"then", "फिर"}, {"%s left", "%s शेष"}, {"NEXT", "अगला"}, {"Abhijit ", "अभिजित "}, {"Rahu Kaal ", "राहुकाल "},
         {"SUNRISE", "सूर्योदय"}, {"SUNSET", "सूर्यास्त"}, {"MOONRISE", "चंद्रोदय"}, {"MOONSET", "चंद्रास्त"},
         {"COMING UP", "आगामी"}, {"day", "दिन"}, {"days", "दिन"}, {"and", "और"}, {"FESTIVALS", "त्योहार"},
         {"Connecting to the Panchang…", "पंचांग से जुड़ रहे हैं…"},
@@ -60,6 +60,8 @@ public final class WidgetCore {
         for (String[] x : HINDI) if (x[0].equals(en)) return x[1];
         return en;
     }
+    /** "ends 9:38 am"; in Hindi "9:38 पूर्वाह्न तक". */
+    static String ends(String hm) { return "hi".equals(lang) ? hm + " तक" : "ends " + hm; }
     static String to(String hm) { return "hi".equals(lang) ? hm + " तक" : "to " + hm; }
 
     /** The Panchang place chosen in the app (saved by the app through Capacitor Preferences), else New Delhi. */

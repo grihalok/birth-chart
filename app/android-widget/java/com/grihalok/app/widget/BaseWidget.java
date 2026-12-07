@@ -22,6 +22,8 @@ import java.util.Date;
 public abstract class BaseWidget extends AppWidgetProvider {
     protected abstract int layout();
     protected abstract void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place);
+    /** Widgets with a time-left bar redraw this often (the countdown text itself ticks live). 0 = only at the next change. */
+    protected int refreshMinutes() { return 0; }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -33,7 +35,9 @@ public abstract class BaseWidget extends AppWidgetProvider {
                 JSONObject place = WidgetCore.place(app);
                 WidgetCore.Now n = data == null ? null : new WidgetCore.Now(data, new Date());
                 for (int id : ids) m.updateAppWidget(id, draw(app, n, place));
-                schedule(app, n == null ? System.currentTimeMillis() + 30 * 60_000L : n.nextChange() + 5_000L);
+                long next = n == null ? System.currentTimeMillis() + 30 * 60_000L : n.nextChange() + 5_000L;
+                if (n != null && refreshMinutes() > 0) next = Math.min(next, System.currentTimeMillis() + refreshMinutes() * 60_000L);
+                schedule(app, next);
             } catch (Exception ignored) {
             } finally {
                 done.finish();
@@ -64,13 +68,13 @@ public abstract class BaseWidget extends AppWidgetProvider {
     // Chosen in the app (More > Widget background), saved through Capacitor Preferences as "widget-style":
     // "card", "clear-light" (light text, for dark wallpapers) or "clear-dark" (dark text, for light wallpapers).
     private static final int[] TITLE = { R.id.w_tithi, R.id.w_hora, R.id.w_first, R.id.w_num };
-    private static final int[] LABEL = { R.id.w_head };
+    private static final int[] LABEL = { R.id.w_head, R.id.w_place, R.id.w_hora_left };
     private static final int[] MUTED = { R.id.w_paksha, R.id.w_month, R.id.w_hora_sub, R.id.w_chog_sub, R.id.w_unit, R.id.w_sub,
             R.id.w_k_sunrise, R.id.w_k_sunset, R.id.w_k_moonrise, R.id.w_k_moonset, R.id.w_k_hora, R.id.w_k_chog, R.id.w_wait,
             R.id.w_pp_until, R.id.w_k_sub, R.id.w_pp_sub_until };
     private static final int[] TEXT = { R.id.w_nak, R.id.w_yoga, R.id.w_rise, R.id.w_set, R.id.w_sunrise, R.id.w_sunset,
-            R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub };
-    private static final int[] RULES = { R.id.w_rule, R.id.w_rule2 };
+            R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub,
+            R.id.w_hora_next, R.id.w_chog_next };
 
     static String style(Context c) {
         String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-style", "card");
@@ -86,7 +90,6 @@ public abstract class BaseWidget extends AppWidgetProvider {
         paint(v, LABEL, light ? 0xFFE3BC6E : 0xFF7A5A20);
         paint(v, MUTED, light ? 0xFFD5D9E3 : 0xFF4A443B);
         paint(v, TEXT, light ? 0xFFFFFFFF : 0xFF2F2B26);
-        for (int r : RULES) v.setInt(r, "setBackgroundColor", light ? 0x40FFFFFF : 0x332E3A56);
     }
     private static void paint(RemoteViews v, int[] ids, int colour) { for (int id : ids) v.setTextColor(id, colour); }
 
@@ -132,6 +135,42 @@ public abstract class BaseWidget extends AppWidgetProvider {
         if ("good".equals(q)) return c.getColor(R.color.w_good);
         if ("bad".equals(q)) return c.getColor(R.color.w_bad);
         return c.getColor(R.color.w_title);
+    }
+
+    // ---------------------------------------------------------------- time left (Right Now, 7 Dec 2026)
+    /** Fills a bar with the part of the period already gone and starts a live countdown to its end ("22:48 left"). */
+    static void timeLeft(RemoteViews v, WidgetCore.Now n, JSONObject p, int bar, int left, int ends) {
+        if (p == null) { v.setProgressBar(bar, 1000, 0, false); v.setTextViewText(left, ""); v.setTextViewText(ends, ""); return; }
+        java.util.Date a = n.d(p.optString("start")), b = n.d(p.optString("end"));
+        long now = n.at.getTime();
+        int prog = (a == null || b == null || !b.after(a)) ? 0 : (int) Math.max(0, Math.min(1000, (now - a.getTime()) * 1000 / (b.getTime() - a.getTime())));
+        v.setProgressBar(bar, 1000, prog, false);
+        v.setTextViewText(ends, WidgetCore.ends(WidgetCore.Now.hm(p.optString("end"))));
+        if (b != null && android.os.Build.VERSION.SDK_INT >= 24) {
+            long base = android.os.SystemClock.elapsedRealtime() + (b.getTime() - System.currentTimeMillis());
+            v.setChronometer(left, base, WidgetCore.L("%s left"), true);
+            v.setChronometerCountDown(left, true);
+        } else v.setTextViewText(left, WidgetCore.to(WidgetCore.Now.hm(p.optString("end"))));
+    }
+    /** "NEXT  Mars · 9:38–10:29 am": the label small, the name bold and in its own colour. */
+    static CharSequence next(JSONObject p, String name, Integer colour) {
+        if (p == null) return "";
+        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
+        String k = WidgetCore.L("NEXT") + "  ";
+        s.append(k, new android.text.style.RelativeSizeSpan(0.78f), 0);
+        int i = s.length();
+        s.append(name);
+        s.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, s.length(), 0);
+        if (colour != null) s.setSpan(new android.text.style.ForegroundColorSpan(colour), i, s.length(), 0);
+        s.append(" · ").append(WidgetCore.Now.span(p.optString("start"), p.optString("end")));
+        return s;
+    }
+    /** Shows the Choghadiya bar in the colour of its nature. */
+    static void chogBar(RemoteViews v, String q, JSONObject p, WidgetCore.Now n, int left, int ends) {
+        int good = R.id.w_chog_bar_good, bad = R.id.w_chog_bar_bad, plain = R.id.w_chog_bar_plain;
+        int on = "good".equals(q) ? good : "bad".equals(q) ? bad : plain;
+        for (int id : new int[]{good, bad, plain}) v.setViewVisibility(id, id == on ? View.VISIBLE : View.GONE);
+        timeLeft(v, n, p, on, left, ends);
     }
 
     /** A fixed label in the layout, in the chosen language (only for ids the widget's own layout has). */
