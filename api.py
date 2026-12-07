@@ -299,9 +299,14 @@ def _pakshi_days(bird, days, lat, lon, tzinfo):
     b = pakshi.BIRDS.index(bird)
     out = []
     for d in days:
+        # midday between sunrise and sunset: always inside this Vedic day (the feed's sunrise is to the minute, so
+        # "sunrise + 1 s" could fall just before the true sunrise and pick the previous day)
         sr = datetime.fromisoformat(d["sunrise"]).replace(tzinfo=tzinfo).astimezone(timezone.utc)
-        jd = chart.swe.julday(sr.year, sr.month, sr.day, sr.hour + sr.minute / 60 + sr.second / 3600 + 1 / 3600)
-        t = pakshi.tables(b, jd, lat, lon, d["utc_offset"], pakshi.paksha_at(jd))
+        ss = datetime.fromisoformat(d["sunset"]).replace(tzinfo=tzinfo).astimezone(timezone.utc)
+        m = sr + (ss - sr) / 2
+        jd = chart.swe.julday(m.year, m.month, m.day, m.hour + m.minute / 60 + m.second / 3600)
+        true_sr = pakshi.day_tables(b, jd, lat, lon)[0]          # this Vedic day's sunrise, to the second
+        t = pakshi.tables(b, jd, lat, lon, d["utc_offset"], pakshi.paksha_at(true_sr + 1 / 86400))
         out.append({"paksha": t["paksha"], "day": t["day"], "night": t["night"]})
     return out
 
