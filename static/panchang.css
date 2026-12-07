@@ -111,3 +111,19 @@
   .pjv .grid2 { margin-top: 0; }
   .pjv .grid2 > .pj-s.open { margin-top: 1rem; }
 }
+
+/* Day Clock (app, 1.2) */
+.dc { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.dc-dial { position: relative; width: 100%; max-width: 380px; }
+.dc-dial svg { display: block; width: 100%; height: auto; }
+.dc-dial text { font: 500 12px "EB Garamond", serif; fill: #6b6457; }
+.dc-dial path[data-dc] { cursor: pointer; stroke: #FFFEF9; stroke-width: .6; transition: opacity .15s; }
+.dc-dial path.dc-on { stroke: #2F2B26; stroke-width: 2; }
+.dc-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; }
+.dc-t { font: 600 1.25rem "EB Garamond", serif; color: var(--navy); line-height: 1.1; }
+.dc-s { font-size: .72rem; line-height: 1.2; color: #6b6457; }
+.dc-cap { margin: 0; min-height: 1.4em; font-size: 1rem; text-align: center; color: var(--navy); }
+.dc-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .9rem; font-size: .85rem; color: #5a5448; }
+.dc-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.dc-key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+@media (max-width: 600px) { .pj-btns button[data-pjb="clock"] { grid-column: 1 / -1; text-align: center; } }

@@ -73,6 +73,56 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     "Tripushkar Yoga": "What is done now is said to happen three times: good for gains and purchases; avoid borrowing, losses and rites for the departed.",
   };
 
+  /* Day Clock (app, 1.2): a 24-hour dial of the Vedic day, noon at the top. Outer ring = the 16 Choghadiyas,
+     inner ring = Rahu Kaal, Yamaganda, Gulika, Abhijit, Brahma Muhurta; a hand at "now" when the day is today.
+     Every segment carries data-dc (its caption), shown under the dial when tapped. */
+  const DCQ = { best: "#2f7a4c", good: "#6fa97e", neutral: "#c9bfa8", bad: "#c4685a" };
+  function dayClock(d, now) {
+    const base = Date.UTC(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10));
+    const H = s => { const t = Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return (t - base) / 3.6e6; };
+    const P = (r, h) => { const a = (h / 24 * 360 + 180) * Math.PI / 180; return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; };
+    const f = n => n.toFixed(1);
+    const arc = (r1, r2, h1, h2, fill, cap, cls) => {
+      if (h2 <= h1) return "";
+      const big = h2 - h1 > 12 ? 1 : 0, [x1, y1] = P(r2, h1), [x2, y2] = P(r2, h2), [x3, y3] = P(r1, h2), [x4, y4] = P(r1, h1);
+      return `<path class="${cls || ""}" d="M${f(x1)} ${f(y1)}A${r2} ${r2} 0 ${big} 1 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${r1} ${r1} 0 ${big} 0 ${f(x4)} ${f(y4)}Z" fill="${fill}"${cap ? ` data-dc="${esc(cap)}"` : ""}/>`;
+    };
+    const sr = H(d.sunrise), ss = H(d.sunset), nsr = H(d.next_sunrise);
+    const cap = (t, w) => `${t} · ${hm(w.start)} – ${hm(w.end)}`;
+    let s = arc(46, 138, ss, nsr, "#2E3A56", `Night · ${hm(d.sunset)} – ${hm(d.next_sunrise)}`, "dc-bg") + arc(46, 138, sr, ss, "#F6E7C1", `Day · ${hm(d.sunrise)} – ${hm(d.sunset)}`, "dc-bg");
+    const QN = { best: "Most auspicious", good: "Auspicious", neutral: "Neutral", bad: "Avoid" };
+    if (d.choghadiya) [...d.choghadiya.day, ...d.choghadiya.night].forEach(c =>
+      s += arc(112, 136, H(c.start) + .02, H(c.end) - .02, DCQ[c.quality], `${c.name} Choghadiya (${QN[c.quality]}) · ${hm(c.start)} – ${hm(c.end)}`));
+    [["Rahu Kaal", d.rahu_kaal, "#b5483a"], ["Yamaganda", d.yamaganda, "#c98a5a"], ["Gulika Kaal", d.gulika, "#9a8a7a"],
+     ["Abhijit Muhurta", d.abhijit, "#b8893a"], ["Brahma Muhurta", d.brahma_muhurta, "#8c7bc4"]].forEach(([t, w, c]) => {
+      if (w) s += arc(80, 106, H(w.start), H(w.end), c, cap(t, w));
+    });
+    for (let h = 0; h < 24; h++) { const [a, b] = P(139, h), [c2, e] = P(h % 6 ? 143 : 147, h); s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(c2)}" y2="${f(e)}" stroke="#8a8170" stroke-width="${h % 6 ? 1 : 1.6}"/>`; }
+    const lab = [[12, "noon", 0, -6], [0, "midnight", 0, 14], [6, "6 am", -6, 4], [18, "6 pm", 6, 4]].map(([h, t, dx, dy]) => {
+      const [x, y] = P(150, h); return `<text x="${f(x + dx)}" y="${f(y + dy)}" text-anchor="${dx < 0 ? "end" : dx > 0 ? "start" : "middle"}">${t}</text>`; }).join("");
+    let hand = "", mid = `<div class="dc-t">${esc(d.weekday)}</div><div class="dc-s">${short(d.date)}</div>`;
+    if (now && now >= d.sunrise && now < d.next_sunrise) {
+      const hn = H(now), [x, y] = P(128, hn), [x0, y0] = P(48, hn);
+      hand = `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x)}" y2="${f(y)}" stroke="#2F2B26" stroke-width="3" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#2F2B26"/>`;
+      const ev = [["Sunset", d.sunset], ["Sunrise", d.next_sunrise], ["Rahu Kaal", d.rahu_kaal && d.rahu_kaal.start], ["Abhijit", d.abhijit && d.abhijit.start]]
+        .filter(([, t]) => t && t > now).sort((a, b) => a[1] < b[1] ? -1 : 1)[0];
+      mid = `<div class="dc-t">${GL_T12(now.slice(11, 16))}</div>${ev ? `<div class="dc-s">${ev[0]}<br>${hm(ev[1])}</div>` : ""}`;
+    }
+    const key = [["#2f7a4c", "Amrit, Shubh, Labh"], ["#c4685a", "Kaal, Rog, Udveg"], ["#b5483a", "Rahu Kaal"], ["#c98a5a", "Yamaganda"], ["#9a8a7a", "Gulika"], ["#b8893a", "Abhijit"], ["#8c7bc4", "Brahma Muhurta"], ["#c9bfa8", "Char"]]
+      .map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
+    return `<div class="dc"><div class="dc-dial"><svg viewBox="-40 -24 380 348" role="img" aria-label="Day Clock: the day from sunrise to the next sunrise, with Choghadiya, Rahu Kaal and the muhurtas">${s}${lab}<circle cx="150" cy="150" r="44" fill="#FFFEF9"/>${hand}</svg>
+      <div class="dc-mid">${mid}</div></div>
+      <p class="dc-cap" aria-live="polite">Tap any part of the dial for its times.</p><div class="dc-key">${key}</div></div>`;
+  }
+  if (!window.GL_DC_BOUND) {
+    window.GL_DC_BOUND = true;
+    document.addEventListener("click", e => {
+      const p = e.target.closest("[data-dc]"); if (!p) return;
+      const box = p.closest(".dc"); box.querySelectorAll(".dc-on").forEach(x => x.classList.remove("dc-on")); p.classList.add("dc-on");
+      box.querySelector(".dc-cap").textContent = p.dataset.dc;
+    });
+  }
+
   function html(d, place) {
     const label = typeof place === "string" ? place : (place && place.label) || "";
     const tz = place && place.timezone;
@@ -99,7 +149,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const night = now && now >= d.sunset && now < d.next_sunrise;
     const open = window._pjOpen || "";
     const sec = k => `pj-s${open === k ? " open" : ""}" data-pjs="${k}`;
-    const SECS = [["pan", "Panchang"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
+    const SECS = [...(window.GL_APP ? [["clock", "Day Clock"]] : []), ["pan", "Panchang"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
       ["hora", "Hora"], ["chog", "Choghadiya"]];
     const btns = `<div class="pj-btns">${SECS.map(([k, l]) => `<button type="button" data-pjb="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>`;
     if (night) { if (!window._it.chog) window._it.chog = "night"; if (!window._it.hor) window._it.hor = "night"; }
@@ -140,6 +190,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${sunT(d.moonrise)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
       ${btns}
+      ${window.GL_APP ? `<div class="card pj-clock ${sec("clock")}"><h2>Day Clock</h2>${dayClock(d, now)}</div>` : ""}
       <div class="card ${sec("pan")}"><h2>Panchang</h2><div class="jtiles pj-tiles">
         ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
         ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}

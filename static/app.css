@@ -189,3 +189,18 @@ body.lang-hi { font-family: "EB Garamond", "Noto Serif Devanagari", "Kohinoor De
   body.app .pjv .pj-tiles { grid-template-columns: repeat(3, 1fr); }
   body.app .pjv .pj-ycols { grid-template-columns: 1fr 1fr; }
 }
+
+/* reminders (1.2) */
+body.app .rm-list { display: flex; flex-direction: column; }
+body.app .rm-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-top: 1px solid rgba(46,58,86,.1); cursor: pointer; }
+body.app .rm-row span { display: flex; flex-direction: column; }
+body.app .rm-row small { color: #6b6457; font-size: .85rem; }
+body.app .rm-row input { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 26px; border-radius: 13px; background: #cfc6b4; position: relative; cursor: pointer; transition: background .18s; margin: 0; }
+body.app .rm-row input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fffef9; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .18s; }
+body.app .rm-row input:checked { background: var(--navy); }
+body.app .rm-row input:checked::after { left: 22px; }
+body.app .rm-row input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+body.app .rm-time { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid rgba(46,58,86,.1); font-weight: 600; }
+body.app .rm-time input { width: auto; }
+body.app .rm-row, body.app .rm-time { text-transform: none; letter-spacing: normal; font: 400 1rem "EB Garamond", serif; color: #2f2b26; }
+body.app .rm-row b { font-weight: 600; font-size: 1.05rem; }

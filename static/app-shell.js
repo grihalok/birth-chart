@@ -191,7 +191,7 @@
     const p = pjItems[+b.dataset.i];
     PJ.place = { label: p.label, lat: p.lat, lon: p.lon, timezone: p.timezone };
     try { localStorage.setItem("gl-pj-place", JSON.stringify(PJ.place)); } catch {}
-    widgetPlace();
+    widgetPlace(); if (window.GL_RM_RESCHEDULE) window.GL_RM_RESCHEDULE();
     pjIn.value = p.label; pjBox.classList.remove("open"); pjIn.blur();
     loadPanchang(todayAt(p.timezone));
   });
@@ -205,6 +205,61 @@
     if (!ephOn) { ephOn = true; window.GLEphemeris.mount(eph, { api: API, headers: GL_OWNER ? { "x-gl-test": "1" } : {}, getPlace: () => PJ.place }); }
     else requestAnimationFrame(() => window.GLEphemeris.refresh());
   }
+
+  /* ------------------------------------------------------------ reminders (1.2): local notifications on the phone,
+     scheduled from /api/widget's festivals of the next 45 days at the Panchang's place; rescheduled whenever the
+     app opens, the place changes or a switch changes. Settings in Preferences "gl-remind". Ids 7000–7999. */
+  const RM = [["ekadashi", "Ekadashi", "Evening before"], ["pradosh", "Pradosh", "Evening before"],
+    ["sankashti", "Sankashti Chaturthi", "Evening before"], ["moon", "Purnima and Amavasya", "Evening before"],
+    ["festival", "Major Festivals", "Evening before"], ["rahu", "Rahu Kaal", "5 minutes before it starts, today and tomorrow"]];
+  const RM_DEF = { ekadashi: true, pradosh: true, sankashti: false, moon: true, festival: true, rahu: false, time: "18:00" };
+  const rmKind = f => /^Gauna /.test(f.name) ? "" : /Ekadashi/.test(f.name) ? "ekadashi" : /Pradosh/.test(f.name) ? "pradosh" : /Sankashti/.test(f.name) ? "sankashti"
+    : /Purnima|Amavasya/.test(f.name) ? "moon" : f.kind === "festival" && f.major ? "festival" : "";
+  let RMS = { ...RM_DEF };
+  const rmLoad = async () => { try { if (CP.Preferences) { const r = await CP.Preferences.get({ key: "gl-remind" }); if (r.value) RMS = { ...RM_DEF, ...JSON.parse(r.value) }; } } catch {} };
+  const rmSave = () => { try { if (CP.Preferences) CP.Preferences.set({ key: "gl-remind", value: JSON.stringify(RMS) }); } catch {} };
+  const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  async function rmSchedule(ask) {
+    const LN = CP.LocalNotifications; if (!LN) return;
+    const any = RM.some(([k]) => RMS[k]);
+    try {
+      let perm = await LN.checkPermissions();
+      if (any && perm.display !== "granted" && ask) perm = await LN.requestPermissions();
+      const pend = await LN.getPending();
+      const old = (pend.notifications || []).filter(n => n.id >= 7000 && n.id < 8000).map(n => ({ id: n.id }));
+      if (old.length) await LN.cancel({ notifications: old });
+      if (!any || perm.display !== "granted") { rmNote(any && perm.display !== "granted" ? "Notifications are turned off for NavGraha in the phone's Settings." : ""); return; }
+      const p = PJ.place;
+      const r = await fetch(`${API}/api/widget?lat=${p.lat}&lon=${p.lon}&timezone=${encodeURIComponent(p.timezone)}`, { headers: GL_OWNER ? { "x-gl-test": "1" } : {} });
+      if (!r.ok) return;
+      const w = await r.json(), out = [], now = Date.now();
+      // a wall-clock time at the Panchang's place, as a real instant (the place's offset that day)
+      const at = (date, hhmm) => { const guess = new Date(`${date}T${hhmm}:00Z`);
+        const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: p.timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(guess).map(x => [x.type, x.value]));
+        const shown = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
+        return new Date(guess.getTime() - (shown - guess.getTime())); };
+      const prev = d => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+      for (const day of w.upcoming || []) {
+        const items = (day.festivals || []).filter(f => RMS[rmKind(f)]);
+        if (!items.length) continue;
+        const when = at(prev(day.date), RMS.time || "18:00"); if (when.getTime() <= now) continue;
+        const dt = new Date(day.date + "T12:00:00Z"), dname = `${WD[dt.getUTCDay()]} ${dt.getUTCDate()} ${MONS[dt.getUTCMonth()]}`;
+        const others = (day.festivals || []).filter(f => !items.includes(f)).map(f => f.name);
+        out.push({ id: 7000 + out.length, title: `${items.map(f => f.name).join(" and ")} tomorrow`,
+          body: `${dname}${others.length ? `, with ${others.join(" and ")}` : ""}. ${p.label.split(",")[0]}.`, schedule: { at: when } });
+        if (out.length >= 40) break;
+      }
+      if (RMS.rahu) for (const d of w.days || []) {
+        const rk = d.rahu_kaal; if (!rk) continue;
+        const when = at(rk.start.slice(0, 10), rk.start.slice(11, 16)); when.setMinutes(when.getMinutes() - 5);
+        if (when.getTime() > now) out.push({ id: 7900 + out.length, title: "Rahu Kaal in 5 minutes", body: `${GL_T12(rk.start)} – ${GL_T12(rk.end)}, ${p.label.split(",")[0]}.`, schedule: { at: when } });
+      }
+      if (out.length) await LN.schedule({ notifications: out });
+      rmNote(out.length ? `${out.length} reminder${out.length > 1 ? "s" : ""} set for ${p.label.split(",")[0]}.` : "");
+    } catch (e) { /* reminders are a convenience: never break the app */ }
+  }
+  const rmNote = t => { const n = document.getElementById("rm-note"); if (n) n.textContent = t; };
+  const MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   /* ------------------------------------------------------------ more */
   const LINKS = [
@@ -233,6 +288,11 @@
         <label style="margin-top:.8rem" for="widget-bird">Pancha Pakshi Bird</label>
         <select id="widget-bird"><option value="">Not chosen</option><option>Vulture</option><option>Owl</option><option>Crow</option><option>Cock</option><option>Peacock</option></select>
         <p class="small muted" style="margin-bottom:0">Your birth bird is shown on the Pancha Pakshi tab of your chart.</p></div></div>
+    <div class="card" style="margin-top:1rem" id="remind-card"><h3 style="margin-top:0">Reminders</h3>
+      <p class="small muted" style="margin-top:0">A notification on the evening before, for the place chosen on the Panchang screen.</p>
+      <div class="rm-list">${RM.map(([k, t, s]) => `<label class="rm-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-rm="${k}"></label>`).join("")}</div>
+      <label class="rm-time" for="rm-time">Evening reminders at <input type="time" id="rm-time" value="18:00"></label>
+      <p class="small muted" id="rm-note" style="margin-bottom:0"></p></div>
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">About</h3>
       <p class="small" style="margin-top:0">Charts are calculated with the Swiss Ephemeris (© Astrodienst AG), Lahiri (Chitrapaksha) ayanamsa, true nodes and whole-sign houses. Birth details are used only to calculate the chart and are not stored on our server.</p>
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
@@ -279,6 +339,22 @@
       if (CP.Preferences) CP.Preferences.get({ key: "widget-bird" }).then(r => { sel.value = r.value || ""; }).catch(() => {});
       sel.addEventListener("change", () => { try { if (CP.Preferences) CP.Preferences.set({ key: "widget-bird", value: sel.value }); } catch {} });
     } else document.getElementById("widget-card").hidden = true;
+  }
+  // reminders: switches in More; scheduled on the phone (a browser preview just hides the card)
+  {
+    const card = document.getElementById("remind-card");
+    if (!CP.LocalNotifications) card.hidden = true;
+    else {
+      const boxes = card.querySelectorAll("[data-rm]"), time = document.getElementById("rm-time");
+      rmLoad().then(() => { boxes.forEach(b => { b.checked = !!RMS[b.dataset.rm]; }); time.value = RMS.time || "18:00"; rmSchedule(false); });
+      card.addEventListener("change", e => {
+        if (e.target.matches("[data-rm]")) RMS[e.target.dataset.rm] = e.target.checked;
+        else if (e.target === time && time.value) RMS.time = time.value;
+        else return;
+        rmSave(); rmSchedule(true);
+      });
+      window.GL_RM_RESCHEDULE = () => rmSchedule(false);
+    }
   }
   if (CP.App) CP.App.getInfo().then(i => { document.getElementById("app-ver").textContent = `Version ${i.version} (${i.build})`; }).catch(() => {});
 
