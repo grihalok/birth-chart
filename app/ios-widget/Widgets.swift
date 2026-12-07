@@ -1,4 +1,4 @@
-// NavGraha widgets: the views and the widget list. Light mode uses the app's cream cards, dark mode navy and brass.
+// NavGraha widgets: the views and the widget list. Glass cards (7 Dec 2026): cream in light mode, navy and brass in dark mode.
 import SwiftUI
 import WidgetKit
 
@@ -27,6 +27,11 @@ struct Theme {
     var good: Color { dark ? Color(hex: 0x86CFA0) : Color(hex: 0x2E6B47) }
     var bad: Color { dark ? Color(hex: 0xF0A090) : Color(hex: 0x9A3A2C) }
     var pill: Color { dark ? Color(hex: 0xD9AE5C, 0.18) : Color(hex: 0xA97C2F, 0.12) }
+    // glass panes (7 Dec 2026)
+    var pane: Color { dark ? Color.white.opacity(0.075) : Color.white.opacity(0.65) }
+    var paneEdge: Color { dark ? Color.white.opacity(0.13) : Color(hex: 0xA08246, 0.16) }
+    var track: Color { dark ? Color.white.opacity(0.14) : Color(hex: 0x2F2B26, 0.10) }
+    var gold: Color { dark ? Color(hex: 0xE3BC68) : Color(hex: 0x9A6F1E) }
     func quality(_ q: String?) -> Color { q == "good" ? good : q == "bad" ? bad : title }
 }
 
@@ -38,10 +43,15 @@ struct CardBackground: View {
     var body: some View {
         if style != .card {
             Color.clear
-        } else if scheme == .dark {
-            LinearGradient(colors: [Color(hex: 0x2E3A56), Color(hex: 0x1F2738)], startPoint: .topLeading, endPoint: .bottomTrailing)
         } else {
-            Color(hex: 0xFFFEF9)
+            // glass card (7 Dec 2026): a tinted panel, a soft shine from the top left and a fine light edge
+            let dark = scheme == .dark
+            ZStack {
+                LinearGradient(colors: dark ? [Color(hex: 0x354468), Color(hex: 0x1C2238)] : [Color(hex: 0xFFFEF9), Color(hex: 0xF6EEDC)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color.white.opacity(dark ? 0.16 : 0.55), .clear], startPoint: .topLeading, endPoint: .center)
+                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.22 : 0.8), lineWidth: 1)
+            }
         }
     }
 }
@@ -63,6 +73,15 @@ struct Waiting: View {
             Spacer()
             Text(L("Connecting to the Panchang…", lang)).font(serif(15)).foregroundStyle(t.muted)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+extension View {
+    /// A frosted inner card, as on the glass widgets.
+    func glassPane(_ t: Theme, h: CGFloat = 9, v: CGFloat = 7, r: CGFloat = 14) -> some View {
+        self.padding(.horizontal, h).padding(.vertical, v)
+            .background(RoundedRectangle(cornerRadius: r).fill(t.pane))
+            .overlay(RoundedRectangle(cornerRadius: r).strokeBorder(t.paneEdge, lineWidth: 1))
     }
 }
 
@@ -91,12 +110,11 @@ struct TodayView: View {
             Text("\(n.nakshatra?.name ?? "") ").font(serif(14)).foregroundStyle(t.text)
                 + Text(until(n.clock, n.nakshatra?.end, n.lang)).font(serif(13)).foregroundStyle(t.muted)
             Spacer(minLength: 4)
-            Rectangle().fill(t.rule).frame(height: 1)
             HStack {
                 Text("↑ " + n.clock.hm(n.day.sunrise))
                 Spacer()
                 Text("↓ " + n.clock.hm(n.day.sunset))
-            }.font(serif(14, .semibold)).foregroundStyle(t.text).padding(.top, 5)
+            }.font(serif(13, .semibold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.8).glassPane(t, h: 8, v: 5, r: 11)
         }
     }
 
@@ -107,17 +125,16 @@ struct TodayView: View {
                 Spacer()
                 Text(n.day.month_purnimanta ?? "").font(serif(11)).foregroundStyle(t.muted)
             }
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: 7) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(n.tithi?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(n.tithi?.name ?? "").font(serif(17, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
                     row(L("Nakshatra", n.lang), "\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end, n.lang))", t)
                     row(L("Yoga", n.lang), n.yoga?.name ?? "", t)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                Rectangle().fill(t.rule).frame(width: 1)
-                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 4) {
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
+                Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 4) {
                     GridRow { stat(L("Sunrise", n.lang), n.clock.hm(n.day.sunrise), t); stat(L("Sunset", n.lang), n.clock.hm(n.day.sunset), t) }
                     GridRow { stat(L("Moonrise", n.lang), n.clock.hm(n.day.moonrise), t); stat(L("Moonset", n.lang), n.clock.hm(n.day.moonset), t) }
-                }
+                }.frame(maxHeight: .infinity, alignment: .top).glassPane(t)
             }
             Spacer(minLength: 0)
             if let f = n.day.festivals, !f.isEmpty {
@@ -138,7 +155,7 @@ struct TodayView: View {
     func stat(_ k: String, _ v: String, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(k.uppercased()).font(serif(9)).tracking(0.8).foregroundStyle(t.muted)
-            Text(v).font(serif(16, .bold)).foregroundStyle(t.text)
+            Text(v).font(serif(14, .bold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 }
@@ -162,45 +179,70 @@ struct RightNowView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: L("Now", n.lang) + " · " + n.clock.hm(entry.date), t: t)
             Spacer(minLength: 4)
-            Text(L("Hora", n.lang)).font(serif(11)).foregroundStyle(t.muted)
-            Text(h?.lord ?? "–").font(serif(21, .bold)).foregroundStyle(t.title)
-            Text(until(n.clock, h?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)
-            Spacer(minLength: 4)
-            Text(L("Choghadiya", n.lang)).font(serif(11)).foregroundStyle(t.muted)
-            (Text(c?.name ?? "–").font(serif(17, .bold)).foregroundStyle(t.quality(c?.quality))
-                + Text("  " + until(n.clock, c?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)).lineLimit(1).minimumScaleFactor(0.8)
+            live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
+            Spacer(minLength: 6)
+            live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 16)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
     func medium(_ n: Now, _ t: Theme) -> some View {
         let (h, h2) = n.hora, (c, c2) = n.chog
-        return VStack(alignment: .leading, spacing: 8) {
-            Eyebrow(text: "\(L("Right now", n.lang)) · \(n.clock.hm(entry.date)) · \(entry.place.short)", t: t)
-            HStack(alignment: .top, spacing: 12) {
-                block(L("Hora", n.lang), h?.lord ?? "–", t.title, until(n.clock, h?.end, n.lang) + (h2.map { ", \(L("then", n.lang)) \($0.lord)" } ?? ""), t)
-                Rectangle().fill(t.rule).frame(width: 1)
-                block(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), until(n.clock, c?.end, n.lang) + (c2.map { ", \(L("then", n.lang)) \($0.name)" } ?? ""), t)
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Eyebrow(text: "\(L("Right now", n.lang)) · \(n.clock.hm(entry.date))", t: t)
+                Spacer()
+                Eyebrow(text: entry.place.short, t: t).opacity(0.85)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 6) {
+            HStack(alignment: .top, spacing: 7) {
+                VStack(alignment: .leading, spacing: 0) {
+                    live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
+                    nextLine(h2.map { ($0.lord, $0.start, $0.end) }, t.title, n, t)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
+                VStack(alignment: .leading, spacing: 0) {
+                    live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 18)
+                    nextLine(c2.map { ($0.name, $0.start, $0.end) }, t.quality(c2?.quality), n, t)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
+            }
+            HStack(spacing: 7) {
                 if let a = n.day.abhijit { strip(L("Abhijit", n.lang), n.clock.span(a.start, a.end), t.good, t) }
                 if let r = n.day.rahu_kaal { strip(L("Rahu Kaal", n.lang), n.clock.span(r.start, r.end), t.bad, t) }
             }
         }
     }
 
-    func block(_ k: String, _ v: String, _ col: Color, _ sub: String, _ t: Theme) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(k).font(serif(11)).foregroundStyle(t.muted)
-            Text(v).font(serif(20, .bold)).foregroundStyle(col)
-            Text(sub).font(serif(12)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    /// Name, a bar that fills as the period runs and a live countdown to its end (both update by themselves).
+    @ViewBuilder
+    func live(_ k: String, _ name: String, _ col: Color, _ bar: Color, _ start: String?, _ end: String?, _ n: Now, _ t: Theme, size: CGFloat) -> some View {
+        Text(k).font(serif(10)).tracking(0.4).foregroundStyle(t.muted)
+        Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
+        if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
+            ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                .progressViewStyle(.linear).tint(bar).padding(.top, 3)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
+                    .font(serif(11, .bold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
+                Spacer(minLength: 0)
+                Text(n.lang == .hi ? n.clock.hm(end) + " तक" : "ends " + n.clock.hm(end)).font(serif(10)).foregroundStyle(t.muted).lineLimit(1)
+            }.padding(.top, 3)
+        }
     }
+
+    @ViewBuilder
+    func nextLine(_ x: (String, String, String)?, _ col: Color, _ n: Now, _ t: Theme) -> some View {
+        if let x {
+            Rectangle().fill(t.rule).frame(height: 1).padding(.top, 5)
+            (Text((n.lang == .hi ? "अगला" : "NEXT") + "  ").font(serif(8.5)).foregroundStyle(t.muted)
+                + Text(x.0).font(serif(11, .bold)).foregroundStyle(col)
+                + Text(" · " + n.clock.span(x.1, x.2)).font(serif(11)).foregroundStyle(t.text))
+                .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 4)
+        }
+    }
+
     func strip(_ k: String, _ v: String, _ col: Color, _ t: Theme) -> some View {
-        (Text(k + " ").font(serif(12, .bold)).foregroundStyle(col) + Text(v).font(serif(12)).foregroundStyle(t.text))
+        (Text(k + " ").font(serif(11, .bold)).foregroundStyle(col) + Text(v).font(serif(11)).foregroundStyle(t.text))
             .lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.horizontal, 8).padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 9).fill(col.opacity(0.12)))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassPane(t, h: 8, v: 4, r: 11)
     }
 }
 
@@ -221,8 +263,8 @@ struct FestivalListView: View {
         return VStack(alignment: .leading, spacing: 5) {
             Eyebrow(text: first.map { n.when($0.date) } ?? L("Festivals", n.lang), t: t)
             Text(first?.festivals.map { $0.name }.joined(separator: " · ") ?? L("None in the next weeks", n.lang))
-                .font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(2).minimumScaleFactor(0.75)
-            Rectangle().fill(t.rule).frame(height: 1)
+                .font(serif(16, .bold)).foregroundStyle(t.title).lineLimit(2).minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: .leading).glassPane(t)
             ForEach(rest, id: \.date) { u in
                 (Text(n.when(u.date) + " ").font(serif(12)).foregroundStyle(t.muted)
                     + Text(u.festivals.first?.name ?? "").font(serif(12.5)).foregroundStyle(t.text)).lineLimit(1)
@@ -257,8 +299,10 @@ struct CountdownView: View {
                     }
                 }
                 Spacer(minLength: 2)
-                Text(fs[0].name).font(serif(16, .bold)).foregroundStyle(t.text).lineLimit(2).minimumScaleFactor(0.8)
-                Text((fs.count > 1 ? "\(L("and", n.lang)) \(fs[1].name) · " : "") + n.when(u.date)).font(serif(12)).foregroundStyle(t.muted).lineLimit(2)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(fs[0].name).font(serif(14, .bold)).foregroundStyle(t.text).lineLimit(2).minimumScaleFactor(0.8)
+                    Text((fs.count > 1 ? "\(L("and", n.lang)) \(fs[1].name) · " : "") + n.when(u.date)).font(serif(11)).foregroundStyle(t.muted).lineLimit(2)
+                }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 6, r: 12)
             } else {
                 Text(L("No major festival in the next six weeks", n.lang)).font(serif(14)).foregroundStyle(t.muted)
             }
@@ -346,13 +390,17 @@ struct PakshiView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Eyebrow(text: "\(L("Pancha Pakshi", lg)) · \(L(entry.bird.rawValue, lg))", t: t)
                         Spacer(minLength: 4)
-                        Text(L(p.0, lg)).font(serif(24, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(until(n.clock, p.1, lg)).font(serif(12)).foregroundStyle(t.muted)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(L(p.0, lg)).font(serif(21, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(until(n.clock, p.1, lg)).font(serif(11)).foregroundStyle(t.muted)
+                        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 6, r: 12)
                         Spacer(minLength: 6)
-                        Text(L("Sub-period", lg)).font(serif(11)).foregroundStyle(t.muted)
-                        (Text(L(p.2, lg)).font(serif(15, .bold)).foregroundStyle(t.title)
-                            + Text(" · " + L(p.3, lg)).font(serif(14)).foregroundStyle(pakshiColour(p.3, t))).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(until(n.clock, p.4, lg)).font(serif(12)).foregroundStyle(t.muted)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(L("Sub-period", lg)).font(serif(10)).foregroundStyle(t.muted)
+                            (Text(L(p.2, lg)).font(serif(14, .bold)).foregroundStyle(t.title)
+                                + Text(" · " + L(p.3, lg)).font(serif(13)).foregroundStyle(pakshiColour(p.3, t))).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(until(n.clock, p.4, lg)).font(serif(11)).foregroundStyle(t.muted)
+                        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 6, r: 12)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else { Waiting(t: t, lang: lg) }
