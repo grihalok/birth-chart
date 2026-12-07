@@ -287,7 +287,13 @@ body.embed .tabs { top: 0; }
   .calcnote { font-size: .85rem; }
   footer.site { font-size: 16px; }
 }
+/* Date and Time stay side by side on narrow phones too (Oppo Find X9 Pro with a larger display size is about 320 px);
+   only the tightest screens stack them (7 Dec 2026) */
 @media (max-width: 380px) {
+  form.birth { gap: .9rem .5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  form.birth input[type="date"], form.birth input[type="time"] { padding-left: .5rem; padding-right: .35rem; font-size: .94rem; }
+}
+@media (max-width: 300px) {
   form.birth { grid-template-columns: 1fr; }
 }
 @media (max-width: 360px) {
