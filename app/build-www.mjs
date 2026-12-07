@@ -13,5 +13,21 @@ html = html
   .replace(/(<script src="static\/app\.js[^"]*"><\/script>)/,
     `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;</script>\n<script src="static/i18n/hi.js"></script>\n<script src="static/i18n.js"></script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/ephemeris-view.js"></script>\n<script src="static/app-shell.js"></script>`);
 if (!html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css") || !html.includes("i18n.js")) throw new Error("index.html layout changed: app build markers not found");
+// Android launch screen: Android 12+ only lets the system splash show the app icon, so the system splash is a
+// plain colour (assets/android_splash.py) and the page shows the same launch image as the iPhone, then fades it.
+cpSync("assets/launch-web.jpg", "www/static/launch.jpg");
+cpSync("assets/launch-web-dark.jpg", "www/static/launch-dark.jpg");
+const LAUNCH = `<script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add("gl-launch")</script>
+<style>#gl-launch{display:none}.gl-launch #gl-launch{display:block;position:fixed;inset:0;z-index:2147483647;background:#FFFEF9;transition:opacity .35s ease}
+#gl-launch img{width:100%;height:100%;object-fit:cover;display:block}#gl-launch.out{opacity:0;pointer-events:none}
+@media (prefers-color-scheme:dark){.gl-launch #gl-launch{background:#2E3B5B}}</style>`;
+const LAUNCH_BODY = `<div id="gl-launch" aria-hidden="true"><picture><source srcset="static/launch-dark.jpg" media="(prefers-color-scheme: dark)"><img src="static/launch.jpg" alt=""></picture></div>
+<script>(function(){var d=document.documentElement;if(!d.classList.contains("gl-launch"))return;var t0=Date.now();
+function sys(){try{var S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:0})}catch(e){}}
+var im=document.querySelector("#gl-launch img");function shown(){requestAnimationFrame(function(){requestAnimationFrame(sys)})}
+if(im.complete)shown();else{im.addEventListener("load",shown);im.addEventListener("error",shown)}
+setTimeout(function(){var e=document.getElementById("gl-launch");e.classList.add("out");setTimeout(function(){e.remove();d.classList.remove("gl-launch")},400)},1400)})()</script>`;
+html = html.replace("</head>", LAUNCH + "\n</head>").replace(/<body([^>]*)>/, "<body$1>\n" + LAUNCH_BODY);
+if (!html.includes('id="gl-launch"')) throw new Error("launch screen not inserted");
 writeFileSync("www/index.html", html);
 console.log(`www built (API ${API})`);
