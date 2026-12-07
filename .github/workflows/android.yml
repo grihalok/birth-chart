@@ -41,6 +41,8 @@ jobs:
           # dark mode icon: night versions of the launcher icons (launchers that follow dark mode pick them up)
           python3 -m pip install --quiet --break-system-packages pillow
           python3 assets/night_icons.py
+          # launch screen: plain system splash, NavGraha launch image shown by the app page
+          python3 assets/android_splash.py
           npx cap sync android
           # home screen widgets (app/android-widget)
           python3 android-widget/install.py
