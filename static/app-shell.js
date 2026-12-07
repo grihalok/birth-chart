@@ -30,7 +30,7 @@
   const TABS = [["panchang", "Panchang"], ["chart", "Chart"], ["ephemeris", "Ephemeris"], ["saved", "Saved"], ["more", "More"]];
   const head = document.createElement("header");
   head.className = "apphead";
-  head.innerHTML = `<div class="ah-brand"><img src="static/app-logo.png" alt="Griha Lok" width="120" height="31"></div><div class="ah-sub" id="ah-sub">Vedic Birth Chart</div>`;
+  head.innerHTML = `<div class="ah-brand"><img src="static/app-wordmark.png" alt="NavGraha by Griha Lok" width="275" height="27"></div><div class="ah-sub" id="ah-sub">Vedic Birth Chart</div>`;
   document.body.prepend(head);
   const main = document.querySelector("main");
   main.id = "scr-chart"; main.classList.add("scr", "on");

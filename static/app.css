@@ -8,9 +8,11 @@ body.app main.wrap, body.app .scr { padding: .9rem .8rem 1.2rem; }
 /* header */
 .apphead { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--cream); padding: calc(var(--sat) + .55rem) 1rem .6rem;
   display: flex; align-items: center; justify-content: space-between; gap: .8rem; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
-.ah-brand { line-height: 0; }
-.ah-brand img { height: 31px; width: auto; display: block; }
-.ah-sub { font: 600 .95rem "EB Garamond", serif; color: rgba(255,254,249,.85); }
+/* NavGraha by Griha Lok, one line (7 Dec 2026); the box keeps the header's old height so the sticky tabs below stay put */
+.ah-brand { line-height: 0; height: 31px; display: flex; align-items: center; min-width: 0; }
+.ah-brand img { height: 27px; width: auto; max-width: 100%; display: block; }
+.ah-sub { font: 600 .95rem "EB Garamond", serif; color: rgba(255,254,249,.85); white-space: nowrap; }
+@media (max-width: 699px) { .ah-sub { display: none; } .apphead { justify-content: flex-start; } }
 body.app .tabs { top: calc(var(--sat) + 47px); }
 
 /* screens */
