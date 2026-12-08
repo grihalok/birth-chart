@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="w_bg">#2E3A56</color>
-    <color name="w_title">#F4EEE2</color>
-    <color name="w_label">#D9B25F</color>
-    <color name="w_muted">#B7BCCB</color>
-    <color name="w_text">#ECE6DA</color>
-    <color name="w_rule">#24FFFFFF</color>
-    <color name="w_good">#7FD49A</color>
-    <color name="w_bad">#F09A86</color>
-    <color name="w_gold">#E3BC68</color>
-    <color name="w_pill">#2ED9AE5C</color>
+    <color name="w_bg">#1F2944</color>
+    <color name="w_title">#FFF8EC</color>
+    <color name="w_label">#EDC26C</color>
+    <color name="w_muted">#C5CBD8</color>
+    <color name="w_text">#F7F2E9</color>
+    <color name="w_rule">#1FFFFFFF</color>
+    <color name="w_good">#9BE3B4</color>
+    <color name="w_bad">#FFB09F</color>
+    <color name="w_gold">#EDC26C</color>
+    <color name="w_pill">#2EEDC26C</color>
     <color name="w_good_bg">#2286CFA0</color>
     <color name="w_bad_bg">#22F0A090</color>
-    <color name="w_track">#26FFFFFF</color>
+    <color name="w_track">#29FFFFFF</color>
 </resources>
