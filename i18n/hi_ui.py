@@ -11,6 +11,16 @@ PHRASES = {
     "Times in the local time of the place of birth. The paksha is taken at the moment chosen.": "समय जन्म स्थान के स्थानीय समय में हैं। पक्ष चुने हुए क्षण का लिया गया है।",
     "Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying.": "हर दिन (सूर्योदय से सूर्यास्त) और रात (सूर्यास्त से अगले सूर्योदय) में पाँच याम होते हैं। हर याम में पक्षी की एक मुख्य क्रिया होती है, और याम पाँच उप-कालों में बँटता है। शासन सबसे बलवान है, फिर भोजन, गमन, शयन और मरण।",
     "Each day and night is divided into five yamas, in each of which the bird has a main activity, and each yama is divided again into five sub-periods. Ruling is the strongest activity, then Eating, Walking, Sleeping and Dying.": "हर दिन और रात पाँच यामों में बँटे हैं, हर याम में पक्षी की एक मुख्य क्रिया होती है, और हर याम फिर पाँच उप-कालों में बँटता है। शासन सबसे बलवान क्रिया है, फिर भोजन, गमन, शयन और मरण।",
+    # Saved: backup and import
+    "Back Up and Import": "बैकअप और आयात", "Back Up All Charts": "सभी कुंडलियों का बैकअप", "Restore a Backup": "बैकअप वापस लाएँ",
+    "Import from Parashara's Light 9": "पराशर्स लाइट 9 से आयात",
+    "Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light 9.": "अपनी कुंडलियों की प्रति Files, iCloud, Google Drive या ईमेल में रखें, और पराशर्स लाइट 9 से कुंडलियाँ लाएँ।",
+    "In Parashara's Light 9, export each chart as an .xml file and send it to this phone. You can choose several files at once.": "पराशर्स लाइट 9 में हर कुंडली को .xml फ़ाइल के रूप में निर्यात करें और इस फ़ोन पर भेजें। आप एक साथ कई फ़ाइलें चुन सकते हैं।",
+    "Charts backed up:": "बैकअप हुई कुंडलियाँ:", "Charts added:": "जोड़ी गई कुंडलियाँ:", "No new charts were added.": "कोई नई कुंडली नहीं जुड़ी।",
+    "Already saved, so skipped:": "पहले से सहेजी, इसलिए छोड़ी गईं:", "Files that could not be read:": "जो फ़ाइलें पढ़ी नहीं जा सकीं:",
+    "There are no saved charts to back up yet.": "बैकअप के लिए अभी कोई सहेजी कुंडली नहीं है।",
+    "The backup could not be saved. Please try again.": "बैकअप सहेजा नहीं जा सका। कृपया फिर प्रयास करें।",
+    "from Parashara's Light": "पराशर्स लाइट से", "from JHora": "जगन्नाथ होरा से",
     # navigation and headers
     "Panchang": "पंचांग", "Chart": "कुंडली", "Ephemeris": "ग्रह स्पष्ट", "Saved": "सहेजी", "More": "और",
     "Daily Panchang": "दैनिक पंचांग", "Vedic Birth Chart": "वैदिक जन्म कुंडली", "Saved Charts": "सहेजी कुंडलियाँ",
