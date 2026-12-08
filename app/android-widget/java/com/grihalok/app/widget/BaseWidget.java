@@ -22,6 +22,14 @@ import java.util.Date;
 public abstract class BaseWidget extends AppWidgetProvider {
     protected abstract int layout();
     protected abstract void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place);
+    /** The widget's width in dp as the launcher reports it (portrait); 0 when unknown. Set before each bind. */
+    protected int widthDp = 0;
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        onUpdate(c, m, new int[]{ id });      // resized: fit the text again
+    }
+
     /** Widgets with a time-left bar redraw this often (the countdown text itself ticks live). 0 = only at the next change. */
     protected int refreshMinutes() { return 0; }
 
@@ -34,7 +42,11 @@ public abstract class BaseWidget extends AppWidgetProvider {
                 JSONObject data = WidgetCore.data(app);
                 JSONObject place = WidgetCore.place(app);
                 WidgetCore.Now n = data == null ? null : new WidgetCore.Now(data, new Date());
-                for (int id : ids) m.updateAppWidget(id, draw(app, n, place));
+                for (int id : ids) {
+                    android.os.Bundle o = m.getAppWidgetOptions(id);
+                    widthDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                    m.updateAppWidget(id, draw(app, n, place));
+                }
                 long next = n == null ? System.currentTimeMillis() + 30 * 60_000L : n.nextChange() + 5_000L;
                 if (n != null && refreshMinutes() > 0) next = Math.min(next, System.currentTimeMillis() + refreshMinutes() * 60_000L);
                 schedule(app, next);

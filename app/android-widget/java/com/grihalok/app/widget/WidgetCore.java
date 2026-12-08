@@ -207,13 +207,13 @@ public final class WidgetCore {
             return a.optJSONObject(a.length() - 1);
         }
         String name(JSONObject o) { return o == null ? "" : o.optString("name"); }
-        /** "to 9:00 pm", with the date added when the end falls on another calendar day: "to 9:00 pm (9 Dec)". */
+        /** "to 9:00 pm", with the weekday when the end falls on another calendar day: "to Wed 9:00 pm". */
         String until(JSONObject o) {
             if (o == null) return "";
-            String e = o.optString("end"), t = to(hm(e));
+            String e = o.optString("end"), h = hm(e);
             Date x = d(e);
-            if (x != null && e.length() >= 10 && !e.substring(0, 10).equals(todayCivil())) t += " (" + fmt(x, "d MMM") + ")";
-            return t;
+            if (x != null && e.length() >= 10 && !e.substring(0, 10).equals(todayCivil())) h = fmt(x, "EEE") + " " + h;
+            return to(h);
         }
         /** "Yoga Sukarma to 8:06 am" with the label in bold (no end time when withEnd is false). */
         CharSequence limb(String label, JSONObject o, boolean withEnd) {
