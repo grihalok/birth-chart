@@ -171,6 +171,22 @@ async def no_stale_pages(request, call_next):
     return resp
 
 
+# The site's address is navgraha.grihalok.com (8 Dec 2026). Pages opened at the old address charts.grihalok.com move
+# there; /api and /static keep answering at both, because the NavGraha apps already installed (1.0, 1.1) and their
+# widgets call charts.grihalok.com/api.
+NEW_HOST, OLD_HOSTS = "navgraha.grihalok.com", {"charts.grihalok.com"}
+
+
+@app.middleware("http")
+async def move_to_new_host(request, call_next):
+    path = request.url.path
+    if (request.method in ("GET", "HEAD") and request.headers.get("host", "").split(":")[0] in OLD_HOSTS
+            and not path.startswith(("/api/", "/static/"))):
+        q = request.url.query
+        return Response(status_code=301, headers={"Location": f"https://{NEW_HOST}{path}{'?' + q if q else ''}"})
+    return await call_next(request)
+
+
 # ---------------------------------------------------------------- current transits
 class TransitIn(BaseModel):
     lat: float = Field(..., ge=-66.5, le=66.5)

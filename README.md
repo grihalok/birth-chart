@@ -1,6 +1,6 @@
 # Griha Lok Birth Chart
 
-The Vedic birth chart calculator behind **charts.grihalok.com**, published by
+The Vedic birth chart calculator behind **navgraha.grihalok.com**, published by
 [Griha Lok](https://grihalok.com).
 
 Enter a date, time and place of birth and it returns the full sidereal chart: planetary positions with
