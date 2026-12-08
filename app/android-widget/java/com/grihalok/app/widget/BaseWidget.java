@@ -98,8 +98,8 @@ public abstract class BaseWidget extends AppWidgetProvider {
         if (!s.startsWith("clear")) return;
         v.setInt(R.id.w_root, "setBackgroundColor", Color.TRANSPARENT);
         boolean light = s.equals("clear-light");     // light text: the dark-mode colours; dark text: the light-mode colours
-        paint(v, TITLE, light ? 0xFFF3EBDD : 0xFF2E3A56);
-        paint(v, LABEL, light ? 0xFFE3BC6E : 0xFF7A5A20);
+        paint(v, TITLE, light ? 0xFFFFF8EC : 0xFF2E3A56);
+        paint(v, LABEL, light ? 0xFFEDC26C : 0xFF7A5A20);
         paint(v, MUTED, light ? 0xFFD5D9E3 : 0xFF4A443B);
         paint(v, TEXT, light ? 0xFFFFFFFF : 0xFF2F2B26);
     }
