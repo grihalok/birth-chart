@@ -26,7 +26,8 @@ import java.util.TimeZone;
 public final class WidgetCore {
     static final String API = "https://charts.grihalok.com";
     static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
-            NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class };
+            NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class, ClockSmallWidget.class,
+            ClockMediumWidget.class };
 
     private WidgetCore() {}
 
@@ -53,6 +54,8 @@ public final class WidgetCore {
         {"PANCHA PAKSHI", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
         {"Cock", "मुर्गा"}, {"Peacock", "मोर"}, {"Ruling", "शासन"}, {"Eating", "भोजन"}, {"Walking", "गमन"},
         {"Sleeping", "शयन"}, {"Dying", "मरण"},
+        {"min", "मिनट"}, {"left", "शेष"}, {"Abhijit", "अभिजित"}, {"Rahu Kaal", "राहुकाल"}, {"Good for everything", "सभी कार्यों के लिए शुभ"},
+        {"Auspicious", "शुभ"}, {"Good for travel", "यात्रा के लिए अच्छा"}, {"Better to wait", "प्रतीक्षा करें"},
         {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
     };
     static String L(String en) {
