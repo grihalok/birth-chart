@@ -66,6 +66,29 @@ def places(q: str = Query(..., min_length=2, max_length=60), limit: int = 10):
              "label": ", ".join(x for x in (p[0], p[1], COUNTRIES.get(p[2], p[2])) if x)} for p in res]
 
 
+@app.get("/api/nearest")
+def nearest(lat: float = Query(..., ge=-90, le=90), lon: float = Query(..., ge=-180, le=180)):
+    """The town for a phone's location: the largest city of 500,000 or more within 15 km, else the nearest town of
+    50,000 or more within 25 km (so a city's own name, not a neighbourhood), else the nearest town in the list. The app sends the location rounded to about 1 km."""
+    import math
+    cl = math.cos(math.radians(lat))
+    def d2(p):
+        return (p[3] - lat) ** 2 + ((p[4] - lon + 540) % 360 - 180) ** 2 * cl * cl
+    best = min(PLACES, key=d2)
+    # a big city close by wins over its own localities and nearby villages: the largest city of 500,000 or more
+    # within 15 km, else the nearest town of 50,000 or more within 25 km
+    near = [p for p in PLACES if p[6] >= 500000 and d2(p) <= (15 / 111.2) ** 2]
+    if near:
+        best = max(near, key=lambda p: p[6])
+    else:
+        near = [p for p in PLACES if p[6] >= 50000 and d2(p) <= (25 / 111.2) ** 2]
+        if near:
+            best = min(near, key=d2)
+    return {"name": best[0], "state": best[1], "country": COUNTRIES.get(best[2], best[2]), "cc": best[2],
+            "lat": best[3], "lon": best[4], "timezone": best[5],
+            "label": ", ".join(x for x in (best[0], best[1], COUNTRIES.get(best[2], best[2])) if x)}
+
+
 # ---------------------------------------------------------------- chart
 class BirthIn(BaseModel):
     name: str = Field("", max_length=80)
