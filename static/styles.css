@@ -584,3 +584,17 @@ table.pp td.pp-main span { display: block; }
 table.pp tr.pp-y td { border-top: 2px solid #d8cdb8; }
 table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 @media (max-width: 600px) { table.pp th:last-child, table.pp td:last-child { display: none; } table.pp td.pp-main { min-width: 6.5rem; } }
+
+/* typed date and time of birth (8 Dec 2026): boxes for day, month, year and hours, minutes, seconds, with am / pm */
+.seg-in { display: flex; align-items: center; gap: .1rem; background: #fff; border: 1px solid var(--line); border-radius: 2px;
+  padding: 0 .55rem; min-height: calc(1.05rem * 1.55 + 1.1rem + 2px); }
+.seg-in:focus-within { outline: 2px solid rgba(46,58,86,.18); border-color: var(--navy); }
+.seg-in input { flex: none; width: 2.3ch; padding: .55rem 0; border: 0 !important; background: transparent !important; border-radius: 0 !important;
+  box-shadow: none !important; text-align: center; font-variant-numeric: tabular-nums; outline: none !important; }
+.seg-in input.yr { width: 4.3ch; }
+.seg-in input::placeholder { color: #b5ad9f; }
+.seg-in > span { color: #9a9284; }
+.seg-in .ampm { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+.seg-in .ampm button { border: 0; background: transparent; font: inherit; font-size: .9rem; line-height: 1; padding: .32rem .55rem; color: #6b645a; cursor: pointer; }
+.seg-in .ampm button.on { background: var(--navy); color: #fff; }
+@media (max-width: 480px) { form.birth .dt { grid-column: 1 / -1; } }

@@ -53,8 +53,12 @@
     <h2 class="edit-head">Edit Birth Details</h2>
     <form class="birth" id="birth" autocomplete="off">
       <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
-      <div><label for="f-date">Date of birth</label><input id="f-date" type="date" min="1800-01-01" max="2399-12-31" required></div>
-      <div><label for="f-time">Time of birth</label><input id="f-time" type="time" step="1" required></div>
+      <div class="dt"><label for="f-dd">Date of birth</label>
+        <div class="seg-in"><input id="f-dd" inputmode="numeric" data-len="2" placeholder="DD" aria-label="Day"><span>/</span><input id="f-mm" inputmode="numeric" data-len="2" placeholder="MM" aria-label="Month"><span>/</span><input id="f-yy" class="yr" inputmode="numeric" data-len="4" placeholder="YYYY" aria-label="Year"></div>
+        <input id="f-date" type="hidden"></div>
+      <div class="dt"><label for="f-hh">Time of birth</label>
+        <div class="seg-in"><input id="f-hh" inputmode="numeric" data-len="2" placeholder="hh" aria-label="Hours"><span>:</span><input id="f-mi" inputmode="numeric" data-len="2" placeholder="mm" aria-label="Minutes"><span>:</span><input id="f-ss" inputmode="numeric" data-len="2" placeholder="ss" aria-label="Seconds, optional"><span class="ampm" role="group" aria-label="am or pm"><button type="button" data-ap="am" class="on">am</button><button type="button" data-ap="pm">pm</button></span></div>
+        <input id="f-time" type="hidden"></div>
       <div class="place">
         <label for="f-place">Place of birth</label>
         <input id="f-place" placeholder="Start typing a town or city" required>

@@ -93,13 +93,73 @@ function choose(p) {
   $("#placeinfo").textContent = `${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}° · ${p.timezone}`;
 }
 
+/* ================================================================ typed date and time of birth
+   Day / month / year and hours : minutes : seconds (optional) with am / pm, typed rather than picked from a wheel.
+   The hidden #f-date (YYYY-MM-DD) and #f-time (HH:MM or HH:MM:SS, 24-hour) keep the old values, so the rest of the
+   code reads and writes them as before; writing them fills the typed boxes. */
+(function typedDateTime() {
+  const fd = $("#f-date"), ft = $("#f-time"), dd = $("#f-dd"), mm = $("#f-mm"), yy = $("#f-yy"), hh = $("#f-hh"), mi = $("#f-mi"), ss = $("#f-ss");
+  if (!dd) return;
+  const P = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const pad = (v, n) => String(v).padStart(n, "0");
+  let ap = "am";
+  const apBtns = [...document.querySelectorAll("[data-ap]")];
+  const setAp = v => { ap = v; apBtns.forEach(b => b.classList.toggle("on", b.dataset.ap === v)); };
+  function compose() {
+    const d = +dd.value, m = +mm.value, y = yy.value;
+    let date = "";
+    if (d && m && /^\d{4}$/.test(y) && +y >= 1800 && +y <= 2399) {
+      const t = new Date(Date.UTC(+y, m - 1, d));
+      if (t.getUTCDate() === d && t.getUTCMonth() === m - 1) date = `${y}-${pad(m, 2)}-${pad(d, 2)}`;
+    }
+    P.set.call(fd, date);
+    let time = "";
+    const h = hh.value, n = mi.value, c = ss.value;
+    if (h !== "" && n !== "" && +h >= 1 && +h <= 12 && +n <= 59 && (c === "" || +c <= 59))
+      time = `${pad(+h % 12 + (ap === "pm" ? 12 : 0), 2)}:${pad(+n, 2)}` + (c !== "" ? `:${pad(+c, 2)}` : "");
+    P.set.call(ft, time);
+  }
+  function showDate(v) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ""); dd.value = m ? m[3] : ""; mm.value = m ? m[2] : ""; yy.value = m ? m[1] : ""; }
+  function showTime(v) {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(v || "");
+    if (!m) { hh.value = mi.value = ss.value = ""; setAp("am"); return; }
+    const H = +m[1]; setAp(H >= 12 ? "pm" : "am"); hh.value = pad(H % 12 || 12, 2); mi.value = m[2]; ss.value = m[3] && m[3] !== "00" ? m[3] : "";
+  }
+  Object.defineProperty(fd, "value", { get() { return P.get.call(fd); }, set(v) { P.set.call(fd, v); showDate(v); } });
+  Object.defineProperty(ft, "value", { get() { return P.get.call(ft); }, set(v) { P.set.call(ft, v); showTime(v); } });
+  // a first digit that cannot start a two-digit value moves on at once (day 4-9, month 2-9, hour 2-9, minute 6-9)
+  const order = [dd, mm, yy, hh, mi, ss], early = new Map([[dd, 3], [mm, 1], [hh, 1], [mi, 5], [ss, 5]]);
+  order.forEach((el, i) => {
+    el.addEventListener("input", () => {
+      const raw = el.value;
+      // a whole date or time pasted into one box: 05/06/1986, 5-6-1986, 20:55, 8:55:10 pm
+      if (el === dd && /\d{1,2}\D+\d{1,2}\D+\d{4}/.test(raw)) { const [a, b, c] = raw.match(/\d+/g); dd.value = pad(a, 2); mm.value = pad(b, 2); yy.value = c; compose(); hh.focus(); return; }
+      if (el === hh && /\d{1,2}\D+\d{2}/.test(raw)) { const [a, b, c] = raw.match(/\d+/g); const pm = /p/i.test(raw), am = /a/i.test(raw);
+        showTime(`${pad(pm && +a < 12 ? +a + 12 : am && +a === 12 ? 0 : +a, 2)}:${b}${c ? ":" + pad(c, 2) : ""}`); compose(); return; }
+      el.value = raw.replace(/\D/g, "").slice(0, +el.dataset.len);
+      if (el === hh && +el.value > 12) { const H = +el.value; setAp("pm"); el.value = String(H - 12); }   // 24-hour typing: 20 becomes 8 pm
+      compose();
+      const full = el.value.length >= +el.dataset.len || (early.has(el) && el.value.length === 1 && +el.value > early.get(el));
+      if (full && order[i + 1]) { if (el.value.length === 1) el.value = pad(el.value, 2); compose(); order[i + 1].focus(); order[i + 1].select?.(); }
+    });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && el.value === "" && order[i - 1]) { e.preventDefault(); order[i - 1].focus(); }
+      if ((e.key === "/" || e.key === ":" || e.key === "." || e.key === "-") && order[i + 1]) { e.preventDefault(); if (el.value.length === 1) el.value = pad(el.value, 2); compose(); order[i + 1].focus(); }
+    });
+    el.addEventListener("blur", () => { if (el !== yy && el.value.length === 1) { el.value = pad(el.value, 2); compose(); } });
+  });
+  apBtns.forEach(b => b.addEventListener("click", () => { setAp(b.dataset.ap); compose(); }));
+})();
+
 /* ================================================================ submit */
 $("#birth").addEventListener("submit", async e => {
   e.preventDefault();
   const err = $("#formerr"); err.textContent = "";
   const date = $("#f-date").value, time = $("#f-time").value;
   const lat = parseFloat($("#f-lat").value), lon = parseFloat($("#f-lon").value), off = $("#f-off").value;
-  if (!date || !time) { err.textContent = "Please give the date and time of birth."; return; }
+  if (!date && !$("#f-dd").value && !time && !$("#f-hh").value) { err.textContent = "Please give the date and time of birth."; return; }
+  if (!date) { err.textContent = "Please check the date of birth: day, month and a four-digit year."; return; }
+  if (!time) { err.textContent = "Please check the time of birth: hours (1 to 12) and minutes, then am or pm."; return; }
   if (isNaN(lat) || isNaN(lon)) { err.textContent = "Please choose the place from the list, or enter coordinates by hand."; return; }
   if (!place && off === "") { err.textContent = "With hand-entered coordinates, please give the UTC offset too."; return; }
   const body = { name: $("#f-name").value.trim(), date, time: time.length === 5 ? time : time.slice(0, 8), lat, lon,
@@ -187,6 +247,35 @@ const N_NUM = { 1: [200, 182], 2: [100, 86], 3: [84, 104], 4: [182, 204], 5: [84
 // South Indian: signs fixed. [col,row] in a 4x4 grid of 100.
 const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
 
+// East Indian: signs fixed, Aries in the top middle box and the signs running anticlockwise; the four corner boxes are
+// split by diagonals from the outer corners. Per sign: polygon, safe box for labels, and the sign name's [x, y, anchor].
+const E_CELL = [
+  ["133.3,0 266.7,0 266.7,133.3 133.3,133.3", [137, 20, 263, 129], [139, 14, "start"]],            // Aries
+  ["0,0 133.3,0 133.3,133.3", [72, 18, 131, 70], [128, 14, "end"]],                                // Taurus
+  ["0,0 133.3,133.3 0,133.3", [4, 66, 64, 116], [6, 128, "start"]],                                // Gemini
+  ["0,133.3 133.3,133.3 133.3,266.7 0,266.7", [4, 153, 129, 263], [6, 147, "start"]],              // Cancer
+  ["0,266.7 133.3,266.7 0,400", [4, 284, 62, 336], [6, 280, "start"]],                             // Leo
+  ["133.3,266.7 133.3,400 0,400", [70, 334, 130, 384], [128, 394, "end"]],                         // Virgo
+  ["133.3,266.7 266.7,266.7 266.7,400 133.3,400", [137, 286, 263, 396], [139, 280, "start"]],      // Libra
+  ["266.7,266.7 400,400 266.7,400", [270, 334, 330, 384], [272, 394, "start"]],                    // Scorpio
+  ["266.7,266.7 400,266.7 400,400", [336, 284, 396, 334], [394, 280, "end"]],                      // Sagittarius
+  ["266.7,133.3 400,133.3 400,266.7 266.7,266.7", [271, 153, 396, 263], [273, 147, "start"]],      // Capricorn
+  ["400,0 400,133.3 266.7,133.3", [336, 70, 396, 120], [394, 128, "end"]],                         // Aquarius
+  ["266.7,0 400,0 266.7,133.3", [270, 18, 328, 70], [272, 14, "start"]]];                          // Pisces
+// one sign's box in the South or East Indian chart: shape, sign name (with Asc on the Lagna), label box, centre
+function signCell(s, lag) {
+  if (STYLE === "east") {
+    const [p, box, [nx, ny, an]] = E_CELL[s];
+    return { shape: `<polygon points="${p}" class="hs${s === lag ? " lg" : ""}"/>`,
+      num: `<text x="${nx}" y="${ny}" class="num" text-anchor="${an}">${SAB[s]}${s === lag ? " · Asc" : ""}</text>`,
+      box, c: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2] };
+  }
+  const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
+  return { shape: `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/>`,
+    num: `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>` + (s === lag ? `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>` : ""),
+    box: [x + 4, y + 20, x + 96, y + 96], c: [x + 50, y + 58] };
+}
+
 // graha colours, chosen to stay readable on the cream chart background
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
   Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f", Lagna: "#a97c2f", BB: "#111111" };
@@ -249,15 +338,15 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
     g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
     g += `<text x="200" y="157" class="asc" text-anchor="middle">Asc</text>`;
   } else {
+    let lab = "";
     for (let s = 0; s < 12; s++) {
-      const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lagnaSign ? " lg" : ""}"/>`;
-      g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
+      const cell = signCell(s, lagnaSign);
+      g += cell.shape + cell.num;
       const inBox = bySign[s].filter(x => x.b !== "Ascendant");
-      g += place([x + 4, y + 20, x + 96, y + 96], inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
+      lab += place(cell.box, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
     }
-    g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
+    g += lab;
+    g += `<text x="200" y="192" class="ttl" text-anchor="middle"${STYLE === "east" && title.length > 15 ? ' style="font-size:12.5px"' : ""}>${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
@@ -295,7 +384,7 @@ function bhavaSVG() {
   return chartSVG(sign[1], bodies, "Bhava · Sripati", true, { sign });
 }
 function styleSwitch(id) {
-  return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button></span>`;
+  return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button><button data-s="east" class="${STYLE === "east" ? "on" : ""}">East</button></span>`;
 }
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-itk]");
@@ -429,7 +518,7 @@ function paneOverview() {
     return `<div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}<div class="cap">Rashi · D1</div></div>
     <div class="ov-btns">${sm.map(([k, l]) => `<button type="button" data-ov="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>
     ${sm.map(([k, , svg, cap]) => `<div class="chartbox ov-s${open === k ? " open" : ""}" data-ovc="${k}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>`; })()}
-  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p></div>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna sign."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p></div>
 `;
   return h;
 }
@@ -669,16 +758,15 @@ function savSVG() {
     }
   } else {
     for (let s = 0; s < 12; s++) {
-      const [c, r] = S_CELL[s], x = c * 100, y = r * 100, v = sav[SIGNS[s]];
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/><text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lag) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
-      g += `<text x="${x + 50}" y="${y + 56}" class="bv ${cls(v)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
+      const cell = signCell(s, lag), v = sav[SIGNS[s]];
+      g += cell.shape + cell.num;
+      g += `<text x="${cell.c[0]}" y="${cell.c[1] - (STYLE === "east" ? 0 : 2)}" class="bv ${cls(v)}${STYLE === "east" && s % 3 ? " sm" : ""}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
     }
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">SAV</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sarvashtakavarga chart">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
-  .bv{font:700 30px 'EB Garamond',serif;fill:#2E3A56}.bv.hi{fill:#a97c2f}.bv.lo{fill:#9a9284}.ascl{stroke:#a97c2f;stroke-width:1.2}
+  .bv{font:700 30px 'EB Garamond',serif;fill:#2E3A56}.bv.sm{font-size:24px}.bv.hi{fill:#a97c2f}.bv.lo{fill:#9a9284}.ascl{stroke:#a97c2f;stroke-width:1.2}
   .ttl{font:800 18px 'EB Garamond',serif;fill:#2F2B26}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
@@ -705,10 +793,8 @@ function labelSVG(items, title) {
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/><text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
       const [x, y] = h === 1 ? [200, 88] : N_TXT[h]; g += stack(x, y, by[s]); }
   } else {
-    for (let s = 0; s < 12; s++) { const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/><text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lag) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
-      g += stack(x + 50, y + 58, by[s]); }
+    for (let s = 0; s < 12; s++) { const cell = signCell(s, lag);
+      g += cell.shape + cell.num + stack(cell.c[0], cell.c[1], by[s]); }
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">${title}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg"><style>.hs{fill:#fff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}
