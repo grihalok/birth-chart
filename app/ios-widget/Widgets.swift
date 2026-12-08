@@ -19,19 +19,19 @@ struct Theme {
         case .card: dark = s == .dark
         }
     }
-    var title: Color { dark ? Color(hex: 0xF3EBDD) : Color(hex: 0x2E3A56) }
-    var label: Color { dark ? Color(hex: 0xD9AE5C) : Color(hex: 0x7A5A20) }
-    var muted: Color { dark ? Color(hex: 0xAEB4C4) : Color(hex: 0x5B544A) }
-    var text: Color { dark ? Color(hex: 0xECE6DA) : Color(hex: 0x2F2B26) }
-    var rule: Color { dark ? Color.white.opacity(0.14) : Color(hex: 0xEAE2D0) }
-    var good: Color { dark ? Color(hex: 0x86CFA0) : Color(hex: 0x2E6B47) }
-    var bad: Color { dark ? Color(hex: 0xF0A090) : Color(hex: 0x9A3A2C) }
-    var pill: Color { dark ? Color(hex: 0xD9AE5C, 0.18) : Color(hex: 0xA97C2F, 0.12) }
+    var title: Color { dark ? Color(hex: 0xFFF8EC) : Color(hex: 0x2E3A56) }
+    var label: Color { dark ? Color(hex: 0xEDC26C) : Color(hex: 0x7A5A20) }
+    var muted: Color { dark ? Color(hex: 0xC5CBD8) : Color(hex: 0x5B544A) }
+    var text: Color { dark ? Color(hex: 0xF7F2E9) : Color(hex: 0x2F2B26) }
+    var rule: Color { dark ? Color.white.opacity(0.12) : Color(hex: 0xEAE2D0) }
+    var good: Color { dark ? Color(hex: 0x9BE3B4) : Color(hex: 0x2E6B47) }
+    var bad: Color { dark ? Color(hex: 0xFFB09F) : Color(hex: 0x9A3A2C) }
+    var pill: Color { dark ? Color(hex: 0xEDC26C, 0.18) : Color(hex: 0xA97C2F, 0.12) }
     // glass panes (7 Dec 2026)
-    var pane: Color { dark ? Color.white.opacity(0.075) : Color.white.opacity(0.65) }
-    var paneEdge: Color { dark ? Color.white.opacity(0.13) : Color(hex: 0xA08246, 0.16) }
-    var track: Color { dark ? Color.white.opacity(0.14) : Color(hex: 0x2F2B26, 0.10) }
-    var gold: Color { dark ? Color(hex: 0xE3BC68) : Color(hex: 0x9A6F1E) }
+    var pane: Color { dark ? Color.white.opacity(0.055) : Color.white.opacity(0.65) }
+    var paneEdge: Color { dark ? Color.white.opacity(0.10) : Color(hex: 0xA08246, 0.16) }
+    var track: Color { dark ? Color.white.opacity(0.16) : Color(hex: 0x2F2B26, 0.10) }
+    var gold: Color { dark ? Color(hex: 0xEDC26C) : Color(hex: 0x9A6F1E) }
     func quality(_ q: String?) -> Color { q == "good" ? good : q == "bad" ? bad : title }
 }
 
@@ -44,13 +44,13 @@ struct CardBackground: View {
         if style != .card {
             Color.clear
         } else {
-            // glass card (7 Dec 2026): a tinted panel, a soft shine from the top left and a fine light edge
+            // glass card (7 Dec 2026; dark mode deepened, "A · Deep navy", 9 Dec 2026): a tinted panel, a soft shine from the top left and a fine light edge
             let dark = scheme == .dark
             ZStack {
-                LinearGradient(colors: dark ? [Color(hex: 0x354468), Color(hex: 0x1C2238)] : [Color(hex: 0xFFFEF9), Color(hex: 0xF6EEDC)],
+                LinearGradient(colors: dark ? [Color(hex: 0x1F2944), Color(hex: 0x0B0F1D)] : [Color(hex: 0xFFFEF9), Color(hex: 0xF6EEDC)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                LinearGradient(colors: [Color.white.opacity(dark ? 0.16 : 0.55), .clear], startPoint: .topLeading, endPoint: .center)
-                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.22 : 0.8), lineWidth: 1)
+                LinearGradient(colors: [Color.white.opacity(dark ? 0.05 : 0.55), .clear], startPoint: .topLeading, endPoint: .center)
+                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.12 : 0.8), lineWidth: 1)
             }
         }
     }
