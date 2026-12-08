@@ -179,11 +179,11 @@ struct Clock {
         return "\(h % 12 == 0 ? 12 : h % 12):\(p[1]) \(ap)"
     }
     func hm(_ s: String?) -> String { s.map { Clock.t12(String($0.dropFirst(11).prefix(5))) } ?? "–" }
-    /// " (9 Dec)" when the time falls on a calendar date other than the one shown, else "".
+    /// "Wed " when the time falls on a calendar date other than the one shown, else "".
     func dayTag(_ s: String?) -> String {
         guard let s = s, s.count >= 10, !Clock.today.isEmpty, String(s.prefix(10)) != Clock.today, let x = d(s) else { return "" }
-        let g = DateFormatter(); g.locale = Locale(identifier: Clock.hindi ? "hi_IN" : "en_GB"); g.timeZone = tz; g.dateFormat = "d MMM"
-        return " (" + g.string(from: x) + ")"
+        let g = DateFormatter(); g.locale = Locale(identifier: Clock.hindi ? "hi_IN" : "en_GB"); g.timeZone = tz; g.dateFormat = "EEE"
+        return g.string(from: x) + " "
     }
     func hm(_ d: Date) -> String { Clock.t12(hmF.string(from: d)) }
     /// "4:02–5:19 pm" (one am/pm when both ends share it), else "11:51 am–12:32 pm"

@@ -85,7 +85,7 @@ extension View {
     }
 }
 
-func until(_ c: Clock, _ s: String?, _ lang: WLang = .en) -> String { (lang == .hi ? c.hm(s) + " तक" : "to " + c.hm(s)) + c.dayTag(s) }
+func until(_ c: Clock, _ s: String?, _ lang: WLang = .en) -> String { lang == .hi ? c.dayTag(s) + c.hm(s) + " तक" : "to " + c.dayTag(s) + c.hm(s) }
 
 // ---------------------------------------------------------------- Today's Panchang
 struct TodayView: View {
