@@ -1,4 +1,4 @@
-/* Griha Lok Daily Panchang, website page (charts.grihalok.com/panchang, embedded at grihalok.com/daily-panchang).
+/* Griha Lok Daily Panchang, website page (navgraha.grihalok.com/panchang, embedded at grihalok.com/daily-panchang).
    The result cards come from panchang-view.js, shared with the phone app. */
 "use strict";
 (function () {
