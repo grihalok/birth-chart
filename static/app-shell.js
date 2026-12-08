@@ -121,11 +121,11 @@
         <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
         : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>
       <div class="card sv-io"><h2>Back Up and Import</h2>
-      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light 9.</p>
+      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light.</p>
       <div class="sv-btns"><button type="button" class="btn" id="sv-backup">Back Up All Charts</button>
         <button type="button" class="btn ghost" id="sv-restore">Restore a Backup</button>
-        <button type="button" class="btn ghost" id="sv-pl9">Import from Parashara's Light 9</button></div>
-      <p class="note sv-how">In Parashara's Light 9, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
+        <button type="button" class="btn ghost" id="sv-pl9">Import from Parashara's Light</button></div>
+      <p class="note sv-how">In Parashara's Light, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
       <div class="sv-msg" id="sv-msg" role="status">${svMsg}</div>
       <input type="file" id="sv-file" multiple accept=".json,.xml,application/json,text/xml,application/xml" hidden></div>`;
     const qi = document.getElementById("sv-q");
@@ -279,15 +279,38 @@
       pjBox.classList.add("open");
     }, 180);
   });
-  pjBox.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    const p = pjItems[+b.dataset.i];
+  function setPlace(p) {
     PJ.place = { label: p.label, lat: p.lat, lon: p.lon, timezone: p.timezone };
     try { localStorage.setItem("gl-pj-place", JSON.stringify(PJ.place)); } catch {}
     widgetPlace(); if (window.GL_RM_RESCHEDULE) window.GL_RM_RESCHEDULE();
-    pjIn.value = p.label; pjBox.classList.remove("open"); pjIn.blur();
+    pjIn.value = p.label; pjBox.classList.remove("open");
     loadPanchang(todayAt(p.timezone));
+  }
+  pjBox.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    PJ.picked = true;                                   // a town chosen by hand holds until the app is next opened
+    setPlace(pjItems[+b.dataset.i]); pjIn.blur();
   });
+  // The Panchang follows the phone (Arcchit, 8 Dec 2026): each time the app opens, and when it comes back after
+  // 30 minutes or more, it takes the phone's location and shows the nearest town (/api/nearest; the location goes
+  // rounded to about 1 km and only the town is kept). Without location permission the last place stays.
+  let lastFix = 0;
+  function followPhone() {
+    if (!navigator.geolocation) return;
+    lastFix = Date.now();
+    navigator.geolocation.getCurrentPosition(async pos => {
+      try {
+        const q = new URLSearchParams({ lat: pos.coords.latitude.toFixed(2), lon: pos.coords.longitude.toFixed(2) });
+        const r = await fetch(`${API}/api/nearest?${q}`); if (!r.ok) return;
+        const p = await r.json();
+        if (PJ.picked || document.activeElement === pjIn) return;   // the user is choosing a town; leave it
+        if (PJ.place && PJ.place.label === p.label && PJ.place.timezone === p.timezone) return;
+        setPlace(p);
+      } catch {}
+    }, () => {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 });
+  }
+  followPhone();
+  if (CP.App) CP.App.addListener("resume", () => { if (Date.now() - lastFix > 30 * 60 * 1000) { PJ.picked = false; followPhone(); } });
   document.addEventListener("click", e => { if (!e.target.closest("#scr-panchang .place")) pjBox.classList.remove("open"); });
 
   /* ------------------------------------------------------------ ephemeris (ephemeris-view.js): daily positions for a month, at the Panchang's place */
