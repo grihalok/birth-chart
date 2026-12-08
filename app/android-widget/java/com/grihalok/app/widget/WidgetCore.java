@@ -1,6 +1,6 @@
 package com.grihalok.app.widget;
 
-// NavGraha home screen widgets: the place, the data from charts.grihalok.com/api/widget (kept for offline use)
+// NavGraha home screen widgets: the place, the data from navgraha.grihalok.com/api/widget (kept for offline use)
 // and reading which period is running. The figures come from the same engine as the app; nothing is worked out here.
 
 import android.appwidget.AppWidgetManager;
@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 public final class WidgetCore {
-    static final String API = "https://charts.grihalok.com";
+    static final String API = "https://navgraha.grihalok.com";
     static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
             NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class, ClockSmallWidget.class,
             ClockMediumWidget.class };
