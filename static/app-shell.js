@@ -69,19 +69,22 @@
 
   /* ------------------------------------------------------------ share the PDF report (and any file) */
   const toB64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = bad; r.readAsDataURL(blob); });
-  window.GL_SAVE_FILE = async (blob, name) => {
+  window.GL_SAVE_FILE = async (blob, name, dialogTitle) => {
     if (!CP.Filesystem || !CP.Share) {                          // preview in a browser: plain download
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); return;
     }
     const w = await CP.Filesystem.writeFile({ path: name, data: await toB64(blob), directory: "CACHE" });
-    try { await CP.Share.share({ title: name.replace(/\.pdf$/, ""), files: [w.uri], dialogTitle: "Share the PDF report" }); }
+    try { await CP.Share.share({ title: name.replace(/\.(pdf|json)$/, ""), files: [w.uri], dialogTitle: dialogTitle || "Share the PDF report" }); }
     catch (err) { if (!/cancel/i.test(String(err && err.message))) throw err; }
   };
 
   /* ------------------------------------------------------------ saved charts (kept only on this phone) */
-  const KEY = "gl-saved";
+  const KEY = "gl-saved", MAX_SAVED = 5000;
   const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
   const saveAll = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
+  // One chart = one date, time and place. Times are compared to the second, places to three decimals (about 100 m).
+  const fullTime = t => { const [h = "0", m = "0", sec = "0"] = String(t || "").split(":"); return [h, m, sec].map(x => String(parseInt(x, 10) || 0).padStart(2, "0")).join(":"); };
+  const keyOf = r => `${r.date} ${fullTime(r.time)} ${(+r.lat).toFixed(3)} ${(+r.lon).toFixed(3)}`;
   window.GL_ON_CHART = c => {
     if (window.GL_NO_SAVE) { window.GL_NO_SAVE = false; return; }   // "Cast Current Transit Chart" is not kept in Saved
     const [date, time] = c.birth_local.split(" ");
@@ -90,18 +93,22 @@
       timezone: inp.timezone && inp.timezone !== "entered by hand" ? inp.timezone : null,
       utc_offset: inp.timezone === "entered by hand" ? +c.tz : null, saved: new Date().toISOString(),
       lagna: (c.positions.find(p => p.body === "Ascendant") || {}).sign || "", moon: (c.positions.find(p => p.body === "Moon") || {}).sign || "" };
-    const id = `${rec.date} ${rec.time} ${rec.lat.toFixed(3)} ${rec.lon.toFixed(3)}`;
-    const all = loadAll(), prev = all.find(x => x.id === id);
+    const id = `${rec.date} ${rec.time} ${rec.lat.toFixed(3)} ${rec.lon.toFixed(3)}`, k = keyOf(rec);
+    const opened = window.GL_OPENED; window.GL_OPENED = null;        // the saved chart just opened (imported ones get their Lagna and Moon now)
+    const all = loadAll(), prev = all.find(x => x.id === id || keyOf(x) === k || (opened && x.id === opened));
     if (prev && prev.name && !rec.name) rec.name = prev.name;      // reopening a saved chart keeps its name
+    if (prev && prev.source) rec.source = prev.source;             // and where it came from (Parashara's Light, a backup)
+    if (prev && prev.place && /^-?[\d.]+, -?[\d.]+$/.test(rec.place)) rec.place = prev.place;
     const from = window.GL_EDIT_FROM; window.GL_EDIT_FROM = null;   // "Edit Details": the corrected chart replaces the old one
-    const rest = all.filter(x => x.id !== id && x.id !== from);
+    const rest = all.filter(x => x.id !== id && keyOf(x) !== k && x.id !== from && !(prev && x.id === prev.id));
     rest.unshift(Object.assign({ id }, rec));
-    const all2 = rest;
-    saveAll(all2.slice(0, 200));
+    saveAll(rest.slice(0, MAX_SAVED));
   };
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]} ${y}`; };
   const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const SRC = { pl9: "from Parashara's Light", jhora: "from JHora" };
   const saved = mk("saved", "");
+  let svMsg = "";                                                   // the result of the last backup or import, shown under the buttons
   function drawSaved(filter = (document.getElementById("sv-q") || {}).value || "") {
     const all = loadAll(), q = filter.trim().toLowerCase();
     const list = q ? all.filter(x => `${x.name} ${x.place}`.toLowerCase().includes(q)) : all;
@@ -110,13 +117,97 @@
       ${all.length > 5 ? `<input id="sv-q" type="search" placeholder="Search by name or place" value="${escH(filter)}" style="margin-bottom:.8rem">` : ""}
       ${list.length ? `<ul class="svlist">${list.map(x => `<li data-id="${escH(x.id)}"><button type="button" class="sv-open"><b>${escH(x.name || "Unnamed chart")}</b>
         <span>${nice(x.date)} · ${escH(window.GL_T12(x.time.slice(0, 5)))} · ${escH(x.place.split(",")[0])}</span>
-        ${x.lagna ? `<span class="sv-k">Lagna ${escH(x.lagna)} · Moon ${escH(x.moon)}</span>` : ""}</button>
+        ${x.lagna || SRC[x.source] ? `<span class="sv-k">${x.lagna ? `Lagna ${escH(x.lagna)} · Moon ${escH(x.moon)}` : ""}${x.lagna && SRC[x.source] ? " · " : ""}${SRC[x.source] ? `<i>${SRC[x.source]}</i>` : ""}</span>` : ""}</button>
         <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
-        : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>`;
+        : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>
+      <div class="card sv-io"><h2>Back Up and Import</h2>
+      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light 9.</p>
+      <div class="sv-btns"><button type="button" class="btn" id="sv-backup">Back Up All Charts</button>
+        <button type="button" class="btn ghost" id="sv-restore">Restore a Backup</button>
+        <button type="button" class="btn ghost" id="sv-pl9">Import from Parashara's Light 9</button></div>
+      <p class="note sv-how">In Parashara's Light 9, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
+      <div class="sv-msg" id="sv-msg" role="status">${svMsg}</div>
+      <input type="file" id="sv-file" multiple accept=".json,.xml,application/json,text/xml,application/xml" hidden></div>`;
     const qi = document.getElementById("sv-q");
     if (qi) { qi.oninput = () => { const v = qi.value, pos = qi.selectionStart; drawSaved(v); const n = document.getElementById("sv-q"); n.focus(); n.setSelectionRange(pos, pos); }; }
   }
+
+  /* ---- backup: one NavGraha file with every saved chart */
+  async function backUp() {
+    const all = loadAll();
+    if (!all.length) { svMsg = `<span>There are no saved charts to back up yet.</span>`; drawSaved(); return; }
+    const d = new Date(), stamp = `${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]} ${d.getFullYear()}`;
+    const file = { app: "NavGraha", kind: "saved-charts", version: 1, exported: d.toISOString(), count: all.length, charts: all };
+    const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
+    try { await window.GL_SAVE_FILE(blob, `NavGraha Charts ${stamp}.json`, "Save the backup of your charts");
+      svMsg = `<span>Charts backed up:</span> <b>${all.length}</b>`; }
+    catch { svMsg = `<span class="err">The backup could not be saved. Please try again.</span>`; }
+    drawSaved();
+  }
+
+  /* ---- Parashara's Light 9 .xml: BirthDate is the local clock time as a Julian Day number; TimeZone is in hours
+     with west positive (India is -5.5); Longitude is west positive (Delhi is -77.2166667); DST is hours added. */
+  function jdToLocal(jd) {
+    const secs = Math.round((jd + 0.5) * 86400), z = Math.floor(secs / 86400), s = secs - z * 86400;
+    let a = z; if (z >= 2299161) { const al = Math.floor((z - 1867216.25) / 36524.25); a = z + 1 + al - Math.floor(al / 4); }
+    const b = a + 1524, c = Math.floor((b - 122.1) / 365.25), dd = Math.floor(365.25 * c), e = Math.floor((b - dd) / 30.6001);
+    const day = b - dd - Math.floor(30.6001 * e), month = e < 14 ? e - 1 : e - 13, year = month > 2 ? c - 4716 : c - 4715;
+    const p2 = n => String(n).padStart(2, "0"), hh = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), ss = s % 60;
+    return { date: `${String(year).padStart(4, "0")}-${p2(month)}-${p2(day)}`, time: ss ? `${p2(hh)}:${p2(mi)}:${p2(ss)}` : `${p2(hh)}:${p2(mi)}` };
+  }
+  function fromPL9(text) {
+    const doc = new DOMParser().parseFromString(text.replace(/<!DOCTYPE[^>]*>/i, ""), "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) return null;
+    const out = [];
+    for (const bi of doc.getElementsByTagName("BirthInfo")) {
+      const g = t => { const n = bi.getElementsByTagName(t)[0]; return n ? n.textContent.trim() : ""; };
+      const jd = parseFloat(g("BirthDate")), lon = -parseFloat(g("Longitude")), lat = parseFloat(g("Latitude"));
+      const off = -parseFloat(g("TimeZone") || "0") + (parseFloat(g("DST") || "0") || 0);
+      if (![jd, lon, lat, off].every(isFinite) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+      const { date, time } = jdToLocal(jd);
+      out.push({ name: [g("FirstName"), g("LastName")].filter(Boolean).join(" "), date, time,
+        place: [g("City"), g("State"), g("Country")].filter(Boolean).join(", ") || `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+        lat: +lat.toFixed(7), lon: +lon.toFixed(7), timezone: null, utc_offset: Math.round(off * 3600) / 3600,
+        lagna: "", moon: "", source: "pl9" });
+    }
+    return out;
+  }
+  function fromBackup(text) {
+    let j; try { j = JSON.parse(text); } catch { return null; }
+    const list = Array.isArray(j) ? j : j && j.app === "NavGraha" && Array.isArray(j.charts) ? j.charts : null;
+    if (!list) return null;
+    return list.filter(r => r && /^\d{4}-\d\d-\d\d$/.test(r.date) && /^\d\d?:\d\d/.test(r.time) && isFinite(r.lat) && isFinite(r.lon))
+      .map(r => ({ name: String(r.name || ""), date: r.date, time: String(r.time), place: String(r.place || ""), lat: +r.lat, lon: +r.lon,
+        timezone: r.timezone || null, utc_offset: r.timezone ? null : (isFinite(r.utc_offset) && r.utc_offset !== null ? +r.utc_offset : null),
+        lagna: String(r.lagna || ""), moon: String(r.moon || ""), source: r.source || "", saved: r.saved || "" }))
+      .filter(r => r.timezone || r.utc_offset !== null);
+  }
+  async function importFiles(files) {
+    const all = loadAll(), have = new Set(all.map(keyOf)), added = [];
+    let dup = 0, bad = 0;
+    for (const f of files) {
+      let text = ""; try { text = await f.text(); } catch { bad++; continue; }
+      const recs = /^\s*[\[{]/.test(text) ? fromBackup(text) : /<BirthData|<BirthInfo/i.test(text) ? fromPL9(text) : null;
+      if (!recs || !recs.length) { bad++; continue; }
+      for (const r of recs) {
+        const k = keyOf(r); if (have.has(k)) { dup++; continue; }
+        have.add(k); added.push(Object.assign({ id: `${r.date} ${r.time} ${r.lat.toFixed(3)} ${r.lon.toFixed(3)}` }, r, { saved: r.saved || new Date().toISOString() }));
+      }
+    }
+    saveAll(added.concat(all).slice(0, MAX_SAVED));
+    svMsg = [added.length ? `<span>Charts added:</span> <b>${added.length}</b>` : `<span>No new charts were added.</span>`,
+      dup ? `<span>Already saved, so skipped:</span> <b>${dup}</b>` : "",
+      bad ? `<span class="err">Files that could not be read:</span> <b>${bad}</b>` : ""].filter(Boolean).join("<br>");
+    drawSaved("");
+  }
+  saved.addEventListener("change", e => {
+    if (e.target.id !== "sv-file") return;
+    const files = [...e.target.files]; e.target.value = "";
+    if (files.length) importFiles(files);
+  });
   saved.addEventListener("click", e => {
+    if (e.target.closest("#sv-backup")) { backUp(); return; }
+    if (e.target.closest("#sv-restore, #sv-pl9")) { document.getElementById("sv-file").click(); return; }
     const li = e.target.closest("li[data-id]"); if (!li) return;
     const all = loadAll(), rec = all.find(x => x.id === li.dataset.id); if (!rec) return;
     if (e.target.closest(".sv-del")) {
@@ -126,6 +217,7 @@
     openSaved(rec);
   });
   function openSaved(r) {
+    window.GL_OPENED = r.id;
     document.getElementById("f-name").value = r.name || "";
     document.getElementById("f-date").value = r.date; document.getElementById("f-time").value = r.time;
     document.getElementById("f-place").value = r.place; document.getElementById("f-lat").value = r.lat; document.getElementById("f-lon").value = r.lon;
