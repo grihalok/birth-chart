@@ -323,7 +323,7 @@ def monthly_ephemeris(year: int = Query(..., ge=1800, le=2397), month: int = Que
 
 # ---------------------------------------------------------------- home screen widgets (the phone app's widgets)
 _WIDGET_KEYS = ("date", "utc_offset", "weekday", "sunrise", "sunset", "next_sunrise", "moonrise", "moonset",
-                "tithi", "nakshatra", "yoga", "paksha", "month_amanta", "month_purnimanta", "moon_sign",
+                "tithi", "nakshatra", "yoga", "karana", "paksha", "month_amanta", "month_purnimanta", "moon_sign",
                 "rahu_kaal", "yamaganda", "gulika", "abhijit", "horas", "choghadiya", "festivals")
 
 
