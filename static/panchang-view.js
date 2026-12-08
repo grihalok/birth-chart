@@ -73,7 +73,15 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     "Tripushkar Yoga": "What is done now is said to happen three times: good for gains and purchases; avoid borrowing, losses and rites for the departed.",
   };
 
+  let LAST = null;
+  setInterval(() => {                                   // a limb that ends while the screen is open moves on by itself
+    const box = document.querySelector(".pj-tiles"); if (!LAST || !box) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
+    const fresh = tmp.querySelector(".pj-tiles"); if (fresh && fresh.innerHTML !== box.innerHTML) box.innerHTML = fresh.innerHTML;
+  }, 60000);
+
   function html(d, place) {
+    LAST = { d, place };
     const label = typeof place === "string" ? place : (place && place.label) || "";
     const tz = place && place.timezone;
     const now = tz ? nowAt(tz) : "", isNow = w => w && now && w.start <= now && now < w.end;
@@ -82,9 +90,16 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const span = w => { const sd = w.start.slice(0, 10), ed = w.end.slice(0, 10), tag = x => ` <span class="muted small">(${short(x)})</span>`;
       return sd === ed ? `${hm(w.start)} – ${hm(w.end)}${sd !== d.date ? tag(sd) : ""}` : `${hm(w.start)}${sd !== d.date ? tag(sd) : ""} – ${hm(w.end)}${tag(ed)}`; };
     const nowTag = w => isNow(w) ? '<i class="pj-now">Now</i>' : "";
-    const tile = (badge, col, title, rows) => `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>
-      <div class="jt-g"><b>${esc(rows[0].name)}</b></div><div class="jt-m">${until(rows[0])}</div>
-      ${rows.slice(1).map(x => `<div class="pj-next">then <b>${esc(x.name)}</b> ${until(x)}</div>`).join("")}</div>`;
+    // Today (Arcchit, 8 Dec 2026): each card leads with what is running now, marked Now, with its real end time even past
+    // the next sunrise; what ended earlier in the day goes to a small line above it. Other days: in order from sunrise.
+    const today = now && d.sunrise && d.next_sunrise && d.sunrise <= now && now < d.next_sunrise;
+    const runAt = rows => { if (!today) return -1; const i = rows.findIndex(x => x.end && x.end > now); return i < 0 ? rows.length - 1 : i; };
+    const tile = (badge, col, title, rows) => { const i = runAt(rows), m = Math.max(i, 0), cur = rows[m];
+      const earlier = i > 0 ? `<div class="pj-earlier"><span>Earlier</span>: ${rows.slice(0, i).map(x => `${esc(x.name)}, until ${hm(x.end)}${dayOf(x.end, d.date)}`).join(" · ")}</div>` : "";
+      const end = i >= 0 && cur.end ? `until ${hm(cur.end)}${dayOf(cur.end, d.date)}` : until(cur);
+      return `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>${earlier}
+      <div class="jt-g"><b>${esc(cur.name)}</b>${i >= 0 ? '<span class="pj-nowpill">Now</span>' : ""}</div><div class="jt-m">${end}</div>
+      ${rows.slice(m + 1).map(x => `<div class="pj-next">then <b>${esc(x.name)}</b> ${until(x)}</div>`).join("")}</div>`; };
     const simple = (badge, col, title, val, sub) => `<div class="jt pj-t"><span class="jbadge" style="color:${col};border-color:${col}">${badge}</span><div class="jt-n">${title}</div>
       <div class="jt-g"><b>${val}</b></div><div class="jt-m">${sub}</div></div>`;
     const win = (t, w, cls, note) => w ? `<div class="pj-win ${cls}${isNow(w) ? " now" : ""}"><span class="pj-wn">${t}${note ? `<small>${note}</small>` : ""}</span><b>${span(w)}</b>${nowTag(w)}</div>` : "";
