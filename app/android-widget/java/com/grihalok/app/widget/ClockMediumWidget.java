@@ -18,8 +18,15 @@ public class ClockMediumWidget extends BaseWidget {
         common(c, v, n, true);
         v.setTextViewText(R.id.w_head, (WidgetCore.L("Now") + " · " + shortPlace(place)).toUpperCase());
         JSONObject d = n.day();
-        v.setTextViewText(R.id.w_ck_abhijit, win(d, "abhijit", WidgetCore.L("Abhijit"), 0xFFE3BC68, n));
-        v.setTextViewText(R.id.w_ck_rahu, win(d, "rahu_kaal", WidgetCore.L("Rahu Kaal"), 0xFFE07C69, n));
+        CharSequence a = win(d, "abhijit", WidgetCore.L("Abhijit"), 0xFFE3BC68, n), r = win(d, "rahu_kaal", WidgetCore.L("Rahu Kaal"), 0xFFE07C69, n);
+        JSONObject[] ch = n.period("choghadiya"), h = n.period("horas");
+        // after Abhijit and Rahu Kaal have passed, the lines show what comes next (as on the iPhone)
+        if (a.length() == 0 && ch[1] != null) a = nextLine(WidgetCore.L("Next"), ch[1].optString("name"), DayClockArt.qualityColour(ch[1].optString("quality")), ch[1]);
+        if (r.length() == 0 && h[1] != null) r = nextLine(WidgetCore.L("Next Hora"), h[1].optString("lord"), 0, h[1]);
+        v.setTextViewText(R.id.w_ck_abhijit, a);
+        v.setTextViewText(R.id.w_ck_rahu, r);
+        v.setViewVisibility(R.id.w_ck_abhijit, a.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setViewVisibility(R.id.w_ck_rahu, r.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
     }
 
     static void common(Context c, RemoteViews v, WidgetCore.Now n, boolean wide) {
@@ -52,6 +59,17 @@ public class ClockMediumWidget extends BaseWidget {
         hs.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), i, hs.length(), 0);
         if (wide && h[0] != null) hs.append(" · ").append(n.until(h[0]));
         v.setTextViewText(R.id.w_ck_hora, hs);
+    }
+
+    /** "Next Amrit 12:13–1:56 am": the label muted, the name bold (in the Choghadiya's colour), then its times. */
+    private static CharSequence nextLine(String label, String name, int colour, JSONObject p) {
+        SpannableStringBuilder s = new SpannableStringBuilder(label + " ");
+        int i = s.length();
+        s.append(name);
+        s.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), i, s.length(), 0);
+        if (colour != 0) s.setSpan(new ForegroundColorSpan(colour), i, s.length(), 0);
+        s.append(" ").append(WidgetCore.Now.span(p.optString("start"), p.optString("end")));
+        return s;
     }
 
     private static CharSequence win(JSONObject d, String key, String label, int colour, WidgetCore.Now n) {
