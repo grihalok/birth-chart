@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: the card and its panes take the launcher's own corner radius (as the iPhone widgets use the system shape), with a finer edge -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><corners android:radius="@android:dimen/system_app_widget_background_radius"/><gradient android:angle="315" android:startColor="#F2354468" android:endColor="#EB1C2238"/></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="@android:dimen/system_app_widget_background_radius"/><gradient android:angle="315" android:startColor="#2EFFFFFF" android:centerColor="#00FFFFFF" android:endColor="#00FFFFFF"/></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="@android:dimen/system_app_widget_background_radius"/><stroke android:width="0.75dp" android:color="#3DFFFFFF"/></shape></item>
+</layer-list>
