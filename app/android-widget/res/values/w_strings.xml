@@ -7,4 +7,6 @@
     <string name="w_info_festivals_desc">Festivals: today and the next few</string>
     <string name="w_info_countdown_desc">Coming Up: days to the next major festival</string>
     <string name="w_info_pakshi_desc">Your birth bird\'s Pancha Pakshi activity and sub-period now</string>
+    <string name="w_info_clock_small_desc">Day Clock: a clock with the next 12 hours of Choghadiya and Hora around it</string>
+    <string name="w_info_clock_medium_desc">Day Clock with what is on now, the Hora, Abhijit and Rahu Kaal</string>
 </resources>
