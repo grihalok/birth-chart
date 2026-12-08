@@ -493,6 +493,7 @@ function paneVarsha() {
   const sel = window._varshaYear ?? (cur ? cur.year : V.years[0].year);
   const v = have[sel];
   const dtt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 19))}`;
+  const rng = (a, b) => `<span>${dtt(a)} –</span> <span>${dtt(b)}</span>`;   // the two ends wrap onto two lines on a narrow phone
   const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
   const opts = Array.from({ length: maxY }, (_, k) => k + 1).map(y => `<option value="${y}" ${y === sel ? "selected" : ""}>${birthY + y}–${birthY + y + 1} · ${ord(y)} year${cur && y === cur.year ? " · running" : ""}</option>`).join("");
   if (!v) {
@@ -534,11 +535,11 @@ function paneVarsha() {
       `<p class="note">Five points for each condition met; out of 20.</p></div></div>`;
   }
   if (v.mudda) {
-    h += `<div class="card dasha" style="margin-top:1.1rem"><h2>Mudda Dasha</h2><p class="note" style="margin-top:-.5rem">Vimshottari compressed into the year; first lord from the natal nakshatra lord moved on by the completed years, balance from the Moon at birth.</p>`;
+    h += `<div class="card dasha dasha-t" style="margin-top:1.1rem"><h2>Mudda Dasha</h2><p class="note" style="margin-top:-.5rem">Vimshottari compressed into the year; first lord from the natal nakshatra lord moved on by the completed years, balance from the Moon at birth.</p>`;
     for (const m of v.mudda) {
       const on = m.start <= nowISO && nowISO < m.end;
-      h += `<details class="${on ? "cur" : ""}" ${on ? "open" : ""}><summary><span class="chev">›</span><b style="color:${PCOL[m.lord]}">${m.lord}</b><span class="dates">${dtt(m.start)} – ${dtt(m.end)}</span></summary><div class="lvl2">`;
-      h += m.antardashas.map(a => `<div class="row ${a.start <= nowISO && nowISO < a.end ? "cur" : ""}"><span>${m.lord} · ${a.lord}</span><span class="dates">${dtt(a.start)} – ${dtt(a.end)}</span></div>`).join("");
+      h += `<details class="${on ? "cur" : ""}" ${on ? "open" : ""}><summary><span class="chev">›</span><b style="color:${PCOL[m.lord]}">${m.lord}</b><span class="dates">${rng(m.start, m.end)}</span></summary><div class="lvl2">`;
+      h += m.antardashas.map(a => `<div class="row ${a.start <= nowISO && nowISO < a.end ? "cur" : ""}"><span>${m.lord} · ${a.lord}</span><span class="dates">${rng(a.start, a.end)}</span></div>`).join("");
       h += `</div></details>`;
     }
     h += `</div>`;

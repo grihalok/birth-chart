@@ -584,3 +584,20 @@ table.pp td.pp-main span { display: block; }
 table.pp tr.pp-y td { border-top: 2px solid #d8cdb8; }
 table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 @media (max-width: 600px) { table.pp th:last-child, table.pp td:last-child { display: none; } table.pp td.pp-main { min-width: 6.5rem; } }
+
+/* Dasha lists with times (Mudda Dasha): the name keeps its width; the dates take the rest and wrap start / end onto two lines */
+.dasha-t summary { grid-template-columns: 1.6rem max-content minmax(0, 1fr); }
+.dasha-t .row { grid-template-columns: max-content minmax(0, 1fr); }
+.dasha-t .dates { white-space: normal; text-align: right; line-height: 1.35; }
+.dasha-t .dates > span { white-space: nowrap; display: inline-block; }
+@media (max-width: 600px) { .dasha-t summary { grid-template-columns: 1.1rem max-content minmax(0, 1fr); } }
+/* Narrow phones (320 to 380 px): nothing may run past the card */
+@media (max-width: 860px) { .jtiles.k7, .jtiles.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) {
+  .jt-n { letter-spacing: .02em; font-size: .68rem; overflow-wrap: anywhere; }
+  .chart-tools label { flex-wrap: wrap; }
+  .chart-tools input[type="datetime-local"] { width: 100% !important; min-width: 0; max-width: 100%; }
+  .chart-tools > span { width: 100%; }
+  .dasha-t .dates { font-size: .74rem; }
+  .dasha-t .lvl2 .row > span:first-child { font-size: .95rem; }
+}
