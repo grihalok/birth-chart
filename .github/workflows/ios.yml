@@ -73,7 +73,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
           # Cast Current Transit Chart asks for the location while the app is open (1.2)
           /usr/libexec/PlistBuddy -c "Delete :NSLocationWhenInUseUsageDescription" $PL || true
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string NavGraha uses your location only to cast the chart of the current moment where you are. It is not stored." $PL
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string NavGraha uses your location to show the Panchang for the town you are in and to cast the chart of the current moment. Only the town is kept, on this phone." $PL
           plutil -p $PL | grep -E "CFBundle(ShortVersionString|Version|DisplayName|Identifier)|ITSApp"
           # iPhone and iPad (6 Dec 2026). The iPad layout lives in static/app.css (768px and wider).
           sed -i '' 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2";/' App.xcodeproj/project.pbxproj
