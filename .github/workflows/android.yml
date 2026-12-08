@@ -2,6 +2,9 @@
 # Every run makes a test APK. When the signing secrets are set, it also makes the signed AAB for Google Play.
 # Secrets (Settings > Secrets and variables > Actions): ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 # ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# Firebase App Distribution (test builds to the testers' phones, one-tap updates): when FIREBASE_APP_ID and
+# FIREBASE_SERVICE_ACCOUNT (the service account's JSON key) are also set, a release APK signed with the upload key
+# is sent to the Firebase tester group "griha-lok". Same key every build, so each one installs over the last.
 name: Android app
 
 on:
@@ -15,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_KEYS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_FIREBASE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_APP_ID != '' }}
     defaults:
       run:
         working-directory: app
@@ -85,10 +89,30 @@ jobs:
               buildTypes { release { signingConfig signingConfigs.upload } }
           }
           GRADLE
-          cd android && ./gradlew bundleRelease --no-daemon
+          cd android && ./gradlew bundleRelease assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v6
         if: ${{ hashFiles('app/android/app/build/outputs/bundle/release/*.aab') != '' }}
         with:
           name: griha-lok-play-aab
           path: app/android/app/build/outputs/bundle/release/app-release.aab
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ hashFiles('app/android/app/build/outputs/apk/release/*.apk') != '' }}
+        with:
+          name: griha-lok-release-apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Send to testers (Firebase App Distribution)
+        if: env.HAS_KEYS == 'true' && env.HAS_FIREBASE == 'true'
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FB_SA" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          VNAME=$(node -p "require('./package.json').version")
+          NOTES="$VNAME ($GITHUB_REF_NAME) build ${{ github.run_number }}: $(git log -1 --pretty=%s)"
+          npx --yes firebase-tools appdistribution:distribute android/app/build/outputs/apk/release/app-release.apk \
+            --app "$FIREBASE_APP_ID" --groups "griha-lok" --release-notes "$NOTES"
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
