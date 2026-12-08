@@ -104,12 +104,14 @@ struct TodayView: View {
     func small(_ n: Now, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: n.dateLine, t: t)
-            Spacer(minLength: 4)
-            Text(n.tithi?.name.components(separatedBy: " ").first ?? "").font(serif(13)).foregroundStyle(t.muted)
-            Text(n.tithiShort).font(serif(23, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
-            Text("\(n.nakshatra?.name ?? "") ").font(serif(14)).foregroundStyle(t.text)
-                + Text(until(n.clock, n.nakshatra?.end, n.lang)).font(serif(13)).foregroundStyle(t.muted)
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
+            Text(n.tithi?.name.components(separatedBy: " ").first ?? "").font(serif(12)).foregroundStyle(t.muted)
+            Text(n.tithiShort).font(serif(21, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+            (Text("\(n.nakshatra?.name ?? "") ").font(serif(13)).foregroundStyle(t.text)
+                + Text(until(n.clock, n.nakshatra?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)).lineLimit(1).minimumScaleFactor(0.8)
+            row(L("Yoga", n.lang), n.yoga?.name ?? "", t, 12)
+            row(L("Karana", n.lang), n.karana?.name ?? "", t, 12)
+            Spacer(minLength: 3)
             HStack {
                 Text("↑ " + n.clock.hm(n.day.sunrise))
                 Spacer()
@@ -126,10 +128,13 @@ struct TodayView: View {
                 Text(n.day.month_purnimanta ?? "").font(serif(11)).foregroundStyle(t.muted)
             }
             HStack(alignment: .top, spacing: 7) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(n.tithi?.name ?? "").font(serif(17, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
-                    row(L("Nakshatra", n.lang), "\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end, n.lang))", t)
-                    row(L("Yoga", n.lang), n.yoga?.name ?? "", t)
+                VStack(alignment: .leading, spacing: 2) {
+                    (Text((n.tithi?.name ?? "") + " ").font(serif(14.5, .bold)).foregroundStyle(t.title)
+                        + Text(until(n.clock, n.tithi?.end, n.lang)).font(serif(11)).foregroundStyle(t.muted))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    limb(L("Nakshatra", n.lang), n.nakshatra, n, t)
+                    limb(L("Yoga", n.lang), n.yoga, n, t)
+                    limb(L("Karana", n.lang), n.karana, n, t)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
                 Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 4) {
                     GridRow { stat(L("Sunrise", n.lang), n.clock.hm(n.day.sunrise), t); stat(L("Sunset", n.lang), n.clock.hm(n.day.sunset), t) }
@@ -148,9 +153,15 @@ struct TodayView: View {
         }
     }
 
-    func row(_ k: String, _ v: String, _ t: Theme) -> some View {
-        (Text(k + " ").font(serif(13, .semibold)).foregroundStyle(t.label) + Text(v).font(serif(13)).foregroundStyle(t.text))
+    func row(_ k: String, _ v: String, _ t: Theme, _ size: CGFloat = 13) -> some View {
+        (Text(k + " ").font(serif(size, .semibold)).foregroundStyle(t.label) + Text(v).font(serif(size)).foregroundStyle(t.text))
             .lineLimit(1).minimumScaleFactor(0.8)
+    }
+    // one limb of the Panchang with the time it ends: "Yoga Sukarma to 8:06 am"
+    func limb(_ k: String, _ s: Span?, _ n: Now, _ t: Theme) -> some View {
+        (Text(k + " ").font(serif(11.5, .semibold)).foregroundStyle(t.label) + Text((s?.name ?? "") + " ").font(serif(11.5)).foregroundStyle(t.text)
+            + Text(until(n.clock, s?.end, n.lang)).font(serif(10.5)).foregroundStyle(t.muted))
+            .lineLimit(1).minimumScaleFactor(0.75)
     }
     func stat(_ k: String, _ v: String, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -424,7 +435,7 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "TodayPanchang", intent: PlaceIntent.self, provider: Provider()) { TodayView(entry: $0) }
             .configurationDisplayName("Today's Panchang")
-            .description("Tithi, nakshatra, yoga, sunrise and sunset.")
+            .description("Tithi, nakshatra, yoga, karana, sunrise and sunset.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

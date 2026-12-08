@@ -28,6 +28,7 @@ struct WDay: Codable {
     let tithi: [Span]
     let nakshatra: [Span]
     let yoga: [Span]
+    let karana: [Span]?          // in the feed from 8 Dec 2026; optional so an older cached feed still reads
     let paksha: String?
     let month_amanta: String?
     let month_purnimanta: String?
@@ -211,6 +212,7 @@ struct Now {
     var tithi: Span? { running(day.tithi) }
     var nakshatra: Span? { running(day.nakshatra) }
     var yoga: Span? { running(day.yoga) }
+    var karana: Span? { running(day.karana ?? []) }
     var tithiNumber: Int? {
         guard let n = tithi?.name else { return nil }
         let names = lang == .hi
@@ -309,12 +311,12 @@ struct Provider: AppIntentTimelineProvider {
             return Timeline(entries: [Entry(date: now, data: nil, place: p, style: configuration.background, lang: configuration.language)],
                             policy: .after(now.addingTimeInterval(1800)))
         }
-        // a new entry at every change the widgets show: each hora and choghadiya, sunrise, tithi, nakshatra, yoga, midnight
+        // a new entry at every change the widgets show: each hora and choghadiya, sunrise, tithi, nakshatra, yoga, karana, midnight
         let c = Clock(data.timezone)
         var marks = Set<Date>()
         for d in data.days {
             for s in [d.sunrise, d.sunset, d.next_sunrise] { if let x = c.d(s) { marks.insert(x) } }
-            for s in d.tithi + d.nakshatra + d.yoga { if let x = c.d(s.end) { marks.insert(x) } }
+            for s in d.tithi + d.nakshatra + d.yoga + (d.karana ?? []) { if let x = c.d(s.end) { marks.insert(x) } }
             for h in d.horas.day + d.horas.night { if let x = c.d(h.start) { marks.insert(x) } }
             for h in d.choghadiya.day + d.choghadiya.night { if let x = c.d(h.start) { marks.insert(x) } }
             if let x = c.d(d.date + "T00:00") { marks.insert(x) }
@@ -358,7 +360,7 @@ struct PakshiProvider: AppIntentTimelineProvider {
 let HINDI: [String: String] = [
     "Today": "आज", "Tomorrow": "कल", "Hora": "होरा", "Choghadiya": "चौघड़िया", "Now": "अभी", "Right now": "अभी",
     "to": "तक", "then": "फिर", "Abhijit": "अभिजित", "Rahu Kaal": "राहुकाल", "Sunrise": "सूर्योदय", "Sunset": "सूर्यास्त",
-    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Coming up": "आगामी",
+    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Karana": "करण", "Coming up": "आगामी",
     "day": "दिन", "days": "दिन", "and": "और", "Festivals": "त्योहार", "HORA": "होरा",
     "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
     "min": "मिनट", "left": "शेष", "Good for everything": "सभी कार्यों के लिए शुभ", "Auspicious": "शुभ", "Good for travel": "यात्रा के लिए अच्छा", "Better to wait": "प्रतीक्षा करें",
