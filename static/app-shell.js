@@ -83,6 +83,7 @@
   const loadAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
   const saveAll = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
   window.GL_ON_CHART = c => {
+    if (window.GL_NO_SAVE) { window.GL_NO_SAVE = false; return; }   // "Cast Current Transit Chart" is not kept in Saved
     const [date, time] = c.birth_local.split(" ");
     const inp = c.input || {};
     const rec = { name: c.name === "Chart" ? "" : c.name, date, time, place: inp.place || "", lat: +c.lat, lon: +c.lon,

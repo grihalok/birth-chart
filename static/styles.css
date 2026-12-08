@@ -598,3 +598,12 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 .seg-in .ampm button { border: 0; background: transparent; font: inherit; font-size: .9rem; line-height: 1; padding: .32rem .55rem; color: #6b645a; cursor: pointer; }
 .seg-in .ampm button.on { background: var(--navy); color: #fff; }
 @media (max-width: 480px) { form.birth .dt { grid-column: 1 / -1; } }
+
+/* Cast Current Transit Chart (8 Dec 2026): one button under the birth form, a line in italics below it; hidden once a
+   chart is showing */
+.transit-card { margin: 1.1rem 0 0; text-align: center; }
+.transit-card .btn { width: 100%; max-width: 420px; }
+.transit-card .note { margin: .55rem 0 0; font-style: italic; }
+.transit-card .err:empty { display: none; }
+.transit-card .err { display: block; margin-top: .5rem; }
+body.chart-on #transit-card, body.editing #transit-card { display: none; }

@@ -151,6 +151,34 @@ function choose(p) {
   apBtns.forEach(b => b.addEventListener("click", () => { setAp(b.dataset.ap); compose(); }));
 })();
 
+/* ================================================================ current transit chart
+   One button: the chart of this moment at the user's current location (device location, the device's clock and time
+   zone). Cast through the same form, named "Transit Chart", and not added to Saved. */
+$("#go")?.addEventListener("click", () => { window.GL_NO_SAVE = false; });   // a chart cast from the form is saved as before
+$("#tc-go")?.addEventListener("click", () => {
+  const btn = $("#tc-go"), err = $("#tc-err"), label = btn.textContent;
+  err.textContent = "";
+  if (!navigator.geolocation) { err.textContent = "Location is not available on this device."; return; }
+  btn.disabled = true; btn.textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    btn.disabled = false; btn.textContent = label;
+    const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
+    let tz = "UTC"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch {}
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    window.GL_NO_SAVE = true;
+    $("#f-name").value = "Transit Chart";
+    $("#f-date").value = `${parts.year}-${parts.month}-${parts.day}`;
+    $("#f-time").value = `${parts.hour}:${parts.minute}:${parts.second}`;
+    choose({ label: `Current location (${lat.toFixed(2)}, ${lon.toFixed(2)})`, lat, lon, timezone: tz });
+    $("#birth").requestSubmit();
+  }, e => {
+    btn.disabled = false; btn.textContent = label;
+    err.textContent = e && e.code === 1 ? "Location is turned off for NavGraha. Allow it in the phone's Settings, or cast the chart from the form above."
+      : "Your location could not be found. Please try again.";
+  }, { timeout: 15000, maximumAge: 300000 });
+});
+
 /* ================================================================ submit */
 $("#birth").addEventListener("submit", async e => {
   e.preventDefault();
