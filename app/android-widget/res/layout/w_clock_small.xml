@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg" android:padding="10dp">
+    <TextView android:id="@+id/w_wait" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fontFamily="serif" android:textSize="14sp" android:textColor="@color/w_muted" android:gravity="center"
+        android:text="Connecting to the Panchang…" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <ImageView android:id="@+id/w_dial" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:adjustViewBounds="false" android:contentDescription="Day Clock"/>
+            <AnalogClock android:id="@+id/w_clock" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:dial="@drawable/w_clock_dial" android:hand_hour="@drawable/w_hand_hour" android:hand_minute="@drawable/w_hand_minute"/>
+        </FrameLayout>
+        </FrameLayout>
+        <TextView android:id="@+id/w_ck_now" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="serif" android:textSize="13sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/w_ck_hora" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</FrameLayout>
