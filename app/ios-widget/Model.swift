@@ -360,7 +360,7 @@ struct PakshiProvider: AppIntentTimelineProvider {
 let HINDI: [String: String] = [
     "Today": "आज", "Tomorrow": "कल", "Hora": "होरा", "Choghadiya": "चौघड़िया", "Now": "अभी", "Right now": "अभी",
     "to": "तक", "then": "फिर", "Abhijit": "अभिजित", "Rahu Kaal": "राहुकाल", "Sunrise": "सूर्योदय", "Sunset": "सूर्यास्त",
-    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Karana": "करण", "Coming up": "आगामी",
+    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Karana": "करण", "Next": "अगला", "Next Hora": "अगली होरा", "Coming up": "आगामी",
     "day": "दिन", "days": "दिन", "and": "और", "Festivals": "त्योहार", "HORA": "होरा",
     "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
     "min": "मिनट", "left": "शेष", "Good for everything": "सभी कार्यों के लिए शुभ", "Auspicious": "शुभ", "Good for travel": "यात्रा के लिए अच्छा", "Better to wait": "प्रतीक्षा करें",

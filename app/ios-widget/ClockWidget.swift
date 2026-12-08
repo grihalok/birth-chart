@@ -181,9 +181,18 @@ struct ClockView: View {
                             if let w = n.day.abhijit, let e = n.clock.d(w.end), e > n.at {
                                 (Text(L("Abhijit", n.lang)).bold().foregroundStyle(t.gold) + Text(" " + n.clock.span(w.start, w.end)).foregroundStyle(t.text))
                                     .font(serif(13)).lineLimit(1).minimumScaleFactor(0.75)
+                            } else if let c2 = n.chog.1 {   // after Abhijit: the next Choghadiya
+                                (Text(L("Next", n.lang) + " ").foregroundStyle(t.muted)
+                                    + Text(c2.name).bold().foregroundStyle(Color(hex: CK_QUALITY[c2.quality ?? "neutral"] ?? 0xB9AE8E))
+                                    + Text(" " + n.clock.span(c2.start, c2.end)).foregroundStyle(t.text))
+                                    .font(serif(13)).lineLimit(1).minimumScaleFactor(0.75)
                             }
                             if let w = n.day.rahu_kaal, let e = n.clock.d(w.end), e > n.at {
                                 (Text(L("Rahu Kaal", n.lang)).bold().foregroundStyle(t.bad) + Text(" " + n.clock.span(w.start, w.end)).foregroundStyle(t.text))
+                                    .font(serif(13)).lineLimit(1).minimumScaleFactor(0.75)
+                            } else if let h2 = n.hora.1 {   // after Rahu Kaal: the next Hora
+                                (Text(L("Next Hora", n.lang) + " ").foregroundStyle(t.muted) + Text(h2.lord).bold().foregroundStyle(t.title)
+                                    + Text(" " + n.clock.span(h2.start, h2.end)).foregroundStyle(t.text))
                                     .font(serif(13)).lineLimit(1).minimumScaleFactor(0.75)
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading)
