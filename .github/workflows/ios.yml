@@ -14,9 +14,9 @@ on:
 
 jobs:
   build:
-    # macos-26: Xcode 26 and the iOS 26 SDK, which App Store Connect requires for uploads (iOS 27 SDK from April 2027).
-    # v1.2 branch: the Intel pool (macos-26-intel, same image and Xcode) while the Apple-chip pool is short of machines.
-    runs-on: macos-26-intel
+    # xcode-27: GitHub's Xcode 27 image (macOS 27, Apple chip only), so builds use the iOS 27 SDK that App Store Connect
+    # requires from April 2027 (ITMS-90725). Before 8 Dec 2026: macos-26 / macos-26-intel with Xcode 26 (iOS 26.5 SDK).
+    runs-on: xcode-27
     env:
       HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
     defaults:
