@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape android:shape="rectangle"><corners android:radius="24dp"/><gradient android:angle="315" android:startColor="#E6FFFEF9" android:endColor="#D9F6EEDC"/></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="24dp"/><gradient android:angle="315" android:startColor="#F7FFFEF9" android:endColor="#F0F6EEDC"/></shape></item>
     <item><shape android:shape="rectangle"><corners android:radius="24dp"/><gradient android:angle="315" android:startColor="#80FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#00FFFFFF"/></shape></item>
     <item><shape android:shape="rectangle"><corners android:radius="24dp"/><stroke android:width="1dp" android:color="#CCFFFFFF"/></shape></item>
 </layer-list>
