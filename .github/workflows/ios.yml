@@ -15,7 +15,7 @@ on:
 jobs:
   build:
     # macos-26: Xcode 26 and the iOS 26 SDK, which App Store Connect requires for uploads (iOS 27 SDK from April 2027)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     env:
       HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
     defaults:
