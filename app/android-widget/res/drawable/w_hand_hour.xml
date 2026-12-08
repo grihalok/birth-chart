@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Day Clock hour hand: gold, 44% of the radius, drawn pointing at 12 from the centre of a 200dp square -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path android:pathData="M100,100 L100,56" android:strokeColor="#E3BC68" android:strokeWidth="10" android:strokeLineCap="round"/>
+    <path android:pathData="M100,100 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" android:fillColor="#E3BC68"/>
+</vector>
