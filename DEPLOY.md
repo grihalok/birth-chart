@@ -1,6 +1,6 @@
 # Griha Lok Birth Chart: web app
 
-The public chart tool for charts.grihalok.com. A small Python server (FastAPI) runs the same calculator
+The public chart tool for navgraha.grihalok.com (until 8 Dec 2026 charts.grihalok.com, which still answers the API for installed apps and forwards pages). A small Python server (FastAPI) runs the same calculator
 as the desktop (`engine/chart.py`, `panchang.py`, `shadbala.py`) and serves the front end in `static/`.
 
 ## Folder
@@ -26,11 +26,11 @@ Open http://localhost:8000. `http://localhost:8000/?demo` shows a sample chart w
 1. Create a **private** GitHub repository and upload this folder.
 2. On render.com: New → Web Service → connect the repository → it finds the Dockerfile. Instance type: Starter.
    (The free type sleeps and takes about a minute to wake, so it is not suitable for visitors.)
-3. Once it is live at `something.onrender.com`, open Settings → Custom Domains → add `charts.grihalok.com`.
+3. Once it is live at `something.onrender.com`, open Settings → Custom Domains → add `navgraha.grihalok.com` (and keep `charts.grihalok.com`).
    Render shows a CNAME target.
-4. In Wix: Domains → grihalok.com → Manage DNS records → CNAME: host `charts`, value = the Render target.
+4. In Wix: Domains → grihalok.com → Manage DNS records → CNAME: host `navgraha` (and `charts`), value = the Render target.
    HTTPS is set up automatically within an hour.
-5. On grihalok.com add a menu item or button "Birth Chart" linking to https://charts.grihalok.com.
+5. On grihalok.com add a menu item or button "Birth Chart" linking to https://navgraha.grihalok.com.
 
 Google Cloud Run works the same way with the Dockerfile and costs little at low traffic.
 
@@ -42,7 +42,7 @@ sample files. The interpretation layer (research rules, local AI) is not part of
 
 ## The phone app (later)
 The front end is plain HTML, CSS and JavaScript with no build step, so it can be wrapped with Capacitor:
-copy `static/` into the Capacitor project, set `window.GL_API = "https://charts.grihalok.com"` in index.html,
+copy `static/` into the Capacitor project, set `window.GL_API = "https://navgraha.grihalok.com"` in index.html,
 and the app calls the same server. CORS for the app is already allowed in `api.py` (`CORS_ORIGINS`).
 
 ## Privacy
