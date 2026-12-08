@@ -171,12 +171,20 @@ struct Clock {
     func d(_ s: String?) -> Date? { s.flatMap { f.date(from: String($0.prefix(16))) } }
     // 12-hour clock (6 Dec 2026): "19:04" -> "7:04 pm"; in Hindi "7:04 अपराह्न"
     static var hindi = false
+    /// The calendar date of the moment being shown ("yyyy-MM-dd"), set by Now; an end on another date gets "(9 Dec)".
+    static var today = ""
     static func t12(_ hhmm: String) -> String {
         let p = hhmm.split(separator: ":"); guard p.count >= 2, let h = Int(p[0]) else { return hhmm }
         let ap = h < 12 ? (hindi ? "पूर्वाह्न" : "am") : (hindi ? "अपराह्न" : "pm")
         return "\(h % 12 == 0 ? 12 : h % 12):\(p[1]) \(ap)"
     }
     func hm(_ s: String?) -> String { s.map { Clock.t12(String($0.dropFirst(11).prefix(5))) } ?? "–" }
+    /// " (9 Dec)" when the time falls on a calendar date other than the one shown, else "".
+    func dayTag(_ s: String?) -> String {
+        guard let s = s, s.count >= 10, !Clock.today.isEmpty, String(s.prefix(10)) != Clock.today, let x = d(s) else { return "" }
+        let g = DateFormatter(); g.locale = Locale(identifier: Clock.hindi ? "hi_IN" : "en_GB"); g.timeZone = tz; g.dateFormat = "d MMM"
+        return " (" + g.string(from: x) + ")"
+    }
     func hm(_ d: Date) -> String { Clock.t12(hmF.string(from: d)) }
     /// "4:02–5:19 pm" (one am/pm when both ends share it), else "11:51 am–12:32 pm"
     func span(_ a: String?, _ b: String?) -> String {
@@ -197,7 +205,7 @@ struct Now {
     let at: Date
     let clock: Clock
     let lang: WLang
-    init(_ data: WData, _ at: Date, _ lang: WLang = .en) { self.data = data; self.at = at; self.lang = lang; Clock.hindi = lang == .hi; clock = Clock(data.timezone) }
+    init(_ data: WData, _ at: Date, _ lang: WLang = .en) { self.data = data; self.at = at; self.lang = lang; Clock.hindi = lang == .hi; clock = Clock(data.timezone); Clock.today = clock.civil(at) }
     var locale: Locale { Locale(identifier: lang == .hi ? "hi_IN" : "en_GB") }
 
     // the Vedic day (sunrise to sunrise) running at this moment
