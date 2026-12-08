@@ -11,6 +11,7 @@ PHRASES = {
     "Times in the local time of the place of birth. The paksha is taken at the moment chosen.": "समय जन्म स्थान के स्थानीय समय में हैं। पक्ष चुने हुए क्षण का लिया गया है।",
     "Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Ruling is strongest, then Eating, Walking, Sleeping and Dying.": "हर दिन (सूर्योदय से सूर्यास्त) और रात (सूर्यास्त से अगले सूर्योदय) में पाँच याम होते हैं। हर याम में पक्षी की एक मुख्य क्रिया होती है, और याम पाँच उप-कालों में बँटता है। शासन सबसे बलवान है, फिर भोजन, गमन, शयन और मरण।",
     "Each day and night is divided into five yamas, in each of which the bird has a main activity, and each yama is divided again into five sub-periods. Ruling is the strongest activity, then Eating, Walking, Sleeping and Dying.": "हर दिन और रात पाँच यामों में बँटे हैं, हर याम में पक्षी की एक मुख्य क्रिया होती है, और हर याम फिर पाँच उप-कालों में बँटता है। शासन सबसे बलवान क्रिया है, फिर भोजन, गमन, शयन और मरण।",
+    "Earlier": "पहले",
     # Saved: backup and import
     "Back Up and Import": "बैकअप और आयात", "Back Up All Charts": "सभी कुंडलियों का बैकअप", "Restore a Backup": "बैकअप वापस लाएँ",
     "Import from Parashara's Light": "पराशर्स लाइट से आयात",
