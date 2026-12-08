@@ -100,7 +100,7 @@ public final class WidgetCore {
             if (s != null && key.equals(sp.getString("feedPlace", ""))) saved = new JSONObject(s);
         } catch (Exception ignored) {}
         long age = System.currentTimeMillis() - sp.getLong("feedAt", 0);
-        if (saved != null && age < 6 * 3600_000L && hasToday(saved)) return saved;
+        if (saved != null && age < 6 * 3600_000L && hasToday(saved) && hasKarana(saved)) return saved;
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
                     + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird);
@@ -119,6 +119,12 @@ public final class WidgetCore {
             }
         } catch (Exception ignored) {}
         return saved;
+    }
+
+    /** Feeds saved before 8 Dec 2026 have no karana; fetch those again. */
+    private static boolean hasKarana(JSONObject d) {
+        JSONArray a = d.optJSONArray("days");
+        return a != null && a.length() > 0 && a.optJSONObject(0).has("karana");
     }
 
     private static boolean hasToday(JSONObject d) {

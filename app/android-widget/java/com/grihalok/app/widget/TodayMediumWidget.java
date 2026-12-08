@@ -18,14 +18,11 @@ public class TodayMediumWidget extends BaseWidget {
         JSONObject d = n.day(), t = n.running("tithi"), k = n.running("nakshatra"), y = n.running("yoga");
         v.setTextViewText(R.id.w_head, (n.fmt(n.at, "EEEE d MMM") + " · " + shortPlace(place)).toUpperCase());
         v.setTextViewText(R.id.w_month, d.optString("month_purnimanta", ""));
-        android.text.SpannableStringBuilder tt = new android.text.SpannableStringBuilder(n.name(t));
-        int e = tt.length(); tt.append("  ").append(n.until(t));
-        tt.setSpan(new android.text.style.RelativeSizeSpan(0.7f), e, tt.length(), 0);
-        tt.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.NORMAL), e, tt.length(), 0);
-        v.setTextViewText(R.id.w_tithi, tt);
-        v.setTextViewText(R.id.w_nak, n.limb("Nakshatra", k, true));
-        v.setTextViewText(R.id.w_yoga, n.limb("Yoga", y, true));
-        v.setTextViewText(R.id.w_kar, n.limb("Karana", n.running("karana"), true));
+        v.setTextViewText(R.id.w_tithi, n.name(t));
+        v.setTextViewText(R.id.w_tithi_end, n.until(t));
+        limbRow(v, n, R.id.w_nak_row, R.id.w_l_nak, R.id.w_nak, R.id.w_nak_end, "Nakshatra", k);
+        limbRow(v, n, R.id.w_yoga_row, R.id.w_l_yoga, R.id.w_yoga, R.id.w_yoga_end, "Yoga", y);
+        limbRow(v, n, R.id.w_kar_row, R.id.w_l_kar, R.id.w_kar, R.id.w_kar_end, "Karana", n.running("karana"));
         v.setTextViewText(R.id.w_sunrise, WidgetCore.Now.hm(d.optString("sunrise")));
         v.setTextViewText(R.id.w_sunset, WidgetCore.Now.hm(d.optString("sunset")));
         v.setTextViewText(R.id.w_moonrise, WidgetCore.Now.hm(d.optString("moonrise", null)));
@@ -37,5 +34,14 @@ public class TodayMediumWidget extends BaseWidget {
             v.setTextViewText(R.id.w_fest, s.toString());
             v.setViewVisibility(R.id.w_fest, View.VISIBLE);
         } else v.setViewVisibility(R.id.w_fest, View.GONE);
+    }
+
+    /** One limb in three parts, as on the iPhone: the label in brass, the name, and "to 8:39 am" in muted text. */
+    static void limbRow(RemoteViews v, WidgetCore.Now n, int row, int l, int val, int e, String label, JSONObject o) {
+        if (o == null) { v.setViewVisibility(row, View.GONE); return; }
+        v.setViewVisibility(row, View.VISIBLE);
+        label(v, l, label);
+        v.setTextViewText(val, n.name(o));
+        v.setTextViewText(e, n.until(o));
     }
 }
