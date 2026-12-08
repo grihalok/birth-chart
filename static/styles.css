@@ -589,9 +589,9 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 .seg-in { display: flex; align-items: center; gap: .1rem; background: #fff; border: 1px solid var(--line); border-radius: 2px;
   padding: 0 .55rem; min-height: calc(1.05rem * 1.55 + 1.1rem + 2px); }
 .seg-in:focus-within { outline: 2px solid rgba(46,58,86,.18); border-color: var(--navy); }
-.seg-in input { flex: none; width: 2.3ch; padding: .55rem 0; border: 0 !important; background: transparent !important; border-radius: 0 !important;
+.seg-in input { flex: none; width: 2.2em; min-width: 0; padding: .55rem 0 !important; text-indent: 0; -webkit-appearance: none; appearance: none; border: 0 !important; background: transparent !important; border-radius: 0 !important;
   box-shadow: none !important; text-align: center; font-variant-numeric: tabular-nums; outline: none !important; }
-.seg-in input.yr { width: 4.3ch; }
+.seg-in input.yr { width: 3.4em; }
 .seg-in input::placeholder { color: #b5ad9f; }
 .seg-in > span { color: #9a9284; }
 .seg-in .ampm { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
