@@ -14,10 +14,11 @@ on:
 
 jobs:
   build:
-    # macos-26-intel: Xcode 26 (iOS 26.5 SDK). App Store Connect warns (ITMS-90725) that the iOS 27 SDK is required from
-    # April 2027. Tried GitHub's xcode-27 image on 8 Dec 2026 (iPhone #67): the app crashed on launch, so back to Xcode 26
-    # until the cause is found.
-    runs-on: macos-26-intel
+    # xcode-27: GitHub's Xcode 27 image (macOS 27, Apple chip only), iOS 27 SDK, which App Store Connect requires from
+    # April 2027 (ITMS-90725). Apps built with it must use the UIScene lifecycle or they stop at launch (iPhone #67 on
+    # 8 Dec 2026, Capacitor 8.3.7); Capacitor 8.5+ ships SceneDelegate.swift, so the app is on 8.6.3. The launch test
+    # below opens the simulator build and stops the upload if the app is not still running 15 s later.
+    runs-on: xcode-27
     env:
       HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
     defaults:
@@ -102,6 +103,30 @@ jobs:
         with:
           name: griha-lok-ios-simulator
           path: app/ios/App/build/Build/Products/Debug-iphonesimulator/griha-lok-ios-simulator.zip
+
+      - name: Launch test (the app must still be running 15 s after it opens)
+        working-directory: app/ios/App
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          rt = sorted((k for k in d if 'iOS' in k), key=lambda k: [int(x) for x in k.split('iOS-')[-1].split('-')])
+          print(next(x['udid'] for k in reversed(rt) for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.grihalok.app
+          sleep 15
+          if xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:com.grihalok.app"; then
+            echo "The app is still running after 15 s."
+          else
+            echo "::error::The app did not stay open on the simulator (crash at launch). Nothing was uploaded."
+            ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -n 5
+            f=$(ls -t ~/Library/Logs/DiagnosticReports/App-* 2>/dev/null | head -n 1); [ -n "$f" ] && head -n 80 "$f"
+            exit 1
+          fi
+          xcrun simctl shutdown "$UDID" || true
 
       - name: Signed build, uploaded to App Store Connect
         if: env.HAS_ASC == 'true'
