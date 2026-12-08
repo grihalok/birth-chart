@@ -29,7 +29,9 @@ WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
            ("NowMediumWidget", "Right Now, Wide", "w_info_now_medium"),
            ("FestivalsWidget", "Festivals", "w_info_festivals"),
            ("CountdownWidget", "Coming Up", "w_info_countdown"),
-           ("PakshiWidget", "Pancha Pakshi", "w_info_pakshi")]
+           ("PakshiWidget", "Pancha Pakshi", "w_info_pakshi"),
+           ("ClockSmallWidget", "Day Clock", "w_info_clock_small"),
+           ("ClockMediumWidget", "Day Clock, Wide", "w_info_clock_medium")]
 recv = "".join(f"""
         <receiver android:name=".widget.{cls}" android:label="{label}" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
