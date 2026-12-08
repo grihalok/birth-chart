@@ -51,6 +51,9 @@ jobs:
           # launch screen: plain system splash, NavGraha launch image shown by the app page
           python3 assets/android_splash.py
           npx cap sync android
+          # Cast Current Transit Chart asks for the location while the app is open (1.2)
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q ACCESS_COARSE_LOCATION $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n</manifest>#' $M
           # home screen widgets (app/android-widget)
           python3 android-widget/install.py
 
