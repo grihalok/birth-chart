@@ -54,6 +54,7 @@ public final class WidgetCore {
         {"PANCHA PAKSHI", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
         {"Cock", "मुर्गा"}, {"Peacock", "मोर"}, {"Ruling", "शासन"}, {"Eating", "भोजन"}, {"Walking", "गमन"},
         {"Sleeping", "शयन"}, {"Dying", "मरण"},
+        {"Nakshatra", "नक्षत्र"}, {"Yoga", "योग"}, {"Karana", "करण"},
         {"min", "मिनट"}, {"left", "शेष"}, {"Abhijit", "अभिजित"}, {"Rahu Kaal", "राहुकाल"}, {"Good for everything", "सभी कार्यों के लिए शुभ"},
         {"Auspicious", "शुभ"}, {"Good for travel", "यात्रा के लिए अच्छा"}, {"Better to wait", "प्रतीक्षा करें"},
         {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
@@ -201,6 +202,14 @@ public final class WidgetCore {
         }
         String name(JSONObject o) { return o == null ? "" : o.optString("name"); }
         String until(JSONObject o) { return o == null ? "" : to(hm(o.optString("end"))); }
+        /** "Yoga Sukarma to 8:06 am" with the label in bold (no end time when withEnd is false). */
+        CharSequence limb(String label, JSONObject o, boolean withEnd) {
+            android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(L(label));
+            b.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, b.length(), 0);
+            b.append(" ").append(name(o));
+            if (withEnd && o != null) b.append("  ").append(until(o));
+            return b;
+        }
 
         /** [current, next] hora or choghadiya; key = "horas" or "choghadiya". */
         JSONObject[] period(String key) {
@@ -281,7 +290,7 @@ public final class WidgetCore {
                 JSONObject x = days.optJSONObject(i);
                 String[] keys = { "sunrise", "sunset", "next_sunrise" };
                 for (String k : keys) best = earlier(best, d(x.optString(k)));
-                for (String k : new String[] { "tithi", "nakshatra", "yoga" }) {
+                for (String k : new String[] { "tithi", "nakshatra", "yoga", "karana" }) {
                     JSONArray a = x.optJSONArray(k);
                     for (int j = 0; a != null && j < a.length(); j++) best = earlier(best, d(a.optJSONObject(j).optString("end")));
                 }

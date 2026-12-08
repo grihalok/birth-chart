@@ -7,7 +7,7 @@ import com.grihalok.app.R;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Today's Panchang, medium: tithi, nakshatra, yoga, sun and moon times, today's festival. */
+/** Today's Panchang, medium: tithi, nakshatra, yoga and karana with their end times, sun and moon times, today's festival. */
 public class TodayMediumWidget extends BaseWidget {
     @Override protected int layout() { return R.layout.w_today_medium; }
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
@@ -18,9 +18,14 @@ public class TodayMediumWidget extends BaseWidget {
         JSONObject d = n.day(), t = n.running("tithi"), k = n.running("nakshatra"), y = n.running("yoga");
         v.setTextViewText(R.id.w_head, (n.fmt(n.at, "EEEE d MMM") + " · " + shortPlace(place)).toUpperCase());
         v.setTextViewText(R.id.w_month, d.optString("month_purnimanta", ""));
-        v.setTextViewText(R.id.w_tithi, n.name(t));
-        v.setTextViewText(R.id.w_nak, n.name(k) + " " + n.until(k));
-        v.setTextViewText(R.id.w_yoga, n.name(y));
+        android.text.SpannableStringBuilder tt = new android.text.SpannableStringBuilder(n.name(t));
+        int e = tt.length(); tt.append("  ").append(n.until(t));
+        tt.setSpan(new android.text.style.RelativeSizeSpan(0.7f), e, tt.length(), 0);
+        tt.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.NORMAL), e, tt.length(), 0);
+        v.setTextViewText(R.id.w_tithi, tt);
+        v.setTextViewText(R.id.w_nak, n.limb("Nakshatra", k, true));
+        v.setTextViewText(R.id.w_yoga, n.limb("Yoga", y, true));
+        v.setTextViewText(R.id.w_kar, n.limb("Karana", n.running("karana"), true));
         v.setTextViewText(R.id.w_sunrise, WidgetCore.Now.hm(d.optString("sunrise")));
         v.setTextViewText(R.id.w_sunset, WidgetCore.Now.hm(d.optString("sunset")));
         v.setTextViewText(R.id.w_moonrise, WidgetCore.Now.hm(d.optString("moonrise", null)));
