@@ -1,7 +1,7 @@
 // Builds app/www from the website's own front end (../static), so the app and the website share one code base.
-// The app version calls the live server (charts.grihalok.com) and adds the app screens (app-shell.js, app.css).
+// The app version calls the live server (navgraha.grihalok.com) and adds the app screens (app-shell.js, app.css).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-const API = process.env.GL_API || "https://charts.grihalok.com";
+const API = process.env.GL_API || "https://navgraha.grihalok.com";
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www", { recursive: true });
 cpSync("../static", "www/static", { recursive: true, filter: s => !/og-birth-chart|sample\.json|static\/index\.html$|static\/panchang\.html$|panchang-page\.js$|panchang-card\.html$|home-kundli\.html$|home-courses\.html$|courses-tribute\.html$/.test(s) });
