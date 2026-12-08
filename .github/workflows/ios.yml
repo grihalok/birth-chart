@@ -14,11 +14,12 @@ on:
 
 jobs:
   build:
-    # xcode-27: GitHub's Xcode 27 image (macOS 27, Apple chip only), iOS 27 SDK, which App Store Connect requires from
-    # April 2027 (ITMS-90725). Apps built with it must use the UIScene lifecycle or they stop at launch (iPhone #67 on
-    # 8 Dec 2026, Capacitor 8.3.7); Capacitor 8.5+ ships SceneDelegate.swift, so the app is on 8.6.3. The launch test
-    # below opens the simulator build and stops the upload if the app is not still running 15 s later.
-    runs-on: xcode-27
+    # macos-26-intel (Xcode 26) for now: GitHub's xcode-27 image (Apple chip only) could not get a machine on 8 Dec 2026
+    # (iPhone #69 dropped three times, "not acquired by Runner"). The app already has the UIScene lifecycle that iOS 27
+    # needs (Capacitor 8.6.3; Xcode 27 build #67 stopped at launch on 8.3.7), so moving back to xcode-27 before April
+    # 2027 (ITMS-90725) is a change to this line only. The launch test below opens the simulator build and stops the
+    # upload if the app is not still running 15 s later.
+    runs-on: macos-26-intel
     env:
       HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
     defaults:
