@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets' own serif (Noto Serif, SIL Open Font License 1.1), bundled so every phone shows the same face:
+     some launchers (Oppo ColorOS, 9 Dec 2026) swap fontFamily="serif" for their own sans-serif. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/w_noto_serif_regular"/>
+    <font android:fontStyle="normal" android:fontWeight="700" android:font="@font/w_noto_serif_bold"/>
+</font-family>
