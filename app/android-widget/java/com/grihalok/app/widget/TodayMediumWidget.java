@@ -46,10 +46,12 @@ public class TodayMediumWidget extends BaseWidget {
         float sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1, dm), dp = dm.density;
         int w = widthDp > 0 ? widthDp : 300;
         float pane = ((w - 24 - 7) * 1.3f / 2.3f - 19 - 4) * dp;      // the left pane's inner width, with a little room to spare
+        android.graphics.Typeface face = android.graphics.Typeface.SERIF;     // measure with the bundled face the layout uses
+        if (android.os.Build.VERSION.SDK_INT >= 26) try { face = c.getResources().getFont(R.font.w_serif); } catch (Exception ignored) {}
         android.graphics.Paint plain = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        plain.setTypeface(android.graphics.Typeface.SERIF);
+        plain.setTypeface(android.graphics.Typeface.create(face, android.graphics.Typeface.NORMAL));
         android.graphics.Paint bold = new android.graphics.Paint(plain);
-        bold.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD));
+        bold.setTypeface(android.graphics.Typeface.create(face, android.graphics.Typeface.BOLD));
         bold.setTextSize(TITHI * sp); plain.setTextSize(TITHI_END * sp);
         float need = bold.measureText(n.name(t)) + 6 * dp + plain.measureText(n.until(t));
         String[] labels = { "Nakshatra", "Yoga", "Karana" };
