@@ -14,9 +14,10 @@ on:
 
 jobs:
   build:
-    # xcode-27: GitHub's Xcode 27 image (macOS 27, Apple chip only), so builds use the iOS 27 SDK that App Store Connect
-    # requires from April 2027 (ITMS-90725). Before 8 Dec 2026: macos-26 / macos-26-intel with Xcode 26 (iOS 26.5 SDK).
-    runs-on: xcode-27
+    # macos-26-intel: Xcode 26 (iOS 26.5 SDK). App Store Connect warns (ITMS-90725) that the iOS 27 SDK is required from
+    # April 2027. Tried GitHub's xcode-27 image on 8 Dec 2026 (iPhone #67): the app crashed on launch, so back to Xcode 26
+    # until the cause is found.
+    runs-on: macos-26-intel
     env:
       HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
     defaults:
