@@ -34,6 +34,8 @@ struct WDay: Codable {
     let moon_sign: String?
     let rahu_kaal: Win?
     let abhijit: Win?
+    let yamaganda: Win?
+    let gulika: Win?
     let horas: Halves<Hora>
     let choghadiya: Halves<Chog>
     let festivals: [Fest]?
@@ -359,6 +361,7 @@ let HINDI: [String: String] = [
     "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Coming up": "आगामी",
     "day": "दिन", "days": "दिन", "and": "और", "Festivals": "त्योहार", "HORA": "होरा",
     "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
+    "min": "मिनट", "left": "शेष", "Good for everything": "सभी कार्यों के लिए शुभ", "Auspicious": "शुभ", "Good for travel": "यात्रा के लिए अच्छा", "Better to wait": "प्रतीक्षा करें",
     "No major festival in the next six weeks": "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं",
     "None in the next weeks": "आने वाले सप्ताहों में कोई नहीं", "Rahu Kaal ": "राहुकाल ",
     "Pancha Pakshi": "पंच पक्षी", "Sub-period": "उप-काल", "Vulture": "गिद्ध", "Owl": "उल्लू", "Crow": "कौआ",

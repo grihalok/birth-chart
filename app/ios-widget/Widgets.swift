@@ -484,5 +484,6 @@ struct NavGrahaWidgets: WidgetBundle {
         LockWidget()
         LockHoraWidget()
         PakshiWidget()
+        DayClockWidget()
     }
 }
