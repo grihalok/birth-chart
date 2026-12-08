@@ -1,12 +1,12 @@
 // NavGraha home screen and lock screen widgets: data, place setting and timeline.
-// The figures come from the same engine as the app (charts.grihalok.com/api/widget); nothing is worked out here
+// The figures come from the same engine as the app (navgraha.grihalok.com/api/widget); nothing is worked out here
 // except which period is running at a given moment.
 import AppIntents
 import Foundation
 import SwiftUI
 import WidgetKit
 
-let API = "https://charts.grihalok.com"
+let API = "https://navgraha.grihalok.com"
 
 // ---------------------------------------------------------------- data from /api/widget
 struct Span: Codable { let name: String; let end: String? }
