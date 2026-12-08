@@ -16,7 +16,7 @@ const t12 = window.GL_T12;
   }
 })();
 /* Griha Lok birth chart front end. Plain JavaScript, no build step (the same files go into the phone app).
-   API base: same site by default; the app build sets window.GL_API = "https://charts.grihalok.com". */
+   API base: same site by default; the app build sets window.GL_API = "https://navgraha.grihalok.com". */
 "use strict";
 const API = (window.GL_API || "").replace(/\/$/, "");
 /* Owner's own browser: open the page once with ?gl-owner=1 and its charts and PDFs are left out of the
@@ -193,7 +193,7 @@ $("#birth").addEventListener("submit", async e => {
   const body = { name: $("#f-name").value.trim(), date, time: time.length === 5 ? time : time.slice(0, 8), lat, lon,
     timezone: place && off === "" ? place.timezone : null, utc_offset: off === "" ? null : parseFloat(off),
     place: place ? place.label : `${lat}, ${lon}` };
-  if (window.GL_PREVIEW) { err.textContent = "Preview only: new charts work once the server is running at charts.grihalok.com."; return; }
+  if (window.GL_PREVIEW) { err.textContent = "Preview only: new charts work once the server is running at navgraha.grihalok.com."; return; }
   // Inside grihalok.com the frame is a fixed box, so each chart opens on its own full page (styled like the site)
   // in a new tab. The form stays put, so another chart can be cast straight away. The details travel after "#",
   // which the browser never sends to the server.
