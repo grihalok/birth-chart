@@ -73,54 +73,92 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     "Tripushkar Yoga": "What is done now is said to happen three times: good for gains and purchases; avoid borrowing, losses and rites for the departed.",
   };
 
-  /* Day Clock (app, 1.2): a 24-hour dial of the Vedic day, noon at the top. Outer ring = the 16 Choghadiyas,
-     inner ring = Rahu Kaal, Yamaganda, Gulika, Abhijit, Brahma Muhurta; a hand at "now" when the day is today.
-     Every segment carries data-dc (its caption), shown under the dial when tapped. */
-  const DCQ = { best: "#2f7a4c", good: "#6fa97e", neutral: "#c9bfa8", bad: "#c4685a" };
-  function dayClock(d, now) {
+  /* Day Clock (app, 1.2): the Sun Path. The day is an arc from sunrise to sunset (the night an arc from sunset to the
+     next sunrise, with a moon). Outer arc = Choghadiyas, inner arc = Horas by planet, innermost = Abhijit, Rahu Kaal,
+     Yamaganda, Gulika. The sun sits at the chosen moment: "now" by default (and it follows the clock), or wherever the
+     slider or a tap on the arc puts it; the card below says what is on at that moment. State lives in SP (one dial). */
+  const SPQ = { best: "#2F7A4C", good: "#6FA97E", neutral: "#CBBF9F", bad: "#C4685A" };
+  const SPBG = { best: "#DCEBDF", good: "#E4EEDC", neutral: "#F1ECDF", bad: "#F3DED9" };
+  const SPMEAN = { Amrit: "Good for everything", Shubh: "Good for ceremonies", Labh: "Good for business and study", Char: "Good for travel",
+    Udveg: "Better to wait", Rog: "Better to wait", Kaal: "Better to wait" };
+  const SPPL = { Sun: "#D9A441", Moon: "#AEB8CC", Mars: "#C4685A", Mercury: "#6FA97E", Jupiter: "#E3BC68", Venus: "#E6CFE0", Saturn: "#5E6B8A" };
+  const SPPT = { Mars: "#FFFEF9", Saturn: "#FFFEF9" };
+  const SPAB = { Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju", Venus: "Ve", Saturn: "Sa" };
+  const SP = window.GL_SP = window.GL_SP || { d: null, tz: "", half: null, t: null };
+  function spHours(d) {
     const base = Date.UTC(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10));
-    const H = s => { const t = Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return (t - base) / 3.6e6; };
-    const P = (r, h) => { const a = (h / 24 * 360 + 180) * Math.PI / 180; return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; };
-    const f = n => n.toFixed(1);
-    const arc = (r1, r2, h1, h2, fill, cap, cls) => {
-      if (h2 <= h1) return "";
-      const big = h2 - h1 > 12 ? 1 : 0, [x1, y1] = P(r2, h1), [x2, y2] = P(r2, h2), [x3, y3] = P(r1, h2), [x4, y4] = P(r1, h1);
-      return `<path class="${cls || ""}" d="M${f(x1)} ${f(y1)}A${r2} ${r2} 0 ${big} 1 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${r1} ${r1} 0 ${big} 0 ${f(x4)} ${f(y4)}Z" fill="${fill}"${cap ? ` data-dc="${esc(cap)}"` : ""}/>`;
-    };
-    const sr = H(d.sunrise), ss = H(d.sunset), nsr = H(d.next_sunrise);
-    const cap = (t, w) => `${t} · ${hm(w.start)} – ${hm(w.end)}`;
-    let s = arc(46, 138, ss, nsr, "#2E3A56", `Night · ${hm(d.sunset)} – ${hm(d.next_sunrise)}`, "dc-bg") + arc(46, 138, sr, ss, "#F6E7C1", `Day · ${hm(d.sunrise)} – ${hm(d.sunset)}`, "dc-bg");
-    const QN = { best: "Most auspicious", good: "Auspicious", neutral: "Neutral", bad: "Avoid" };
-    if (d.choghadiya) [...d.choghadiya.day, ...d.choghadiya.night].forEach(c =>
-      s += arc(112, 136, H(c.start) + .02, H(c.end) - .02, DCQ[c.quality], `${c.name} Choghadiya (${QN[c.quality]}) · ${hm(c.start)} – ${hm(c.end)}`));
-    [["Rahu Kaal", d.rahu_kaal, "#b5483a"], ["Yamaganda", d.yamaganda, "#c98a5a"], ["Gulika Kaal", d.gulika, "#9a8a7a"],
-     ["Abhijit Muhurta", d.abhijit, "#b8893a"], ["Brahma Muhurta", d.brahma_muhurta, "#8c7bc4"]].forEach(([t, w, c]) => {
-      if (w) s += arc(80, 106, H(w.start), H(w.end), c, cap(t, w));
-    });
-    for (let h = 0; h < 24; h++) { const [a, b] = P(139, h), [c2, e] = P(h % 6 ? 143 : 147, h); s += `<line x1="${f(a)}" y1="${f(b)}" x2="${f(c2)}" y2="${f(e)}" stroke="#8a8170" stroke-width="${h % 6 ? 1 : 1.6}"/>`; }
-    const lab = [[12, "noon", 0, -6], [0, "midnight", 0, 14], [6, "6 am", -6, 4], [18, "6 pm", 6, 4]].map(([h, t, dx, dy]) => {
-      const [x, y] = P(150, h); return `<text x="${f(x + dx)}" y="${f(y + dy)}" text-anchor="${dx < 0 ? "end" : dx > 0 ? "start" : "middle"}">${t}</text>`; }).join("");
-    let hand = "", mid = `<div class="dc-t">${esc(d.weekday)}</div><div class="dc-s">${short(d.date)}</div>`;
-    if (now && now >= d.sunrise && now < d.next_sunrise) {
-      const hn = H(now), [x, y] = P(128, hn), [x0, y0] = P(48, hn);
-      hand = `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x)}" y2="${f(y)}" stroke="#2F2B26" stroke-width="3" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#2F2B26"/>`;
-      const ev = [["Sunset", d.sunset], ["Sunrise", d.next_sunrise], ["Rahu Kaal", d.rahu_kaal && d.rahu_kaal.start], ["Abhijit", d.abhijit && d.abhijit.start]]
-        .filter(([, t]) => t && t > now).sort((a, b) => a[1] < b[1] ? -1 : 1)[0];
-      mid = `<div class="dc-t">${GL_T12(now.slice(11, 16))}</div>${ev ? `<div class="dc-s">${ev[0]}<br>${hm(ev[1])}</div>` : ""}`;
-    }
-    const key = [["#2f7a4c", "Amrit, Shubh, Labh"], ["#c4685a", "Kaal, Rog, Udveg"], ["#b5483a", "Rahu Kaal"], ["#c98a5a", "Yamaganda"], ["#9a8a7a", "Gulika"], ["#b8893a", "Abhijit"], ["#8c7bc4", "Brahma Muhurta"], ["#c9bfa8", "Char"]]
-      .map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
-    return `<div class="dc"><div class="dc-dial"><svg viewBox="-40 -24 380 348" role="img" aria-label="Day Clock: the day from sunrise to the next sunrise, with Choghadiya, Rahu Kaal and the muhurtas">${s}${lab}<circle cx="150" cy="150" r="44" fill="#FFFEF9"/>${hand}</svg>
-      <div class="dc-mid">${mid}</div></div>
-      <p class="dc-cap" aria-live="polite">Tap any part of the dial for its times.</p><div class="dc-key">${key}</div></div>`;
+    return s => (Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) - base) / 3.6e6;
   }
-  if (!window.GL_DC_BOUND) {
-    window.GL_DC_BOUND = true;
+  function spStamp(d, h) {   // hours from the Vedic day's midnight -> "YYYY-MM-DDTHH:MM"
+    const t = new Date(Date.UTC(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10)) + Math.round(h * 60) * 6e4);
+    return t.toISOString().slice(0, 16);
+  }
+  function spDraw() {
+    const d = SP.d; if (!d) return "";
+    const H = spHours(d), sr = H(d.sunrise), ss = H(d.sunset), nsr = H(d.next_sunrise);
+    const nowStr = SP.tz ? nowAt(SP.tz) : "", nowH = nowStr ? H(nowStr) : null;
+    const nowIn = nowH != null && nowH >= sr && nowH < nsr;
+    const half = SP.half || (nowIn && nowH >= ss ? "night" : "day"), day = half === "day";
+    const H0 = day ? sr : ss, H1 = day ? ss : nsr;
+    const nowHere = nowIn && nowH >= H0 && nowH < H1;
+    const t = SP.t != null ? SP.t : (nowHere ? nowH : H0 + 0.01);
+    const CX = 179, CY = 186, R1 = 158, R2 = 136, R3 = 117;
+    const ang = h => Math.PI - Math.PI * (h - H0) / (H1 - H0);
+    const pt = (r, h) => [CX + r * Math.cos(ang(h)), CY - r * Math.sin(ang(h))];
+    const f = n => n.toFixed(1);
+    const arc = (r, a, b) => { const [x1, y1] = pt(r, a), [x2, y2] = pt(r, b); return `M${f(x1)} ${f(y1)}A${r} ${r} 0 0 1 ${f(x2)} ${f(y2)}`; };
+    const tm = h => hm(spStamp(d, h));
+    const chog = (d.choghadiya ? d.choghadiya[half] : []).map(c => [c.name, c.quality, H(c.start), H(c.end)]);
+    const hora = (d.horas ? d.horas[half] : []).map(x => [x.lord, H(x.start), H(x.end)]);
+    const wins = day ? [["Abhijit Muhurta", d.abhijit, "#B8893A"], ["Rahu Kaal", d.rahu_kaal, "#B5483A"], ["Yamaganda", d.yamaganda, "#C98A5A"], ["Gulika Kaal", d.gulika, "#8E8070"]]
+      .filter(w => w[1]).map(([n, w, c]) => [n, H(w.start), H(w.end), c]) : [];
+    let svg = `<path d="${arc(R1, H0, H1)}" fill="none" stroke="${day ? "#EFE8D8" : "#26304A"}" stroke-width="20" stroke-linecap="round"/>`;
+    chog.forEach(([n, q, a, b]) => { const on = t >= a && t < b;
+      svg += `<path class="sp-seg" data-sp-t="${(a + b) / 2}" d="${arc(R1, a + 0.02, b - 0.02)}" fill="none" stroke="${SPQ[q]}" stroke-width="${on ? 18 : 13}" opacity="${on ? 1 : 0.6}"><title>${esc(n)} ${tm(a)} – ${tm(b)}</title></path>`; });
+    hora.forEach(([l, a, b]) => { const on = t >= a && t < b, [tx, ty] = pt(R2, (a + b) / 2);
+      svg += `<path class="sp-seg" data-sp-t="${(a + b) / 2}" d="${arc(R2, a + 0.015, b - 0.015)}" fill="none" stroke="${SPPL[l] || "#999"}" stroke-width="15" opacity="${on ? 1 : 0.55}"><title>Hora of ${esc(l)} ${tm(a)} – ${tm(b)}</title></path>`
+        + `<text x="${f(tx)}" y="${f(ty + 3)}" text-anchor="middle" class="sp-pl" fill="${SPPT[l] || "#2F2B26"}">${SPAB[l] || ""}</text>`; });
+    wins.forEach(([n, a, b, c]) => { svg += `<path class="sp-seg" data-sp-t="${(a + b) / 2}" d="${arc(R3, a, b)}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"><title>${esc(n)} ${tm(a)} – ${tm(b)}</title></path>`; });
+    svg += `<line x1="8" y1="${CY}" x2="350" y2="${CY}" stroke="${day ? "rgba(46,58,86,.35)" : "rgba(244,238,226,.35)"}" stroke-width="1.2"/>`;
+    if (nowHere) { const [x1, y1] = pt(R1 + 14, nowH), [x2, y2] = pt(R1 - 14, nowH); svg += `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" stroke="${day ? "#2E3A56" : "#F4EEE2"}" stroke-width="2.5" stroke-linecap="round"/>`; }
+    const [bx, by] = pt(R1, t), body = day ? "#E3BC68" : "#C9CFDD";
+    svg += `<circle cx="${f(bx)}" cy="${f(by)}" r="19" fill="${body}" opacity=".22"/><circle cx="${f(bx)}" cy="${f(by)}" r="11" fill="${body}" stroke="#FFFEF9" stroke-width="3"/>`;
+    svg += `<text x="20" y="202" class="sp-lab">${day ? "Sunrise " + tm(sr) : "Sunset " + tm(ss)}</text><text x="338" y="202" text-anchor="end" class="sp-lab">${day ? "Sunset " + tm(ss) : "Sunrise " + tm(nsr)}</text>`;
+    const c = chog.find(([, , a, b]) => t >= a && t < b), h = hora.find(([, a, b]) => t >= a && t < b), w = wins.find(([, a, b]) => t >= a && t < b);
+    const evs = [...chog.map(([n, , a]) => [a, n]), ...wins.map(([n, a]) => [a, n])].filter(([a]) => a > t + 0.001).sort((x, y) => x[0] - y[0]).slice(0, 2);
+    const scrubbed = SP.t != null && !(nowHere && Math.abs(SP.t - nowH) < 0.01);
+    const at = (nowHere && !scrubbed ? "Now · " : "At ") + tm(t);
+    return `<div class="sp-top"><div class="sp-seg2" role="group" aria-label="Day or night">
+        <button type="button" data-sp-half="day" class="${day ? "on" : ""}" aria-pressed="${day}">Day</button><button type="button" data-sp-half="night" class="${day ? "" : "on"}" aria-pressed="${!day}">Night</button></div></div>
+      <div class="sp-arc ${day ? "" : "sp-night"}"><div class="sp-svg"><svg viewBox="0 0 358 206" role="img" aria-label="${day ? "Sun" : "Moon"} path from ${tm(H0)} to ${tm(H1)}, at ${tm(t)}">${svg}</svg></div>
+        <input class="sp-range" type="range" aria-label="Choose a time" min="${Math.round(H0 * 60)}" max="${Math.round(H1 * 60) - 1}" step="1" value="${Math.round(t * 60)}"></div>
+      <div class="sp-card"><div class="sp-at"><span>${at}</span>${scrubbed ? '<button type="button" class="sp-back">Back to now</button>' : ""}</div>
+        <div class="sp-two">${c ? `<div class="sp-box" style="background:${SPBG[c[1]]}"><b style="color:${SPQ[c[1]]}">${esc(c[0])}</b><span>${SPMEAN[c[0]] || ""}</span><small>till ${tm(c[3])}</small></div>` : ""}
+          ${h ? `<div class="sp-box sp-hora"><b>${esc(h[0])}</b><span>Hora of ${esc(h[0])}</span><small>till ${tm(h[2])}</small></div>` : ""}</div>
+        ${w ? `<div class="sp-win" style="color:${w[3]}"><b>${esc(w[0])}</b> ${tm(w[1])} – ${tm(w[2])}</div>` : ""}
+        <div class="sp-next"><b>Next</b> ${evs.length ? evs.map(([a, n]) => `${esc(n)} at ${tm(a)}`).join(" · ") : day ? "Sunset at " + tm(ss) : "Sunrise at " + tm(nsr)}</div></div>
+      <p class="sp-hint">Drag the slider or tap any part of the arc</p>`;
+  }
+  function dayClock(d, now, tz) {
+    if (!SP.d || SP.d.date !== d.date || SP.tz !== (tz || "")) { SP.half = null; SP.t = null; }
+    SP.d = d; SP.tz = tz || "";
+    return `<div class="sp" id="sp-dial">${spDraw()}</div>`;
+  }
+  const spRedraw = () => { const el = document.getElementById("sp-dial"); if (el) el.innerHTML = spDraw(); };
+  if (!window.GL_SP_BOUND) {
+    window.GL_SP_BOUND = true;
     document.addEventListener("click", e => {
-      const p = e.target.closest("[data-dc]"); if (!p) return;
-      const box = p.closest(".dc"); box.querySelectorAll(".dc-on").forEach(x => x.classList.remove("dc-on")); p.classList.add("dc-on");
-      box.querySelector(".dc-cap").textContent = p.dataset.dc;
+      const box = e.target.closest("#sp-dial"); if (!box) return;
+      const seg = e.target.closest("[data-sp-t]"), hb = e.target.closest("[data-sp-half]");
+      if (seg) { SP.t = +seg.dataset.spT; spRedraw(); }
+      else if (hb) { SP.half = hb.dataset.spHalf; SP.t = null; spRedraw(); }
+      else if (e.target.closest(".sp-back")) { SP.half = null; SP.t = null; spRedraw(); }
     });
+    // while the slider is dragged, only the arc and the card are redrawn, so the slider under the finger stays put
+    document.addEventListener("input", e => { if (!e.target.matches("#sp-dial .sp-range")) return;
+      SP.t = +e.target.value / 60; const el = document.getElementById("sp-dial"), tmp = document.createElement("div"); tmp.innerHTML = spDraw();
+      for (const sel of [".sp-svg", ".sp-card"]) { const a = el.querySelector(sel), b = tmp.querySelector(sel); if (a && b) a.replaceWith(b); } });
+    setInterval(() => { if (SP.t == null && document.getElementById("sp-dial")) spRedraw(); }, 60000);   // the sun follows the clock
   }
 
   function html(d, place) {
@@ -190,7 +228,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${sunT(d.moonrise)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
       ${btns}
-      ${window.GL_APP ? `<div class="card pj-clock ${sec("clock")}"><h2>Day Clock</h2>${dayClock(d, now)}</div>` : ""}
+      ${window.GL_APP ? `<div class="card pj-clock ${sec("clock")}"><h2>Day Clock</h2>${dayClock(d, now, tz)}</div>` : ""}
       <div class="card ${sec("pan")}"><h2>Panchang</h2><div class="jtiles pj-tiles">
         ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
         ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}

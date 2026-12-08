@@ -112,18 +112,37 @@
   .pjv .grid2 > .pj-s.open { margin-top: 1rem; }
 }
 
-/* Day Clock (app, 1.2) */
-.dc { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.dc-dial { position: relative; width: 100%; max-width: 380px; }
-.dc-dial svg { display: block; width: 100%; height: auto; }
-.dc-dial text { font: 500 12px "EB Garamond", serif; fill: #6b6457; }
-.dc-dial path[data-dc] { cursor: pointer; stroke: #FFFEF9; stroke-width: .6; transition: opacity .15s; }
-.dc-dial path.dc-on { stroke: #2F2B26; stroke-width: 2; }
-.dc-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; }
-.dc-t { font: 600 1.25rem "EB Garamond", serif; color: var(--navy); line-height: 1.1; }
-.dc-s { font-size: .72rem; line-height: 1.2; color: #6b6457; }
-.dc-cap { margin: 0; min-height: 1.4em; font-size: 1rem; text-align: center; color: var(--navy); }
-.dc-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .9rem; font-size: .85rem; color: #5a5448; }
-.dc-key span { display: inline-flex; align-items: center; gap: .35rem; }
-.dc-key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+/* Day Clock (app, 1.2): the Sun Path */
+.sp { display: flex; flex-direction: column; gap: .6rem; }
+.sp-top { display: flex; justify-content: flex-end; }
+.sp-seg2 { display: inline-flex; background: #ece5d6; border-radius: 999px; padding: 3px; }
+.sp-seg2 button { border: 0; background: transparent; border-radius: 999px; padding: .35rem .95rem; min-height: 32px; font: 500 .95rem "EB Garamond", serif; color: #2f2b26; cursor: pointer; }
+.sp-seg2 button.on { background: var(--navy); color: #f4eee2; font-weight: 600; }
+.sp-arc { border-radius: 20px; padding: .6rem .5rem .4rem; background: #fffef9; border: 1px solid #e8e0d0; }
+.sp-arc.sp-night { background: linear-gradient(170deg, #2e3a56, #1b233b); border-color: #2e3a56; }
+.sp-svg svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; }
+.sp-seg { cursor: pointer; }
+.sp-pl { font: 700 9px "EB Garamond", serif; pointer-events: none; }
+.sp-lab { font: 500 11px "EB Garamond", serif; fill: #6b6457; }
+.sp-night .sp-lab { fill: #c9cfdd; }
+.sp-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; max-width: 420px; margin: .2rem auto 0; height: 30px; background: transparent; }
+.sp-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #e8dfcb, #e3bc68, #e8dfcb); }
+.sp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 14px; background: #e3bc68; border: 3px solid #fffef9; box-shadow: 0 2px 6px rgba(0,0,0,.25); margin-top: -11px; }
+.sp-night .sp-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, #3a4668, #c9cfdd, #3a4668); }
+.sp-night .sp-range::-webkit-slider-thumb { background: #c9cfdd; }
+.sp-card { display: flex; flex-direction: column; gap: .5rem; }
+.sp-at { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: #8a6420; font-weight: 600; }
+.sp-back { border: 0; background: var(--navy); color: #f4eee2; border-radius: 999px; padding: .35rem .9rem; min-height: 32px; font: 600 .85rem "EB Garamond", serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.sp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.sp-box { border-radius: 14px; padding: .55rem .7rem; display: flex; flex-direction: column; }
+.sp-box b { font: 400 1.3rem "EB Garamond", serif; font-weight: 600; }
+.sp-box span { font-size: .85rem; color: #5a5448; }
+.sp-box small { font-size: .78rem; color: #6b6457; }
+.sp-hora { background: #f3eee3; }
+.sp-hora b { color: var(--navy); }
+.sp-win { border-radius: 12px; padding: .4rem .7rem; background: #f7efe0; font-size: .95rem; }
+.sp-next { font-size: .92rem; color: #5a5448; }
+.sp-next b { color: #8a6420; }
+.sp-hint { margin: 0; text-align: center; font-size: .85rem; color: #6b6457; }
 @media (max-width: 600px) { .pj-btns button[data-pjb="clock"] { grid-column: 1 / -1; text-align: center; } }
+body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; min-height: 0; }
