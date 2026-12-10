@@ -163,10 +163,66 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
 
   let LAST = null;
   setInterval(() => {                                   // a limb that ends while the screen is open moves on by itself
-    const box = document.querySelector(".pj-tiles"); if (!LAST || !box) return;
+    if (!LAST) return;
     const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
-    const fresh = tmp.querySelector(".pj-tiles"); if (fresh && fresh.innerHTML !== box.innerHTML) box.innerHTML = fresh.innerHTML;
+    for (const sel of [".pj-limbs", ".pj-pb"]) {               // the navy box limb rows (% left moves each minute) and Panchak and Bhadra
+      const box = document.querySelector(sel), fresh = tmp.querySelector(sel);
+      if (box && fresh && fresh.innerHTML !== box.innerHTML) box.innerHTML = fresh.innerHTML;
+    }
   }, 60000);
+
+  /* the navy box (Arcchit, 10 Dec 2026): all five limbs, each with how much of it is left, when it ends and what comes next.
+     Today: the limb running now; other days: the one running at sunrise. Needs "start" and "next" from the engine;
+     an older answer without them still shows the names and end times. */
+  const VARA = ["Ravivara", "Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara"];
+  const mins = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) / 60000;
+  function limbRows(d, now) {
+    const live = now && d.sunrise <= now && now < d.next_sunrise, ref = live ? now : d.sunrise;
+    const vi = VARA.indexOf(d.vara);
+    const sets = [["Vara", [{ name: d.vara, start: d.sunrise, end: d.next_sunrise, next: vi >= 0 ? VARA[(vi + 1) % 7] : "" }]],
+      ["Tithi", d.tithi], ["Nakshatra", d.nakshatra], ["Yoga", d.yoga], ["Karana", d.karana]];
+    return sets.map(([k, rows]) => {
+      if (!rows || !rows.length) return "";
+      const i = rows.findIndex(x => x.end > ref), cur = rows[i < 0 ? rows.length - 1 : i];
+      const after = cur.next || (rows[rows.indexOf(cur) + 1] || {}).name || "";
+      let pct = null;
+      if (cur.start && cur.end) { const a = mins(cur.start), b = mins(cur.end), r = mins(ref);
+        if (b > a) pct = Math.max(0, Math.min(100, Math.round(100 * (b - r) / (b - a)))); }
+      return `<div class="pj-lr"><div class="pj-lk">${k}</div>
+        <div class="pj-lt"><b>${esc(cur.name)}</b>${pct != null ? `<em>${pct}% <span>left</span></em>` : ""}</div>
+        ${pct != null ? `<div class="pj-lb"><i style="width:${pct}%"></i></div>` : ""}
+        <div class="pj-lm"><span>until ${hm(cur.end)}${dayOf(cur.end, d.date)}</span>${after ? `<span>Next: <b>${esc(after)}</b></span>` : ""}</div></div>`;
+    }).join("");
+  }
+
+  /* Panchak and Bhadra (Arcchit, 10 Dec 2026): replaces the old Panchang section, now that the navy box has the five limbs.
+     Panchak: Moon in Kumbha and Meena, named by the weekday its Vedic day begins on; Bhadra: the Vishti karana, with
+     where it dwells by the Moon's sign (Prithvi: Karka, Simha, Kumbha, Meena; Swarga: Mesha, Vrishabha, Mithuna,
+     Vrishchika; Patala: Kanya, Tula, Dhanu, Makara). Both come from the engine with the day's windows and the next ones. */
+  const RASHI = { Aries: "Mesha", Taurus: "Vrishabha", Gemini: "Mithuna", Cancer: "Karka", Leo: "Simha", Virgo: "Kanya",
+    Libra: "Tula", Scorpio: "Vrishchika", Sagittarius: "Dhanu", Capricorn: "Makara", Aquarius: "Kumbha", Pisces: "Meena" };
+  const VAAS = { Prithvi: ["Prithvi, on Earth", "bad"], Swarga: ["Swarga, above", ""], Patala: ["Patala, below", ""] };
+  function panchakBhadra(d, now, span) {
+    const live = now && d.sunrise <= now && now < d.next_sunrise;
+    const inDay = w => w.start < d.next_sunrise && w.end > d.sunrise, onNow = w => live && w.start <= now && now < w.end;
+    const badge = list => { const t = list.filter(inDay); return t.some(onNow) ? '<span class="pb-badge on">On now</span>'
+      : t.length ? '<span class="pb-badge on">Today</span>' : '<span class="pb-badge off">Not today</span>'; };
+    const rows = (list, title, tag) => { let k = 0; return list.map(w => {
+      const lbl = inDay(w) ? (onNow(w) ? "Now" : "Today") : (k++ ? "Then" : "Next");
+      return `<div class="pb-up${inDay(w) ? " cur" : ""}"><div class="t"><span class="pb-l">${lbl}</span> <b>${title(w)}</b> ${tag(w)}</div>
+        <div class="w">${span(w)}</div></div>`; }).join(""); };
+    const P = d.panchak || [], B = d.bhadra || [];
+    const moon = `<div class="pb-now"><span>The Moon is now in</span> <b>${esc(RASHI[d.moon_sign] || d.moon_sign)}</b></div>`;
+    return `<div class="pb-sec"><div class="pb-h"><b>Panchak</b>${badge(P)}</div>${moon}
+        <p class="pb-def">Panchak runs while the Moon passes through Kumbha and Meena.</p>
+        ${rows(P, w => esc(w.name), w => `<span class="pb-tag"><span>Starts on</span> ${esc(w.weekday)}</span>`)}
+        <p class="pb-note">Traditionally avoided in Panchak: journeys to the south, gathering wood or fuel, building a roof, and making a bed or cot.</p></div>
+      <div class="pb-div"></div>
+      <div class="pb-sec"><div class="pb-h"><b>Bhadra</b>${badge(B)}</div>
+        <p class="pb-def">Bhadra is the Vishti karana. Where it dwells depends on the Moon's sign.</p>
+        ${rows(B, () => "Bhadra", w => { const v = VAAS[w.vaas] || [w.vaas, ""]; return `<span class="pb-tag ${v[1]}">${v[0]}</span> <span class="pb-ms"><span>Moon in</span> ${esc(RASHI[w.moon_sign] || w.moon_sign)}</span>`; })}
+        <p class="pb-note">Bhadra on Earth is the one to avoid for new beginnings; in Swarga or Patala its effect is held to fall elsewhere.</p></div>`;
+  }
 
   function html(d, place) {
     LAST = { d, place };
@@ -202,7 +258,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const night = now && now >= d.sunset && now < d.next_sunrise;
     const open = window._pjOpen || "";
     const sec = k => `pj-s${open === k ? " open" : ""}" data-pjs="${k}`;
-    const SECS = [...(window.GL_APP ? [["clock", "Day Clock"]] : []), ["pan", "Panchang"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
+    const SECS = [...(window.GL_APP ? [["clock", "Day Clock"]] : []), ["pan", "Panchak and Bhadra"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
       ["hora", "Hora"], ["chog", "Choghadiya"]];
     const btns = `<div class="pj-btns">${SECS.map(([k, l]) => `<button type="button" data-pjb="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>`;
     if (night) { if (!window._it.chog) window._it.chog = "night"; if (!window._it.hor) window._it.hor = "night"; }
@@ -234,9 +290,9 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
 
     return `
       <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>
-        <div class="pj-sub">${esc(d.vara)} · ${esc(d.paksha)} Paksha${d.tithi && d.tithi[0] ? ` · ${esc(d.tithi[0].name.replace(/^(Shukla|Krishna) /, ""))} Tithi` : ""} · ${esc(d.month_purnimanta)} (Purnimanta) / ${esc(d.month_amanta)} (Amanta)</div>
-        <div class="jchips pj-chips"><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
+        <div class="jchips pj-chips"><span class="jchip" data-month>${esc(d.month_purnimanta)}</span><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
         <span class="jchip">${esc(d.ritu)} Ritu</span><span class="jchip">${esc(d.ayana)}</span></div></div>
+        <div class="pj-limbs">${limbRows(d, now)}</div>
         <div class="pj-sun">
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${sunT(d.sunrise)}</b></div>
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunset</span><b>${sunT(d.sunset)}</b></div>
@@ -244,11 +300,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
       ${btns}
       ${window.GL_APP ? `<div class="card pj-clock ${sec("clock")}"><h2>Day Clock</h2>${dayClock(d, now, tz)}</div>` : ""}
-      <div class="card ${sec("pan")}"><h2>Panchang</h2><div class="jtiles pj-tiles">
-        ${tile("Ti", "#a97c2f", "Tithi", d.tithi)}${tile("Nk", "#3f6ea8", "Nakshatra", d.nakshatra)}
-        ${tile("Yo", "#15803d", "Yoga", d.yoga)}${tile("Ka", "#be185d", "Karana", d.karana)}
-        ${simple("Va", PC[d.vara_lord] || "#2E3A56", "Vara", esc(d.vara), `Lord <b style="color:${PC[d.vara_lord] || "inherit"}">${esc(d.vara_lord)}</b>`)}
-        ${simple("Mo", "#3f6ea8", "Moon Sign", esc(d.moon_sign), `Sun in <b style="color:#c2410c">${esc(d.sun_sign)}</b>`)}</div></div>
+      <div class="card pj-pb ${sec("pan")}"><h2>Panchak and Bhadra</h2>${d.panchak || d.bhadra ? panchakBhadra(d, now, span) : '<p class="muted">Not available for this day yet.</p>'}</div>
       <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><div class="pj-ycols"><div>${tt}</div><div>${sy}</div></div></div>
       <div class="grid2 pj-times">
         <div class="card pj-good ${sec("good")}"><h2>Auspicious Times</h2>
