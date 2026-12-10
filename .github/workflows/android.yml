@@ -7,11 +7,10 @@
 # is sent to the Firebase tester group "griha-lok". Same key every build, so each one installs over the last.
 name: Android app
 
+# Builds run only when started by hand (Actions > workflow > Run workflow, choosing the branch);
+# saving website or engine changes no longer builds the app (Arcchit, 11 Dec 2026).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["app/**", "static/**", ".github/workflows/android.yml"]
 
 jobs:
   build:
