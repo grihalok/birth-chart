@@ -54,14 +54,16 @@ def _setup():
     swe.set_sid_mode(swe.SIDM_LAHIRI)
 
 
-def _limbs(f, width, name, start, stop):
-    """Every limb (tithi, nakshatra ...) running between start and stop, with the jd at which each ends."""
+def _limbs(f, width, name, start, stop, count):
+    """Every limb (tithi, nakshatra ...) running between start and stop: (name, jd it began, jd it ends, name of the one after).
+    The first one began before start; its true beginning is found by searching back."""
     out, jd = [], start
+    began = P.boundary(f, width, start + 1e-7, forward=False)
     while jd < stop:
         idx = int(f(jd + 1e-7) // width)
         end = P.boundary(f, width, jd + 1e-7)
-        out.append((name(idx), end))
-        jd = end
+        out.append((name(idx), began, end, name((idx + 1) % count)))
+        began = jd = end
     return out
 
 
@@ -128,6 +130,59 @@ def _special_yogas(sr, nsr, wd, iso):
     return out
 
 
+# Panchak and Bhadra (Arcchit, 10 Dec 2026)
+# Panchak: the Moon in Kumbha and Meena (sidereal 300 to 360 degrees), named by the weekday of the Vedic day it begins on.
+PANCHAK_NAME = {6: "Roga Panchak", 0: "Raja Panchak", 1: "Agni Panchak", 4: "Chora Panchak", 5: "Mrityu Panchak"}   # Python weekday: Mon 0 ... Sun 6
+# Bhadra: the Vishti karana; where it dwells follows the Moon's sign when it begins.
+BHADRA_VAAS = {"Cancer": "Prithvi", "Leo": "Prithvi", "Aquarius": "Prithvi", "Pisces": "Prithvi",
+               "Aries": "Swarga", "Taurus": "Swarga", "Gemini": "Swarga", "Scorpio": "Swarga",
+               "Virgo": "Patala", "Libra": "Patala", "Sagittarius": "Patala", "Capricorn": "Patala"}
+
+
+def _vedic_weekday(jd, lat, lon, tz):
+    """Weekday (Python numbering) of the Vedic day, sunrise to sunrise, that contains jd."""
+    loc = datetime(1970, 1, 1) + timedelta(days=jd - 2440587.5, hours=tz)
+    mid = swe.julday(loc.year, loc.month, loc.day, 0) - tz / 24
+    sr = P.rise_set(mid, lat, lon, "rise")
+    return (loc.weekday() - (1 if jd < sr else 0)) % 7
+
+
+def _panchak(sr, nsr, lat, lon, tz, iso, ahead=2):
+    """Panchak windows that overlap the Vedic day, then the next `ahead` ones after it."""
+    moon = lambda j: P.sid(j, swe.MOON)
+    inside = lambda j: moon(j) >= 300
+    def edge(j, step):                        # walk in hours to the boundary, then halve
+        while inside(j + step) == inside(j): j += step
+        a, b = j, j + step
+        for _ in range(40):
+            m = (a + b) / 2
+            if inside(m) == inside(a): a = m
+            else: b = m
+        return b if step > 0 else a
+    out, j = [], sr - 6
+    if inside(j): j = edge(j, -1 / 24)        # a Panchak already running: go back to its start
+    while j < nsr + 40 and len([w for w in out if w["start"] >= iso(nsr)]) < ahead:
+        if not inside(j): j = edge(j, 1 / 24)
+        a = j; b = edge(a + 1e-6, 1 / 24)
+        if b > sr:
+            wd = _vedic_weekday(a, lat, lon, tz)
+            out.append({"name": PANCHAK_NAME.get(wd, "Panchak"), "weekday": P.WEEKDAYS[wd], "start": iso(a), "end": iso(b)})
+        j = b + 1e-6
+    return out
+
+
+def _bhadra(sr, nsr, iso, ahead=2):
+    """Bhadra (Vishti karana) windows that overlap the Vedic day, then the next `ahead` ones after it."""
+    out, j = [], P.boundary(P.a_tithi, 6, sr + 1e-7, forward=False)
+    while j < nsr + 20 and len([w for w in out if w["start"] >= iso(nsr)]) < ahead:
+        idx = int(P.a_tithi(j + 1e-7) // 6); e = P.boundary(P.a_tithi, 6, j + 1e-7)
+        if P.karana_name(idx) == "Vishti" and e > sr:
+            sign = P.SIGNS[int(P.sid(j, swe.MOON) // 30)]
+            out.append({"start": iso(j), "end": iso(e), "moon_sign": sign, "vaas": BHADRA_VAAS[sign]})
+        j = e
+    return out
+
+
 def _tithi_types(sr, nsr, iso):
     out = []
     for t, a, b in _segments(P.a_tithi, 12, sr, nsr):
@@ -161,12 +216,13 @@ def daily(date, lat, lon, tz, now_utc=None):
     iso = lambda j: loc(j).strftime("%Y-%m-%dT%H:%M")
 
     def rows(lst):
-        return [{"name": n, "end": iso(e), "beyond": e >= nsr} for n, e in lst]
+        # "start" and "next" (added 10 Dec 2026) let the navy box show how much of each limb is left and what follows
+        return [{"name": n, "start": iso(a), "end": iso(e), "next": nx, "beyond": e >= nsr} for n, a, e, nx in lst]
 
-    tithis = _limbs(P.a_tithi, 12, lambda i: P.tithi_name(i + 1), sr, nsr)
-    naks = _limbs(P.a_nak, NAK_W, lambda i: P.NAKS[i], sr, nsr)
-    yogas = _limbs(P.a_yoga, NAK_W, lambda i: P.YOGAS[i], sr, nsr)
-    karanas = _limbs(P.a_tithi, 6, P.karana_name, sr, nsr)
+    tithis = _limbs(P.a_tithi, 12, lambda i: P.tithi_name(i + 1), sr, nsr, 30)
+    naks = _limbs(P.a_nak, NAK_W, lambda i: P.NAKS[i], sr, nsr, 27)
+    yogas = _limbs(P.a_yoga, NAK_W, lambda i: P.YOGAS[i], sr, nsr, 27)
+    karanas = _limbs(P.a_tithi, 6, P.karana_name, sr, nsr, 60)
 
     # calendar facts from the birth-particulars routine, taken at sunrise
     local_sr = loc(sr)
@@ -207,6 +263,7 @@ def daily(date, lat, lon, tz, now_utc=None):
         "saka_samvat": cal["hindu_calendar"]["saka_samvat"],
         "ayana": cal["hindu_calendar"]["ayana"], "ritu": cal["hindu_calendar"]["season"],
         "sun_sign": sun_sign, "moon_sign": moon_sign,
+        "panchak": _panchak(sr, nsr, lat, lon, tz, iso), "bhadra": _bhadra(sr, nsr, iso),
         "rahu_kaal": seg(RAHU[wd]), "yamaganda": seg(YAMAGANDA[wd]), "gulika": seg(GULIKA[wd]),
         "abhijit": {"start": iso(sr + 7 * muh), "end": iso(sr + 8 * muh)},
         "brahma_muhurta": win(sr - 2 * nmuh_prev, sr - nmuh_prev),
