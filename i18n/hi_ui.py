@@ -207,6 +207,17 @@ PHRASES = {
     "Click here to open your chart": "अपनी कुंडली खोलने के लिए यहाँ दबाएँ", "NavGraha by Griha Lok": "गृह लोक का नवग्रह",
     "NavGraha": "नवग्रह", "Griha Lok": "गृह लोक", "Follow Us": "हमसे जुड़ें", "Our Services": "हमारी सेवाएँ", "Home": "मुखपृष्ठ",
     "About Us": "हमारे बारे में", "FAQs": "सामान्य प्रश्न", "Refund & Cancellation Policy": "धनवापसी और रद्दीकरण नीति",
+    # Panchak and Bhadra, and the navy box limbs (10 Dec 2026)
+    "Panchak and Bhadra": "पंचक और भद्रा", "Panchak": "पंचक", "Bhadra": "भद्रा", "Not today": "आज नहीं", "On now": "अभी चालू",
+    "Today": "आज", "Then": "फिर", "Starts on": "आरंभ", "Moon in": "चंद्र", "The Moon is now in": "चंद्रमा अभी इस राशि में:",
+    "Panchak runs while the Moon passes through Kumbha and Meena.": "चंद्रमा जब कुंभ और मीन राशि में रहता है, तब पंचक रहता है।",
+    "Traditionally avoided in Panchak: journeys to the south, gathering wood or fuel, building a roof, and making a bed or cot.": "पंचक में परंपरा से ये टाले जाते हैं: दक्षिण दिशा की यात्रा, लकड़ी या ईंधन इकट्ठा करना, छत डालना, और चारपाई या पलंग बनवाना।",
+    "Bhadra is the Vishti karana. Where it dwells depends on the Moon's sign.": "भद्रा विष्टि करण है। उसका वास चंद्रमा की राशि से तय होता है।",
+    "Bhadra on Earth is the one to avoid for new beginnings; in Swarga or Patala its effect is held to fall elsewhere.": "पृथ्वी पर वास वाली भद्रा में नए कार्य आरंभ नहीं किए जाते; स्वर्ग या पाताल में उसका प्रभाव वहीं माना जाता है।",
+    "Prithvi, on Earth": "पृथ्वी लोक", "Swarga, above": "स्वर्ग लोक", "Patala, below": "पाताल लोक",
+    "Roga Panchak": "रोग पंचक", "Raja Panchak": "राज पंचक", "Agni Panchak": "अग्नि पंचक", "Chora Panchak": "चोर पंचक", "Mrityu Panchak": "मृत्यु पंचक",
+    "Not available for this day yet.": "इस दिन के लिए अभी उपलब्ध नहीं।",
+    "Vara": "वार", "left": "शेष", "Next:": "अगला:",
 }
 
 # Short labels: plain word replacements inside any text (after the Jyotish names). Kept to words that do not
