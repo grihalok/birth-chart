@@ -200,6 +200,12 @@ $("#birth").addEventListener("submit", async e => {
   // which the browser never sends to the server.
   if (document.body.classList.contains("embed")) {
     const url = `${location.origin}${location.pathname}#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
+    // the new grihalok.com offers "Save to My Account": hand it the details, only to Griha Lok's own sites
+    if (document.body.classList.contains("site-look")) {
+      for (const o of ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"]) {
+        try { parent.postMessage({ type: "gl-chart-cast", chart: body }, o); } catch (e) { /* not that site */ }
+      }
+    }
     let w = null;
     try { w = window.open(url, "_blank"); } catch { w = null; }
     const old = $(".handoff"); if (old) old.remove();
