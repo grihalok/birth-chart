@@ -22,7 +22,41 @@
 .pj-sun .k { display: block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }
 .pj-sun b { font-size: 1.2rem; color: var(--cream); white-space: nowrap; }
 .pj-sun .pj-ap { font-size: .72em; font-weight: 600; color: #d9dce6; }
+/* the five limbs in the navy box (Arcchit, 10 Dec 2026): name, % left with a gold bar, end time and the next one */
+.pj-head > .pj-sun { grid-column: 2; grid-row: 1; }
+.pj-limbs { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 1.2rem; border-top: 1px solid rgba(255,254,249,.2); padding-top: .4rem; }
+.pj-lr { padding: .55rem 0; min-width: 0; }
+.pj-lk { font: 600 .72rem/1.2 "EB Garamond", serif; letter-spacing: .14em; text-transform: uppercase; color: #e8c98a; }
+.pj-lt { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-top: .1rem; }
+.pj-lt b { font: 600 1.15rem/1.2 "EB Garamond", serif; color: var(--cream); }
+.pj-lt em { font: 700 .95rem "EB Garamond", serif; font-style: normal; color: #f1d08a; white-space: nowrap; }
+.pj-lt em span { font-weight: 600; }
+.pj-lb { height: 5px; border-radius: 5px; background: rgba(255,254,249,.15); margin: .35rem 0 .3rem; overflow: hidden; }
+.pj-lb i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #f1d08a, #d9ae55); }
+.pj-lm { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .6rem; font-size: .88rem; color: #c9cfdd; }
+.pj-lm b { font-weight: 600; color: #e4e7ef; }
+.pj-lm .muted { color: inherit; }
 .pj-si { display: block; font-size: 1.3rem; line-height: 1; margin-bottom: .2rem; }
+
+/* Panchak and Bhadra (Arcchit, 10 Dec 2026) */
+.pb-h { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .35rem; }
+.pb-h b { font: 700 1.15rem "EB Garamond", serif; color: var(--navy); }
+.pb-badge { font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .55rem; border-radius: 999px; }
+.pb-badge.off { background: #e9f1e6; color: #3f6b38; border: 1px solid #c9dcc3; }
+.pb-badge.on { background: #f7e3dc; color: #a2492f; border: 1px solid #e8c2b4; }
+.pb-now { font-size: .98rem; }
+.pb-def { font-size: .95rem; color: var(--ink-soft); margin: .2rem 0 .5rem; }
+.pb-up { border: 1px solid #eadfca; border-radius: 14px; padding: .6rem .8rem; margin-top: .5rem; background: #fffdf8; }
+.pb-up.cur { border-color: #e3b5a3; background: #fdf4ef; }
+.pb-up .t { font: 600 1.02rem/1.35 "EB Garamond", serif; }
+.pb-up .w { font-size: .9rem; color: var(--ink-soft); margin-top: .15rem; }
+.pb-l { color: var(--ink-soft); font-weight: 600; }
+.pb-tag { display: inline-block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .08em; text-transform: uppercase; color: #a16207; border: 1px solid #e3c98f; border-radius: 999px; padding: .05rem .5rem; margin-left: .2rem; vertical-align: middle; }
+.pb-tag.bad { color: #a2492f; border-color: #e3b5a3; }
+.pb-ms { font-size: .88rem; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
+.pb-note { font-size: .86rem; color: var(--ink-soft); margin-top: .6rem; font-style: italic; }
+.pb-div { height: 1px; background: #eadfca; margin: 1rem 0 .8rem; }
+@media (min-width: 861px) { .pj-pb { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; } .pj-pb h2 { grid-column: 1 / -1; } .pj-pb .pb-div { display: none; } }
 
 /* the five limbs */
 .pj-tiles { grid-template-columns: repeat(3, 1fr); }
@@ -75,6 +109,9 @@
 
 @media (max-width: 860px) {
   .pj-head { grid-template-columns: 1fr; }
+  .pj-head > .pj-sun { grid-column: auto; grid-row: auto; }
+  .pj-limbs { grid-template-columns: 1fr; padding-top: 0; grid-row: auto; }
+  .pj-lr + .pj-lr { border-top: 1px solid rgba(255,254,249,.12); }
   .pj-sun { grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,254,249,.2); padding-top: .8rem; }
   .pj-tiles { grid-template-columns: 1fr 1fr; }
   .pj-ycols { grid-template-columns: 1fr; }

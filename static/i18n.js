@@ -108,6 +108,7 @@
     let out = src;
     if (D) {
       if (p.classList.contains("eph-wd") && D.wd[src.trim()]) out = D.wd[src.trim()];
+      else if ("month" in p.dataset && D.months && D.months[src.trim()]) out = D.months[src.trim()];
       else if (p.dataset.hoda && D.hoda) { const [k, pd] = p.dataset.hoda.split(",").map(Number); out = (D.hoda[k] || [])[pd - 1] || src; }
       else out = tr(src);
     }
