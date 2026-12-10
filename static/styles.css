@@ -601,3 +601,21 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
   .dasha-t .dates { font-size: .74rem; }
   .dasha-t .lvl2 .row > span:first-child { font-size: .95rem; }
 }
+
+/* site look (?look=site, Arcchit, 10 Dec 2026): the form inside the new grihalok.com blends into the page:
+   transparent background, soft glass card with a brass edge, gold labels, rounded fields, gold pill button */
+body.site-look { background: transparent; }
+body.site-look main.wrap { padding-top: .2rem; }
+body.site-look #birth-card { background: rgba(255,255,255,.62); border: 1px solid rgba(160,116,42,.28); border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(110,80,30,.10); padding: 1.6rem 1.75rem; }
+body.site-look label { color: #A0742A; letter-spacing: .12em; font-size: .78rem; }
+body.site-look form.birth input, body.site-look form.birth select, body.site-look .seg-in {
+  background: #FFFEF9; border: 1px solid rgba(160,116,42,.30); border-radius: 10px; }
+body.site-look form.birth .seg-in input { border: 0; background: transparent; border-radius: 0; }
+body.site-look form.birth input:focus, body.site-look .seg-in:focus-within { outline: 2px solid rgba(160,116,42,.22); border-color: #A0742A; }
+body.site-look .suggest { border-radius: 12px; border-color: rgba(160,116,42,.30); overflow: hidden; }
+body.site-look .actions .btn#go { background: linear-gradient(180deg, #F1D08A, #D9AE55); color: #2E3A56; border: 0;
+  border-radius: 999px; padding: .8rem 1.8rem; box-shadow: 0 6px 16px rgba(160,116,42,.25); }
+body.site-look .actions .btn#go:hover { background: linear-gradient(180deg, #F4D896, #DDB45E); }
+body.site-look .handoff { background: rgba(255,254,249,.8); border-color: rgba(160,116,42,.28); border-radius: 12px; }
+@media (max-width: 600px) { body.site-look #birth-card { padding: 1.1rem 1rem; border-radius: 16px; } }
