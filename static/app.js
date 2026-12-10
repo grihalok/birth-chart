@@ -7,6 +7,7 @@ const t12 = window.GL_T12;
 (function () {
   const q = new URLSearchParams(location.search);
   if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
+  if (q.get("look") === "site") document.body.classList.add("site-look");
   const mb = document.querySelector(".menu-btn");
   if (mb) mb.addEventListener("click", () => document.querySelector(".sitehead").classList.toggle("open"));
   // tell a host page how tall we are, so it can size the frame
