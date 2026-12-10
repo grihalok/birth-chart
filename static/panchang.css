@@ -17,6 +17,7 @@
 .pj-f.festival { border-color: #c9a35a; background: rgba(201,163,90,.2); }
 .pj-f small { color: #c9cfdd; font-size: .78rem; }
 .pj-f small .muted { color: inherit; }
+.pj-head .pj-chips { margin-top: .75rem; }
 .pj-chips .jchip { background: rgba(255,254,249,.1); border-color: rgba(255,254,249,.28); color: var(--cream); font-size: .9rem; padding: .2rem .65rem; }
 .pj-sun { display: grid; grid-template-columns: repeat(4, auto); gap: .4rem 1.4rem; text-align: center; }
 .pj-sun .k { display: block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }
