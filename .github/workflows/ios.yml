@@ -6,11 +6,10 @@
 # certificates), so the API key needs the Admin role. The app record must exist in App Store Connect before the first upload.
 name: iPhone app
 
+# Builds run only when started by hand (Actions > workflow > Run workflow, choosing the branch);
+# saving website or engine changes no longer builds the app (Arcchit, 11 Dec 2026).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["app/**", "static/**", ".github/workflows/ios.yml"]
 
 jobs:
   build:
