@@ -593,6 +593,8 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 @media (max-width: 600px) { .dasha-t summary { grid-template-columns: 1.1rem max-content minmax(0, 1fr); } }
 /* Narrow phones (320 to 380 px): nothing may run past the card */
 @media (max-width: 860px) { .jtiles.k7, .jtiles.k3, .jtiles.kp7 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* two to a row: an odd last tile takes the whole row, so no empty half row is left (Arcchit, 11 Dec 2026) */
+@media (max-width: 860px) { .jtiles > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 380px) {
   .jt-n { letter-spacing: .02em; font-size: .68rem; overflow-wrap: anywhere; }
   .chart-tools label { flex-wrap: wrap; }
