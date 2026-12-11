@@ -838,8 +838,6 @@ function labelSVG(items, title) {
   .gp{font-size:10px}.ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}</style>
   <rect x="0" y="0" width="400" height="400" fill="#fff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
-const kpTable = () => table(["Point", "Sign Lord", "Star Lord", "Sub Lord", "Sub-sub Lord"],
-  C.positions.map(p => `<tr><td>${p.body === "Ascendant" ? "<b>Lagna</b>" : gc(p.body)}</td><td>${p.kp_lords.sign}</td><td>${p.kp_lords.nakshatra}</td><td>${p.kp_lords.sub}</td><td>${p.kp_lords.sub_sub}</td></tr>`));
 const aspectChips = sp => (sp.jaimini_aspects || []).map(a => { const [x, y] = a.split("-"); return `<span class="jchip">${gc(x)}<span class="jx">⇄</span>${gc(y)}</span>`; }).join("");
 
 function paneJaimini() {
@@ -855,10 +853,57 @@ function paneJaimini() {
       <div class="card"><h2>Special Lagnas</h2><div class="jtiles k3">${spec}</div>
       <h3>Yogi and Karakamsha</h3><div class="jtiles k3">${pts}</div>
       <h3>Dagdha Rashis</h3><div class="jchips">${(sp.dagdha_rashis || []).map(r => `<span class="jchip">${r}</span>`).join("") || "None"}</div></div></div>
-    <div class="card" style="margin-top:1.1rem"><h2>Jaimini Sign Aspects</h2><div class="jchips">${aspectChips(sp)}</div></div>
-    <div class="card" style="margin-top:1.1rem"><h2>KP Lords</h2>${kpTable()}</div>`;
+    <div class="card" style="margin-top:1.1rem"><h2>Jaimini Sign Aspects</h2><div class="jchips">${aspectChips(sp)}</div></div>`;
 }
 
+
+/* ================================================================ KP (Krishnamurti Paddhati), as Parashara's Light's two KP pages */
+const kpAb = g => `<b style="color:${PCOL[g] || "#2F2B26"}" title="${g}">${PAB[g] || g.slice(0, 2)}</b>`;
+const kpDeg = d => { const [a, b, c] = String(d).split(":"); return `${+a}°${b}'${c}"`; };
+const kpChartDeg = d => { const [a, b] = String(d).split(":"); return `${+a}°${b}'`; };
+const kpSN = (full, short) => `<span class="kpw">${full}</span><span class="kpn">${short}</span>`;   // full name on wide screens, short on phones
+// table with a long heading on wide screens and a short one on phones: heads = [[wide, short, numeric?]]
+const kpTbl = (heads, rows) => `<div class="tbl-wrap"><table class="kp"><thead><tr>${heads.map(([w, n, num, cls]) => `<th class="${num ? "num " : ""}${cls || ""}">${kpSN(w, n)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const kpList = arr => arr.length ? arr.map(kpAb).join(", ") : "";
+function kpCharts(K) {
+  const nine = K.planets.filter(p => PAB[p.body] && p.body !== "Lagna");
+  const lag = si(K.planets[0].sign);
+  const rasi = nine.map(p => ({ b: p.body, sign: si(p.sign), deg: kpChartDeg(p.degree), retro: p.retrograde, nk: NAK_AB[p.nakshatra] || "" }))
+    .sort((a, b) => degNum(a.deg) - degNum(b.deg));
+  const sign = [null, ...K.cusps.map(c => si(c.sign))];
+  const cusp = nine.map(p => ({ b: p.body, sign: si(p.sign), deg: kpChartDeg(p.degree), retro: p.retrograde, h: p.bhava }));
+  return `<div class="grid2"><div class="card"><div class="chart-tools"><h2 style="margin:0">Birth Chart</h2>${styleSwitch("kp")}</div>
+      <div class="chartbox">${chartSVG(lag, rasi, "KP Birth Chart")}<div class="cap">Signs, KP ayanamsa</div></div></div>
+    <div class="card"><h2>Cuspal Chart</h2>
+      <div class="chartbox">${chartSVG(sign[1], cusp, "Cuspal Chart", true, { sign })}<div class="cap">Bhavas from the Placidus cusps</div></div></div></div>`;
+}
+function paneKP() {
+  const K = C.kp;
+  if (!K) return `<div class="card"><p class="note">This chart came from an older version of the calculator. Cast it again to see the KP pages.</p></div>`;
+  const R = K.ruling_planets;
+  const rp = R.map(r => `<div class="jt small"><div class="jt-n">${r.name}</div><div class="jt-g">${gc(r.planet)}</div></div>`).join("");
+  const top = `<div class="card"><h2>Ruling Planets</h2><div class="jtiles kp7">${rp}</div>
+    <div class="jtiles k3" style="margin-top:.7rem">
+      <div class="jt small"><div class="jt-n">Fortuna</div><div class="jt-g"><b>${K.fortuna.sign}</b> <span class="muted">${kpDeg(K.fortuna.degree)}</span></div></div>
+      <div class="jt small"><div class="jt-n">Balance of Dasha</div><div class="jt-g">${gc(K.dasha_balance.lord)} <span class="muted">${K.dasha_balance.years}y ${K.dasha_balance.months}m ${K.dasha_balance.days}d</span></div></div>
+      <div class="jt small"><div class="jt-n">KP Ayanamsa</div><div class="jt-g"><b>${kpDeg(K.settings.ayanamsa_value)}</b></div></div></div>
+    <p class="note">The day lord is that of the Vedic day of birth, counted from sunrise.</p></div>`;
+  const lordCells = p => `<td>${kpAb(p.sign_lord)}</td><td>${kpAb(p.star_lord)}</td><td>${kpAb(p.sub_lord)}</td><td>${kpAb(p.sub_sub_lord)}</td>`;
+  const heads = [["Sign", "Sign"], ["Degree", "Degree"], ["Nakshatra", "Nak"], ["Pada", "Pd", 1], ["Sign Lord", "RL"], ["Star Lord", "NL"], ["Sub Lord", "SL"], ["Sub-sub Lord", "SS"]];
+  const planets = kpTbl([["Planet", "Planet"], ["R/C", "R/C", 0, "kp-rc"], ...heads], K.planets.map(p => `<tr><td>${p.body === "Lagna" ? "<b>Lagna</b>" : kpSN(gc(p.body), kpAb(p.body) + (p.retrograde || p.combust ? `<sup>${[p.retrograde ? "R" : "", p.combust ? "C" : ""].join("")}</sup>` : ""))}</td>
+    <td class="kp-rc">${[p.retrograde ? "R" : "", p.combust ? "C" : ""].join(" ").trim()}</td><td>${kpSN(p.sign, SAB[si(p.sign)])}</td><td class="num">${kpDeg(p.degree)}</td><td>${kpSN(p.nakshatra, NAK_AB[p.nakshatra] || p.nakshatra)}</td><td class="num">${p.pada}</td>${lordCells(p)}</tr>`));
+  const cusps = kpTbl([["Cusp", "Cusp"], ...heads], K.cusps.map(c => `<tr><td><b>${c.house}</b></td><td>${kpSN(c.sign, SAB[si(c.sign)])}</td><td class="num">${kpDeg(c.degree)}</td><td>${kpSN(c.nakshatra, NAK_AB[c.nakshatra] || c.nakshatra)}</td><td class="num">${c.pada}</td>${lordCells(c)}</tr>`));
+  const sigH = kpTbl([["House", "H"], ["In the Star of the Occupants", "Star Occ."], ["Occupants", "Occ."], ["In the Star of the Cusp Sign Lord", "Star Lord"], ["Cusp Sign Lord", "Lord"]],
+    K.significators.houses.map(h => `<tr><td><b>${h.house}</b></td><td>${kpList(h.in_star_of_occupants)}</td><td>${kpList(h.occupants)}</td><td>${kpList(h.in_star_of_cusp_lord)}</td><td>${kpAb(h.cusp_sign_lord)}</td></tr>`));
+  const sigP = kpTbl([["Planet", "Planet"], ["Very Strong", "V. Strong"], ["Strong", "Strong"], ["Normal", "Normal"], ["Weak", "Weak"]],
+    Object.entries(K.significators.planets).map(([p, g]) => `<tr><td>${kpSN(gc(p), kpAb(p))}</td><td>${g.very_strong.join(" ")}</td><td>${g.strong.join(" ")}</td><td>${g.normal.join(" ")}</td><td>${g.weak.join(" ")}</td></tr>`));
+  const tabs = itabs("kp", [
+    ["pl", "Planets", `${planets}<p class="note">R retrograde, C combust. <span class="kpn">RL sign lord, NL star lord, SL sub lord, SS sub-sub lord. </span>Lords: Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu.</p>`],
+    ["cu", "Cusps", `${cusps}<p class="note">Placidus cusps with the KP ayanamsa. A planet belongs to the bhava from its cusp up to the next cusp.</p>`],
+    ["sh", "House Significators", `${sigH}<p class="note"><span class="kpn">Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord. </span>For each house, from the strongest to the weakest: planets in the star of an occupant, the occupants, planets in the star of the lord of the cusp's sign, and that lord.</p>`],
+    ["sp", "Planet Significators", `${sigP}<p class="note">The houses each planet signifies. A house counts twice when the planet's star lord occupies it and twice when the planet itself occupies it, once when the star lord owns its cusp sign and once when the planet owns it: four and over very strong, three strong, two normal, one weak.</p>`]]);
+  return `${top}<div style="margin-top:1.1rem">${kpCharts(K)}</div><div class="card itcard" style="margin-top:1.1rem">${tabs}</div>`;
+}
 
 function birthParts() {
   const b = C.birth_particulars, hc = b.hindu_calendar, av = b.avakhada, tc = b.tamil_calendar;
@@ -997,7 +1042,7 @@ function panePakshi() {
 
 /* ================================================================ render */
 const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, transit: paneTransit, pakshi: panePakshi, nadi: paneNadi, varsha: paneVarsha,
-  strength: paneStrength, ashtaka: paneAshtaka, jaimini: paneJaimini };
+  strength: paneStrength, ashtaka: paneAshtaka, jaimini: paneJaimini, kp: paneKP };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
 function renderAll(tab) {
   const title = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
