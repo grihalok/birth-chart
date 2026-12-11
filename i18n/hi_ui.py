@@ -218,6 +218,19 @@ PHRASES = {
     "Roga Panchak": "रोग पंचक", "Raja Panchak": "राज पंचक", "Agni Panchak": "अग्नि पंचक", "Chora Panchak": "चोर पंचक", "Mrityu Panchak": "मृत्यु पंचक",
     "Not available for this day yet.": "इस दिन के लिए अभी उपलब्ध नहीं।",
     "Vara": "वार", "left": "शेष", "Next:": "अगला:",
+    # KP (Krishnamurti Paddhati) tab, 11 Dec 2026
+    "KP": "केपी", "Ruling Planets": "शासक ग्रह", "Day lord": "वार स्वामी", "Lagna lord": "लग्न स्वामी",
+    "Lagna Nak lord": "लग्न नक्षत्र स्वामी", "Lagna Sub lord": "लग्न उप स्वामी", "Moon Rashi lord": "चंद्र राशि स्वामी",
+    "Moon Nak lord": "चंद्र नक्षत्र स्वामी", "Moon Sub lord": "चंद्र उप स्वामी", "Fortuna": "भाग्य बिंदु (फ़ॉर्च्यूना)",
+    "Balance of Dasha": "शेष दशा", "KP Ayanamsa": "केपी अयनांश", "Cuspal Chart": "भाव संधि कुंडली",
+    "Signs, KP ayanamsa": "राशियाँ, केपी अयनांश", "Bhavas from the Placidus cusps": "प्लेसिडस भाव संधियों से भाव",
+    "Cusps": "भाव संधियाँ", "Cusp": "भाव संधि", "House Significators": "भाव कारक", "Planet Significators": "ग्रह कारक",
+    "In the Star of the Occupants": "स्थित ग्रहों के नक्षत्र में", "Occupants": "स्थित ग्रह",
+    "In the Star of the Cusp Sign Lord": "भाव संधि राशि स्वामी के नक्षत्र में", "Cusp Sign Lord": "भाव संधि राशि स्वामी",
+    "Very Strong": "अति बलवान", "Strong": "बलवान", "Normal": "सामान्य", "Weak": "दुर्बल", "V. Strong": "अति बली",
+    "The day lord is that of the Vedic day of birth, counted from sunrise.": "वार स्वामी जन्म के वैदिक दिन का है, जो सूर्योदय से गिना जाता है।",
+    "Placidus cusps with the KP ayanamsa. A planet belongs to the bhava from its cusp up to the next cusp.": "केपी अयनांश के साथ प्लेसिडस भाव संधियाँ। ग्रह उस भाव में है जिसकी संधि से अगली संधि तक वह स्थित है।",
+    "This chart came from an older version of the calculator. Cast it again to see the KP pages.": "यह कुंडली पुराने संस्करण की है। केपी पृष्ठ देखने के लिए इसे फिर से बनाएँ।",
 }
 
 # Short labels: plain word replacements inside any text (after the Jyotish names). Kept to words that do not
