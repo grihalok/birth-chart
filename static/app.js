@@ -896,8 +896,7 @@ function paneKP() {
   if (!K) return `<div class="card"><p class="note">This chart came from an older version of the calculator. Cast it again to see the KP pages.</p></div>`;
   const R = K.ruling_planets;
   const rp = R.map(r => `<div class="jt small"><div class="jt-n">${r.name}</div><div class="jt-g">${gc(r.planet)}</div></div>`).join("");
-  const top = `<div class="card"><h2>Ruling Planets</h2><div class="jtiles kp7">${rp}</div>
-    <div class="jtiles k3" style="margin-top:.7rem">
+  const top = `<div class="card"><h2>Ruling Planets</h2><div class="jtiles kp10">${rp}
       <div class="jt small"><div class="jt-n">Fortuna</div><div class="jt-g"><b>${K.fortuna.sign}</b> <span class="muted">${kpDeg(K.fortuna.degree)}</span></div></div>
       <div class="jt small"><div class="jt-n">Balance of Dasha</div><div class="jt-g">${gc(K.dasha_balance.lord)} <span class="muted">${K.dasha_balance.years}y ${K.dasha_balance.months}m ${K.dasha_balance.days}d</span></div></div>
       <div class="jt small"><div class="jt-n">KP Ayanamsa</div><div class="jt-g"><b>${kpDeg(K.settings.ayanamsa_value)}</b></div></div></div>
