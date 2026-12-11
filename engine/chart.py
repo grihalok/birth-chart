@@ -18,6 +18,7 @@ from panchang import panchang
 import shadbala
 import grahainfo
 import nadi
+import kp
 import varsha
 import pakshi
 
@@ -630,7 +631,6 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "dignity": dignity(pname, plon),
             "status": status(pname, plon, sign_of),
             "speed": (("-" if speeds[pname] < 0 else "") + dms(abs(speeds[pname]))) if pname in speeds else None,
-            "kp_lords": dict(zip(["sign", "nakshatra", "sub", "sub_sub"], kp_lords(plon))),
             "vargottama": vs["D1"] == vs["D9"],
             "D9": vs["D9"], "D10": vs["D10"],      # kept for older readers
             "vargas": vs})
@@ -776,7 +776,8 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "varshaphala": varshaphala(jd, bodies, asc, lat, lon, tz, lagna_at, varsha_years),
             "pancha_pakshi": pakshi.natal(jd, bodies["Moon"][0], lat, lon, tz),
             "nava_tara": nava_tara(rows),
-            "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local)}
+            "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local),
+            "kp": kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7)}
 
 
 def summary(c):
