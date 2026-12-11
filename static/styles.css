@@ -548,7 +548,7 @@ html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carr
 @media print { .sw-centre { display: none; } .sav-head .seg { display: none; } .sav-box svg { max-width: 80mm; } }
 
 /* Jaimini & Special Points tiles, and gold badges on the Key Info boxes */
-.jtiles{display:grid;gap:.7rem}.jtiles.k7{grid-template-columns:repeat(4,1fr)}.jtiles.k3{grid-template-columns:repeat(3,1fr)}
+.jtiles{display:grid;gap:.7rem}.jtiles.k7{grid-template-columns:repeat(4,1fr)}.jtiles.k3{grid-template-columns:repeat(3,1fr)}.jtiles.kp7{grid-template-columns:repeat(4,1fr)}
 .jt{position:relative;border:1px solid var(--line);border-radius:4px;padding:.8rem .9rem;background:#fff}
 .jt.small{padding:.55rem .7rem}.jt-n{font:600 .74rem "EB Garamond",serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
 .jt-g{font-size:1.3rem;line-height:1.25;margin-top:.15rem}.jt.small .jt-g{font-size:1.08rem}.jt-m{font-size:.9rem;color:var(--ink-soft);font-style:italic}
@@ -592,7 +592,7 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 .dasha-t .dates > span { white-space: nowrap; display: inline-block; }
 @media (max-width: 600px) { .dasha-t summary { grid-template-columns: 1.1rem max-content minmax(0, 1fr); } }
 /* Narrow phones (320 to 380 px): nothing may run past the card */
-@media (max-width: 860px) { .jtiles.k7, .jtiles.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .jtiles.k7, .jtiles.k3, .jtiles.kp7 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) {
   .jt-n { letter-spacing: .02em; font-size: .68rem; overflow-wrap: anywhere; }
   .chart-tools label { flex-wrap: wrap; }
@@ -619,3 +619,7 @@ body.site-look .actions .btn#go { background: linear-gradient(180deg, #F1D08A, #
 body.site-look .actions .btn#go:hover { background: linear-gradient(180deg, #F4D896, #DDB45E); }
 body.site-look .handoff { background: rgba(255,254,249,.8); border-color: rgba(160,116,42,.28); border-radius: 12px; }
 @media (max-width: 600px) { body.site-look #birth-card { padding: 1.1rem 1rem; border-radius: 16px; } }
+
+/* KP tables: full sign and nakshatra names on wide screens, short ones on phones (11 Dec 2026) */
+.kpn{display:none}
+@media (max-width:600px){.kpw{display:none}.kpn{display:inline}table.kp td,table.kp th{padding-left:.3rem;padding-right:.3rem}table.kp th{letter-spacing:.04em}table.kp{font-size:.92rem}table.kp .kp-rc{display:none}table.kp sup{font-size:.62em;margin-left:1px}}
