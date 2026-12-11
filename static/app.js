@@ -150,6 +150,20 @@ function choose(p) {
     el.addEventListener("blur", () => { if (el !== yy && el.value.length === 1) { el.value = pad(el.value, 2); compose(); } });
   });
   apBtns.forEach(b => b.addEventListener("click", () => { setAp(b.dataset.ap); compose(); }));
+  // each box is as wide as the text it shows (typed digits, or else its placeholder) (11 Dec 2026), so the gaps around "/" and ":" are even for DD / MM / YYYY and HH : MM : SS
+  const cv = document.createElement("canvas").getContext("2d");
+  function fit(el) {
+    const cs = getComputedStyle(el);
+    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const w = cv.measureText(el.value || el.placeholder).width;
+    if (w) el.style.width = Math.ceil(w + 2) + "px";
+  }
+  const fitAll = () => order.forEach(fit);
+  order.forEach(el => el.addEventListener("input", () => fit(el)));
+  [fd, ft].forEach(f => f.addEventListener("change", fitAll));
+  const PS = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  order.forEach(el => Object.defineProperty(el, "value", { get() { return PS.get.call(el); }, set(v) { PS.set.call(el, v); fit(el); } }));
+  fitAll(); document.fonts?.ready?.then(fitAll); addEventListener("load", fitAll);
 })();
 
 /* ================================================================ current transit chart

@@ -594,6 +594,7 @@ table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
 .seg-in input.yr { width: 3.4em; }
 .seg-in input::placeholder { color: #b5ad9f; }
 .seg-in > span { color: #9a9284; }
+.seg-in > span:not(.ampm) { margin: 0 .4em; }   /* even gaps either side of "/" and ":" (11 Dec 2026) */
 .seg-in .ampm { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
 .seg-in .ampm button { border: 0; background: transparent; font: inherit; font-size: .9rem; line-height: 1; padding: .32rem .55rem; color: #6b645a; cursor: pointer; }
 .seg-in .ampm button.on { background: var(--navy); color: #fff; }
