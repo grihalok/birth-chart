@@ -5,6 +5,7 @@
   const $ = s => document.querySelector(s);
   const q = new URLSearchParams(location.search);
   if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
+  if (q.get("look") === "site") document.body.classList.add("site-look");
   const mb = $(".menu-btn"); if (mb) mb.addEventListener("click", () => $(".sitehead").classList.toggle("open"));
   if (window.self !== window.top && "ResizeObserver" in window)
     new ResizeObserver(() => parent.postMessage({ type: "gl-panchang-height", height: document.documentElement.scrollHeight }, "*")).observe(document.body);

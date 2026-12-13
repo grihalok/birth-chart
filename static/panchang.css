@@ -363,3 +363,25 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
   .pj-best .dh-win p { font-size: .94rem; } .pj-best .dh-why { font-size: .76rem; } .pj-best .dh-note { font-size: .88rem; }
   .pj-fest { padding-top: .7rem; gap: .35rem; }
 }
+
+/* site look (?look=site, Arcchit, 13 Dec 2026): the Panchang inside the new grihalok.com matches the Birth Chart there:
+   transparent background, soft glass cards with a brass edge and round corners, gold labels, rounded fields, pill buttons */
+body.site-look { background: transparent; }
+body.site-look main.wrap { padding-top: .2rem; }
+body.site-look .pj-tools.pj-webtools, body.site-look .pjv > .card, body.site-look .pjv > .grid2 > .card {
+  background: rgba(255,255,255,.62); border: 1px solid rgba(160,116,42,.24); border-radius: 20px; box-shadow: 0 14px 36px rgba(110,80,30,.08); }
+body.site-look .pj-tools.pj-webtools { padding: 1.4rem 1.75rem; border-color: rgba(160,116,42,.28); box-shadow: 0 14px 36px rgba(110,80,30,.10); }
+body.site-look .pjv > .card.pj-head { background: linear-gradient(160deg, #34416A, #2E3A56 55%, #27324D); border-color: #2E3A56; box-shadow: 0 16px 40px rgba(31,41,68,.22); }
+body.site-look .pj-tools label { color: #A0742A; letter-spacing: .12em; font-size: .78rem; }
+body.site-look .pj-tools input { background: #FFFEF9; border: 1px solid rgba(160,116,42,.30); border-radius: 10px; }
+body.site-look .pj-tools input:focus { outline: 2px solid rgba(160,116,42,.22); border-color: #A0742A; }
+body.site-look .pj-tools .btn.ghost { background: #FFFEF9; border: 1px solid rgba(160,116,42,.35); border-radius: 999px; color: #2E3A56; }
+body.site-look .pj-tools .btn.ghost:hover { border-color: #A0742A; }
+body.site-look .pj-tools #pj-here { background: linear-gradient(180deg, #F1D08A, #D9AE55); border: 0; color: #2E3A56; font-weight: 600;
+  padding: .7rem 1.4rem; box-shadow: 0 6px 16px rgba(160,116,42,.25); }
+body.site-look .pj-tools #pj-here:hover { background: linear-gradient(180deg, #F4D896, #DDB45E); }
+body.site-look .suggest { border-radius: 12px; border-color: rgba(160,116,42,.30); overflow: hidden; }
+@media (max-width: 600px) { body.site-look .pj-tools.pj-webtools { padding: 1.1rem 1rem; border-radius: 16px; }
+  body.site-look .pjv > .card, body.site-look .pjv > .grid2 > .card { border-radius: 16px; } }
+@media (max-width: 600px) { body.site-look .pj-btns button { border-radius: 14px; background: rgba(255,254,249,.85); border-color: rgba(160,116,42,.45); }
+  body.site-look .pj-btns button.on { background: #2E3A56; border-color: #2E3A56; } }
