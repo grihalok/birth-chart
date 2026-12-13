@@ -128,9 +128,9 @@ body { padding: 6px 8px 14px; }
             <div><i style="color:#f0a35e">☀</i><span class="k">Sunset</span><b>${hm(d.sunset).replace(/ (am|pm)$/, "<small> $1</small>")}</b></div>
             <div><i style="color:#a9c3e6">☽</i><span class="k">Moonrise</span><b>${hm(d.moonrise).replace(/ (am|pm)$/, "<small> $1</small>")}</b></div></div></div></div>
       <div class="body"><div class="limbs">${tile("Tithi", "Ti", "#a97c2f", d.tithi)}${tile("Nakshatra", "Nk", "#3f6ea8", d.nakshatra)}${tile("Yoga", "Yo", "#15803d", d.yoga)}${tile("Karana", "Ka", "#be185d", d.karana)}</div>
-        <div class="row3">${win("bad", "Rahu Kaal", d.rahu_kaal)}${win("good", "Abhijit Muhurta", d.abhijit)}
+        <div class="row3">${win("bad", "Rahu Kaal", d.rahu_kaal)}${win("good", "Abhijit Muhurat", d.abhijit)}
           ${hora ? `<div class="cw hr"><span class="gl" style="color:${PC[hora.lord]};border-color:${PC[hora.lord]}">${GL[hora.lord]}</span><div><small>Hora Now</small><b>${hora.lord}</b> <span class="muted">until ${hm(hora.end)}</span></div></div>`
-                 : win("good", "Vijaya Muhurta", d.vijaya_muhurta)}</div>
+                 : win("good", "Vijaya Muhurat", d.vijaya_muhurta)}</div>
         <div class="foot"><div class="yl"><span class="lbl">Yogas Today</span>${tt ? `<span class="ypill tt">${tt.type} Tithi</span>` : ""}${yp}</div>
           <a class="cta" href="${FULL}" target="_top">See the Full Panchang</a></div></div>`;
     bind();

@@ -110,7 +110,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const tm = h => hm(spStamp(d, h));
     const chog = (d.choghadiya ? d.choghadiya[half] : []).map(c => [c.name, c.quality, H(c.start), H(c.end)]);
     const hora = (d.horas ? d.horas[half] : []).map(x => [x.lord, H(x.start), H(x.end)]);
-    const wins = day ? [["Abhijit Muhurta", d.abhijit, "#B8893A"], ["Rahu Kaal", d.rahu_kaal, "#B5483A"], ["Yamaganda", d.yamaganda, "#C98A5A"], ["Gulika Kaal", d.gulika, "#8E8070"]]
+    const wins = day ? [["Abhijit Muhurat", d.abhijit, "#B8893A"], ["Rahu Kaal", d.rahu_kaal, "#B5483A"], ["Yamaganda", d.yamaganda, "#C98A5A"], ["Gulika Kaal", d.gulika, "#8E8070"]]
       .filter(w => w[1]).map(([n, w, c]) => [n, H(w.start), H(w.end), c]) : [];
     let svg = `<path d="${arc(R1, H0, H1)}" fill="none" stroke="${day ? "#EFE8D8" : "#26304A"}" stroke-width="20" stroke-linecap="round"/>`;
     chog.forEach(([n, q, a, b]) => { const on = t >= a && t < b;
@@ -462,11 +462,11 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("The tithis of the day, and beside them, in time order, the yogas that lift the day and the times best kept clear.", "दिन की तिथियाँ, और साथ में समय के क्रम में दिन को बल देने वाले योग और वर्जित समय।")}</p><div class="pj-ylist">${yogaList}</div></div>
       <div class="grid2 pj-times">
         <div class="card pj-good ${sec("good")}"><h2>Auspicious Times</h2>
-          ${win("Brahma Muhurta", d.brahma_muhurta, "good")}${win("Abhijit Muhurta", d.abhijit, "good")}${win("Vijaya Muhurta", d.vijaya_muhurta, "good")}
-          ${many("Amrit Kalam", d.amrit_kalam, "good")}${win("Nishita Muhurta", d.nishita_muhurta, "good")}</div>
+          ${win("Brahma Muhurat", d.brahma_muhurta, "good")}${win("Abhijit Muhurat", d.abhijit, "good")}${win("Vijaya Muhurat", d.vijaya_muhurta, "good")}
+          ${many("Amrit Kalam", d.amrit_kalam, "good")}${win("Nishita Muhurat", d.nishita_muhurta, "good")}</div>
         <div class="card pj-bad ${sec("bad")}"><h2>Inauspicious Times</h2>
           ${win("Rahu Kaal", d.rahu_kaal, "bad")}${win("Yamaganda", d.yamaganda, "bad")}${win("Gulika Kaal", d.gulika, "bad")}
-          ${(d.dur_muhurta || []).map(w => win("Dur Muhurta", w, "bad", w.start >= d.sunset ? "at night" : "")).join("")}
+          ${(d.dur_muhurta || []).map(w => win("Dur Muhurat", w, "bad", w.start >= d.sunset ? "at night" : "")).join("")}
           ${many("Varjyam", d.varjyam, "bad")}
           <div class="pj-win bad"><span class="pj-wn">Disha Shool<small>avoid setting out towards</small></span><b>${esc(d.disha_shool)}</b></div></div></div>
       <p class="note pj-foot">For ${esc(label)}. Times in local time; the Vedic day runs from sunrise to the next sunrise. Swiss Ephemeris, Lahiri ayanamsa.${window.GL_APP ? "" : ' <a href="https://github.com/grihalok/birth-chart">Source code</a> (GNU AGPL v3).'}</p>`;
