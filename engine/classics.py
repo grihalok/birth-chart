@@ -26,6 +26,18 @@ NINDYA = {12: {"Ashlesha"}, 1: {"Uttara Ashadha"}, 2: {"Anuradha"}, 5: {"Magha"}
 PAKSHARANDHRA = {4: 8, 6: 9, 8: 14, 9: 25, 12: 10, 14: 5}                                        # 1.36, ghatis
 YOGA_TYAJYA = {"Vishkumbha": 3, "Vishkambha": 3, "Vajra": 3, "Shula": 5, "Shoola": 5, "Ganda": 6, "Atiganda": 6,
                "Vyaghata": 9, "Parigha": "half", "Vyatipata": "all", "Vaidhriti": "all"}           # 1.34-35
+# Anandadi Yogas (1.23-26; 14 Dec 2026): counted with Abhijit from the weekday's own nakshatra (1.25)
+ANANDADI = ["Ananda", "Kaladanda", "Dhumra", "Dhata", "Saumya", "Dhvanksha", "Ketu", "Shrivatsa", "Vajra", "Mudgara",
+            "Chhatra", "Mitra", "Manasa", "Padma", "Lumba", "Utpata", "Mrityu", "Kana", "Siddhi", "Shubha", "Amrita",
+            "Musala", "Gada", "Matanga", "Raksha", "Chara", "Susthira", "Pravardhamana"]
+ANANDADI_MEANING = ["Joy", "Rod of Time", "Smoke", "The Creator", "Gentle", "Crow", "Banner", "Mark of Fortune",
+                    "Thunderbolt", "Hammer", "Parasol", "Friend", "Of the Mind", "Lotus", "Pendant", "Calamity", "Death",
+                    "One-eyed", "Accomplishment", "Auspicious", "Nectar", "Pestle", "Mace", "Elephant", "Demon",
+                    "Moving", "Steady", "Ever Growing"]
+ANANDADI_START = {6: 0, 0: 4, 1: 8, 2: 12, 3: 16, 4: 20, 5: 24}     # in the 28 count: Sun Ashwini, Mon Mrigashira ... Sat Shatabhisha
+ANANDADI_WHOLE = {"Kaladanda", "Utpata", "Mrityu", "Raksha"}       # 1.26: kept clear entire
+ANANDADI_GHATIS = {"Dhvanksha": 5, "Vajra": 5, "Mudgara": 5, "Padma": 4, "Lumba": 4, "Gada": 7, "Dhumra": 1,
+                   "Kana": 2, "Musala": 2}                          # 1.26: opening ghatis kept clear
 TITHIS = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami",
           "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
 
@@ -40,6 +52,17 @@ ABOUT = {
     "Hutashana Yoga": ("1.8", "The fire pairing of weekday and tithi: auspicious work is avoided."),
     "Yamaghanta Yoga": ("1.9", "A weekday and nakshatra pairing avoided for auspicious work, and above all for travel."),
     "Nindya Yoga": ("1.11-13", "A tithi and nakshatra pairing the texts call blameworthy for auspicious work."),
+}
+
+
+ANANDADI_ABOUT = {
+    "Kaladanda": "The rod of Time: one of the four Anandadi Yogas kept clear of auspicious work entire.",
+    "Utpata": "Calamity: one of the four Anandadi Yogas kept clear of auspicious work entire.",
+    "Mrityu": "Death: one of the four Anandadi Yogas kept clear of auspicious work entire.",
+    "Raksha": "The demon: one of the four Anandadi Yogas kept clear of auspicious work entire.",
+    "Amrita": "Nectar: one of the most auspicious of the 28 Anandadi Yogas, good for any undertaking.",
+    "Siddhi": "Accomplishment: work begun in it is fulfilled.",
+    "Ananda": "Joy: the first and one of the happiest of the 28 Anandadi Yogas.",
 }
 
 
@@ -112,11 +135,37 @@ def classical_yogas(d):
         else:
             add(f"{y['name']} Yoga, opening ghatis", "clear", a, a + timedelta(minutes=24 * g),
                 f"Its first {g} ghatis are kept clear", ("ghatis", g))
+    # Anandadi Yogas (1.23-26): the yoga of the weekday with the Moon's nakshatra, Abhijit counted
+    for k in d.get("nakshatra28", []):
+        a, b = _T(k["start"]), _T(k["end"])
+        i = (k["n28"] - ANANDADI_START[wd]) % 28
+        nm = ANANDADI[i]
+        label = f"{nm} Yoga (Anandadi)" if nm in ("Vajra", "Mrityu") else f"{nm} Yoga"
+        why = f"{d['vara']} with {k['nakshatra']}: Anandadi Yoga {i + 1} of 28, \u201c{ANANDADI_MEANING[i]}\u201d"
+        rec = ("anandadi", d["vara"], k["nakshatra"], i)
+        if nm in ANANDADI_WHOLE:
+            add(label, "bad", a, b, why, rec)
+        elif nm in ANANDADI_GHATIS:
+            g = ANANDADI_GHATIS[nm]; a0 = max(a, sr)
+            add(f"{label}, opening ghatis", "clear", a0, a0 + timedelta(minutes=24 * g),
+                f"{why}. Its first {g} ghati{'s' if g > 1 else ''} are kept clear, the rest is fine", ("anandadi_g", d["vara"], k["nakshatra"], i, g))
+        else:
+            add(label, "good", a, b, why, rec)
     # a good yoga at the same time cancels a bad one (1.42)
     goods = good_spans + sidd_spans
     out = []
     for f in sorted(found, key=lambda f: f["_a"]):
         x = {"name": f["name"], "kind": f["kind"], "start": _iso(f["_a"]), "end": _iso(f["_b"]), "why": f["why"]}
+        if f["rec"] and f["rec"][0] in ("anandadi", "anandadi_g"):
+            i = f["rec"][3]
+            x["family"], x["number"], x["meaning"] = "Anandadi", i + 1, ANANDADI_MEANING[i]
+            x["verse"] = "1.23-26"
+            x["about"] = ANANDADI_ABOUT.get(ANANDADI[i], f"One of the 28 Anandadi Yogas of weekday and nakshatra; it gives results that match its name, \u201c{ANANDADI_MEANING[i]}\u201d.")
+            try:
+                import highlight_hi as H
+                x["about_hi"] = f"वार और नक्षत्र के 28 आनन्दादि योगों में से एक; यह अपने नाम \u201c{H.ANANDADI_MEANING_HI[i]}\u201d के अनुरूप फल देता है।"
+            except Exception:
+                pass
         if f["name"] in ABOUT:
             x["verse"], x["about"] = ABOUT[f["name"]]
         try:

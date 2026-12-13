@@ -130,6 +130,44 @@ def _special_yogas(sr, nsr, wd, iso):
     return out
 
 
+# Anandadi Yogas (Muhurta Chintamani 1.23-26; Arcchit, 14 Dec 2026). The 28 nakshatras with Abhijit, which runs
+# from 276°40' (the last quarter of Uttara Ashadha) to 280°53'20" (the first fifteenth of Shravana).
+ABHIJIT = (276 + 40 / 60, 280 + 53 / 60 + 20 / 3600)
+NAKS28 = P.NAKS[:21] + ["Abhijit"] + P.NAKS[21:]
+
+
+def _moon_cross(deg, a, b):
+    """jd between a and b at which the Moon's sidereal longitude reaches deg (it rises through [a, b])."""
+    for _ in range(40):
+        m = (a + b) / 2
+        if (P.sid(m, swe.MOON) - deg) % 360 < 180: b = m
+        else: a = m
+    return b
+
+
+def _nak28(sr, nsr, iso):
+    """(index 0-27 with Abhijit as 21, start jd, end jd) of every piece of the 28-nakshatra count touching the day."""
+    out = []
+    jd = P.boundary(P.a_nak, NAK_W, sr + 1e-7, forward=False)
+    while jd < nsr:
+        n = int(P.a_nak(jd + 1e-5) // NAK_W)
+        end = P.boundary(P.a_nak, NAK_W, jd + 1e-5)
+        if n == 20:                                   # Uttara Ashadha: its last quarter is Abhijit
+            cut = _moon_cross(ABHIJIT[0], jd, end)
+            out += [(20, jd, cut), (21, cut, end)]
+        elif n == 21:                                 # Shravana: its first fifteenth is Abhijit
+            cut = _moon_cross(ABHIJIT[1], jd, end)
+            if out and out[-1][0] == 21:
+                out[-1] = (21, out[-1][1], cut)
+            else:
+                out.append((21, jd, cut))
+            out.append((22, cut, end))
+        else:
+            out.append((n if n < 21 else n + 1, jd, end))
+        jd = end
+    return [{"n28": i, "nakshatra": NAKS28[i], "start": iso(a), "end": iso(b)} for i, a, b in out if b > sr and a < nsr]
+
+
 # Panchak and Bhadra (Arcchit, 10 Dec 2026)
 # Panchak: the Moon in Kumbha and Meena (sidereal 300 to 360 degrees), named by the weekday of the Vedic day it begins on.
 PANCHAK_NAME = {6: "Roga Panchak", 0: "Raja Panchak", 1: "Agni Panchak", 4: "Chora Panchak", 5: "Mrityu Panchak"}   # Python weekday: Mon 0 ... Sun 6
@@ -272,6 +310,7 @@ def daily(date, lat, lon, tz, now_utc=None):
         "choghadiya": choghadiya,
         "horas": _hora_table(sr, ss, nsr, wd, iso),
         "special_yogas": _special_yogas(sr, nsr, wd, iso),
+        "nakshatra28": _nak28(sr, nsr, iso),
         "tithi_types": _tithi_types(sr, nsr, iso),
         "disha_shool": DISHA_SHOOL[wd],
         "dur_muhurta": [win(ss + (int(k[1:]) - 1) * nmuh, ss + int(k[1:]) * nmuh) if isinstance(k, str)

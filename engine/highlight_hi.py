@@ -24,6 +24,21 @@ _TERMS.update({
     "Nanda": "नंदा", "Bhadra": "भद्रा", "Jaya": "जया", "Rikta": "रिक्ता", "Purna": "पूर्णा",
 })
 
+# Anandadi Yogas (14 Dec 2026): names as the Hindi tika gives them, with their meanings
+ANANDADI_HI = ["आनन्द", "कालदण्ड", "धूम्र", "धाता", "सौम्य", "ध्वांक्ष", "केतु", "श्रीवत्स", "वज्र", "मुद्गर", "छत्र", "मित्र",
+               "मानस", "पद्म", "लुम्ब", "उत्पात", "मृत्यु", "काण", "सिद्धि", "शुभ", "अमृत", "मुसल", "गद", "मातंग", "रक्ष",
+               "चर", "सुस्थिर", "प्रवर्धमान"]
+ANANDADI_MEANING_HI = ["आनंद", "काल का दण्ड", "धुआँ", "सृष्टिकर्ता", "सौम्य", "कौआ", "ध्वजा", "सौभाग्य चिह्न", "वज्र",
+                       "मुद्गर", "छत्र", "मित्र", "मन का", "कमल", "लटकन", "उत्पात", "मृत्यु", "एकाक्ष", "सिद्धि", "शुभ",
+                       "अमृत", "मूसल", "गदा", "हाथी", "राक्षस", "चलायमान", "स्थिर", "सदा बढ़ने वाला"]
+_EN28 = ["Ananda", "Kaladanda", "Dhumra", "Dhata", "Saumya", "Dhvanksha", "Ketu", "Shrivatsa", "Vajra", "Mudgara",
+         "Chhatra", "Mitra", "Manasa", "Padma", "Lumba", "Utpata", "Mrityu", "Kana", "Siddhi", "Shubha", "Amrita",
+         "Musala", "Gada", "Matanga", "Raksha", "Chara", "Susthira", "Pravardhamana"]
+for _e, _h in zip(_EN28, ANANDADI_HI):
+    _TERMS.setdefault(_e, _h)
+_TERMS.setdefault("Abhijit", "अभिजित")
+_TERMS.setdefault("Anandadi", "आनन्दादि")
+
 
 def name(s):
     """a name, or a name made of several known words ("Krishna Chaturdashi", "Uttara Ashadha Yoga")"""
@@ -160,6 +175,8 @@ ABOUT = {
 
 
 def cy_name(n):
+    if " Yoga (Anandadi)" in n:
+        return cy_name(n.replace(" Yoga (Anandadi)", " Yoga")).replace(" योग", " योग (आनन्दादि)", 1)
     if n.endswith(", opening ghatis"):
         base = n[:-len(", opening ghatis")]
         return (name(base[:-5]) + " योग" if base.endswith(" Yoga") else name(base)) + ", आरंभिक घटियाँ"
@@ -184,4 +201,10 @@ def cy_why(rec):
         return "इसका पूर्वार्ध वर्जित"
     if k == "ghatis":
         return f"इसकी पहली {rec[1]} घटियाँ वर्जित"
+    if k in ("anandadi", "anandadi_g"):
+        i = rec[3]
+        t = f"{name(rec[1])} और {name(rec[2])}: आनन्दादि योग, 28 में से {i + 1}वाँ, \u201c{ANANDADI_MEANING_HI[i]}\u201d"
+        if k == "anandadi_g":
+            t += f"। इसकी पहली {rec[4]} घटि{'याँ' if rec[4] > 1 else ''} वर्जित, शेष ठीक"
+        return t
     return ""
