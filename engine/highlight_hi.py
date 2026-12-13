@@ -19,7 +19,7 @@ _TERMS.update({
     "Mrityu": "मृत्यु", "Krakacha": "क्रकच", "Samvartaka": "संवर्तक", "Dagdha": "दग्ध", "Vishakhya": "विषाख्य",
     "Hutashana": "हुताशन", "Dagdha Nakshatra": "दग्ध नक्षत्र", "Yamaghanta": "यमघंट", "Nindya": "निंद्य",
     "Siddha": "सिद्ध", "Vishkumbha": "विष्कम्भ", "Shoola": "शूल", "Bhadra": "भद्रा", "Varjyam": "वर्ज्यम्",
-    "Rahu Kaal": "राहुकाल", "Yamaganda": "यमगण्ड", "Gulika": "गुलिक", "Abhijit Muhurta": "अभिजित मुहूर्त",
+    "Rahu Kaal": "राहुकाल", "Yamaganda": "यमगण्ड", "Gulika": "गुलिक", "Abhijit Muhurta": "अभिजित मुहूर्त", "Abhijit Muhurat": "अभिजित मुहूर्त", "Dur Muhurat": "दुर्मुहूर्त",
     "Amrit": "अमृत", "Shubh": "शुभ", "Labh": "लाभ", "Choghadiya": "चौघड़िया",
     "Nanda": "नंदा", "Bhadra": "भद्रा", "Jaya": "जया", "Rikta": "रिक्ता", "Purna": "पूर्णा",
 })
