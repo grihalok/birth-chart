@@ -13,7 +13,7 @@ PHRASES = {
     "Sidereal time": "नाक्षत्र समय", "Lunar month": "चांद्र मास", "Ayana and gola": "अयन और गोल", "Western sun sign": "पाश्चात्य सूर्य राशि",
     "Nakshatra and pada": "नक्षत्र और पाद", "Rashi and its lord": "राशि और स्वामी", "Paya (by rashi)": "पाया (राशि से)",
     "Dasha at birth": "जन्म के समय दशा", "Ishta phala": "इष्ट फल", "Kashta phala": "कष्ट फल", "% of required": "आवश्यक का %",
-    "Pushkara amsa": "पुष्कर अंश", "Tithi shunya": "तिथि शून्य", "Backward throughout": "सदा पीछे",
+    "Pushkara amsa": "पुष्कर अंश", "Pushkara bhaga": "पुष्कर भाग", "Vedic Birth Chart Report": "वैदिक जन्म कुंडली रिपोर्ट", "Tithi shunya": "तिथि शून्य", "Backward throughout": "सदा पीछे",
     "Forward throughout": "सदा आगे", "Backward to 0° of the natal sign, then forward": "जन्म राशि के 0° तक पीछे, फिर आगे",
     "SAV": "सर्वा", "Swamsha": "स्वांश", "Arudha Padas": "आरूढ़ पद", "Sarvashtakavarga": "सर्वाष्टकवर्ग",
     "Chandra Lagna": "चंद्र लग्न", "Rashi Chart": "राशि कुंडली", "Bhava Chalit · Sripati": "भाव चलित · श्रीपति",
