@@ -281,6 +281,14 @@ def daily(date, lat, lon, tz, now_utc=None):
                        **({"time": iso(f["ingress_jd"])} if "ingress_jd" in f else {})}
                       for f in F.festivals(date, lat, lon, tz)],
     }
+    # Muhurta Chintamani yogas of the day and the portions kept clear (12 Dec 2026)
+    try:
+        import classics
+        out["classical_yogas"] = classics.classical_yogas(out)
+        for t in out["tithi_types"]:
+            t["paksha_strength"] = classics.paksha_strength(t["tithi"])
+    except Exception:
+        out["classical_yogas"] = []
     # the running hora, when the date asked for is today at the place
     now = now_utc or datetime.now(timezone.utc)
     jd_now = T._jd(now)
