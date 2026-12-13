@@ -301,13 +301,18 @@ table.long tr { break-inside: avoid; }
 
 .pp { margin-top: 1mm; }
 .pp td, .pp th { padding: 1.3mm 1.4mm; }
-.pp td { font-size: 10.5pt; line-height: 1.25; padding-top: .9mm; padding-bottom: .9mm; }
+.pp td { font-size: 10pt; line-height: 1.25; padding-top: .9mm; padding-bottom: .9mm; }
 .pp td:not(:last-child) { white-space: nowrap; }
 .pp th { font-size: 8pt; letter-spacing: .3pt; padding-left: 1.5mm; padding-right: 1.5mm; }
 .pp td { padding-left: 1.5mm; padding-right: 1.5mm; }
 .pp .flag { font-size: 8.5pt; margin-top: .2mm; margin-bottom: .2mm; }
 .flag { display: inline-block; background: #EFE3C4; color: #5A4A28; border-radius: 1.2mm; padding: 0 1.4mm; margin: .4mm 0 .4mm 1.2mm; font-size: 9.5pt; white-space: nowrap; }
-.pp td:last-child .flag { margin-left: 0; margin-right: 1mm; }
+.pp td:last-child .flag { margin-left: 0; margin-right: 1mm; white-space: normal; }
+.pp td:first-child { white-space: normal; }
+.pp th:last-child { width: 38mm; }
+.pp td:nth-child(5) { white-space: normal; }
+.pp td:first-child .flag { margin-left: 0; margin-right: 1mm; }
+.pp td:first-child b { margin-right: 1.2mm; }
 .flag.r { background: #EBD6CF; color: #6E3B2E; }
 .note { font-size: 11.5pt; font-style: italic; color: #484D5A; margin-top: 2mm; }
 .keygrid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3mm; margin: 0 -3mm; }
@@ -491,20 +496,14 @@ def build(chart, place="", logo_b64=None, today=None):
                  f"<td>{r['D9']}</td><td class='c'>{x.get('amsa', '')}</td><td data-hoda='{r['nakshatra']},{r['pada']}'>{esc(x.get('hoda', ''))}</td><td>{flags}</td></tr>")
     H.append('</table><p class="note">Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1 to 9); Hoda is the nakshatra-pada syllable.</p></div>')
 
-    # ---------------- Bhava spashta with Chandra Lagna and Bhava Chalit
+    # ---------------- Bhava spashta with the Bhava Chalit chart (Chandra Lagna removed, Arcchit 13 Dec 2026)
     sp = chart["special_points"]
     bh = chart["bhava_sripati"]
-    msign = SIGNS.index(chart["chandra_lagna"][0]["sign"])
-    by_sign = {}
-    for b, r in pos.items():
-        if b != "Ascendant":
-            by_sign.setdefault(SIGNS.index(r["sign"]), []).append(ABBR[b] + ("*" if r["retrograde"] else ""))
     bh_occ = {i + 1: [ABBR[p] + ("*" if pos[p]["retrograde"] else "") for p in x["planets"]]
               for i, x in enumerate(bh["bhavas"])}
     bh_occ[1] = ["Asc"] + bh_occ[1]
     charts_cb = f"""<table class="charts2"><tr>
-        <td>{sign_chart(msign, by_sign, 250, asc_label=False)}<div class="cap">CHANDRA LAGNA</div><div class="capsub">The chart read from the Moon in {SIGNS[msign]}</div></td>
-        <td>{draw_chart(lag_i, bh_occ, 250, True)}<div class="cap">BHAVA CHALIT · SRIPATI</div><div class="capsub">Planets by house cusp</div></td>
+        <td>{draw_chart(lag_i, bh_occ, 340, True)}<div class="cap">BHAVA CHALIT · SRIPATI</div><div class="capsub">Planets by house cusp</div></td>
       </tr></table>"""
     H.append(f"""<div class="section"><h2>Bhava Spashta</h2><div class="h2rule"></div>
       <p>In the Sripati system each house is measured from the actual degree of the Lagna and of the Midheaven (here {bh['midheaven']}). The span between them is divided into equal thirds, and each house begins halfway between two house centres. A planet near the edge of a sign can therefore fall in a different house here than in the whole sign chart, and that shift is worth noting in a reading.</p>
