@@ -162,10 +162,19 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   }
 
   let LAST = null;
+  // a change of language redraws the parts whose words come from the engine in both languages (Day's Highlight, Yogas of the Day)
+  window.addEventListener("gl-lang", () => {
+    if (!LAST) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
+    for (const sel of [".pj-clock.dh", ".pj-yogas"]) {
+      const box = document.querySelector(sel), fresh = tmp.querySelector(sel);
+      if (box && fresh) box.innerHTML = fresh.innerHTML;
+    }
+  });
   setInterval(() => {                                   // a limb that ends while the screen is open moves on by itself
     if (!LAST) return;
     const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
-    for (const sel of [".pj-limbs", ".pj-pb"]) {               // the navy box limb rows (% left moves each minute) and Panchak and Bhadra
+    for (const sel of [".pj-limbs", ".pj-pb", ".dh-now"]) {     // the navy box limb rows (% left moves each minute), Panchak and Bhadra, Day's Highlight "Now"
       const box = document.querySelector(sel), fresh = tmp.querySelector(sel);
       if (box && fresh && fresh.innerHTML !== box.innerHTML) box.innerHTML = fresh.innerHTML;
     }
@@ -234,6 +243,50 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const span = w => { const sd = w.start.slice(0, 10), ed = w.end.slice(0, 10), tag = x => ` <span class="muted small">(${short(x)})</span>`;
       return sd === ed ? `${hm(w.start)} – ${hm(w.end)}${sd !== d.date ? tag(sd) : ""}` : `${hm(w.start)}${sd !== d.date ? tag(sd) : ""} – ${hm(w.end)}${tag(ed)}`; };
     const nowTag = w => isNow(w) ? '<i class="pj-now">Now</i>' : "";
+    // Day's Highlight (Arcchit, 12 Dec 2026; replaces the Day Clock dial in the app): the day read as guidance from
+    // Muhurta Chintamani and the Griha Lok Panchanga course (engine highlight.py), the running Choghadiya and Hora, and
+    // the best windows. Heavy days stay heavy: the tab states the facts.
+    const dayHighlight = () => {
+      const h = d.highlight; if (!h) return '<p class="muted">Not available for this day yet.</p>';
+      const HI = !!(window.GL_I18N && window.GL_I18N.lang === "hi" && h.headline_hi), L = (en, hi) => HI ? hi : en;
+      const n = Math.max(0, Math.min(5, h.strength));
+      const pet = [0, 1, 2, 3, 4].map(i => `<path d="M0,-6 C12,-16 12,-34 0,-44 C-12,-34 -12,-16 0,-6Z" transform="rotate(${i * 72})" ${i < n ? 'fill="#E3BC68"' : 'fill="rgba(227,188,104,.22)" stroke="#E3BC68" stroke-width="1.2"'}/>`).join("");
+      const whole = h.strong_from === d.sunrise && h.strong_to === d.sunset;
+      const sF = h.strong_from === d.sunrise ? L("sunrise", "सूर्योदय") : hm(h.strong_from), sT = h.strong_to === d.sunset ? L("sunset", "सूर्यास्त") : hm(h.strong_to);
+      const strong = n >= 3 ? (whole ? L("Strong from sunrise to sunset", "सूर्योदय से सूर्यास्त तक बलवान") : L(`Strongest from ${sF} to ${sT}`, `${sF} से ${sT} तक सबसे बलवान`)) : "";
+      // the Choghadiya and Hora running now (today only)
+      let nowRow = "";
+      if (today) {
+        const ch = [...(d.choghadiya.day || []), ...(d.choghadiya.night || [])].find(isNow);
+        const ho = [...(d.horas.day || []), ...(d.horas.night || [])].find(isNow);
+        if (ch) {
+          const mins = x => { const t = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return Math.round((t(x.end) - t(now)) / 6e4); };
+          const len = (() => { const t = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return (t(ch.end) - t(ch.start)) / 6e4; })();
+          const left = mins(ch), done = Math.max(0, Math.min(100, 100 - left / len * 100));
+          const q = { best: "g", good: "g", neutral: "n", bad: "r" }[ch.quality];
+          const lt = left >= 60 ? L(`${Math.floor(left / 60)} h ${left % 60} min`, `${Math.floor(left / 60)} घंटे ${left % 60} मिनट`) : L(`${left} min`, `${left} मिनट`);
+          nowRow = `<div class="card dh-now"><span class="dh-dot ${q}"></span><div class="dh-nt"><b>${L("Now:", "अभी:")} ${esc(ch.name)} Choghadiya</b>${ho ? ` · ${L(`Hora of ${esc(ho.lord)}`, `${esc(ho.lord)} की होरा`)}` : ""}
+            <div class="dh-bar"><i class="${q}" style="width:${done.toFixed(0)}%"></i></div></div>
+            <div class="dh-left">${L(`${lt} left`, `${lt} शेष`)}<br>${L(`ends ${hm(ch.end)}`, `${hm(ch.end)} पर समाप्त`)}</div></div>`;
+        }
+      }
+      const wins = (h.windows || []).map((w, i) => `<div class="dh-win${i === 0 && !w.own ? " best" : ""}${w.own ? " own" : ""}${isNow(w) ? " now" : ""}">
+        <div class="dh-wt"><span class="dh-tm">${esc(L(w.time, w.time_hi))}</span><span class="dh-tag">${w.own ? L("For its own work", "केवल दिन के अपने कार्य") : i === 0 ? L("Best window", "सर्वोत्तम समय") : L("Second window", "दूसरा समय")}</span></div>
+        ${w.suits && w.suits.length ? `<p>${HI ? esc(w.suits_hi.join(", ")) + "।" : esc(w.suits.join(", ").replace(/^./, c => c.toUpperCase())) + "."}</p>` : ""}
+        <div class="dh-why">${(HI ? [w.why_hi, ...(w.lifts_hi || [])] : [w.why, ...(w.lifts || [])]).map(esc).join(" · ")}</div></div>`).join("");
+      const none = !(h.windows || []).length ? `<p class="dh-note">${L("No clean window in daylight today.", "आज दिन में कोई निर्दोष समय नहीं है।")}</p>`
+        : (h.windows || []).every(w => w.own) ? `<p class="dh-note">${L("Today's windows suit only the work of the day's own limbs, not new beginnings.", "आज के ये समय केवल दिन के अंगों के अपने कार्यों के लिए हैं, नए आरंभ के लिए नहीं।")}</p>`
+        : (h.windows || []).length === 1 ? `<p class="dh-note">${L("Only one clean window today.", "आज केवल एक निर्दोष समय है।")}</p>` : "";
+      const keep = (h.keep_clear || []).length ? `<p class="dh-keep"><b>${L("Keep clear of", "इनसे बचें:")}</b> ${h.keep_clear.map(k => HI ? `${esc(k.name_hi)} ${esc(k.time_hi)}` : `${esc(k.name)} ${esc(k.time)}`).join(" · ")}</p>` : "";
+      return `<div class="card dh-hero"><div class="dh-date">${esc(d.weekday)}, ${nice(d.date)}${label ? ` · ${esc(label.split(",")[0])}` : ""}</div>
+          <div class="dh-limbs">${esc((d.tithi[0] || {}).name || "")} · ${esc((d.nakshatra[0] || {}).name || "")} · ${esc(d.month_purnimanta)}</div>
+          <div class="dh-row"><svg class="dh-pet" width="84" height="84" viewBox="-50 -50 100 100" aria-hidden="true">${pet}<circle r="7" fill="#F4EEE2"/></svg>
+            <div><div class="dh-k">${L(today ? "Today" : "The Day", today ? "आज" : "यह दिन")}</div><div class="dh-h">${esc(L(h.headline, h.headline_hi))}</div>${strong ? `<div class="dh-s">${strong}</div>` : ""}</div></div>
+          <p class="dh-body">${esc(L(h.body, h.body_hi))}</p>
+          <div class="dh-acts"><button type="button" class="dh-btn" data-dh-share>${L("Share the Day", "यह दिन साझा करें")}</button></div></div>
+        ${nowRow}
+        <div class="card dh-times"><h2>${L(today ? "Best Times Today" : "Best Times", today ? "आज के श्रेष्ठ समय" : "श्रेष्ठ समय")}</h2>${wins}${none}${keep}</div>`;
+    };
     // Today (Arcchit, 8 Dec 2026): each card leads with what is running now, marked Now, with its real end time even past
     // the next sunrise; what ended earlier in the day goes to a small line above it. Other days: in order from sunrise.
     const today = now && d.sunrise && d.next_sunrise && d.sunrise <= now && now < d.next_sunrise;
@@ -258,7 +311,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const night = now && now >= d.sunset && now < d.next_sunrise;
     const open = window._pjOpen || "";
     const sec = k => `pj-s${open === k ? " open" : ""}" data-pjs="${k}`;
-    const SECS = [...(window.GL_APP ? [["clock", "Day Clock"]] : []), ["pan", "Panchak and Bhadra"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
+    const SECS = [["clock", "Day's Highlight"], ["pan", "Panchak and Bhadra"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
       ["hora", "Hora"], ["chog", "Choghadiya"]];
     const btns = `<div class="pj-btns">${SECS.map(([k, l]) => `<button type="button" data-pjb="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>`;
     if (night) { if (!window._it.chog) window._it.chog = "night"; if (!window._it.hor) window._it.hor = "night"; }
@@ -270,19 +323,65 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       if (full && t.end === d.next_sunrise && full.end > t.end) notes.push(`Runs on past the next sunrise, until ${hm(full.end)}${full.end.slice(0, 10) !== d.date ? ` (${short(full.end.slice(0, 10))})` : ""}.`);
       return notes.length ? `<p class="pj-edge muted small">${notes.map(n => `<span>${n}</span>`).join(" ")}</p>` : "";
     };
-    const tt = (d.tithi_types || []).map(t => {
+    const HY = !!(window.GL_I18N && window.GL_I18N.lang === "hi"), LY = (en, hi) => HY ? hi : en;
+    const PSH = { low: "निम्न", middle: "मध्यम", high: "उच्च" };
+    const tt = (d.tithi_types || []).map(t => ({ at: t.start, rank: 0, html: (() => {
       const [nick, good, avoid] = TT[t.type] || ["", "", ""];
       const amavasya = /Amavasya/.test(t.tithi);
       const av = amavasya ? "New beginnings, which are traditionally put off on Amavasya." : avoid;
       return `<div class="pj-yt${isNow(t) ? " now" : ""}">${nowTag(t)}<div class="pj-yh"><span class="pj-pill">${t.type} Tithi</span>
         <b>${esc(t.tithi.replace(/^(Shukla|Krishna) /, ""))}</b> <span class="muted">${nick}</span>
         <span class="pj-yw">${span(t)}</span></div>${edge(t)}
-        <p><b class="g">Favoured:</b> ${good}</p>${av ? `<p><b class="r">Better avoided:</b> ${av}</p>` : ""}</div>`;
-    }).join("");
-    const sy = (d.special_yogas || []).map(y => `<div class="pj-sy ${y.kind}${isNow(y) ? " now" : ""}">${nowTag(y)}
-      <div class="pj-yh"><b>${esc(y.name)}</b><span class="pj-yw">${span(y)}</span></div>
-      <div class="pj-why">${esc(y.why)}</div><p>${SY[y.name] || ""}</p></div>`).join("")
-      || `<p class="muted pj-none">No Sarvartha Siddhi, Amrit Siddhi, Ravi, Dwipushkar or Tripushkar yoga falls on this day.</p>`;
+        <p><b class="g">Favoured:</b> ${good}</p>${av ? `<p><b class="r">Better avoided:</b> ${av}</p>` : ""}
+        ${t.paksha_strength ? `<p class="pj-ps muted small">${LY(`Strength in the paksha: <b>${t.paksha_strength}</b> (Muhurta Chintamani 1.4)`, `पक्ष में बल: <b>${PSH[t.paksha_strength]}</b> (मुहूर्त चिंतामणि 1.4)`)}</p>` : ""}</div>`;
+    })() }));
+    const SYTAG = HY ? { good: "दिन को बल देता है", amplify: "फल बढ़ाता है" } : { good: "Lifts the day", amplify: "Multiplies" };
+    const sy = (d.special_yogas || []).map(y => ({ at: y.start, rank: 1, html: `<div class="pj-sy ${y.kind}${isNow(y) ? " now" : ""}">${nowTag(y)}
+      <div class="pj-yh"><span class="pj-cyt">${SYTAG[y.kind] || ""}</span><b>${esc(y.name)}</b><span class="pj-yw">${span(y)}</span></div>
+      <div class="pj-why">${esc(y.why)}</div><p>${SY[y.name] || ""}</p></div>` }));
+    // Muhurta Chintamani: yogas of the weekday, tithi and nakshatra, and the portions kept clear (12 Dec 2026)
+    const CY = d.classical_yogas || [];
+    const cyCard = y => {
+      const off = (y.cancelled_by || []).length;
+      const tag = y.kind === "good" ? LY("Lifts the day", "दिन को बल देता है") : y.kind === "clear" ? LY("Kept clear", "वर्जित") : off ? LY("Cancelled", "निरस्त") : LY("Avoid", "त्याज्य");
+      const hi = HY && y.name_hi;
+      const and = xs => xs.length > 1 ? xs.slice(0, -1).join(", ") + (hi ? " और " : " and ") + xs[xs.length - 1] : xs.join("");
+      return `<div class="pj-cy ${y.kind}${off ? " off" : ""}${isNow(y) ? " now" : ""}">${nowTag(y)}
+        <div class="pj-yh"><span class="pj-cyt">${tag}</span><b>${esc(hi ? y.name_hi : y.name)}</b><span class="pj-yw">${span(y)}</span></div>
+        <div class="pj-why">${esc(hi ? y.why_hi : y.why)}${y.verse ? (hi ? ` · मुहूर्त चिंतामणि ${y.verse}` : ` · Muhurta Chintamani ${y.verse}`) : ""}</div>
+        ${(hi ? y.about_hi : y.about) ? `<p>${esc(hi ? y.about_hi : y.about)}</p>` : ""}
+        ${off ? (hi ? `<p class="pj-cancel">साथ चल रहे ${esc(and(y.cancelled_by_hi || y.cancelled_by))} से निरस्त (मुहूर्त चिंतामणि 1.42)।</p>`
+          : `<p class="pj-cancel">Cancelled by ${and(y.cancelled_by.map(esc))} running at the same time (Muhurta Chintamani 1.42).</p>`) : ""}</div>`;
+    };
+    const RANK = { good: 1, bad: 2, clear: 3 };
+    // yogas of the same kind over the same hours share one card ("Krakacha and Vishakhya Yoga")
+    const grouped = [];
+    CY.forEach(y => {
+      const g = grouped.find(x => x.kind === y.kind && x.start === y.start && x.end === y.end && !x.cancelled_by === !y.cancelled_by && x.kind !== "clear");
+      if (g) {
+        g.names.push(y.name.replace(/ Yoga$/, ""));
+        if (y.name_hi) g.names_hi.push(y.name_hi.replace(/ योग$/, ""));
+        if (y.about) g.abouts.push(y.about);
+        if (y.about_hi) g.abouts_hi.push(y.about_hi);
+        g.cancelled_by_hi = [...new Set([...(g.cancelled_by_hi || []), ...(y.cancelled_by_hi || [])])];
+        if (y.verse) g.verses.push(y.verse);
+        g.cancelled_by = [...new Set([...(g.cancelled_by || []), ...(y.cancelled_by || [])])];
+      } else grouped.push({ ...y, names: [y.name.replace(/ Yoga$/, "")], abouts: y.about ? [y.about] : [], verses: y.verse ? [y.verse] : [],
+        names_hi: y.name_hi ? [y.name_hi.replace(/ योग$/, "")] : [], abouts_hi: y.about_hi ? [y.about_hi] : [] });
+    });
+    grouped.forEach(g => {
+      if (g.names.length > 1) {
+        g.name = g.names.slice(0, -1).join(", ") + " and " + g.names.slice(-1) + " Yogas";
+        g.verse = g.verses.join(", ");
+        g.about = g.abouts.join(" ");
+        if (g.names_hi.length === g.names.length) { g.name_hi = g.names_hi.slice(0, -1).join(", ") + " और " + g.names_hi.slice(-1) + " योग"; g.about_hi = g.abouts_hi.join(" "); }
+      }
+      if (!(g.cancelled_by || []).length) delete g.cancelled_by;
+    });
+    const cy = grouped.map(y => ({ at: y.start, rank: RANK[y.kind] || 2, html: cyCard(y) }));
+    // one list in time order: tithis first at the same moment, then what lifts, then what to avoid
+    const all = [...tt, ...sy, ...cy].sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.rank - b.rank);
+    const yogaList = all.length ? all.map(x => x.html).join("") : `<p class="muted pj-none">${LY("No yoga of note falls on this day.", "इस दिन कोई उल्लेखनीय योग नहीं है।")}</p>`;
 
     const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
     const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>
@@ -299,9 +398,9 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${sunT(d.moonrise)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
       ${btns}
-      ${window.GL_APP ? `<div class="card pj-clock ${sec("clock")}"><h2>Day Clock</h2>${dayClock(d, now, tz)}</div>` : ""}
+      <div class="pj-clock dh ${sec("clock")}">${dayHighlight()}</div>
       <div class="card pj-pb ${sec("pan")}"><h2>Panchak and Bhadra</h2>${d.panchak || d.bhadra ? panchakBhadra(d, now, span) : '<p class="muted">Not available for this day yet.</p>'}</div>
-      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><div class="pj-ycols"><div>${tt}</div><div>${sy}</div></div></div>
+      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("In time order: the tithi's group, the yogas that lift the day, and what the texts keep clear (Muhurta Chintamani).", "समय के क्रम में: तिथि का वर्ग, दिन को बल देने वाले योग, और ग्रंथ जिन्हें वर्जित रखते हैं (मुहूर्त चिंतामणि)।")}</p><div class="pj-ylist">${yogaList}</div></div>
       <div class="grid2 pj-times">
         <div class="card pj-good ${sec("good")}"><h2>Auspicious Times</h2>
           ${win("Brahma Muhurta", d.brahma_muhurta, "good")}${win("Abhijit Muhurta", d.abhijit, "good")}${win("Vijaya Muhurta", d.vijaya_muhurta, "good")}
@@ -319,6 +418,18 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   }
 
   /* phones: the six section buttons under the day's header open one section at a time */
+  if (!window.GL_DH_BOUND) {
+    window.GL_DH_BOUND = true;
+    document.addEventListener("click", async e => {
+      const b = e.target.closest && e.target.closest("[data-dh-share]"); if (!b || !LAST || !LAST.d || !LAST.d.highlight) return;
+      const d = LAST.d, h = d.highlight, [y, m, dd] = d.date.split("-");
+      const HI = window.GL_I18N && window.GL_I18N.lang === "hi" && h.headline_hi;
+      const text = HI ? `${h.headline_hi} (${window.GL_I18N.t(d.weekday)}, ${+dd} ${window.GL_I18N.t(MON[+m - 1])})।\n${h.body_hi}\n${(h.windows || []).filter(w => !w.own).map(w => `श्रेष्ठ समय: ${w.time_hi}`).join("\n")}\nगृह लोक का नवग्रह`
+        : `${h.headline} (${d.weekday}, ${+dd} ${MON[+m - 1]}).\n${h.body}\n${(h.windows || []).filter(w => !w.own).map(w => `Best window: ${w.time}`).join("\n")}\nNavGraha by Griha Lok`;
+      const CP = (window.Capacitor && window.Capacitor.Plugins) || {};
+      try { if (CP.Share) await CP.Share.share({ title: "Day's Highlight", text, dialogTitle: "Share the Day" }); else if (navigator.share) await navigator.share({ title: "Day's Highlight", text }); else if (navigator.clipboard) await navigator.clipboard.writeText(text); } catch {}
+    });
+  }
   if (!window.GL_PJB_BOUND) {
     window.GL_PJB_BOUND = true;
     document.addEventListener("click", e => {

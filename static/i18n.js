@@ -67,6 +67,8 @@
     [/^At (\d{1,2}:\d\d(?: [ap]m)?) (\S+) · Lahiri ayanamsa (.+) · true node\.$/, m => `${m[1]} ${m[2]} पर · लाहिड़ी अयनांश ${m[3]} · स्पष्ट राहु।`],
     [/^At sunrise · Lahiri ayanamsa (.+) · true node\.$/, m => `सूर्योदय पर · लाहिड़ी अयनांश ${m[1]} · स्पष्ट राहु।`],
     [/^Natal (\w+) ([^.]+)\. (.+)$/, m => `जन्म ${core(m[1])} ${m[2]}। ${core(m[3])}`],
+    [/^Moon in (.+), (\d+)(?:st|nd|rd|th) from the Sun's nakshatra$/, m => `चंद्र ${core(m[1])} में, सूर्य के नक्षत्र से ${m[2]}वाँ`],
+    [/^(\w+vara) with (.+)$/, m => `${core(m[1])} और ${core(m[2])}`],
     [/^© (\d+) by Arcchit Agarwal$/, m => `© ${m[1]} अर्चित अग्रवाल`],
   ];
 
