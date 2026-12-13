@@ -442,7 +442,7 @@ def build(chart, place="", logo_b64=None, today=None):
         ("Varna", av["varna"]), ("Vashya", av["vashya"]), ("Nakshatra and pada", av["nakshatra_pada"]),
         ("Yoni", av["yoni"]), ("Rashi and its lord", f"{av['rashi']}, {SIGN_LORDS[SIGNS.index(av['rashi'])]}"),
         ("Gana", av["gana"]), ("Nadi", av["nadi"]), ("Varga", av["varga"]), ("Yunja", av["yunja"]),
-        ("Tatwa", av["tatwa"]), ("Naamakshar", av["naamakshar"]), ("Paya (by rashi)", av["paya_rashi"])])
+        ("Tatwa", av["tatwa"]), ("Naamakshar", f"<span data-hoda='{av['nakshatra_pada'].rsplit(' - ', 1)[0]},{av['nakshatra_pada'].rsplit(' - ', 1)[-1]}'>{av['naamakshar']}</span>"), ("Paya (by rashi)", av["paya_rashi"])])
       + "</div>")
 
     # ---------------- chart at a glance
@@ -766,12 +766,70 @@ def clear_background(png):
         return png
 
 
+# WeasyPrint lays out SVG text one character at a time, which pulls Devanagari vowel signs and conjuncts apart
+# (लग्न came out as "लग् न"). In the Hindi edition every chart label that holds Devanagari is therefore taken out
+# of the SVG and set as ordinary HTML text, absolutely placed over the drawing, where Pango shapes it properly.
+_DEV = re.compile(r"[ऀ-ॿ]")
+_ATTR = re.compile(r'([\w-]+)="([^"]*)"')
+
+
+def _svg_labels_to_html(svg):
+    head = re.match(r"<svg([^>]*)>", svg)
+    a = dict(_ATTR.findall(head[1]))
+    vx, vy, vw, vh = (float(v) for v in a["viewBox"].split())
+    w, h = float(a["width"]), float(a["height"])
+    k0 = w / vw
+    spans = []
+
+    def text_html(attrs, inner, cx=0.0, cy=0.0, k=1.0):
+        t = dict(_ATTR.findall(attrs))
+        x, y = float(t.get("x", 0)), float(t.get("y", 0))
+        x, y = cx + (x - cx) * k, cy + (y - cy) * k
+        sc = k0 * k
+        fs = float(t.get("font-size", 16))
+        mid = t.get("dominant-baseline") == "middle"
+        anchor = {"middle": "-50%", "end": "-100%"}.get(t.get("text-anchor"), "0")
+        style = (f"position:absolute;left:{(x - vx) * k0:.2f}px;top:{(y - vy) * k0:.2f}px;"
+                 f"transform:translate({anchor},{'-52%' if mid else '-78%'});white-space:nowrap;line-height:1;"
+                 f"font-family:'Cormorant Garamond','Noto Serif Devanagari';font-size:{fs * sc:.2f}px;"
+                 f"font-weight:{t.get('font-weight', '600')};color:{t.get('fill', '#141B2E')}")
+        out, dy = [], 0.0
+        for m in re.finditer(r"<tspan([^>]*)>(.*?)</tspan>|([^<]+)", inner, re.S):
+            if m[3] is not None:
+                out.append(m[3]); continue
+            ta = dict(_ATTR.findall(m[1]))
+            dy += float(ta.get("dy", 0))
+            st = [f"position:relative;top:{dy * sc:.2f}px"]
+            if "fill" in ta: st.append(f"color:{ta['fill']}")
+            if "font-weight" in ta: st.append(f"font-weight:{ta['font-weight']}")
+            if "font-size" in ta: st.append(f"font-size:{float(ta['font-size']) * sc:.2f}px")
+            if "dx" in ta: st.append(f"margin-left:{float(ta['dx']) * sc:.2f}px")
+            out.append(f'<span style="{";".join(st)}">{m[2]}</span>')
+        return f'<span style="{style}">{"".join(out)}</span>'
+
+    def take(body, cx=0.0, cy=0.0, k=1.0):
+        def one(m):
+            if not _DEV.search(m[2]): return m[0]
+            spans.append(text_html(m[1], m[2], cx, cy, k)); return ""
+        return re.sub(r"<text([^>]*)>(.*?)</text>", one, body, flags=re.S)
+
+    def group(m):
+        cx, cy, k = float(m[1]), float(m[2]), float(m[3])
+        return m[0][:m.start(4) - m.start(0)] + take(m[4], cx, cy, k) + "</g>"
+    svg = re.sub(r'<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\) translate\([^)]*\)">(.*?)</g>', group, svg, flags=re.S)
+    svg = take(svg)
+    if not spans: return svg
+    return (f'<span style="position:relative;display:inline-block;width:{w:g}px;height:{h:g}px;line-height:0;vertical-align:top">'
+            + svg + "".join(spans) + "</span>")
+
+
 def localise(html_text, lang):
     """Hindi edition: translate the text (engine/i18n.py) and let every font fall back to Noto Serif Devanagari."""
     if lang == "en":
         return html_text
     import i18n
     html_text = i18n.tr_html(html_text, lang)
+    html_text = re.sub(r"<svg\b.*?</svg>", lambda m: _svg_labels_to_html(m[0]), html_text, flags=re.S)
     dev = "'Noto Serif Devanagari'"
     html_text = re.sub(r"font-family:\s*([^;}\"]+)", lambda m: f"font-family: {m[1].strip()}, {dev}", html_text)
     html_text = re.sub(r'font-family="([^"]+)"', lambda m: f'font-family="{m[1]}, Noto Serif Devanagari"', html_text)
