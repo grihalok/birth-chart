@@ -81,7 +81,7 @@
 .pj-yt p, .pj-sy p { margin: .35rem 0 0; font-size: .98rem; line-height: 1.45; }
 .pj-yt b.g { color: #3f6b38; } .pj-yt b.r { color: #a2492f; }
 .pj-none { margin: 0; padding: .7rem .2rem; font-style: italic; }
-/* Muhurta Chintamani yogas (12 Dec 2026) */
+/* Classical yogas (12 Dec 2026) */
 .pj-yi { margin: -.2rem 0 .8rem; }
 .pj-ylist { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1.1rem; align-items: start; }
 .pj-ycol { display: grid; gap: .6rem; align-content: start; min-width: 0; }

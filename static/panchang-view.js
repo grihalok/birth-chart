@@ -246,7 +246,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       return sd === ed ? `${hm(w.start)} – ${hm(w.end)}${sd !== d.date ? tag(sd) : ""}` : `${hm(w.start)}${sd !== d.date ? tag(sd) : ""} – ${hm(w.end)}${tag(ed)}`; };
     const nowTag = w => isNow(w) ? '<i class="pj-now">Now</i>' : "";
     // Day's Highlight (Arcchit, 12 Dec 2026; replaces the Day Clock dial in the app): the day read as guidance from
-    // Muhurta Chintamani and the Griha Lok Panchanga course (engine highlight.py), the running Choghadiya and Hora, and
+    // the classical texts and the Griha Lok Panchanga course (engine highlight.py), the running Choghadiya and Hora, and
     // the best windows. Heavy days stay heavy: the tab states the facts.
     const dayHighlight = () => {
       const h = d.highlight; if (!h) return { verdict: "", times: "" };
@@ -389,13 +389,13 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
         <b>${esc(t.tithi.replace(/^(Shukla|Krishna) /, ""))}</b> <span class="muted">${nick}</span>
         <span class="pj-yw">${span(t)}</span></div>${edge(t)}
         <p><b class="g">Favoured:</b> ${good}</p>${av ? `<p><b class="r">Better avoided:</b> ${av}</p>` : ""}
-        ${t.paksha_strength ? `<p class="pj-ps muted small">${LY(`Strength in the paksha: <b>${t.paksha_strength}</b> (Muhurta Chintamani 1.4)`, `पक्ष में बल: <b>${PSH[t.paksha_strength]}</b> (मुहूर्त चिंतामणि 1.4)`)}</p>` : ""}</div>`;
+        ${t.paksha_strength ? `<p class="pj-ps muted small">${LY(`Strength in the paksha: <b>${t.paksha_strength}</b>`, `पक्ष में बल: <b>${PSH[t.paksha_strength]}</b>`)}</p>` : ""}</div>`;
     })() }));
     const SYTAG = HY ? { good: "दिन को बल देता है", amplify: "फल बढ़ाता है" } : { good: "Lifts the day", amplify: "Multiplies" };
     const sy = (d.special_yogas || []).map(y => ({ at: y.start, rank: 1, html: `<div class="pj-sy ${y.kind}${isNow(y) ? " now" : ""}">${nowTag(y)}
       <div class="pj-yh"><span class="pj-cyt">${SYTAG[y.kind] || ""}</span><b>${esc(y.name)}</b><span class="pj-yw">${span(y)}</span></div>
       <div class="pj-why">${esc(y.why)}</div><p>${SY[y.name] || ""}</p></div>` }));
-    // Muhurta Chintamani: yogas of the weekday, tithi and nakshatra, and the portions kept clear (12 Dec 2026)
+    // Classical yogas of the weekday, tithi and nakshatra, and the portions kept clear (12 Dec 2026)
     const CY = d.classical_yogas || [];
     const cyCard = y => {
       const off = (y.cancelled_by || []).length;
@@ -404,10 +404,10 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       const and = xs => xs.length > 1 ? xs.slice(0, -1).join(", ") + (hi ? " और " : " and ") + xs[xs.length - 1] : xs.join("");
       return `<div class="pj-cy ${y.kind}${off ? " off" : ""}${isNow(y) ? " now" : ""}">${nowTag(y)}
         <div class="pj-yh"><span class="pj-cyt">${tag}</span><b>${esc(hi ? y.name_hi : y.name)}</b><span class="pj-yw">${span(y)}</span></div>
-        <div class="pj-why">${esc(hi ? y.why_hi : y.why)}${y.verse ? (hi ? ` · मुहूर्त चिंतामणि ${y.verse}` : ` · Muhurta Chintamani ${y.verse}`) : ""}</div>
+        <div class="pj-why">${esc(hi ? y.why_hi : y.why)}</div>
         ${(hi ? y.about_hi : y.about) ? `<p>${esc(hi ? y.about_hi : y.about)}</p>` : ""}
-        ${off ? (hi ? `<p class="pj-cancel">साथ चल रहे ${esc(and(y.cancelled_by_hi || y.cancelled_by))} से निरस्त (मुहूर्त चिंतामणि 1.42)।</p>`
-          : `<p class="pj-cancel">Cancelled by ${and(y.cancelled_by.map(esc))} running at the same time (Muhurta Chintamani 1.42).</p>`) : ""}</div>`;
+        ${off ? (hi ? `<p class="pj-cancel">साथ चल रहे ${esc(and(y.cancelled_by_hi || y.cancelled_by))} से निरस्त।</p>`
+          : `<p class="pj-cancel">Cancelled by ${and(y.cancelled_by.map(esc))} running at the same time.</p>`) : ""}</div>`;
     };
     const RANK = { good: 1, bad: 2, clear: 3 };
     // yogas of the same kind over the same hours share one card ("Krakacha and Vishakhya Yoga")
@@ -461,7 +461,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       ${HL.times}
       ${btns}
       <div class="card pj-pb ${sec("pan")}"><h2>Panchak and Bhadra</h2>${d.panchak || d.bhadra ? panchakBhadra(d, now, span) : '<p class="muted">Not available for this day yet.</p>'}</div>
-      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("The tithis of the day, and beside them, in time order, the yogas that lift the day and what the texts keep clear (Muhurta Chintamani).", "दिन की तिथियाँ, और साथ में समय के क्रम में दिन को बल देने वाले योग और ग्रंथ जिन्हें वर्जित रखते हैं (मुहूर्त चिंतामणि)।")}</p><div class="pj-ylist">${yogaList}</div></div>
+      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("The tithis of the day, and beside them, in time order, the yogas that lift the day and the times best kept clear.", "दिन की तिथियाँ, और साथ में समय के क्रम में दिन को बल देने वाले योग और वर्जित समय।")}</p><div class="pj-ylist">${yogaList}</div></div>
       <div class="grid2 pj-times">
         <div class="card pj-good ${sec("good")}"><h2>Auspicious Times</h2>
           ${win("Brahma Muhurta", d.brahma_muhurta, "good")}${win("Abhijit Muhurta", d.abhijit, "good")}${win("Vijaya Muhurta", d.vijaya_muhurta, "good")}
