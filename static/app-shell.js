@@ -482,6 +482,36 @@
     if (current !== "panchang") { go("panchang"); return; }   // the Panchang is the home screen
     CP.App.exitApp();
   });
+  /* ------------------------------------------------------------ Rating request (1.2.1)
+     Asks once for a store rating through the system's own sheet (Apple's SKStoreReviewController, Google's
+     in-app review), only for people who use the app: opened on 5 different days, at least 7 days after the
+     first open, never in the first 40 seconds of a session, and at most once in 120 days. Apple itself shows
+     the sheet at most 3 times a year and may decide not to show it. Kept in Preferences "gl-review". */
+  (function askForRating() {
+    const IR = CP.InAppReview; if (!IR || !CP.Preferences) return;
+    let pending = false;
+    const day = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+    const tick = async () => {
+      try {
+        const r = await CP.Preferences.get({ key: "gl-review" });
+        const st = r.value ? JSON.parse(r.value) : { first: Date.now(), days: [], asked: 0 };
+        const t = day(); if (!st.days.includes(t)) st.days = [...st.days, t].slice(-10);
+        await CP.Preferences.set({ key: "gl-review", value: JSON.stringify(st) });
+        const DAY = 86400000;
+        if (st.days.length < 5 || Date.now() - st.first < 7 * DAY || Date.now() - (st.asked || 0) < 120 * DAY) return;
+        if (pending) return; pending = true;
+        setTimeout(async () => {
+          pending = false;
+          if (document.hidden) return;
+          st.asked = Date.now();
+          try { await CP.Preferences.set({ key: "gl-review", value: JSON.stringify(st) }); await IR.requestReview(); } catch {}
+        }, 40000);
+      } catch {}
+    };
+    tick();
+    if (CP.App) CP.App.addListener("resume", tick);
+  })();
+
   go("panchang");   // the app opens on today's Panchang
   if (CP.SplashScreen) setTimeout(() => CP.SplashScreen.hide(), 150);
 })();
