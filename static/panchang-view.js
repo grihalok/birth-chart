@@ -81,6 +81,8 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   const SPBG = { best: "#DCEBDF", good: "#E4EEDC", neutral: "#F1ECDF", bad: "#F3DED9" };
   const SPMEAN = { Amrit: "Good for everything", Shubh: "Good for ceremonies", Labh: "Good for business and study", Char: "Good for travel",
     Udveg: "Better to wait", Rog: "Better to wait", Kaal: "Better to wait" };
+  const SPMEAN_HI = { Amrit: "सब कार्यों के लिए शुभ", Shubh: "मांगलिक कार्यों के लिए शुभ", Labh: "व्यापार और अध्ययन के लिए शुभ", Char: "यात्रा के लिए शुभ",
+    Udveg: "प्रतीक्षा करना उचित", Rog: "प्रतीक्षा करना उचित", Kaal: "प्रतीक्षा करना उचित" };
   const SPPL = { Sun: "#D9A441", Moon: "#AEB8CC", Mars: "#C4685A", Mercury: "#6FA97E", Jupiter: "#E3BC68", Venus: "#E6CFE0", Saturn: "#5E6B8A" };
   const SPPT = { Mars: "#FFFEF9", Saturn: "#FFFEF9" };
   const SPAB = { Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju", Venus: "Ve", Saturn: "Sa" };
@@ -277,7 +279,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           const q = { best: "g", good: "g", neutral: "n", bad: "r" }[ch.quality], p = part(ch);
           tiles.push(`<div class="nw-t ${q}${NWO === "chog" ? " open" : ""}" data-nwt="chog" role="button" tabindex="0" aria-expanded="${NWO === "chog"}"><div class="nw-k">${L("Choghadiya", "चौघड़िया")}</div>
             <div class="nw-n"><span class="dh-dot ${q}"></span><b>${esc(ch.name)}</b></div>
-            <div class="nw-m">${esc(SPMEAN[ch.name] || "")}</div>
+            <div class="nw-m">${esc(L(SPMEAN[ch.name] || "", SPMEAN_HI[ch.name] || ""))}</div>
             <div class="dh-bar"><i class="${q}" style="width:${p.done}%"></i></div><div class="nw-l">${p.left}</div>
             ${nC ? `<div class="nw-nx"><span class="nw-nk">${L("Next", "अगला")}</span><span class="dh-dot sm ${QC[nC.quality]}"></span><b>${esc(nC.name)}</b><span class="nw-nt">${rng(nC.start, nC.end)}</span></div>` : ""}${MORE("chog")}</div>`);
         }
@@ -443,7 +445,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
     const HL = dayHighlight();
     const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>
-      `<span class="pj-f ${esc(f.kind)}"><b>${esc(f.name)}</b>${f.time ? ` <small>Sun enters at ${hm(f.time)}${dayOf(f.time, d.date)}</small>` : FK[f.kind] ? ` <small>${FK[f.kind]}</small>` : ""}</span>`).join("")}</div>` : "";
+      `<span class="pj-f ${esc(f.kind)}"><b>${esc(f.name)}</b>${f.time ? ` <small>${LY("Sun enters at", "सूर्य प्रवेश")} ${hm(f.time)}${dayOf(f.time, d.date)}</small>` : FK[f.kind] ? ` <small>${LY(FK[f.kind], { Festival: "त्योहार", Vrat: "व्रत" }[FK[f.kind]])}</small>` : ""}</span>`).join("")}</div>` : "";
 
     return `
       <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>
