@@ -53,6 +53,17 @@ jobs:
           # Cast Current Transit Chart asks for the location while the app is open (1.2)
           M=android/app/src/main/AndroidManifest.xml
           grep -q ACCESS_COARSE_LOCATION $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n</manifest>#' $M
+          # Links into the app: navgraha:// (in-app events, website links)
+          grep -q 'android:scheme="navgraha"' $M || python3 - "$M" <<'PY'
+          import sys, re
+          p = sys.argv[1]; s = open(p).read()
+          f = ('<intent-filter><action android:name="android.intent.action.VIEW" />'
+               '<category android:name="android.intent.category.DEFAULT" />'
+               '<category android:name="android.intent.category.BROWSABLE" />'
+               '<data android:scheme="navgraha" /></intent-filter>')
+          s = s.replace('</activity>', f + '\n        </activity>', 1)
+          open(p, 'w').write(s)
+          PY
           # home screen widgets (app/android-widget)
           python3 android-widget/install.py
 
