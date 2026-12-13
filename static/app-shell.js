@@ -513,5 +513,21 @@
   })();
 
   go("panchang");   // the app opens on today's Panchang
+
+  /* ------------------------------------------------------------ Links into the app (1.2.1)
+     navgraha://panchang, navgraha://panchang?date=YYYY-MM-DD, navgraha://chart, navgraha://ephemeris,
+     navgraha://saved, navgraha://more. Used by App Store in-app events (e.g. Makar Sankranti opens the
+     Panchang on 15 Jan 2027). iPhone: CFBundleURLTypes in ios.yml; Android: intent filter in android.yml. */
+  const openLink = url => {
+    const m = /^navgraha:\/\/([a-z]+)\/?(?:\?(.*))?$/i.exec(url || ""); if (!m) return;
+    const scr = m[1].toLowerCase(); if (!SUB[scr]) return;
+    const date = new URLSearchParams(m[2] || "").get("date");
+    go(scr);
+    if (scr === "panchang" && date && /^\d{4}-\d{2}-\d{2}$/.test(date)) loadPanchang(date);
+  };
+  if (CP.App) {
+    CP.App.addListener("appUrlOpen", e => openLink(e && e.url));
+    if (CP.App.getLaunchUrl) CP.App.getLaunchUrl().then(r => { if (r && r.url) openLink(r.url); }).catch(() => {});
+  }
   if (CP.SplashScreen) setTimeout(() => CP.SplashScreen.hide(), 150);
 })();
