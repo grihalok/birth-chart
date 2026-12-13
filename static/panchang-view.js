@@ -166,7 +166,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   window.addEventListener("gl-lang", () => {
     if (!LAST) return;
     const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
-    for (const sel of [".pj-verdict", ".pj-best", ".pj-yogas"]) {
+    for (const sel of [".pj-verdict", ".pj-nowc", ".pj-best", ".pj-yogas"]) {
       const box = document.querySelector(sel), fresh = tmp.querySelector(sel);
       if (box && fresh) box.innerHTML = fresh.innerHTML;
     }
@@ -174,7 +174,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   setInterval(() => {                                   // a limb that ends while the screen is open moves on by itself
     if (!LAST) return;
     const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);
-    for (const sel of [".pj-limbs", ".pj-pb", ".dh-now"]) {     // the navy box limb rows (% left moves each minute), Panchak and Bhadra, Day's Highlight "Now"
+    for (const sel of [".pj-limbs", ".pj-pb", ".dh-now", ".bt-rib", ".bt-avoid"]) {     // the navy box limb rows (% left moves each minute), Panchak and Bhadra, Day's Highlight "Now"
       const box = document.querySelector(sel), fresh = tmp.querySelector(sel);
       if (box && fresh && fresh.innerHTML !== box.innerHTML) box.innerHTML = fresh.innerHTML;
     }
@@ -256,20 +256,51 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       const strong = n >= 3 ? (whole ? L("Strong from sunrise to sunset", "सूर्योदय से सूर्यास्त तक बलवान") : L(`Strongest from ${sF} to ${sT}`, `${sF} से ${sT} तक सबसे बलवान`)) : "";
       // the Choghadiya and Hora running now (today only)
       let nowRow = "";
+      // tapping a tile opens its full day and night list under the tiles (Arcchit, 13 Dec 2026); the old Hora and Choghadiya sections are gone
+      const NWO = window._nwOpen || "";
+      const MORE = k => `<div class="nw-more">${NWO === k ? L("Hide the list", "सूची छिपाएँ") : k === "chog" ? L("All 16 Choghadiyas", "सभी 16 चौघड़िया") : L("All 24 Horas", "सभी 24 होरा")}<span class="nw-chev" aria-hidden="true"></span></div>`;
       if (today) {
         const ch = [...(d.choghadiya.day || []), ...(d.choghadiya.night || [])].find(isNow);
         const ho = [...(d.horas.day || []), ...(d.horas.night || [])].find(isNow);
-        if (ch) {
-          const mins = x => { const t = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return Math.round((t(x.end) - t(now)) / 6e4); };
-          const len = (() => { const t = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)); return (t(ch.end) - t(ch.start)) / 6e4; })();
-          const left = mins(ch), done = Math.max(0, Math.min(100, 100 - left / len * 100));
-          const q = { best: "g", good: "g", neutral: "n", bad: "r" }[ch.quality];
+        // Now card (Arcchit, 13 Dec 2026): two sub-tiles, the Choghadiya and the Hora running now, each with time left and a bar
+        const T0 = x => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10), +x.slice(11, 13), +x.slice(14, 16));
+        const part = x => { const left = Math.round((T0(x.end) - T0(now)) / 6e4), len = (T0(x.end) - T0(x.start)) / 6e4;
           const lt = left >= 60 ? L(`${Math.floor(left / 60)} h ${left % 60} min`, `${Math.floor(left / 60)} घंटे ${left % 60} मिनट`) : L(`${left} min`, `${left} मिनट`);
-          nowRow = `<div class="dh-now"><span class="dh-dot ${q}"></span><div class="dh-nt"><b>${L("Now:", "अभी:")} ${esc(ch.name)} Choghadiya</b>${ho ? ` · ${L(`Hora of ${esc(ho.lord)}`, `${esc(ho.lord)} की होरा`)}` : ""}
-            <div class="dh-bar"><i class="${q}" style="width:${done.toFixed(0)}%"></i></div></div>
-            <div class="dh-left">${L(`${lt} left`, `${lt} शेष`)}<br>${L(`ends ${hm(ch.end)}`, `${hm(ch.end)} पर समाप्त`)}</div></div>`;
+          return { done: Math.max(0, Math.min(100, 100 - left / len * 100)).toFixed(0), left: `${L(`${lt} left`, `${lt} शेष`)} · ${L(`ends ${hm(x.end)}`, `${hm(x.end)} पर समाप्त`)}` }; };
+        const tiles = [];
+        const allC = [...(d.choghadiya.day || []), ...(d.choghadiya.night || [])], allH = [...(d.horas.day || []), ...(d.horas.night || [])];
+        const nC = ch && allC.find(x => x.start >= ch.end), nH = ho && allH.find(x => x.start >= ho.end);
+        const QC = { best: "g", good: "g", neutral: "n", bad: "r" };
+        const rng = (a, b) => { const x = hm(a), y = hm(b), sx = x.split(" "), sy = y.split(" ");
+          return sx.length === 2 && sy.length === 2 && sx[1] === sy[1] ? `${sx[0]}–${y}` : `${x}–${y}`; };
+        if (ch) {
+          const q = { best: "g", good: "g", neutral: "n", bad: "r" }[ch.quality], p = part(ch);
+          tiles.push(`<div class="nw-t ${q}${NWO === "chog" ? " open" : ""}" data-nwt="chog" role="button" tabindex="0" aria-expanded="${NWO === "chog"}"><div class="nw-k">${L("Choghadiya", "चौघड़िया")}</div>
+            <div class="nw-n"><span class="dh-dot ${q}"></span><b>${esc(ch.name)}</b></div>
+            <div class="nw-m">${esc(SPMEAN[ch.name] || "")}</div>
+            <div class="dh-bar"><i class="${q}" style="width:${p.done}%"></i></div><div class="nw-l">${p.left}</div>
+            ${nC ? `<div class="nw-nx"><span class="nw-nk">${L("Next", "अगला")}</span><span class="dh-dot sm ${QC[nC.quality]}"></span><b>${esc(nC.name)}</b><span class="nw-nt">${rng(nC.start, nC.end)}</span></div>` : ""}${MORE("chog")}</div>`);
         }
+        if (ho) {
+          const p = part(ho), c = PC[ho.lord] || "#2E3A56";
+          tiles.push(`<div class="nw-t h${NWO === "hora" ? " open" : ""}" data-nwt="hora" role="button" tabindex="0" aria-expanded="${NWO === "hora"}"><div class="nw-k">${L("Hora", "होरा")}</div>
+            <div class="nw-n"><span class="nw-g" style="color:${c};border-color:${c}">${GL[ho.lord] || ""}</span><b>${L(`${esc(ho.lord)}`, `${esc(ho.lord)}`)}</b></div>
+            <div class="nw-m">${esc(SK[ho.lord] || "")} ${L("Hora", "होरा")}</div>
+            <div class="dh-bar"><i style="width:${p.done}%;background:${c}"></i></div><div class="nw-l">${p.left}</div>
+            ${nH ? `<div class="nw-nx"><span class="nw-nk">${L("Next", "अगली")}</span><span class="nw-gs" style="color:${PC[nH.lord] || "#2E3A56"}">${GL[nH.lord] || ""}</span><b>${esc(nH.lord)}</b><span class="nw-nt">${rng(nH.start, nH.end)}</span></div>` : ""}${MORE("hora")}</div>`);
+        }
+        if (tiles.length) nowRow = `<div class="dh-now"><div class="nw-h">${L("Now", "अभी")}</div><div class="nw-g2">${tiles.join("")}</div></div>`;
       }
+      if (!nowRow && d.choghadiya && d.horas) {
+        const dl = (d.horas.day || [])[0], c = dl ? PC[dl.lord] : "#2E3A56";
+        nowRow = `<div class="dh-now"><div class="nw-h">${L("Choghadiya and Hora", "चौघड़िया और होरा")}</div><div class="nw-g2">
+          <div class="nw-t n${NWO === "chog" ? " open" : ""}" data-nwt="chog" role="button" tabindex="0" aria-expanded="${NWO === "chog"}"><div class="nw-k">${L("Choghadiya", "चौघड़िया")}</div>
+            <div class="nw-n"><b>${L("16 periods", "16 काल")}</b></div><div class="nw-m">${L("8 by day, 8 by night", "दिन में 8, रात में 8")}</div>${MORE("chog")}</div>
+          <div class="nw-t h${NWO === "hora" ? " open" : ""}" data-nwt="hora" role="button" tabindex="0" aria-expanded="${NWO === "hora"}"><div class="nw-k">${L("Hora", "होरा")}</div>
+            <div class="nw-n">${dl ? `<span class="nw-g" style="color:${c};border-color:${c}">${GL[dl.lord] || ""}</span>` : ""}<b>${L("24 Horas", "24 होरा")}</b></div><div class="nw-m">${dl ? L(`The day opens with ${esc(dl.lord)}`, `दिन ${esc(dl.lord)} की होरा से आरंभ`) : ""}</div>${MORE("hora")}</div></div></div>`;
+      }
+      const nwLists = `<div class="nw-x${NWO === "chog" ? " on" : ""}" data-nwx="chog">${d.choghadiya ? tabs("chog", [["day", L("Day", "दिन"), cRows(d.choghadiya.day)], ["night", L("Night", "रात"), cRows(d.choghadiya.night)]]) : ""}</div>
+        <div class="nw-x${NWO === "hora" ? " on" : ""}" data-nwx="hora">${d.horas ? tabs("hor", [["day", L("Day Horas", "दिन की होरा"), hRows(d.horas.day)], ["night", L("Night Horas", "रात की होरा"), hRows(d.horas.night)]]) : ""}</div>`;
       const wins = (h.windows || []).map((w, i) => `<div class="dh-win${i === 0 && !w.own ? " best" : ""}${w.own ? " own" : ""}${isNow(w) ? " now" : ""}">
         <div class="dh-wt"><span class="dh-tm">${esc(L(w.time, w.time_hi))}</span><span class="dh-tag">${w.own ? L("For its own work", "केवल दिन के अपने कार्य") : i === 0 ? L("Best window", "सर्वोत्तम समय") : L("Second window", "दूसरा समय")}</span></div>
         ${w.suits && w.suits.length ? `<p>${HI ? esc(w.suits_hi.join(", ")) + "।" : esc(w.suits.join(", ").replace(/^./, c => c.toUpperCase())) + "."}</p>` : ""}
@@ -277,15 +308,39 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       const none = !(h.windows || []).length ? `<p class="dh-note">${L("No clean window in daylight today.", "आज दिन में कोई निर्दोष समय नहीं है।")}</p>`
         : (h.windows || []).every(w => w.own) ? `<p class="dh-note">${L("Today's windows suit only the work of the day's own limbs, not new beginnings.", "आज के ये समय केवल दिन के अंगों के अपने कार्यों के लिए हैं, नए आरंभ के लिए नहीं।")}</p>`
         : (h.windows || []).length === 1 ? `<p class="dh-note">${L("Only one clean window today.", "आज केवल एक निर्दोष समय है।")}</p>` : "";
-      const keep = (h.keep_clear || []).length ? `<p class="dh-keep"><b>${L("Keep clear of", "इनसे बचें:")}</b> ${h.keep_clear.map(k => HI ? `${esc(k.name_hi)} ${esc(k.time_hi)}` : `${esc(k.name)} ${esc(k.time)}`).join(" · ")}</p>` : "";
+      // Best Times layout (Arcchit, 13 Dec 2026): a daylight ribbon (windows above, keep-clear below, a Now marker),
+      // then two columns: the windows to use, and the keep-clear list in time order (past ones faded, the running one marked).
+      const T = x => Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10), +x.slice(11, 13), +x.slice(14, 16));
+      const r0 = T(d.sunrise), r1 = T(d.sunset), span = r1 - r0;
+      const pos = x => Math.max(0, Math.min(100, (T(x) - r0) / span * 100));
+      const seg = (x, cls, lbl) => { const a = pos(x.start), b = pos(x.end); return b > a ? `<i class="${cls}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%">${lbl || ""}</i>` : ""; };
+      let ticks = `<span class="e0">${L("Sunrise", "सूर्योदय")} ${hm(d.sunrise)}</span><span class="e1">${L("Sunset", "सूर्यास्त")} ${hm(d.sunset)}</span>`;
+      for (let hh = +d.sunrise.slice(11, 13) + 1; hh <= +d.sunset.slice(11, 13); hh++) {
+        if (hh % 2) continue;
+        const x = d.sunrise.slice(0, 11) + String(hh).padStart(2, "0") + ":00", px = pos(x);
+        if (px < 14 || px > 86) continue;                      // leave room for the sunrise and sunset labels
+        ticks += `<span style="left:${px.toFixed(2)}%">${hh > 12 ? hh - 12 : hh}${hh === 12 ? (HI ? "" : " pm") : ""}</span>`;
+      }
+      const nowP = today && now >= d.sunrise && now < d.sunset ? pos(now) : null;
+      const ribbon = `<div class="bt-rib"><div class="bt-track">${nowP !== null ? `<div class="bt-past" style="width:${nowP.toFixed(2)}%"></div>` : ""}
+          <div class="bt-lane up">${(h.windows || []).map((w, i) => seg(w, `bt-g${i === 0 && !w.own ? " best" : ""}`, "")).join("")}</div>
+          <div class="bt-lane dn">${(h.keep_clear || []).map(k => seg(k, "bt-r")).join("")}</div>
+          ${nowP !== null ? `<div class="bt-nowm" style="left:${nowP.toFixed(2)}%"><b>${L("Now", "अभी")}</b></div>` : ""}</div>
+        <div class="bt-ticks">${ticks}</div>
+        <div class="bt-key"><span><i class="g"></i>${L("Use", "उपयोग करें")}</span><span><i class="r"></i>${L("Keep clear", "बचें")}</span></div></div>`;
+      const keep = (h.keep_clear || []).length ? `<div class="bt-avoid"><div class="bt-k">${L("Keep Clear Of", "इनसे बचें")}</div><ul>${h.keep_clear.map(k => {
+          const st = today && now >= k.end ? " past" : isNow(k) ? " on" : "";
+          return `<li class="bt-kr${st}"><span class="bt-kn">${esc(L(k.name, k.name_hi))}${st === " on" ? `<em>${L("Now", "अभी")}</em>` : ""}</span><span class="bt-kt">${esc(L(k.time, k.time_hi))}</span></li>`; }).join("")}</ul></div>` : "";
       // Merged into the navy day box (Arcchit, 13 Dec 2026): the reading sits under the date, Best Times under the limbs.
       return {
         verdict: `<div class="pj-verdict dh"><svg class="dh-pet" width="64" height="64" viewBox="-50 -50 100 100" aria-hidden="true">${pet}<circle r="7" fill="#F4EEE2"/></svg>
           <div class="dh-vt"><div class="dh-k">${L(today ? "Today" : "The Day", today ? "आज" : "यह दिन")}</div><div class="dh-h">${esc(L(h.headline, h.headline_hi))}</div>${strong ? `<div class="dh-s">${strong}</div>` : ""}</div>
           <p class="dh-body">${esc(L(h.body, h.body_hi))}</p>
           <button type="button" class="dh-btn" data-dh-share>${L("Share the Day", "यह दिन साझा करें")}</button></div>`,
-        times: `<div class="pj-best dh"><div class="pj-bh"><span class="pj-fl">${L(today ? "Best Times Today" : "Best Times", today ? "आज के श्रेष्ठ समय" : "श्रेष्ठ समय")}</span>${nowRow}</div>
-          <div class="pj-bw">${wins}</div>${none}${keep}</div>` };
+        // Now and Best Times as their own light cards under the navy box (Arcchit, 13 Dec 2026)
+        times: `${nowRow ? `<div class="card pj-nowc dh">${nowRow}${nwLists}</div>` : ""}
+          <div class="card pj-best dh"><h2>${L(today ? "Best Times Today" : "Best Times", today ? "आज के श्रेष्ठ समय" : "श्रेष्ठ समय")}</h2>${ribbon}
+          <div class="bt-cols"><div class="bt-use"><div class="bt-k">${L("Use", "उपयोग करें")}</div><div class="pj-bw">${wins}</div>${none}</div>${keep}</div></div>` };
     };
     // Today (Arcchit, 8 Dec 2026): each card leads with what is running now, marked Now, with its real end time even past
     // the next sunrise; what ended earlier in the day goes to a small line above it. Other days: in order from sunrise.
@@ -311,8 +366,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const night = now && now >= d.sunset && now < d.next_sunrise;
     const open = window._pjOpen || "";
     const sec = k => `pj-s${open === k ? " open" : ""}" data-pjs="${k}`;
-    const SECS = [["pan", "Panchak and Bhadra"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"],
-      ["hora", "Hora"], ["chog", "Choghadiya"]];
+    const SECS = [["pan", "Panchak and Bhadra"], ["yog", "Yogas of the Day"], ["good", "Auspicious Times"], ["bad", "Inauspicious Times"]];
     const btns = `<div class="pj-btns">${SECS.map(([k, l]) => `<button type="button" data-pjb="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>`;
     if (night) { if (!window._it.chog) window._it.chog = "night"; if (!window._it.hor) window._it.hor = "night"; }
 
@@ -380,8 +434,11 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     });
     const cy = grouped.map(y => ({ at: y.start, rank: RANK[y.kind] || 2, html: cyCard(y) }));
     // one list in time order: tithis first at the same moment, then what lifts, then what to avoid
-    const all = [...tt, ...sy, ...cy].sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.rank - b.rank);
-    const yogaList = all.length ? all.map(x => x.html).join("") : `<p class="muted pj-none">${LY("No yoga of note falls on this day.", "इस दिन कोई उल्लेखनीय योग नहीं है।")}</p>`;
+    // two columns (Arcchit, 13 Dec 2026): the tithis of the day on the left, every yoga on the right, each in time order
+    const ord = (a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.rank - b.rank;
+    const ys = [...sy, ...cy].sort(ord);
+    const yogaList = `<div class="pj-ycol"><div class="pj-ycolh">${LY("Tithis", "तिथियाँ")}</div>${[...tt].sort(ord).map(x => x.html).join("") || `<p class="muted pj-none">${LY("No tithi data for this day.", "इस दिन का तिथि विवरण नहीं है।")}</p>`}</div>
+      <div class="pj-ycol"><div class="pj-ycolh">${LY("Yogas", "योग")}</div>${ys.map(x => x.html).join("") || `<p class="muted pj-none">${LY("No yoga of note falls on this day.", "इस दिन कोई उल्लेखनीय योग नहीं है।")}</p>`}</div>`;
 
     const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
     const HL = dayHighlight();
@@ -394,15 +451,15 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
         <span class="jchip">${esc(d.ritu)} Ritu</span><span class="jchip">${esc(d.ayana)}</span></div></div>
         ${HL.verdict}
         <div class="pj-limbs">${limbRows(d, now)}</div>
-        ${HL.times}
         <div class="pj-sun">
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${sunT(d.sunrise)}</b></div>
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunset</span><b>${sunT(d.sunset)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonrise</span><b>${sunT(d.moonrise)}</b></div>
           <div><span class="pj-si" style="color:#a9c3e6">☽</span><span class="k">Moonset</span><b>${sunT(d.moonset)}</b></div></div>${fest}</div>
+      ${HL.times}
       ${btns}
       <div class="card pj-pb ${sec("pan")}"><h2>Panchak and Bhadra</h2>${d.panchak || d.bhadra ? panchakBhadra(d, now, span) : '<p class="muted">Not available for this day yet.</p>'}</div>
-      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("In time order: the tithi's group, the yogas that lift the day, and what the texts keep clear (Muhurta Chintamani).", "समय के क्रम में: तिथि का वर्ग, दिन को बल देने वाले योग, और ग्रंथ जिन्हें वर्जित रखते हैं (मुहूर्त चिंतामणि)।")}</p><div class="pj-ylist">${yogaList}</div></div>
+      <div class="card pj-yogas ${sec("yog")}"><h2>Yogas of the Day</h2><p class="muted small pj-yi">${LY("The tithis of the day, and beside them, in time order, the yogas that lift the day and what the texts keep clear (Muhurta Chintamani).", "दिन की तिथियाँ, और साथ में समय के क्रम में दिन को बल देने वाले योग और ग्रंथ जिन्हें वर्जित रखते हैं (मुहूर्त चिंतामणि)।")}</p><div class="pj-ylist">${yogaList}</div></div>
       <div class="grid2 pj-times">
         <div class="card pj-good ${sec("good")}"><h2>Auspicious Times</h2>
           ${win("Brahma Muhurta", d.brahma_muhurta, "good")}${win("Abhijit Muhurta", d.abhijit, "good")}${win("Vijaya Muhurta", d.vijaya_muhurta, "good")}
@@ -412,10 +469,6 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
           ${(d.dur_muhurta || []).map(w => win("Dur Muhurta", w, "bad", w.start >= d.sunset ? "at night" : "")).join("")}
           ${many("Varjyam", d.varjyam, "bad")}
           <div class="pj-win bad"><span class="pj-wn">Disha Shool<small>avoid setting out towards</small></span><b>${esc(d.disha_shool)}</b></div></div></div>
-      ${d.hora ? `<div class="card pj-live ${sec("hora")}"><h2>Hora Now</h2>${d.hora.vara !== d.vara ? `<p class="note" style="margin-top:-.4rem">Before today's sunrise the night horas of ${esc(d.hora.vara)} are still running.</p>` : ""}${horaStrip(d.hora)}</div>` : ""}
-      <div class="grid2 pj-hc">
-        <div class="card ${sec("hora")}"><h2>Hora</h2>${d.horas ? tabs("hor", [["day", "Day Horas", hRows(d.horas.day)], ["night", "Night Horas", hRows(d.horas.night)]]) : ""}</div>
-        <div class="card ${sec("chog")}"><h2>Choghadiya</h2>${d.choghadiya ? tabs("chog", [["day", "Day", cRows(d.choghadiya.day)], ["night", "Night", cRows(d.choghadiya.night)]]) : ""}</div></div>
       <p class="note pj-foot">For ${esc(label)}. Times in local time; the Vedic day runs from sunrise to the next sunrise. Swiss Ephemeris, Lahiri ayanamsa.${window.GL_APP ? "" : ' <a href="https://github.com/grihalok/birth-chart">Source code</a> (GNU AGPL v3).'}</p>`;
   }
 
@@ -442,6 +495,20 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       const first = open && document.querySelector(`[data-pjs="${open}"]`);
       if (first && first.getBoundingClientRect().top > window.innerHeight - 80) first.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+  }
+
+  if (!window.GL_NWT_BOUND) {
+    window.GL_NWT_BOUND = true;
+    const nwt = t => {
+      const k = t.dataset.nwt, open = window._nwOpen === k ? "" : k; window._nwOpen = open;
+      const box = t.closest(".pj-nowc"); if (!box) return;
+      box.querySelectorAll("[data-nwt]").forEach(x => { x.classList.toggle("open", x.dataset.nwt === open); x.setAttribute("aria-expanded", x.dataset.nwt === open); });
+      box.querySelectorAll("[data-nwx]").forEach(x => x.classList.toggle("on", x.dataset.nwx === open));
+      if (LAST) { const tmp = document.createElement("div"); tmp.innerHTML = html(LAST.d, LAST.place);   // "Hide the list" wording
+        box.querySelectorAll(".nw-more").forEach((m, i) => { const f = tmp.querySelectorAll(".pj-nowc .nw-more")[i]; if (f) m.innerHTML = f.innerHTML; }); }
+    };
+    document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-nwt]"); if (t) nwt(t); });
+    document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest && e.target.closest("[data-nwt]"); if (t) { e.preventDefault(); nwt(t); } });
   }
 
   window.GLPanchang = { html, nowAt };
