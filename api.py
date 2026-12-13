@@ -265,7 +265,13 @@ def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Quer
     if not 1800 <= day.year <= 2397:
         raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
     tz = tzinfo.utcoffset(day.replace(hour=12)).total_seconds() / 3600 if timezone_name else utc_offset
-    return daily.daily(day.strftime("%Y-%m-%d"), lat, lon, tz)
+    out = daily.daily(day.strftime("%Y-%m-%d"), lat, lon, tz)
+    try:                                   # Day's Highlight (12 Dec 2026): the day read as guidance, for the app
+        import highlight
+        out["highlight"] = highlight.highlight(out["date"], lat, lon, tz, d=out)
+    except Exception:
+        out["highlight"] = None
+    return out
 
 
 # ---------------------------------------------------------------- Pancha Pakshi for any moment (the chart's Gochara table)
