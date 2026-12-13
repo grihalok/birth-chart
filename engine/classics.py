@@ -31,7 +31,7 @@ TITHIS = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi"
 
 ABOUT = {
     "Siddha Yoga": ("1.4", "The weekday and the tithi's group are in accord: work begun is fulfilled."),
-    "Mrityu Yoga": ("1.5", "A weekday and tithi pairing the text calls deadly for new work. Keep auspicious beginnings out of it."),
+    "Mrityu Yoga": ("1.5", "A weekday and tithi pairing the texts call deadly for new work. Keep auspicious beginnings out of it."),
     "Dagdha Nakshatra": ("1.5", "The weekday burns this nakshatra for auspicious work."),
     "Krakacha Yoga": ("1.6", "The saw: among the worst weekday and tithi pairings for any auspicious work."),
     "Samvartaka Yoga": ("1.6", "A weekday and tithi pairing set aside for auspicious work."),
@@ -39,7 +39,7 @@ ABOUT = {
     "Vishakhya Yoga": ("1.8", "The poisoned pairing of weekday and tithi: auspicious work is avoided."),
     "Hutashana Yoga": ("1.8", "The fire pairing of weekday and tithi: auspicious work is avoided."),
     "Yamaghanta Yoga": ("1.9", "A weekday and nakshatra pairing avoided for auspicious work, and above all for travel."),
-    "Nindya Yoga": ("1.11-13", "A tithi and nakshatra pairing the text calls blameworthy for auspicious work."),
+    "Nindya Yoga": ("1.11-13", "A tithi and nakshatra pairing the texts call blameworthy for auspicious work."),
 }
 
 
@@ -94,7 +94,7 @@ def classical_yogas(d):
                 add("Nindya Yoga", "bad", lo, hi, f"{short} with {k['name']}", ("pair", short, k["name"]))
         if n in PAKSHARANDHRA:
             add(f"{short}, opening ghatis", "clear", a, a + timedelta(minutes=24 * PAKSHARANDHRA[n]),
-                f"Paksharandhra tithi: its first {PAKSHARANDHRA[n]} ghatis are kept clear, the rest is fine (1.36)", ("randhra", PAKSHARANDHRA[n]))
+                f"Paksharandhra tithi: its first {PAKSHARANDHRA[n]} ghatis are kept clear, the rest is fine", ("randhra", PAKSHARANDHRA[n]))
     for k in d["nakshatra"]:
         a, b = _T(k["start"]), _T(k["end"])
         if DAGDHA_NAK.get(wd) == k["name"]:
@@ -106,12 +106,12 @@ def classical_yogas(d):
         if not g:
             continue
         if g == "all":
-            add(f"{y['name']} Yoga", "clear", a, b, "The whole yoga is kept clear of auspicious work (1.34); after midday the text allows it (1.42)", ("all",))
+            add(f"{y['name']} Yoga", "clear", a, b, "The whole yoga is kept clear of auspicious work; after midday the texts allow it", ("all",))
         elif g == "half":
-            add(f"{y['name']} Yoga, first half", "clear", a, a + (b - a) / 2, "Its first half is kept clear (1.35)", ("half",))
+            add(f"{y['name']} Yoga, first half", "clear", a, a + (b - a) / 2, "Its first half is kept clear", ("half",))
         else:
             add(f"{y['name']} Yoga, opening ghatis", "clear", a, a + timedelta(minutes=24 * g),
-                f"Its first {g} ghatis are kept clear (1.34-35)", ("ghatis", g))
+                f"Its first {g} ghatis are kept clear", ("ghatis", g))
     # a good yoga at the same time cancels a bad one (1.42)
     goods = good_spans + sidd_spans
     out = []
