@@ -1,0 +1,33 @@
+name: Engine tests
+# The release standard (Arcchit, 14 Dec 2026): every release and update must pass the unit tests
+# with at least 90% coverage. A red run here means: do not deploy to Render and do not build the apps.
+on:
+  push:
+    branches: [main, v1.2]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: System libraries for the PDF report (Pango, HarfBuzz)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-build.txt -r requirements-test.txt
+      - name: Town list (engine/places.json.gz)
+        run: python build_places.py
+      - name: Unit tests with coverage (fails under 90%)
+        run: python -m pytest tests -q --cov --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: engine-coverage
+          path: coverage.xml
