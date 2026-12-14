@@ -167,6 +167,87 @@ def _degnum(d):
     return int(m[1]) + int(m[2]) / 60 + int(m[3] or 0) / 3600 if m else 0
 
 
+# ------------------------------------------------------------------ Jaimini marks on the Rashi chart, as on the website:
+# each graha's chara karaka (7-karaka scheme) raised beside it, and the twelve Arudha padas in their houses
+# (AL = A1 and UL = A12 as filled tags, the others in grey), in a band by the outer edge of each house.
+KAR_AB = {"Atmakaraka": "AK", "Amatyakaraka": "AmK", "Bhratrikaraka": "BK", "Matrikaraka": "MK",
+          "Putrakaraka": "PK", "Gnatikaraka": "GK", "Darakaraka": "DK"}
+
+
+def jai_marks(chart):
+    kar = {p: KAR_AB[k] for k, p in (chart.get("chara_karakas") or {}).items() if k in KAR_AB}
+    pads = {s: [] for s in range(12)}
+    ap = (chart.get("special_points") or {}).get("arudha_padas") or {}
+    for n in sorted(int(k[1:]) for k in ap):
+        t = "AL" if n == 1 else "UL" if n == 12 else f"A{n}"
+        key = n in (1, 12)
+        pads[SIGNS.index(ap[f"A{n}"])].append({"t": t, "key": key, "ul": n == 12, "w": 23 if key else len(t) * 6.8 + 1})
+    for a in pads.values():
+        a.sort(key=lambda x: x["key"])            # the grey padas first, AL and UL last
+    return kar, pads
+
+
+R_PAD = {1: ("row", 200, 33), 2: ("row", 100, 11), 12: ("row", 300, 11), 6: ("row", 100, 389), 8: ("row", 300, 389),
+         7: ("row", 200, 368), 4: ("rowS", 8, 200), 10: ("rowE", 392, 200), 3: ("colS", 5, 40), 5: ("colS", 5, 360),
+         9: ("colE", 395, 360), 11: ("colE", 395, 40)}
+
+
+# approximate advance widths of Cinzel Bold at 9 pt, chart units
+_CINZEL9 = {"A": 6.9, "m": 6.6, "K": 6.6, "B": 5.6, "M": 8.2, "P": 5.4, "G": 6.9, "D": 7.0}
+
+
+def kar_w(s): return sum(_CINZEL9.get(ch, 6.5) for ch in s) if s else 0
+
+
+def _pad_w(t): return sum(p["w"] for p in t) + 4 * (len(t) - 1)
+
+
+def _pad_at(h, w):
+    if h == 1: return ("row", 200, max(33, 14 + w / 2))     # the diamonds narrow to a point at the chart's edge
+    if h == 7: return ("row", 200, min(368, 386 - w / 2))
+    return R_PAD[h]
+
+
+def pad_box(t, h, box):
+    """The house's label box with room taken out for its pada band."""
+    if not t: return box
+    x0, y0, x1, y1 = box
+    w = _pad_w(t)
+    k, _, y = _pad_at(h, w)
+    if k == "row":
+        tri = h not in (1, 7)
+        n, gap = (30, 6) if tri else (0, 10)
+        return (x0 + n, max(y0, y + gap), x1 - n, y1) if y < 200 else (x0 + n, y0, x1 - n, min(y1, y - gap))
+    if k == "rowS": return (max(x0, 14 + w), y0, x1, y1)
+    if k == "rowE": return (x0, y0, min(x1, 386 - w), y1)
+    span = 17 * len(t)
+    return (x0, max(y0, y + span), x1, y1) if y < 200 else (x0, y0, x1, min(y1, y - span))
+
+
+def pad_tags(t, h):
+    if not t: return ""
+    def tag(p, x, y):
+        if p["key"]:
+            return (f'<rect x="{x:.1f}" y="{y - 7.5:.1f}" width="{p["w"]}" height="15" rx="7.5" fill="{"#1F2940" if p["ul"] else "#A97C2F"}"/>'
+                    f'<text x="{x + p["w"] / 2:.1f}" y="{y + .5:.1f}" font-family="Cinzel" font-weight="700" font-size="10" fill="#FFFFFF" '
+                    f'text-anchor="middle" dominant-baseline="middle">{p["t"]}</text>')
+        return (f'<text x="{x:.1f}" y="{y + .5:.1f}" font-family="Cinzel" font-weight="600" font-size="9.5" fill="#857B6C" '
+                f'dominant-baseline="middle">{p["t"]}</text>')
+    w = _pad_w(t)
+    k, x, y = _pad_at(h, w)
+    if k.startswith("row"):
+        cx = x if k == "rowS" else x - w if k == "rowE" else x - w / 2
+        out = []
+        for p in t:
+            out.append(tag(p, cx, y)); cx += p["w"] + 4
+        return "".join(out)
+    step = 17 if y < 200 else -17
+    out, yy = [], y
+    for p in (t if step > 0 else t[::-1]):
+        out.append(tag(p, x - p["w"] if k == "colE" else x, yy)); yy += step
+    return "".join(out)
+
+
 def rashi_svg(chart, size=380):
     lag = SIGNS.index(next(p for p in chart["positions"] if p["body"] == "Ascendant")["sign"])
     bodies = [{"b": "Lagna" if p["body"] == "Ascendant" else p["body"], "sign": SIGNS.index(p["sign"]), "deg": p["degree"],
@@ -178,18 +259,25 @@ def rashi_svg(chart, size=380):
         bodies.append({"b": "BB", "sign": SIGNS.index(sg), "deg": dg, "retro": False, "nk": NAK_AB.get(bb.get("nakshatra"), "")})
     bodies.sort(key=lambda x: _degnum(x["deg"]))
     by_sign = {s: [x for x in bodies if x["sign"] == s] for s in range(12)}
+    kar, pads = jai_marks(chart)
+    kof = lambda x: kar.get(x["b"], "")
 
     def label(x):
         c = PCOL.get(x["b"], "#141B2E")
         t = f'<tspan fill="{c}" font-weight="700" font-size="21">{R_AB[x["b"]]}</tspan>'
         if x["retro"]:
             t += f'<tspan fill="{c}" font-weight="700" font-size="12" dy="-8">R</tspan><tspan dy="8"> </tspan>'
-        t += f'<tspan fill="#5A5F6C" font-weight="600" font-size="14.5" dx="2">{x["deg"].split("°")[0]}°</tspan>'
+        dg = 2
+        if kof(x):                                # chara karaka, raised beside the graha and set above its degree,
+            t += (f'<tspan fill="#8A6223" font-family="Cinzel" font-weight="700" font-size="9" dx="2" dy="-10">'   # so it takes
+                  f'{kof(x)}</tspan>')                                                                           # no extra width
+            dg = f'{2 - kar_w(kof(x)):.1f}" dy="10'
+        t += f'<tspan fill="#5A5F6C" font-weight="600" font-size="14.5" dx="{dg}">{x["deg"].split("°")[0]}°</tspan>'
         if x["nk"]:
             t += f'<tspan fill="#2A2A33" font-weight="600" font-size="14" dx="3">{x["nk"]}</tspan>'
         return t
 
-    def est_w(x): return 28 + (8 if x["retro"] else 0) + 24 + (30 if x["nk"] else 0)   # PDF fonts run a little wider than the web
+    def est_w(x): return 28 + (8 if x["retro"] else 0) + max(0, kar_w(kof(x)) - 20) + 24 + (30 if x["nk"] else 0)   # PDF fonts run a little wider than the web
 
     # top and bottom triangles (houses 2, 12 and 6, 8) narrow away from the chart edge: rows sit against the
     # wide edge, and each row must fit the width of the triangle at its own height
@@ -245,7 +333,10 @@ def rashi_svg(chart, size=380):
         g.append(f'<text x="{sx}" y="{sy}" font-family="Cinzel" font-weight="600" font-size="12.5" fill="#8A6A33" '
                  f'text-anchor="middle" dominant-baseline="middle">{(lag + h - 1) % 12 + 1}</text>')
     for h in range(1, 13):
-        g.append(place(h, R_BOX[h], by_sign[(lag + h - 1) % 12]))
+        s = (lag + h - 1) % 12
+        g.append(place(h, pad_box(pads[s], h, R_BOX[h]), by_sign[s]))
+    for h in range(1, 13):                        # Arudha padas last, so no graha label covers them
+        g.append(pad_tags(pads[(lag + h - 1) % 12], h))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 408 408" width="{size}" height="{size}">'
             + "".join(g) + "</svg>")
 
@@ -474,7 +565,7 @@ def build(chart, place="", logo_b64=None, today=None):
         <td class="rn1">{rashi_svg(chart, 372)}<div class="cap">RASHI CHART · D1</div><div class="capsub">Lagna {vcs['D1']['lagna']}</div></td>
         <td class="rn2">{chart_svg(vcs['D9'], 236)}<div class="cap">NAVAMSA · D9</div><div class="capsub">Lagna {vcs['D9']['lagna']}</div></td>
       </tr></table>
-      <p class="note">Rashi chart: each graha with its degree and nakshatra, in degree order within a house. As is the Lagna and BB the Bhrigu Bindu; R marks a retrograde graha.</p>
+      <p class="note">Rashi chart: each graha with its degree and nakshatra, in degree order within a house, and its Jaimini chara karaka (AK to DK). As is the Lagna and BB the Bhrigu Bindu; R marks a retrograde graha. AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas.</p>
       <h3>Planetary Positions</h3>
       <table class="pp"><tr><th>Graha</th><th>Karaka</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th class="c">Pada</th><th>Navamsa</th><th class="c">Amsa</th><th>Hoda</th><th>Flags</th></tr>""")
     KAB = {"Atmakaraka": "AK", "Amatyakaraka": "AmK", "Bhratrikaraka": "BK", "Matrikaraka": "MK",

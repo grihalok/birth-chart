@@ -8,7 +8,8 @@ nakshatras and Graha Info flags (Pushkara, Mrityu bhaga, gandanta, sandhi, combu
 24 divisional charts, Rasi / Bhava (Sripati) / Navamsa charts in North, South and East Indian styles, Vimshottari,
 Yogini and Jaimini Chara dashas, Nadi progression, Tajaka Varshaphala (Muntha, year lord, Pancha-vargiya
 and Harsha bala, Mudda dasha), Shadbala, Bhava bala, Vimshopaka, Ashtakavarga, Jaimini points and the panchang.
-Nothing a visitor enters is stored.
+The Rashi chart, on screen and in the PDF report, carries each graha's chara karaka and all twelve Arudha padas
+(AL, UL, A2 to A11). Nothing a visitor enters is stored.
 
 ## Settings
 Swiss Ephemeris, Lahiri (Chitrapaksha) ayanamsa, true node, whole-sign houses, Parashari vargas,
