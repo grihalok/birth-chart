@@ -189,6 +189,8 @@ PHRASES = {
         "भाव कुंडली: ग्रह श्रीपति भाव से। खाने लग्न के खाने से भाव गिनते हैं। राशि तुल्य नवमांश: हर ग्रह अपनी नवमांश राशि में, भाव राशि लग्न से। राशि कुंडली: हर ग्रह के अंश और नक्षत्र, ल लग्न और भृबि भृगु बिंदु, हर भाव में अंश क्रम से।",
     "Bhava chart: planets placed by Sripati bhava. House numbers show the sign of each bhava madhya, so a sign can repeat. Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.":
         "भाव कुंडली: ग्रह श्रीपति भाव से। भाव संख्या हर भाव मध्य की राशि दिखाती है, इसलिए राशि दोहराई जा सकती है। राशि तुल्य नवमांश: हर ग्रह अपनी नवमांश राशि में, भाव राशि लग्न से। राशि कुंडली: हर ग्रह के अंश और नक्षत्र, ल लग्न और भृबि भृगु बिंदु, हर भाव में अंश क्रम से।",
+    "On the Rashi chart each graha carries its Jaimini chara karaka (AK to DK). AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas. (R) marks a retrograde graha.":
+        "राशि कुंडली में हर ग्रह के साथ उसका जैमिनी चर कारक (आका से दाका) है। आल आरूढ़ लग्न, उल उपपद और आ2 से आ11 अन्य आरूढ़ पद हैं। (व) वक्री ग्रह दर्शाता है।",
     "Boxes count bhavas from the Lagna box.": "खाने लग्न के खाने से भाव गिनते हैं।",
     "House numbers show the sign of each bhava madhya, so a sign can repeat.": "भाव संख्या हर भाव मध्य की राशि दिखाती है, इसलिए राशि दोहराई जा सकती है।",
     "Major: one sign per orbital period (Jupiter 11.86 yrs, Saturn 29.46 yrs, Rahu and Ketu 18.6 yrs). Sub: one sign per twelfth of that, restarting from the Major's sign with each new Major. Opening balance from the natal degree; Rahu and Ketu move backward.":
