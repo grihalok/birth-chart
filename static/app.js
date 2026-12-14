@@ -133,7 +133,7 @@ function choose(p) {
   order.forEach((el, i) => {
     el.addEventListener("input", () => {
       const raw = el.value;
-      // a whole date or time pasted into one box: 05/06/1986, 5-6-1986, 20:55, 8:55:10 pm
+      // a whole date or time pasted into one box: 14/02/1975, 14-2-1975, 19:45, 7:45:10 pm
       if (el === dd && /\d{1,2}\D+\d{1,2}\D+\d{4}/.test(raw)) { const [a, b, c] = raw.match(/\d+/g); dd.value = pad(a, 2); mm.value = pad(b, 2); yy.value = c; compose(); hh.focus(); return; }
       if (el === hh && /\d{1,2}\D+\d{2}/.test(raw)) { const [a, b, c] = raw.match(/\d+/g); const pm = /p/i.test(raw), am = /a/i.test(raw);
         showTime(`${pad(pm && +a < 12 ? +a + 12 : am && +a === 12 ? 0 : +a, 2)}:${b}${c ? ":" + pad(c, 2) : ""}`); compose(); return; }
