@@ -24,7 +24,7 @@ for d in (T.PLANET_ABBR, T.SIGN_ABBR, T.NAK_ABBR, T.KARAKA_ABBR):
     abbr.update(d)
 abbr.update(R.ABBR)
 abbr.update({f"A{i}": f"आ{i}" for i in range(1, 13)})
-abbr.update({"R": "व", "SR": "स्त.व.", "SD": "स्त.मा.", "AL": "आल", "UL": "उल", "A2": "आ2", "Ti": "ति", "Nk": "न",
+abbr.update({"(R)": "(व)", "R": "व", "SR": "स्त.व.", "SD": "स्त.मा.", "AL": "आल", "UL": "उल", "A2": "आ2", "Ti": "ति", "Nk": "न",
              "Yo": "यो", "Ka": "क", "Va": "वा"})
 data = {"lang": "hi", "name": "हिन्दी", "phrases": {**U.PHRASES, **R.PHRASES, **fest}, "terms": terms, "abbr": abbr,
         "months": T.MONTHS, "wd": T.WEEKDAY_ABBR, "hoda": T.HODA_DEV,
