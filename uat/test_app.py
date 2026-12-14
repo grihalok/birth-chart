@@ -1,0 +1,318 @@
+"""UAT on the phone app's screens (the app's web build, with the phone's native parts stood in for)."""
+import json
+
+import pytest
+
+from conftest import make_page, done
+from test_web import explore, panchang_journey, panchang_failure
+
+PHONE = "phone"
+
+
+def open_app(browser, coverage, app_url, viewport=PHONE, platform="android", launch_url=None, prefs=None, saved=None, lang=None):
+    page = make_page(browser, coverage, viewport, native=True, platform=platform, launch_url=launch_url)
+    if prefs:
+        page.add_init_script(f"Object.assign(window.__gl.prefs, {json.dumps(prefs)});")
+    if saved is not None:
+        page.add_init_script(f"try {{ localStorage.setItem('gl-saved', {json.dumps(json.dumps(saved))}) }} catch (e) {{}}")
+    if lang:
+        page.add_init_script(f"try {{ localStorage.setItem('gl-lang', {json.dumps(lang)}) }} catch (e) {{}}")
+    page.goto(app_url + "index.html")
+    page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    return page
+
+
+def tab(page, name):
+    page.click(f'.appnav button[data-scr="{name}"]')
+    page.wait_for_selector(f"#scr-{name}.on")
+
+
+def fire(page, event, data=None):
+    page.evaluate("([ev, d]) => (window.__gl.listeners[ev] || []).forEach(f => f(d))", [event, data])
+
+
+def cast(page, name="Sample", date="01/01/2000", time="09:30", ap="am", place="delhi"):
+    """The app's own date and time boxes: DD/MM/YYYY and HH:MM with am or pm, typed as on a phone keypad."""
+    tab(page, "chart")
+    page.fill("#f-name", name)
+    page.click("#f-dd"); page.keyboard.type(date.replace("/", ""))
+    page.click("#f-hh"); page.keyboard.type(time.replace(":", ""))
+    page.click(f'.ampm button[data-ap="{ap}"]')
+    page.fill("#f-place", place); page.wait_for_selector("#suggest.open button"); page.click("#suggest button")
+    page.click("#go")
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+
+
+SAMPLES = [  # public sample charts, never a client's
+    {"id": "1990-03-21 06:10 51.507 -0.128", "name": "London Sample", "date": "1990-03-21", "time": "06:10", "place": "London, England, United Kingdom",
+     "lat": 51.5074, "lon": -0.1278, "timezone": "Europe/London", "utc_offset": None, "saved": "2026-12-01T10:00:00Z", "lagna": "Pisces", "moon": "Leo"},
+] + [{"id": f"2000-01-0{i} 12:00 28.614 77.209", "name": f"Sample {i}", "date": f"2000-01-0{i}", "time": "12:00", "place": "New Delhi, Delhi, India",
+      "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "saved": "2026-12-01T10:00:00Z", "lagna": "", "moon": "", "source": "pl9"}
+     for i in range(1, 7)]
+
+PL9 = """<?xml version="1.0"?><!DOCTYPE x><BirthData><BirthInfo><FirstName>Public</FirstName><LastName>Sample</LastName>
+<BirthDate>2451545.0</BirthDate><TimeZone>-5.5</TimeZone><DST>0</DST><Latitude>28.6139</Latitude><Longitude>-77.209</Longitude>
+<City>New Delhi</City><State>Delhi</State><Country>India</Country></BirthInfo>
+<BirthInfo><FirstName>Bad</FirstName><BirthDate>x</BirthDate></BirthInfo>
+<BirthInfo><FirstName>Second</FirstName><BirthDate>2440000.25</BirthDate><Latitude>51.5</Latitude><Longitude>0.12</Longitude></BirthInfo></BirthData>"""
+
+
+def test_app_opens_on_panchang_and_every_screen(browser, coverage, app_url):
+    page = open_app(browser, coverage, app_url, prefs={"widget-style": "clear-light", "widget-bird": "Owl"})
+    explore(page, "#scr-panchang", skip=("a[href]",))
+    page.click("#pj-next"); page.click("#pj-prev"); page.click("#pj-today")
+    page.fill("#pj-day", "2026-12-15"); page.dispatch_event("#pj-day", "change")
+    page.wait_for_function("document.querySelector('#pj-out').innerText.includes('15 Dec 2026')")
+    page.click("#pj-place"); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
+    page.keyboard.press("ArrowDown"); page.keyboard.press("Enter") if False else page.click("#pj-suggest button")
+    page.wait_for_function("document.querySelector('#pj-place').value.includes('London')")
+    page.fill("#pj-place", "zzqqxx"); page.wait_for_selector("#pj-suggest.open")
+    page.click(".apphead")
+    for s in ("ephemeris", "saved", "more", "chart", "panchang"):
+        tab(page, s)
+    tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table"); explore(page, "#scr-ephemeris", skip=("a[href]",)); tab(page, "panchang"); tab(page, "ephemeris")
+    tab(page, "more")
+    # links open in the in-app browser
+    page.click("#scr-more a[href*='book-online']")
+    assert any("book-online" in u for u in page.evaluate("window.__gl.opened"))
+    page.click("#share-app")
+    assert page.evaluate("window.__gl.shared.length") == 1
+    page.click('#widget-style button[data-w="card"]'); page.select_option("#widget-bird", "Crow")
+    assert page.evaluate("window.__gl.prefs['widget-bird']") == "Crow"
+    # reminders
+    for b in page.query_selector_all("#remind-card [data-rm]"):
+        b.check()
+    page.fill("#rm-time", "19:30"); page.dispatch_event("#rm-time", "change")
+    page.wait_for_function("window.__gl.notes.length > 0", timeout=20000)
+    page.uncheck('#remind-card [data-rm="rahu"]')
+    assert "Version 1.2.1 (106)" in page.text_content("#app-ver")
+    done(page, coverage)
+
+
+def test_app_chart_saved_backup_and_import(browser, coverage, app_url, tmp_path):
+    page = open_app(browser, coverage, app_url, saved=SAMPLES)
+    cast(page)
+    for t in page.query_selector_all("#tabs button"):
+        t.click(); explore(page, "#panes")
+    page.click("#dl-pdf"); page.wait_for_function("window.__gl.files.length > 0", timeout=60000)
+    page.click(".btn.edit"); page.click('.ampm button[data-ap="pm"]'); page.click("#go"); page.wait_for_selector("#result:not([hidden])")
+    page.click(".another")
+    tab(page, "saved")
+    assert page.locator(".svlist li").count() == len(SAMPLES) + 1
+    page.fill("#sv-q", "london"); page.dispatch_event("#sv-q", "input")
+    page.wait_for_function("document.querySelectorAll('.svlist li').length === 1")
+    page.fill("#sv-q", ""); page.dispatch_event("#sv-q", "input")
+    page.click("#sv-backup"); page.wait_for_selector("text=Charts backed up")
+    backup = tmp_path / "backup.json"
+    backup.write_text(json.dumps({"app": "NavGraha", "charts": SAMPLES[:2] + [{"date": "bad"}, {**SAMPLES[0], "id": "x", "date": "1991-01-01", "timezone": None, "utc_offset": 0}]}))
+    (tmp_path / "pl9.xml").write_text(PL9)
+    (tmp_path / "junk.txt").write_text("not a chart")
+    (tmp_path / "list.json").write_text(json.dumps([SAMPLES[1]]))
+    page.set_input_files("#sv-file", [str(backup), str(tmp_path / "pl9.xml"), str(tmp_path / "junk.txt"), str(tmp_path / "list.json")])
+    page.wait_for_selector("text=Charts added")
+    assert "could not be read" in page.inner_text("#sv-msg")
+    page.click(".svlist li:has-text('London Sample') .sv-del")       # the confirm box is accepted
+    page.click(".svlist li .sv-open")
+    page.wait_for_selector("#scr-chart.on #result:not([hidden])", timeout=30000)
+    tab(page, "saved")
+    page.click("#sv-restore")
+    done(page, coverage)
+
+
+def test_app_in_hindi_on_iphone(browser, coverage, app_url):
+    page = open_app(browser, coverage, app_url, platform="ios", lang="hi", launch_url="navgraha://panchang?date=2027-01-15")
+    page.wait_for_function("document.querySelector('#pj-day').value === '2027-01-15'")
+    explore(page, "#scr-panchang", skip=("a[href]",))
+    tab(page, "more")
+    page.click('#lang-seg button[data-l="en"]'); page.click('#lang-seg button[data-l="hi"]')
+    page.click("#share-app")
+    cast(page)
+    for t in page.query_selector_all("#tabs button"):
+        t.click()
+    page.click("#dl-pdf"); page.wait_for_function("window.__gl.files.length > 0", timeout=60000)
+    tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table"); explore(page, "#scr-ephemeris", skip=("a[href]",))
+    page.click('#lang-seg button[data-l="en"]') if page.is_visible("#lang-seg") else None
+    done(page, coverage)
+
+
+def test_app_links_back_button_resume_and_rating(browser, coverage, app_url):
+    old = 1_000_000_000_000
+    review = {"first": old, "days": ["2026-1-1", "2026-1-2", "2026-1-3", "2026-1-4", "2026-1-5"], "asked": 0}
+    page = make_page(browser, coverage, PHONE, native=True)
+    page.clock.install()
+    page.add_init_script(f"window.__gl.prefs['gl-review'] = {json.dumps(json.dumps(review))};"
+                         f"window.__gl.prefs['gl-remind'] = {json.dumps(json.dumps({'ekadashi': True, 'rahu': True, 'time': '18:00'}))};")
+    page.goto(app_url + "index.html")
+    page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    page.clock.run_for(45_000)
+    page.wait_for_function("window.__gl.reviews === 1")
+    for url in ("navgraha://chart", "navgraha://saved", "navgraha://ephemeris", "navgraha://more", "navgraha://nothing", "https://x"):
+        fire(page, "appUrlOpen", {"url": url})
+    fire(page, "backButton")                                    # back to the Panchang
+    assert page.is_visible("#scr-panchang.on")
+    page.fill("#pj-place", "delh"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open")
+    fire(page, "backButton")                                    # closes the list
+    page.evaluate("window.scrollTo(0, 2000)"); fire(page, "backButton")
+    page.evaluate("window.scrollTo(0, 0)"); fire(page, "backButton")
+    assert page.evaluate("window.__gl.exited") is True
+    page.clock.run_for(31 * 60 * 1000)
+    fire(page, "resume")
+    done(page, coverage)
+
+
+def test_app_follows_the_phone_location(browser, coverage, app_url):
+    page = make_page(browser, coverage, PHONE, native=True)
+    page.context.grant_permissions(["geolocation"])
+    page.context.set_geolocation({"latitude": 19.076, "longitude": 72.8777})
+    page.goto(app_url + "index.html")
+    page.wait_for_function("document.querySelector('#pj-place').value.includes('Mumbai')", timeout=30000)
+    done(page, coverage)
+
+
+def test_app_preview_in_a_plain_browser(browser, coverage, app_url):
+    page = make_page(browser, coverage, "computer")                 # no native parts: downloads, no widgets or reminders
+    page.goto(app_url + "index.html")
+    page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    tab(page, "more")
+    assert page.is_hidden("#widget-card") and page.is_hidden("#remind-card")
+    page.evaluate("() => { navigator.share = async () => {}; }")
+    page.click("#share-app")
+    cast(page)
+    with page.expect_download(timeout=60000):
+        page.click("#dl-pdf")
+    done(page, coverage)
+
+
+def test_app_when_the_server_fails(browser, coverage, app_url):
+    page = make_page(browser, coverage, PHONE, native=True)
+    page.route("**/api/**", lambda r: r.fulfill(status=500, body="{}"))
+    page.goto(app_url + "index.html")
+    page.wait_for_selector("#scr-panchang.on")
+    page.wait_for_timeout(1500)
+    tab(page, "ephemeris"); page.wait_for_timeout(800)
+    tab(page, "more")
+    page.check('#remind-card [data-rm="festival"]')
+    done(page, coverage)
+
+
+# ------------------------------------------------------------------ the app branch's website pages (next website release)
+def site_page(browser, coverage, app_site_url, viewport, path="index.html"):
+    page = make_page(browser, coverage, viewport)
+    origin = app_site_url["url"].split("/__site__/")[0]
+    eng = app_site_url["engine"]
+    page.route(f"{origin}/api/**", lambda r: r.fulfill(response=r.fetch(url=eng + r.request.url[len(origin):])))
+    page.goto(app_site_url["url"] + path)
+    return page
+
+
+def site_cast(page, ap="pm", place="delhi"):
+    page.fill("#f-name", "Sample")
+    page.click("#f-dd"); page.keyboard.type("21031990")
+    page.click("#f-hh"); page.keyboard.type("0610")
+    page.click(f'.ampm button[data-ap="{ap}"]')
+    page.fill("#f-place", place); page.wait_for_selector("#suggest.open button")
+    page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter")
+    page.click("#go")
+
+
+@pytest.mark.parametrize("viewport", ["computer", "phone"])
+def test_next_site_chart_every_style_and_download(browser, coverage, app_site_url, viewport):
+    page = site_page(browser, coverage, app_site_url, viewport)
+    # a whole date or time pasted into one box
+    page.click("#f-dd"); page.evaluate("() => { const e = document.querySelector('#f-dd'); e.value = '14/02/1975'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '7:45:10 pm'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '12:05 am'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    page.fill("#f-name", "")
+    page.click("#birth-card .btn.ghost") if False else None
+    page.evaluate("document.querySelector('#birth').reset()")
+    site_cast(page)
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+    for style in ("south", "east", "north", "east"):
+        page.click('#tabs button[data-p="overview"]')
+        page.locator(f'[data-style-switch] button[data-s="{style}"]:visible').first.click()
+        for t in page.query_selector_all("#tabs button"):
+            t.click(); explore(page, "#panes")
+    with page.expect_download() as d:
+        page.click("#dl-json")
+    with page.expect_download(timeout=60000) as d2:
+        page.click("#dl-pdf")
+    assert d2.value.suggested_filename == "Griha Lok - Sample.pdf"
+    page.click(".btn.edit"); page.click("#edit-cancel")
+    page.click(".another")
+    done(page, coverage)
+
+
+def test_next_site_transit_chart_from_here(browser, coverage, app_site_url):
+    page = site_page(browser, coverage, app_site_url, "phone")
+    if page.query_selector("#tc-go"):
+        page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok, bad) => bad({code: 1}); }")
+        page.click("#tc-go"); assert "turned off" in page.text_content("#tc-err")
+        page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok, bad) => bad({code: 2}); }")
+        page.click("#tc-go"); assert "could not be found" in page.text_content("#tc-err")
+        page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok) => ok({coords: {latitude: 28.61, longitude: 77.21}}); }")
+        page.click("#tc-go"); page.wait_for_selector("#result:not([hidden])", timeout=30000)
+    done(page, coverage)
+
+
+def test_next_site_embedded_and_handoff(browser, coverage, app_site_url):
+    import base64
+    page = site_page(browser, coverage, app_site_url, "computer", "index.html?embed=1&look=site")
+    page.add_init_script("")
+    page.evaluate("() => { window.__opened = []; window.open = u => { window.__opened.push(u); return {}; }; }")
+    site_cast(page)
+    page.wait_for_function("window.__opened.length > 0")
+    page.evaluate("() => { window.open = () => { throw new Error('blocked'); }; }")
+    page.click("#go"); page.wait_for_selector("text=Click here to open your chart")
+    done(page, coverage)
+    body = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "place": "New Delhi"}
+    h = base64.b64encode(json.dumps(body).encode()).decode()
+    page = site_page(browser, coverage, app_site_url, "phone", f"index.html#c={h}")
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+    page.click(".another") if page.is_visible(".another") else None
+    done(page, coverage)
+    page = site_page(browser, coverage, app_site_url, "computer", "index.html?demo")
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+    done(page, coverage)
+
+
+def test_app_ephemeris_screen(browser, coverage, app_url):
+    page = open_app(browser, coverage, app_url, viewport="computer")
+    tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table")
+    for v in page.query_selector_all("#scr-ephemeris [data-view]"):
+        v.click()
+    page.click("#eph-scroll thead th[data-col='2']"); page.click("#eph-scroll thead th[data-col='2']")
+    page.click("#eph-scroll tbody tr[data-row='5'] td[data-col='1']"); page.click(".eph-x")
+    page.click("#eph-scroll tbody tr[data-row='9'] td[data-col='7']"); page.click("#eph-sheet", position={"x": 5, "y": 5})
+    page.click(".eph-gear"); page.click("#eph-time"); page.fill("#eph-time", "21:15"); page.check("#eph-outer"); page.click("#eph-apply")
+    page.wait_for_function("document.querySelectorAll('#eph-scroll thead th').length > 10")
+    page.click(".eph-gear"); page.check('input[name="eph-at"][value="sunrise"]'); page.click("#eph-apply")
+    page.click(".eph-nav[data-go='1']"); page.click(".eph-nav[data-go='-1']"); page.click(".eph-nav[data-go='-1']")
+    for _ in range(12):
+        page.click(".eph-nav[data-go='1']")
+    page.click(".eph-today")
+    page.click(".eph-title")
+    tab(page, "panchang"); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
+    page.locator("#pj-suggest button").first.dispatch_event("click")
+    tab(page, "ephemeris"); page.wait_for_function("document.querySelector('#eph-events').innerText.includes('London')")
+    tab(page, "chart"); tab(page, "ephemeris")
+    done(page, coverage)
+
+
+@pytest.mark.parametrize("viewport", ["computer", "phone"])
+def test_next_site_daily_panchang(browser, coverage, app_site_url, viewport):
+    page = make_page(browser, coverage, viewport)
+    origin = app_site_url["url"].split("/__site__/")[0]
+    eng = app_site_url["engine"]
+    page.route(f"{origin}/api/**", lambda r: r.fulfill(response=r.fetch(url=eng + r.request.url[len(origin):])))
+    panchang_journey(page, coverage, app_site_url["url"] + "panchang.html?gl-owner=1")
+
+
+def test_next_site_panchang_failures_and_frames(browser, coverage, app_site_url):
+    page = make_page(browser, coverage, "phone")
+    panchang_failure(page, coverage, app_site_url["url"] + "panchang.html?embed=1&gl-owner=0")
+    page = make_page(browser, coverage, "computer")
+    origin = app_site_url["url"].split("/__site__/")[0]
+    page.goto(app_site_url["url"] + "panchang.html")
+    page.set_content(f'<iframe src="{app_site_url["url"]}panchang.html" width="900" height="600"></iframe><iframe src="{app_site_url["url"]}index.html" width="900" height="600"></iframe>')
+    page.wait_for_timeout(2000)
+    done(page, coverage)

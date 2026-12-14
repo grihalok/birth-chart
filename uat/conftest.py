@@ -1,0 +1,188 @@
+"""UAT: user journeys in a real browser (Chromium), on computer and phone sizes, against this release's own code.
+
+Starts the engine (api.py, which also serves the website front end in static/) and the phone app's web build
+(app/build-www.mjs from the app branch, pointed at the same engine), then drives them like a person would.
+Nothing outside this machine is called: other hosts are blocked. Front-end coverage is collected throughout
+(jscov.py) and must reach 90% for the release to pass.
+"""
+import json, os, re, socket, subprocess, sys, time, urllib.request
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+from jscov import JSCoverage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE_DIR = os.environ.get("GL_ENGINE_DIR", os.path.dirname(HERE))
+APP_DIR = os.environ.get("GL_APP_DIR", "")            # checkout of the app branch (v1.2); the app journeys need it
+MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
+
+VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390, "height": 844}}
+WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js")}
+APP_SCRIPTS = {f"app/{n}": rf"/(?:__app__|__site__)/static/{re.escape(n)}" for n in
+               ("app.js", "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js")}
+
+
+def free_port():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+def wait_up(url, timeout=60):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            urllib.request.urlopen(url, timeout=2); return
+        except Exception:
+            time.sleep(0.4)
+    raise RuntimeError(f"{url} did not start")
+
+
+@pytest.fixture(scope="session")
+def engine():
+    port = free_port()
+    env = {**os.environ, "CORS_ORIGINS": "*"}
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "api:app", "--port", str(port)], cwd=ENGINE_DIR, env=env,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = f"http://127.0.0.1:{port}"
+    wait_up(url + "/")
+    yield url
+    p.terminate()
+
+
+@pytest.fixture(scope="session")
+def app_url(engine):
+    if not APP_DIR:
+        pytest.skip("GL_APP_DIR not set: the app journeys need the app branch checked out")
+    app = os.path.join(APP_DIR, "app")
+    subprocess.run(["node", "build-www.mjs"], cwd=app, env={**os.environ, "GL_API": engine}, check=True,
+                   stdout=subprocess.DEVNULL)
+    port = free_port()
+    # served under /__app__/ so the app's scripts are told apart from the website's in the coverage
+    root = os.path.join(app, ".uat-serve"); os.makedirs(root, exist_ok=True)
+    link = os.path.join(root, "__app__")
+    if not os.path.exists(link):
+        os.symlink(os.path.join(app, "www"), link)
+    # the same branch as a web page (the next website release): served beside it at /__app__/site/
+    site = os.path.join(root, "__site__"); os.makedirs(site, exist_ok=True)
+    for f in ("index.html", "panchang.html"):
+        with open(os.path.join(APP_DIR, "static", f)) as a, open(os.path.join(site, f), "w") as b:
+            b.write(a.read())
+    if not os.path.exists(os.path.join(site, "static")):
+        os.symlink(os.path.join(APP_DIR, "static"), os.path.join(site, "static"))
+    p = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=root,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    url = f"http://127.0.0.1:{port}/__app__/"
+    wait_up(url)
+    yield url
+    p.terminate()
+
+
+@pytest.fixture(scope="session")
+def app_site_url(app_url, engine):
+    """The app branch's website pages; their /api calls go to the engine, as they do on navgraha.grihalok.com."""
+    return {"url": app_url.replace("/__app__/", "/__site__/"), "engine": engine}
+
+
+COV = JSCoverage({**WEB_SCRIPTS, **APP_SCRIPTS})
+
+
+@pytest.fixture(scope="session")
+def coverage():
+    return COV
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """The release gate: every front-end script must be at least 90% covered by the journeys (a missing one counts as 0)."""
+    if session.config.option.collectonly or getattr(session.config.option, "keyword", ""):
+        return                                  # a partial run (-k) is for working on tests, not for the gate
+    rep = COV.report()
+    with open(os.path.join(HERE, "js-coverage.json"), "w") as f:
+        json.dump({"coverage": rep, "uncovered_lines": {k: COV.uncovered_lines(k, 400) for k in rep}}, f, indent=1)
+    want = list(WEB_SCRIPTS) + (list(APP_SCRIPTS) if APP_DIR else [])
+    low = {k: rep.get(k, 0.0) for k in want if rep.get(k, 0.0) < MIN_COVERAGE}
+    tr = session.config.pluginmanager.get_plugin("terminalreporter")
+    if tr:
+        tr.write_sep("=", "front-end coverage (UAT)")
+        for k in want:
+            tr.write_line(f"{k:28s} {rep.get(k, 0.0):5.1f}%")
+    if low:
+        if tr:
+            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}%: {low}", red=True)
+        session.exitstatus = 1
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        yield b
+        b.close()
+
+
+CAPACITOR_FAKE = """
+window.__gl = {prefs: {}, shared: [], opened: [], notes: [], files: [], reviews: 0, listeners: {}};
+window.Capacitor = {
+  getPlatform: () => window.__gl_platform || 'android',
+  isNativePlatform: () => true,
+  Plugins: {
+    Preferences: {
+      get: async ({key}) => ({value: key in __gl.prefs ? __gl.prefs[key] : null}),
+      set: async ({key, value}) => { __gl.prefs[key] = value; },
+      remove: async ({key}) => { delete __gl.prefs[key]; },
+      keys: async () => ({keys: Object.keys(__gl.prefs)}),
+    },
+    Share: { share: async (o) => { __gl.shared.push(o); } },
+    Browser: { open: async (o) => { __gl.opened.push(o.url); } },
+    App: {
+      addListener: (ev, fn) => { (__gl.listeners[ev] = __gl.listeners[ev] || []).push(fn); return {remove(){}}; },
+      getLaunchUrl: async () => (window.__gl_launch ? {url: window.__gl_launch} : null),
+      getInfo: async () => ({version: '1.2.1', build: '106'}),
+      exitApp: async () => { __gl.exited = true; },
+    },
+    LocalNotifications: {
+      requestPermissions: async () => ({display: 'granted'}), checkPermissions: async () => ({display: 'granted'}),
+      schedule: async (o) => { __gl.notes.push(...(o.notifications || [])); },
+      cancel: async () => {}, getPending: async () => ({notifications: __gl.notes.map(n => ({id: n.id}))}),
+    },
+    Filesystem: { writeFile: async (o) => { __gl.files.push(o.path); return {uri: 'file:///' + o.path}; } },
+    SplashScreen: { hide: async () => {} },
+    InAppReview: { requestReview: async () => { __gl.reviews++; } },
+  },
+};
+"""
+
+
+def make_page(browser, coverage, viewport, native=False, platform="android", launch_url=None, lang=None):
+    ctx = browser.new_context(viewport=VIEWPORTS[viewport], accept_downloads=True,
+                              user_agent=None if viewport == "computer" else
+                              "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")
+    # only this machine: every other host is refused, so nothing real is called
+    ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("http://127.0.0.1", "data:", "blob:")) else r.abort())
+    if native:
+        ctx.add_init_script(f"window.__gl_platform = {json.dumps(platform)}; window.__gl_launch = {json.dumps(launch_url)};" + CAPACITOR_FAKE)
+    if lang:
+        ctx.add_init_script(f"try {{ localStorage.setItem('gl-lang', {json.dumps(lang)}) }} catch (e) {{}}")
+    page = ctx.new_page()
+    page.set_default_timeout(15000)
+    page.on("dialog", lambda d: d.accept())
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page._gl_errors = errors
+    coverage.start(page)
+    return page
+
+
+def done(page, coverage):
+    coverage.collect(page)
+    errs = page._gl_errors
+    try:
+        page.unroute_all(behavior="ignoreErrors"); page.context.unroute_all(behavior="ignoreErrors")
+    except Exception:
+        pass
+    page.context.close()
+    assert not errs, f"JavaScript errors on the page: {errs[:3]}"
+
+
+@pytest.fixture(params=list(VIEWPORTS))
+def viewport(request):
+    return request.param

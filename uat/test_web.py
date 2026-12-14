@@ -1,0 +1,254 @@
+"""UAT on the website front end (navgraha.grihalok.com pages, also shown inside www.grihalok.com)."""
+import base64, json
+
+import pytest
+
+from conftest import make_page, done
+
+SAMPLE = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "place": "Delhi"}
+
+
+def cast(page, name="Sample", date="2000-01-01", time="12:00", place="delhi"):
+    page.fill("#f-name", name)
+    page.fill("#f-date", date)
+    page.fill("#f-time", time)
+    page.fill("#f-place", place)
+    page.wait_for_selector("#suggest.open button")
+    page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    page.click("#go")
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+
+
+EXPLORE_JS = """([scope, skip]) => {
+  // every visible control in scope, used the way a curious person would: each button and expander, each option of
+  // each list, a date in each date box. Parts redrawn by a click are looked at again, up to six passes.
+  const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const root = () => document.querySelector(scope) || document.body;
+  const skipped = e => skip.some(s => e.closest(s));
+  const sig = e => e.tagName + "|" + (e.id || "") + "|" + [...e.attributes].filter(a => a.name.startsWith("data-")).map(a => a.name + "=" + a.value).join(",") + "|" + (e.textContent || "").trim().slice(0, 40);
+  const done = new Set(); let n = 0;
+  const VAL = { date: "2027-01-15", "datetime-local": "2027-01-15T10:00", time: "10:00", month: "2027-01" };
+  for (let pass = 0; pass < 6; pass++) {
+    let acted = 0;
+    for (const sel of root().querySelectorAll("select")) {
+      if (!vis(sel) || skipped(sel) || done.has(sig(sel))) continue;
+      done.add(sig(sel)); acted++;
+      const keep = sel.value, opts = [...sel.options].map(o => o.value).slice(0, 40);
+      for (const v of opts) { if (!sel.isConnected) break; sel.value = v; sel.dispatchEvent(new Event("change", {bubbles: true})); n++; }
+      if (sel.isConnected) { sel.value = keep; sel.dispatchEvent(new Event("change", {bubbles: true})); }
+    }
+    for (const inp of root().querySelectorAll("input[type=date], input[type=datetime-local], input[type=time], input[type=month]")) {
+      if (!vis(inp) || skipped(inp) || done.has(sig(inp))) continue;
+      done.add(sig(inp)); acted++;
+      inp.value = VAL[inp.type]; inp.dispatchEvent(new Event("input", {bubbles: true})); inp.dispatchEvent(new Event("change", {bubbles: true})); n++;
+    }
+    for (const b of root().querySelectorAll("button, summary, [role=tab], [data-p], [tabindex], input[type=checkbox], input[type=radio], tbody td[data-col], thead th[data-col]")) {
+      if (!b.isConnected || !vis(b) || skipped(b) || done.has(sig(b))) continue;
+      done.add(sig(b)); acted++; b.click(); n++;
+    }
+    if (!acted) break;
+  }
+  return n;
+}"""
+
+
+def explore(page, scope, skip=("#dl-pdf", "#dl-json", ".another", ".btn.edit", "a[href]", "#tabs")):
+    """Use every visible control inside `scope`, like a curious person would."""
+    n = page.evaluate(EXPLORE_JS, [scope, list(skip)])
+    page.wait_for_timeout(150)
+    return n
+
+
+def test_cast_a_chart_and_read_every_section(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    cast(page)
+    assert page.inner_text("#r-name").strip() == "Sample"
+    meta = page.inner_text("#r-meta")
+    assert "01 Jan 2000" in meta and "Delhi" in meta
+    tabs = page.query_selector_all("#tabs button")
+    assert len(tabs) >= 8
+    for t in tabs:
+        t.click()
+        explore(page, "#panes")
+    # chart styles
+    for style in ("North", "South", "East"):
+        for b in page.query_selector_all(f"button:text-is('{style}')"):
+            if b.is_visible():
+                b.click()
+    done(page, coverage)
+
+
+def test_pdf_report_and_data_download(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    cast(page)
+    with page.expect_download(timeout=60000) as d:
+        page.click("#dl-pdf")
+    assert d.value.suggested_filename == "Griha Lok - Sample.pdf"
+    with page.expect_download() as d2:
+        page.click("#dl-json")
+    assert d2.value.suggested_filename.endswith(".json")
+    done(page, coverage)
+
+
+def test_edit_details_update_and_cast_another(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    cast(page)
+    page.click(".btn.edit")
+    assert page.input_value("#f-date") == "2000-01-01"
+    assert page.text_content("#go") == "Update the Chart"
+    page.click("#edit-cancel")
+    assert page.is_visible("#result")
+    page.click(".btn.edit")
+    page.fill("#f-time", "13:30")
+    page.click("#go")
+    page.wait_for_selector("#result:not([hidden])")
+    assert "1:30 pm" in page.inner_text("#r-meta") or "13:30" in page.inner_text("#r-meta")
+    page.click(".another")
+    assert page.input_value("#f-date") == ""
+    done(page, coverage)
+
+
+def test_coordinates_by_hand_and_form_errors(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    page.evaluate("document.querySelector('#birth').noValidate = true")  # the app's own messages, past the browser's
+    page.click("#go")
+    assert "date and time" in page.inner_text("#formerr")
+    page.fill("#f-date", "1990-03-21"); page.fill("#f-time", "06:10")
+    page.click("#go")
+    assert "place" in page.inner_text("#formerr")
+    page.click("details.manual summary")
+    page.fill("#f-lat", "51.5074"); page.fill("#f-lon", "-0.1278")
+    page.click("#go")
+    assert "UTC offset" in page.inner_text("#formerr")
+    page.fill("#f-off", "0")
+    page.click("#go")
+    page.wait_for_selector("#result:not([hidden])")
+    # a place that is not in the list
+    page.click(".another")
+    page.fill("#f-place", "zzqqxx")
+    page.wait_for_selector("#suggest.open")
+    assert "No match" in page.inner_text("#suggest")
+    page.click("body")
+    done(page, coverage)
+
+
+def test_server_refusal_is_shown(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    page.evaluate("document.querySelector('#birth').noValidate = true")
+    page.click("details.manual summary")
+    page.fill("#f-date", "2000-01-01"); page.fill("#f-time", "12:00")
+    page.fill("#f-lat", "80"); page.fill("#f-lon", "10"); page.fill("#f-off", "1")
+    page.click("#go")
+    page.wait_for_function("document.querySelector('#formerr').textContent.length > 0")
+    done(page, coverage)
+
+
+def test_embedded_on_grihalok_opens_chart_page(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.add_init_script("window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; };")
+    page.goto(engine + "/?embed=1&look=site")
+    page.fill("#f-date", "2000-01-01"); page.fill("#f-time", "12:00")
+    page.fill("#f-place", "delhi"); page.wait_for_selector("#suggest.open button"); page.click("#suggest button")
+    page.click("#go")
+    page.wait_for_function("window.__opened.length > 0")
+    url = page.evaluate("window.__opened[0]")
+    assert "/chart#c=" in url and url.startswith("https://www.grihalok.com")
+    assert "opened in a new tab" in page.inner_text(".handoff")
+    done(page, coverage)
+
+
+def test_chart_page_from_the_handoff_draws_in_place(browser, coverage, engine, viewport):
+    body = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "lat": 28.6139, "lon": 77.209,
+            "timezone": "Asia/Kolkata", "utc_offset": None, "place": "New Delhi"}
+    h = base64.b64encode(json.dumps(body).encode()).decode()
+    for path in ("/", "/?embed=1&look=site"):
+        page = make_page(browser, coverage, viewport)
+        page.goto(f"{engine}{path}#c={h}")
+        page.wait_for_selector("#result:not([hidden])", timeout=30000)
+        assert page.inner_text("#r-name").strip() == "Sample"
+        assert "#c=" not in page.url
+        done(page, coverage)
+
+
+def test_daily_panchang_page(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    panchang_journey(page, coverage, engine + "/panchang?gl-owner=1")
+
+
+def panchang_journey(page, coverage, url):
+    page.context.grant_permissions(["geolocation"])
+    page.context.set_geolocation({"latitude": 19.076, "longitude": 72.8777})
+    page.clock.install()
+    page.goto(url)
+    page.wait_for_selector("#pj-out .card", timeout=30000)
+    assert "New Delhi" in page.input_value("#pj-place")
+    page.evaluate("() => { navigator.share = async () => {}; }")
+    explore(page, "#pj-out", skip=("a[href]",))
+    for t in page.query_selector_all("[data-nwt]"):
+        t.focus(); page.keyboard.press("Enter"); page.keyboard.press(" ")
+    # the day moves on by itself, and the page refreshes today's marks
+    page.clock.run_for(6 * 60 * 1000)
+    day = page.input_value("#pj-day")
+    page.click("#pj-next"); page.wait_for_function(f"document.querySelector('#pj-day').value !== '{day}'")
+    page.click("#pj-prev"); page.click("#pj-prev")
+    page.fill("#pj-day", "2026-12-15"); page.dispatch_event("#pj-day", "change")
+    page.wait_for_function("document.querySelector('#pj-out').innerText.includes('15 Dec 2026')")
+    page.click("#pj-today")
+    # another place, by keyboard and by tap
+    page.click("#pj-place"); page.fill("#pj-place", "londo"); page.clock.run_for(400)
+    page.wait_for_selector("#pj-suggest.open button")
+    page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#pj-place').value.includes('London')")
+    page.fill("#pj-place", "mumb"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open button"); page.click("#pj-suggest button")
+    page.fill("#pj-place", "x"); page.fill("#pj-place", "zzqqxx"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open .loading")
+    page.click("#pj-out")
+    page.click("#pj-here")
+    page.wait_for_function("document.querySelector('#pj-place').value.startsWith('Your location')")
+    # remembered on the next visit; menu on small screens
+    coverage.collect(page)        # a reload starts the page's scripts afresh
+    page.reload(); page.wait_for_selector("#pj-out .card")
+    assert page.input_value("#pj-place").startswith("Your location")
+    if page.is_visible(".menu-btn"):
+        page.click(".menu-btn")
+    page.evaluate("window.dispatchEvent(new Event('gl-lang'))")
+    done(page, coverage)
+
+
+def test_panchang_when_the_server_fails(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    panchang_failure(page, coverage, engine + "/panchang?embed=1&look=site&gl-owner=0")
+
+
+def panchang_failure(page, coverage, url):
+    page.route("**/api/panchang?**", lambda r: r.fulfill(status=500, body="no"))
+    page.route("**/api/places?**", lambda r: r.abort())
+    page.goto(url)
+    page.wait_for_selector("text=could not be loaded")
+    page.fill("#pj-place", "delhi"); page.wait_for_selector("#pj-suggest.open")
+    page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok, bad) => bad({code: 1}); }")
+    page.click("#pj-here")
+    assert page.text_content("#pj-here") == "Use My Location"
+    done(page, coverage)
+
+
+def test_pages_inside_a_frame_report_their_height(browser, coverage, engine):
+    page = make_page(browser, coverage, "computer")
+    page.goto(engine + "/static/../")  # any page of the engine's own origin, then two frames of ours in it
+    page.set_content(f'<iframe src="{engine}/panchang" width="900" height="600"></iframe><iframe src="{engine}/" width="900" height="600"></iframe>')
+    page.wait_for_function("() => [...document.querySelectorAll('iframe')].every(f => f.contentDocument && f.contentDocument.readyState === 'complete')")
+    page.wait_for_timeout(1500)
+    done(page, coverage)
+
+
+@pytest.mark.parametrize("path", ["/panchang-card", "/home-kundli", "/home-courses", "/courses-tribute"])
+def test_site_embeds_load_without_errors(browser, coverage, engine, viewport, path):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + path)
+    page.wait_for_load_state("networkidle")
+    done(page, coverage)
