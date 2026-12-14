@@ -120,6 +120,7 @@ window.GLEphemeris = (function () {
   }
 
   function draw() {
+    if (!S.data) return;                            // a view or column tapped before the month has loaded
     const d = S.data, today = todayIn(S.place.timezone);
     const bodies = d.bodies;
     const head = `<tr><th class="eph-corner">${S.view === "nak" ? "Nakshatra" : S.view === "spd" ? "Per day" : "Longitude"}</th>${bodies.map((b, i) =>
