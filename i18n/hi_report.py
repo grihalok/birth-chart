@@ -24,8 +24,8 @@ PHRASES = {
     "The twelve sub-steps within each graha's current major progression.": "हर ग्रह की वर्तमान मुख्य प्रगति के भीतर बारह उप चरण।",
     "Moon and Mars, Mars and Jupiter, Mars and Saturn, Mars and Rahu, Jupiter and Venus, Venus and Saturn, Venus and Rahu, Venus and Ketu.":
         "चंद्र और मंगल, मंगल और गुरु, मंगल और शनि, मंगल और राहु, गुरु और शुक्र, शुक्र और शनि, शुक्र और राहु, शुक्र और केतु।",
-    "Rashi chart: each graha with its degree and nakshatra, in degree order within a house. As is the Lagna and BB the Bhrigu Bindu; R marks a retrograde graha.":
-        "राशि कुंडली: हर ग्रह अपने अंश और नक्षत्र सहित, भाव में अंश क्रम से। ल लग्न है और भृबि भृगु बिंदु; व वक्री ग्रह दिखाता है।",
+    "Rashi chart: each graha with its degree and nakshatra, in degree order within a house, and its Jaimini chara karaka (AK to DK). As is the Lagna and BB the Bhrigu Bindu; R marks a retrograde graha. AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas.":
+        "राशि कुंडली: हर ग्रह अपने अंश और नक्षत्र सहित, भाव में अंश क्रम से, और उसका जैमिनी चर कारक (आका से दाका)। ल लग्न है और भृबि भृगु बिंदु; व वक्री ग्रह दिखाता है। आल आरूढ़ लग्न, उल उपपद और आ2 से आ11 अन्य आरूढ़ पद हैं।",
     "Karaka: Jaimini chara karakas, 7-karaka scheme (AK Atma, AmK Amatya, BK Bhratri, MK Matri, PK Putra, GK Gnati, DK Dara). Amsa is the navamsa number within the sign (1 to 9); Hoda is the nakshatra-pada syllable.":
         "कारक: जैमिनी चर कारक, 7 कारक पद्धति (आका आत्मा, अमाका अमात्य, भ्राका भ्रातृ, माका मातृ, पुका पुत्र, ज्ञाका ज्ञाति, दाका दारा)। अंश राशि में नवमांश क्रमांक (1 से 9); होड़ा नक्षत्र-पाद का अक्षर।",
     "The Rashi chart (D1) is the foundation of every reading: it shows the body, the personality and the overall course of life. The Navamsa (D9) is its most important companion. It reveals the inner strength of each planet, the nature of marriage and partnership, and the fruit a planet gives as life matures. A planet that is well placed in both is a dependable source of support.":
