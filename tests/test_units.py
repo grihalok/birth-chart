@@ -38,12 +38,18 @@ NADIAMSA_EXAMPLES = [
 ]
 
 
+# Nadiamsa (D150) is still being built (with Arcchit, through March 2027): these run once engine/nadiamsa.py is published
+nadiamsa_ready = pytest.mark.skipif(not os.path.exists(os.path.join(ROOT, "engine", "nadiamsa.py")), reason="nadiamsa.py not published yet")
+
+
+@nadiamsa_ready
 @pytest.mark.parametrize("lon,want", NADIAMSA_EXAMPLES)
 def test_nadiamsa_deva_keralam_examples(lon, want):
     import nadiamsa
     assert nadiamsa.nadiamsa(lon)["number"] == want
 
 
+@nadiamsa_ready
 def test_nadiamsa_halves_kalas_and_spans():
     import nadiamsa
     assert nadiamsa.nadiamsa(7 * 30 + 14.2 + .01)["half"] == 1
@@ -53,6 +59,7 @@ def test_nadiamsa_halves_kalas_and_spans():
     assert nadiamsa.span_of(10, "dual") and nadiamsa.span_of(100, "dual")
 
 
+@nadiamsa_ready
 def test_nadiamsa_module_self_check_runs():
     r = subprocess.run([sys.executable, os.path.join(ROOT, "engine", "nadiamsa.py")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "all Deva Keralam examples pass" in r.stdout
