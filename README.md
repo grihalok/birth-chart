@@ -30,6 +30,20 @@ Then open http://localhost:8000 (or http://localhost:8000/?demo for a sample cha
 | `static/` | The page: HTML, JavaScript, CSS, fonts |
 | `Dockerfile` | Container build for hosting |
 
+## Tests (the release standard)
+Every release and update must pass both suites, each with at least 90% coverage; a failure blocks it.
+```
+pip install -r uat/requirements-uat.txt && python -m playwright install chromium
+python -m pytest tests -q --cov              # unit tests: engine and API (90% floor, setup.cfg)
+cd uat && GL_APP_DIR=<checkout of v1.2> python -m pytest .   # UAT: user journeys in a real browser
+```
+The UAT drives the website and the phone app screens at phone and computer sizes (casting charts, every tab
+and chart style, PDF and data downloads, Edit Details, the Panchang and Ephemeris, Saved charts with backup
+and import, reminders, Hindi, links into the app), with the phone's native parts stood in for, and fails if
+any front-end script is under 90% covered. Only sample charts are used. The Render image runs the unit tests
+before it builds; GitHub Actions (`tests.yml`) runs both on every change, and the Android and iPhone builds
+run them first.
+
 ## Licence
 Copyright © 2026 Griha Lok.
 
