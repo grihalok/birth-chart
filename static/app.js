@@ -110,8 +110,17 @@ $("#birth").addEventListener("submit", async e => {
   // Inside grihalok.com the frame is a fixed box, so each chart opens on its own full page (styled like the site)
   // in a new tab. The form stays put, so another chart can be cast straight away. The details travel after "#",
   // which the browser never sends to the server.
-  if (document.body.classList.contains("embed")) {
-    const url = `${location.origin}${location.pathname}#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
+  // (A chart opened from the hand-off, #c=, is drawn right here in the frame: that frame is already the chart's own page.)
+  if (document.body.classList.contains("embed") && !document.body.classList.contains("handoff-view")) {
+    const hash = `#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
+    let url = `${location.origin}${location.pathname}${hash}`;
+    // On the new grihalok.com the chart opens on the site's own chart page (www.grihalok.com/chart), in the site's look (14 Dec 2026)
+    if (document.body.classList.contains("site-look")) {
+      const SITES = ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"];
+      let host = "";
+      try { host = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) { host = ""; }
+      url = `${SITES.includes(host) ? host : "https://www.grihalok.com"}/chart${hash}`;
+    }
     // the new grihalok.com offers "Save to My Account": hand it the details, only to Griha Lok's own sites
     if (document.body.classList.contains("site-look")) {
       for (const o of ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"]) {
