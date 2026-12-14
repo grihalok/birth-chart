@@ -76,3 +76,23 @@ def test_nadi_progression_position_at():
 def test_report_logo_is_a_png():
     import base64, report_logo
     assert base64.b64decode(report_logo.LOGO_PNG_B64)[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_report_rashi_chart_shows_karakas_and_all_arudha_padas(charts):
+    """PDF Rashi chart: each chara karaka beside its graha and all twelve Arudha padas (AL, UL, A2 to A11)."""
+    import re
+    import report
+    for name in ("delhi_2000", "mumbai_night", "sydney"):
+        svg = report.rashi_svg(charts[name])
+        words = re.findall(r">([A-Za-z0-9]+)</t", svg)
+        for k in ("AK", "AmK", "BK", "MK", "PK", "GK", "DK", "AL", "UL"):
+            assert words.count(k) == 1, (name, k)
+        for n in range(2, 12):
+            assert words.count(f"A{n}") == 1, (name, n)
+    kar, pads = report.jai_marks(charts["delhi_2000"])
+    assert sorted(kar.values()) == sorted(["AK", "AmK", "BK", "MK", "PK", "GK", "DK"])
+    assert sum(len(v) for v in pads.values()) == 12
+    for s, t in pads.items():                               # AL and UL come after the grey padas in a house
+        keys = [p["key"] for p in t]
+        assert keys == sorted(keys)
+    assert report.pad_box([], 2, (1, 2, 3, 4)) == (1, 2, 3, 4) and report.pad_tags([], 2) == ""
