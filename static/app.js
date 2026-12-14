@@ -202,6 +202,34 @@ const N_NUM = { 1: [200, 182], 2: [100, 86], 3: [84, 104], 4: [182, 204], 5: [84
   9: [316, 304], 10: [218, 204], 11: [316, 104], 12: [300, 86] };
 // South Indian: signs fixed. [col,row] in a 4x4 grid of 100.
 const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
+// East Indian: signs fixed, Aries in the top middle box and the signs running anticlockwise; the four corner boxes are
+// split by diagonals from the outer corners. Per sign: polygon, safe box for labels, and the sign name's [x, y, anchor].
+const E_CELL = [
+  ["133.3,0 266.7,0 266.7,133.3 133.3,133.3", [137, 20, 263, 129], [139, 14, "start"]],            // Aries
+  ["0,0 133.3,0 133.3,133.3", [72, 18, 131, 70], [128, 14, "end"]],                                // Taurus
+  ["0,0 133.3,133.3 0,133.3", [4, 66, 64, 116], [6, 128, "start"]],                                // Gemini
+  ["0,133.3 133.3,133.3 133.3,266.7 0,266.7", [4, 153, 129, 263], [6, 147, "start"]],              // Cancer
+  ["0,266.7 133.3,266.7 0,400", [4, 284, 62, 336], [6, 280, "start"]],                             // Leo
+  ["133.3,266.7 133.3,400 0,400", [70, 334, 130, 384], [128, 394, "end"]],                         // Virgo
+  ["133.3,266.7 266.7,266.7 266.7,400 133.3,400", [137, 286, 263, 396], [139, 280, "start"]],      // Libra
+  ["266.7,266.7 400,400 266.7,400", [270, 334, 330, 384], [272, 394, "start"]],                    // Scorpio
+  ["266.7,266.7 400,266.7 400,400", [336, 284, 396, 334], [394, 280, "end"]],                      // Sagittarius
+  ["266.7,133.3 400,133.3 400,266.7 266.7,266.7", [271, 153, 396, 263], [273, 147, "start"]],      // Capricorn
+  ["400,0 400,133.3 266.7,133.3", [336, 70, 396, 120], [394, 128, "end"]],                         // Aquarius
+  ["266.7,0 400,0 266.7,133.3", [270, 18, 328, 70], [272, 14, "start"]]];                          // Pisces
+// one sign's box in the South or East Indian chart: shape, sign name, label box, centre
+function signCell(s, lag) {
+  if (STYLE === "east") {
+    const [p, box, [nx, ny, an]] = E_CELL[s];
+    return { shape: `<polygon points="${p}" class="hs${s === lag ? " lg" : ""}"/>`,
+      num: `<text x="${nx}" y="${ny}" class="num" text-anchor="${an}">${SAB[s]}</text>`,
+      box, c: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], nameY: ny, tri: p.split(" ").length === 3 };
+  }
+  const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
+  return { shape: `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/>`,
+    num: `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>` + (s === lag ? `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>` : ""),
+    box: [x + 4, y + 20, x + 96, y + 96], c: [x + 50, y + 58] };
+}
 
 // graha colours, chosen to stay readable on the cream chart background
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
@@ -268,17 +296,22 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
     g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
     if (jai) for (let h = 1; h <= 12; h++) g += padTags(jai.pads[(lagnaSign + h - 1) % 12], "n", h);
   } else {
+    let lab = "";
     for (let s = 0; s < 12; s++) {
-      const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lagnaSign ? " lg" : ""}"/>`;
-      g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
+      const cell = signCell(s, lagnaSign);
+      g += cell.shape + cell.num;
       const inBox = bySign[s].filter(x => x.b !== "Ascendant");
-      const box = [x + 4, y + 20, x + 96, y + 96];
-      g += place(jai && jai.pads[s].length ? [box[0], box[1], box[2], box[3] - 16] : box, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
-      if (jai) g += padTags(jai.pads[s], "s", box);
+      // East corner triangles: the padas go on the side away from the sign name, and the grahas keep clear of the name
+      const nameTop = STYLE === "east" && cell.nameY < (cell.box[1] + cell.box[3]) / 2;
+      let bx = cell.box.slice();
+      if (STYLE === "east" && cell.tri) { if (nameTop) bx[1] += 6; else bx[3] -= 6; }
+      const padTop = cell.tri && !nameTop, hasPads = jai && jai.pads[s].length;
+      if (hasPads) { if (padTop) bx[1] += 16; else bx[3] -= 16; }
+      lab += place(bx, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
+      if (hasPads) lab += padTags(jai.pads[s], padTop ? "st" : "s", cell.box);
     }
-    g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
+    g += lab;
+    g += `<text x="200" y="192" class="ttl" text-anchor="middle"${STYLE === "east" && title.length > 15 ? ' style="font-size:12.5px"' : ""}>${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:700 16px 'EB Garamond',serif;fill:#7a5418}
@@ -325,6 +358,7 @@ function padTags(t, kind, where) {
   const row = (x, y, an) => { const tw = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1); let cx = an === "start" ? x : an === "end" ? x - tw : x - tw / 2;
     return t.map(p => { const o = tag(p, cx, y); cx += p.w + 4; return o; }).join(""); };
   if (kind === "s") return row((where[0] + where[2]) / 2, where[3] - 6, "middle");
+  if (kind === "st") return row((where[0] + where[2]) / 2, where[1] + 6, "middle");
   const [k, x, y] = padAt(where, t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1));
   if (k === "row") return row(x, y, "middle");
   if (k === "rowS") return row(x, y, "start");
@@ -363,7 +397,7 @@ function bhavaSVG() {
   return chartSVG(sign[1], bodies, "Bhava · Sripati", true, { sign });
 }
 function styleSwitch(id) {
-  return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button></span>`;
+  return `<span class="seg" data-style-switch="${id}"><button data-s="north" class="${STYLE === "north" ? "on" : ""}">North</button><button data-s="south" class="${STYLE === "south" ? "on" : ""}">South</button><button data-s="east" class="${STYLE === "east" ? "on" : ""}">East</button></span>`;
 }
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-itk]");
@@ -497,7 +531,7 @@ function paneOverview() {
     return `<div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}<div class="cap">Rashi · D1</div></div>
     <div class="ov-btns">${sm.map(([k, l]) => `<button type="button" data-ov="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>
     ${sm.map(([k, , svg, cap]) => `<div class="chartbox ov-s${open === k ? " open" : ""}" data-ovc="${k}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>`; })()}
-  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna sign."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p>
   <p class="note">On the Rashi chart each graha carries its Jaimini chara karaka (AK to DK). AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas. (R) marks a retrograde graha.</p></div>
 `;
   return h;
@@ -739,16 +773,15 @@ function savSVG() {
     }
   } else {
     for (let s = 0; s < 12; s++) {
-      const [c, r] = S_CELL[s], x = c * 100, y = r * 100, v = sav[SIGNS[s]];
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/><text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lag) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
-      g += `<text x="${x + 50}" y="${y + 56}" class="bv ${cls(v)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
+      const cell = signCell(s, lag), v = sav[SIGNS[s]];
+      g += cell.shape + cell.num;
+      g += `<text x="${cell.c[0]}" y="${cell.c[1] - (STYLE === "east" ? 0 : 2)}" class="bv ${cls(v)}${STYLE === "east" && s % 3 ? " sm" : ""}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
     }
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">SAV</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sarvashtakavarga chart">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
-  .bv{font:700 30px 'EB Garamond',serif;fill:#2E3A56}.bv.hi{fill:#a97c2f}.bv.lo{fill:#9a9284}.ascl{stroke:#a97c2f;stroke-width:1.2}
+  .bv{font:700 30px 'EB Garamond',serif;fill:#2E3A56}.bv.sm{font-size:24px}.bv.hi{fill:#a97c2f}.bv.lo{fill:#9a9284}.ascl{stroke:#a97c2f;stroke-width:1.2}
   .ttl{font:800 18px 'EB Garamond',serif;fill:#2F2B26}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
@@ -766,8 +799,11 @@ const specials = sp => [["Hora Lagna", "HL", sp.hora_lagna], ["Ghati Lagna", "GL
 function labelSVG(items, title) {
   const lag = si(pos("Ascendant").sign), by = Array.from({ length: 12 }, () => []);
   items.forEach(([lab, sign, cls]) => { const k = si(sign); if (k >= 0) by[k].push([lab, cls]); });
-  const stack = (x, y, arr) => { const per = arr.length > 4 ? 2 : 1, lines = [];
+  // nameY: in an East corner triangle the stack keeps 18 units clear of the sign name (14 Dec 2026)
+  const stack = (x, y, arr, nameY) => { const per = arr.length > 4 ? 2 : 1, lines = [];
     for (let i = 0; i < arr.length; i += per) lines.push(arr.slice(i, i + per));
+    const half = (lines.length - 1) * 11;
+    if (nameY != null) y = nameY < y ? Math.max(y, nameY + 18 + half) : Math.min(y, nameY - 18 - half);
     return lines.map((l, i) => `<text x="${x}" y="${y + (i - (lines.length - 1) / 2) * 22}" text-anchor="middle" dominant-baseline="middle">${l.map(([t, c]) => `<tspan class="lb ${c || ""}">${t}</tspan>`).join('<tspan class="gp"> </tspan>')}</text>`).join(""); };
   let g = "";
   if (STYLE === "north") {
@@ -775,10 +811,8 @@ function labelSVG(items, title) {
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/><text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
       const [x, y] = h === 1 ? [200, 88] : N_TXT[h]; g += stack(x, y, by[s]); }
   } else {
-    for (let s = 0; s < 12; s++) { const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
-      g += `<rect x="${x}" y="${y}" width="100" height="100" class="hs${s === lag ? " lg" : ""}"/><text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
-      if (s === lag) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
-      g += stack(x + 50, y + 58, by[s]); }
+    for (let s = 0; s < 12; s++) { const cell = signCell(s, lag);
+      g += cell.shape + cell.num + stack(cell.c[0], cell.c[1], by[s], STYLE === "east" && cell.tri ? cell.nameY : null); }
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">${title}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg"><style>.hs{fill:#fff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}
