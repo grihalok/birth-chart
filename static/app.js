@@ -893,8 +893,11 @@ const specials = sp => [["Hora Lagna", "HL", sp.hora_lagna], ["Ghati Lagna", "GL
 function labelSVG(items, title) {
   const lag = si(pos("Ascendant").sign), by = Array.from({ length: 12 }, () => []);
   items.forEach(([lab, sign, cls]) => { const k = si(sign); if (k >= 0) by[k].push([lab, cls]); });
-  const stack = (x, y, arr) => { const per = arr.length > 4 ? 2 : 1, lines = [];
+  // nameY: in an East corner triangle the stack keeps 18 units clear of the sign name (14 Dec 2026)
+  const stack = (x, y, arr, nameY) => { const per = arr.length > 4 ? 2 : 1, lines = [];
     for (let i = 0; i < arr.length; i += per) lines.push(arr.slice(i, i + per));
+    const half = (lines.length - 1) * 11;
+    if (nameY != null) y = nameY < y ? Math.max(y, nameY + 18 + half) : Math.min(y, nameY - 18 - half);
     return lines.map((l, i) => `<text x="${x}" y="${y + (i - (lines.length - 1) / 2) * 22}" text-anchor="middle" dominant-baseline="middle">${l.map(([t, c]) => `<tspan class="lb ${c || ""}">${t}</tspan>`).join('<tspan class="gp"> </tspan>')}</text>`).join(""); };
   let g = "";
   if (STYLE === "north") {
@@ -903,7 +906,7 @@ function labelSVG(items, title) {
       const [x, y] = h === 1 ? [200, 88] : N_TXT[h]; g += stack(x, y, by[s]); }
   } else {
     for (let s = 0; s < 12; s++) { const cell = signCell(s, lag);
-      g += cell.shape + cell.num + stack(cell.c[0], cell.c[1], by[s]); }
+      g += cell.shape + cell.num + stack(cell.c[0], cell.c[1], by[s], STYLE === "east" && cell.tri ? cell.nameY : null); }
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">${title}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg"><style>.hs{fill:#fff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}
