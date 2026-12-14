@@ -17,6 +17,12 @@ RUN python fetch_report_fonts.py
 COPY engine ./engine
 COPY --from=places /b/engine/places.json.gz ./engine/places.json.gz
 COPY static ./static
+# Release gate (Arcchit, 14 Dec 2026): the unit tests must pass with at least 90% coverage,
+# or the image is not built and Render keeps the version that is live.
+COPY tests ./tests
+COPY setup.cfg requirements-test.txt ./
+RUN pip install --no-cache-dir -r requirements-test.txt && python -m pytest tests -q --cov -p no:cacheprovider \
+    && rm -rf tests .coverage && pip uninstall -y pytest-cov pytest coverage >/dev/null
 ENV PORT=8000
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_CONCURRENCY:-1} --proxy-headers"]
