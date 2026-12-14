@@ -206,13 +206,15 @@ const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], 
 // graha colours, chosen to stay readable on the cream chart background
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
   Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f", Lagna: "#a97c2f", BB: "#111111" };
-function labelFor(b, deg, retro, showDeg, nk) {
+function labelFor(b, deg, retro, showDeg, nk, kar) {
   const c = PCOL[b] || "#2F2B26";
-  return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}" dy="-8">R</tspan><tspan dy="8"></tspan>` : "") +
+  return `<tspan class="pn" fill="${c}">${PAB[b]}</tspan>` + (retro ? `<tspan class="rt" fill="${c}">(R)</tspan>` : "") +
+    (kar ? `<tspan class="kk" dy="-9" dx="1">${kar}</tspan><tspan dy="9"></tspan>` : "") +
     (showDeg && deg ? `<tspan class="dg" dx="2">${deg.split("°")[0]}°</tspan>` : "") +
     (nk ? `<tspan class="nk" dx="3">${nk}</tspan>` : "");
 }
-function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null) {
+function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null, jai = null) {
+  // jai (Rashi D1 only): {kar: {graha: "AK"…}, pads: [[{t, key}] per sign]}: karakas beside the grahas, Arudha padas in each house
   // bodies: [{b, sign, deg, retro, h?}]. bhava = {sign: [madhya sign of bhava 1..12]}: place by bhava, label by madhya sign
   // natal: optional [{b, sign}] drawn under the main grahas in small black italics (transits over the birth chart)
   const natBy = Array.from({ length: 12 }, () => []);
@@ -222,11 +224,12 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   bodies.forEach(x => { bySign[bhava ? (lagnaSign + x.h - 1) % 12 : x.sign].push(x); if (x.h) byHouse[x.h].push(x); });   // South: bhava counted from the Lagna box
   /* Fit each house's labels inside a safe box: try one, two or three grahas per line, keep the layout that needs the
      least shrinking, and scale the whole stack down only if it still does not fit. Widths are estimated in chart units. */
-  const estW = x => 25 + (x.retro ? 7 : 0) + (showDeg && x.deg ? 20 : 0) + (x.nk ? 24 : 0);
+  const kOf = b => (jai && jai.kar[b]) || "";
+  const estW = x => 25 + (x.retro ? 15 : 0) + (kOf(x.b) ? kOf(x.b).length * 6.5 + 5 : 0) + (showDeg && x.deg ? 20 : 0) + (x.nk ? 24 : 0);
   const place = (box, arr, nat, pref) => {
     const [x0, y0, x1, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, bw = x1 - x0, bh = y1 - y0;
     if (!arr.length && !(nat && nat.length)) return "";
-    const lab = arr.map(x => ({ h: labelFor(x.b, x.deg, x.retro, showDeg, x.nk), w: estW(x) }));
+    const lab = arr.map(x => ({ h: labelFor(x.b, x.deg, x.retro, showDeg, x.nk, kOf(x.b)), w: estW(x) }));
     const natLines = []; if (nat && nat.length) { const n = nat.length > 4 ? 3 : 4; for (let i = 0; i < nat.length; i += n) natLines.push(nat.slice(i, i + n)); }
     const layout = per => {
       const lines = []; for (let i = 0; i < lab.length; i += per) lines.push(lab.slice(i, i + per));
@@ -248,9 +251,9 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   };
   const prefPer = arr => (arr.some(x => x.nk) ? 1 : showDeg ? 2 : 3);
   // safe box for the labels of each North Indian house: [x0, y0, x1, y1]
-  const N_BOX = { 1: [135, 22, 265, 144], 2: [30, 6, 170, 68], 3: [4, 42, 78, 158], 4: [35, 132, 165, 258], 5: [4, 242, 78, 358],
-    6: [30, 332, 170, 394], 7: [135, 232, 265, 356], 8: [230, 332, 370, 394], 9: [322, 242, 396, 358], 10: [235, 132, 365, 258],
-    11: [322, 42, 396, 158], 12: [230, 6, 370, 68] };
+  const N_BOX = { 1: [135, 22, 265, 144], 2: [30, 6, 170, 68], 3: [4, 42, 70, 158], 4: [35, 132, 165, 258], 5: [4, 242, 70, 358],
+    6: [30, 332, 170, 394], 7: [135, 232, 265, 356], 8: [230, 332, 370, 394], 9: [330, 242, 396, 358], 10: [235, 132, 365, 258],
+    11: [330, 42, 396, 158], 12: [230, 6, 370, 68] };
   const SIDE = { 3: 1, 5: 1, 9: 1, 11: 1 };      // narrow side triangles of the North Indian chart
   let g = "";
   if (STYLE === "north") {
@@ -260,10 +263,10 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       g += `<polygon points="${N_POLY[h]}" class="hs${h === 1 ? " lg" : ""}"/>`;
       g += `<text x="${N_NUM[h][0]}" y="${N_NUM[h][1]}" class="num" text-anchor="middle" dominant-baseline="middle">${s + 1}</text>`;
       const arr = (bhava ? byHouse[h] : bySign[s]).filter(x => x.b !== "Ascendant");
-      lab += place(N_BOX[h], arr, natBy[s], SIDE[h] ? 1 : prefPer(arr));
+      lab += place(jai ? padBox(jai.pads[s], h, N_BOX[h]) : N_BOX[h], arr, natBy[s], SIDE[h] ? 1 : prefPer(arr));
     }
     g += lab;   // labels after all house shapes, so a crowded house never hides under its neighbour
-    g += `<text x="200" y="157" class="asc" text-anchor="middle">Asc</text>`;
+    if (jai) for (let h = 1; h <= 12; h++) g += padTags(jai.pads[(lagnaSign + h - 1) % 12], "n", h);
   } else {
     for (let s = 0; s < 12; s++) {
       const [c, r] = S_CELL[s], x = c * 100, y = r * 100;
@@ -271,16 +274,65 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       g += `<text x="${x + 6}" y="${y + 14}" class="num">${SAB[s]}</text>`;
       if (s === lagnaSign) g += `<line x1="${x}" y1="${y + 26}" x2="${x + 26}" y2="${y}" class="ascl"/>`;
       const inBox = bySign[s].filter(x => x.b !== "Ascendant");
-      g += place([x + 4, y + 20, x + 96, y + 96], inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
+      const box = [x + 4, y + 20, x + 96, y + 96];
+      g += place(jai && jai.pads[s].length ? [box[0], box[1], box[2], box[3] - 16] : box, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
+      if (jai) g += padTags(jai.pads[s], "s", box);
     }
     g += `<text x="200" y="192" class="ttl" text-anchor="middle">${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
-  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'EB Garamond',serif;fill:#a97c2f}
-  .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 12px 'EB Garamond',serif}
+  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:700 16px 'EB Garamond',serif;fill:#7a5418}
+  .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 15px 'EB Garamond',serif}.kk{font:700 10.5px Inter,'EB Garamond',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'EB Garamond',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'EB Garamond',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
   .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
   .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
+}
+// Jaimini marks for the Rashi chart: each graha's chara karaka, and the twelve Arudha padas by sign (AL = A1, UL = A12)
+const KAR_AB = { Atmakaraka: "AK", Amatyakaraka: "AmK", Bhratrikaraka: "BK", Matrikaraka: "MK", Putrakaraka: "PK", Gnatikaraka: "GK", Darakaraka: "DK" };
+function jaiMarks() {
+  const kar = {}, pads = Array.from({ length: 12 }, () => []);
+  Object.entries(C.chara_karakas || {}).forEach(([k, p]) => { if (KAR_AB[k]) kar[p] = KAR_AB[k]; });
+  const ap = (C.special_points && C.special_points.arudha_padas) || {};
+  Object.keys(ap).map(k => +k.slice(1)).sort((a, b) => a - b).forEach(n => {
+    const t = n === 1 ? "AL" : n === 12 ? "UL" : "A" + n;
+    pads[si(ap["A" + n])].push({ t, key: n === 1 || n === 12, ul: n === 12, w: n === 1 || n === 12 ? 22 : t.length * 6.6 + 1 });
+  });
+  pads.forEach(a => a.sort((x, y) => x.key - y.key));          // the grey padas first, AL and UL last
+  return { kar, pads };
+}
+// where the pada tags sit in each North Indian house: a band by its outer edge, so the grahas keep the rest
+const N_PAD = { 1: ["row", 200, 33], 2: ["row", 100, 15], 12: ["row", 300, 15], 6: ["row", 100, 386], 8: ["row", 300, 386], 7: ["row", 200, 368],
+  4: ["rowS", 8, 200], 10: ["rowE", 392, 200], 3: ["colS", 5, 40], 5: ["colS", 5, 360], 9: ["colE", 395, 360], 11: ["colE", 395, 40] };   // side houses: a column from the outer corner
+// the diamonds of houses 1 and 7 narrow to a point at the chart's edge: a wider row of padas sits further in
+const padAt = (h, w) => h === 1 ? ["row", 200, Math.max(33, 14 + w / 2)] : h === 7 ? ["row", 200, Math.min(368, 386 - w / 2)] : N_PAD[h];
+function padBox(t, h, box) {
+  if (!t.length) return box;
+  const [x0, y0, x1, y1] = box, w = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1), mw = Math.max(...t.map(p => p.w)), [k, , y] = padAt(h, w);
+  if (k === "row") {
+    const tri = h !== 1 && h !== 7, n = tri ? 30 : 0, gap = tri ? 8 : 10;   // the top and bottom triangles narrow towards the centre
+    return y < 200 ? [x0 + n, Math.max(y0, y + gap), x1 - n, y1] : [x0 + n, y0, x1 - n, Math.min(y1, y - gap)];
+  }
+  if (k === "rowS") return [Math.max(x0, 14 + w), y0, x1, y1];
+  if (k === "rowE") return [x0, y0, Math.min(x1, 386 - w), y1];
+  const span = 17 * t.length;                       // side houses: the column takes the corner, the grahas keep the middle
+  return y < 200 ? [x0, Math.max(y0, y + span), x1, y1] : [x0, y0, x1, Math.min(y1, y - span)];
+}
+function padTags(t, kind, where) {
+  if (!t.length) return "";
+  const tag = (p, x, y) => p.key
+    ? `<rect x="${x}" y="${y - 7.5}" width="${p.w}" height="15" rx="7.5" class="pdbg${p.ul ? " ul" : ""}"/><text x="${x + p.w / 2}" y="${y + .5}" class="pd key" text-anchor="middle" dominant-baseline="middle">${p.t}</text>`
+    : `<text x="${x}" y="${y + .5}" class="pd" dominant-baseline="middle">${p.t}</text>`;
+  const row = (x, y, an) => { const tw = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1); let cx = an === "start" ? x : an === "end" ? x - tw : x - tw / 2;
+    return t.map(p => { const o = tag(p, cx, y); cx += p.w + 4; return o; }).join(""); };
+  if (kind === "s") return row((where[0] + where[2]) / 2, where[3] - 6, "middle");
+  const [k, x, y] = padAt(where, t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1));
+  if (k === "row") return row(x, y, "middle");
+  if (k === "rowS") return row(x, y, "start");
+  if (k === "rowE") return row(x, y, "end");
+  const step = y < 200 ? 17 : -17;
+  let yy = y;
+  // a column read top to bottom in either corner
+  return (step < 0 ? t.slice().reverse() : t).map(p => { const o = tag(p, k === "colE" ? x - p.w : x, yy); yy += step; return o; }).join("");
 }
 function vargaBodies(n) {
   const vc = C.varga_charts[n];
@@ -296,7 +348,7 @@ function rasiBodies() {
 }
 function vargaSVG(n, showDeg = true) {
   const vc = C.varga_charts[n];
-  return chartSVG(si(vc.lagna), n === "D1" && showDeg ? rasiBodies() : vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg);
+  return chartSVG(si(vc.lagna), n === "D1" && showDeg ? rasiBodies() : vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg, null, null, n === "D1" ? jaiMarks() : null);
 }
 // Rasi tulya Navamsa: navamsa signs of the grahas, read from the Rasi (D1) Lagna
 function rtnSVG() {
@@ -445,7 +497,8 @@ function paneOverview() {
     return `<div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}<div class="cap">Rashi · D1</div></div>
     <div class="ov-btns">${sm.map(([k, l]) => `<button type="button" data-ov="${k}" class="${open === k ? "on" : ""}" aria-expanded="${open === k}">${l}</button>`).join("")}</div>
     ${sm.map(([k, , svg, cap]) => `<div class="chartbox ov-s${open === k ? " open" : ""}" data-ovc="${k}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>`; })()}
-  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p></div>
+  <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna box."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p>
+  <p class="note">On the Rashi chart each graha carries its Jaimini chara karaka (AK to DK). AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas. (R) marks a retrograde graha.</p></div>
 `;
   return h;
 }
