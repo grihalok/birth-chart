@@ -12,7 +12,15 @@ on:
   workflow_dispatch:
 
 jobs:
+  # The release standard (Arcchit, 14 Dec 2026): unit tests and UAT, each with at least 90% coverage, must pass
+  # before the app is built. A failure stops the build here.
+  tests:
+    uses: grihalok/birth-chart/.github/workflows/tests.yml@main
+    with:
+      app_ref: ${{ github.ref_name }}
+
   build:
+    needs: tests
     # macos-26-intel (Xcode 26) for now: GitHub's xcode-27 image (Apple chip only) could not get a machine on 8 Dec 2026
     # (iPhone #69 dropped three times, "not acquired by Runner"). The app already has the UIScene lifecycle that iOS 27
     # needs (Capacitor 8.6.3; Xcode 27 build #67 stopped at launch on 8.3.7), so moving back to xcode-27 before April

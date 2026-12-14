@@ -14,7 +14,15 @@ on:
   workflow_dispatch:
 
 jobs:
+  # The release standard (Arcchit, 14 Dec 2026): unit tests and UAT, each with at least 90% coverage, must pass
+  # before the app is built. A failure stops the build here.
+  tests:
+    uses: grihalok/birth-chart/.github/workflows/tests.yml@main
+    with:
+      app_ref: ${{ github.ref_name }}
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
