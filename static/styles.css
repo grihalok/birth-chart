@@ -572,18 +572,6 @@ html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carr
 }
 
 /* Pancha Pakshi */
-.pp-bird { display: flex; gap: 1.4rem; align-items: center; flex-wrap: wrap; }
-.pp-kv { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; }
-.pp-kv > div { display: flex; flex-direction: column; }
-.pp-run { margin: .2rem 0 0; }
-.pp-run > span:first-child { margin-right: .4rem; }
-.pp-name { font-size: 2rem; font-weight: 700; color: var(--navy, #2E3A56); }
-.pp-h { margin: 1.1rem 0 .4rem; font-size: 1.1rem; display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; }
-table.pp td.pp-main { vertical-align: middle; border-right: 1px solid #e4dccd; }
-table.pp td.pp-main span { display: block; }
-table.pp tr.pp-y td { border-top: 2px solid #d8cdb8; }
-table.pp tr.pp-now td:not(.pp-main) { background: #f6e9b8; }
-@media (max-width: 600px) { table.pp th:last-child, table.pp td:last-child { display: none; } table.pp td.pp-main { min-width: 6.5rem; } }
 
 /* Dasha lists with times (Mudda Dasha): the name keeps its width; the dates take the rest and wrap start / end onto two lines */
 .dasha-t summary { grid-template-columns: 1.6rem max-content minmax(0, 1fr); }
@@ -675,3 +663,59 @@ table.asp-t td.a-pk { background: #ff8a8a; color: #000; }
 .asp-tabs > .itabs > .it-bar button { font-size: .9rem; border: 0; border-radius: 999px; padding: .4rem 1.05rem; background: transparent; }
 .asp-tabs > .itabs > .it-bar button.on { background: var(--navy); color: var(--cream); }
 @media (max-width: 600px) { .asp-tabs > .itabs > .it-bar { display: flex; } .asp-tabs > .itabs > .it-bar button { flex: 1; padding: .45rem .5rem; font-size: .82rem; line-height: 1.2; } }
+
+/* "As on", the date and Now on one line on phones (Arcchit, 15 Dec 2026) */
+@media (max-width: 600px) {
+  .chart-tools > span.ason { width: 100%; flex-wrap: nowrap !important; gap: .45rem !important; }
+  .chart-tools .ason label { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important; gap: .45rem !important; white-space: nowrap; font-size: .78rem; }
+  .chart-tools .ason input[type="datetime-local"] { flex: 1 1 auto; width: auto !important; min-width: 0; max-width: none; font-size: .9rem; padding: .5rem .55rem; }
+  .chart-tools .ason .btn { flex: 0 0 auto; padding: .45rem .75rem !important; }
+}
+
+/* Pancha Pakshi (redesigned for phones, Arcchit, 15 Dec 2026) */
+.pp-lbl { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #8a7f6c; font-weight: 600; }
+.pp-lbl.g { color: #C9A24A; }
+.pp-bh { display: flex; gap: 14px; align-items: center; }
+.pp-medal { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 50%; border: 2px solid #C9A24A; display: grid; place-items: center; color: var(--navy, #2E3A56); background: #fbf4e3; }
+.pp-medal svg { width: 36px; height: 36px; }
+.pp-name { font-size: 2rem; font-weight: 800; color: var(--navy, #2E3A56); line-height: 1.05; font-family: "EB Garamond", Georgia, serif; }
+.pp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+.pp-facts div { background: #f6f1e7; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; }
+.pp-facts span { font-size: .8rem; color: #7c7568; } .pp-facts b { font-size: 1.08rem; }
+.pp-fe { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; } .pp-fe .pp-lbl { width: 72px; }
+.pp-chip { border-radius: 99px; padding: 2px 12px; font-weight: 600; }
+.pp-chip.fr { background: #dcebe1; color: #2E6B47; } .pp-chip.en { background: #f3dcd6; color: #9A3A2C; }
+.pp-card > .itabs > .it-bar, .pp-dn > .itabs > .it-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; margin-bottom: 14px; border: 0; border-radius: 999px; background: #f1ebdf; }
+.pp-card > .itabs > .it-bar button, .pp-dn > .itabs > .it-bar button { border: 0; border-radius: 999px; background: transparent; padding: .5rem; }
+.pp-card > .itabs > .it-bar button.on, .pp-dn > .itabs > .it-bar button.on { background: var(--navy, #2E3A56); color: #fff; }
+.pp-dn { margin-top: 14px; } .pp-dn > .itabs > .it-bar { margin-bottom: 8px; }
+.pp-hero { background: var(--navy, #2E3A56); color: #fff; border-radius: 18px; padding: 16px 18px; margin-top: .6rem; }
+.pp-hrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+.pp-act { font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-family: "EB Garamond", Georgia, serif; }
+.pp-sub { color: #d8dbe4; margin-top: 2px; }
+.pp-str { text-align: center; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #aab1c4; }
+.pp-dots { display: flex; gap: 4px; margin-bottom: 4px; justify-content: center; }
+.pp-dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #6c7899; } .pp-dots i.on { background: #C9A24A; border-color: #C9A24A; }
+.pp-tr { margin-top: 10px; font-size: 1.15rem; }
+.pp-bar { height: 5px; background: #4a5674; border-radius: 9px; margin: 8px 0 10px; } .pp-bar i { display: block; height: 100%; background: #C9A24A; border-radius: 9px; }
+.pp-nx { font-style: italic; color: #c8cddb; font-size: .95rem; margin-top: 4px; }
+.pp-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; font-size: .85rem; color: #5c5548; }
+.pp-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.pp-rb { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; color: #7c7568; margin: 2px 0 10px; } .pp-rb b { color: var(--ink, #2b2b2b); }
+.pp-rb .pp-span { order: -1; width: 100%; }
+.pp-yama { border: 1px solid #ece4d6; border-radius: 14px; margin-bottom: 8px; background: #fff; }
+.pp-yama.cur { border-color: #C9A24A; box-shadow: 0 0 0 1px #C9A24A inset; }
+.pp-yama summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+.pp-yama summary::-webkit-details-marker { display: none; }
+.pp-yn { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%; background: #f1ebdf; display: grid; place-items: center; font-size: .85rem; font-weight: 700; color: #6b6457; }
+.pp-ym { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; } .pp-ym b { font-size: 1.12rem; }
+.pp-strip { display: flex; gap: 3px; } .pp-strip i { width: 9px; height: 22px; border-radius: 3px; } .pp-strip i.on { outline: 2px solid #C9A24A; outline-offset: 1px; }
+.pp-tag { background: #C9A24A; color: #fff; border-radius: 99px; font-size: .7rem; padding: 1px 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pp-subs { border-top: 1px solid #f0e9dc; padding: 4px 8px 8px; }
+.pp-sr { display: grid; grid-template-columns: 4.6rem 1fr auto; align-items: center; gap: 8px; padding: 6px; border-radius: 9px; }
+.pp-sr.pp-now { background: #f6e9b8; }
+.pp-tm { font-size: .92rem; color: #6b6457; font-variant-numeric: tabular-nums; }
+.pp-rel { font-style: normal; font-size: .72rem; border-radius: 6px; padding: 0 5px; margin-left: 4px; background: #efeae0; color: #7c7568; }
+.pp-rel.fr { background: #dcebe1; color: #2E6B47; } .pp-rel.en { background: #f3dcd6; color: #9A3A2C; }
+.pp-pill { border-radius: 99px; padding: 1px 10px; font-weight: 700; font-size: .88rem; }
+@media print { .pp-yama .pp-subs { display: block; } .pp-dn > .itabs > .it-p { display: block !important; } }
