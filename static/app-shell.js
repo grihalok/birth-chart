@@ -219,11 +219,20 @@
     const li = e.target.closest("li[data-id]"); if (!li) return;
     const all = loadAll(), rec = all.find(x => x.id === li.dataset.id); if (!rec) return;
     if (e.target.closest(".sv-del")) {
-      if (confirm(`Delete the chart${rec.name ? " of " + rec.name : ""} from this phone?`)) { saveAll(all.filter(x => x.id !== rec.id)); drawSaved(); }
+      // removed at once, with Undo for a few seconds (16 Dec 2026)
+      const at = all.indexOf(rec); saveAll(all.filter(x => x.id !== rec.id)); drawSaved();
+      undoToast(`${rec.name || "Chart"} removed`, () => { const now = loadAll(); if (!now.some(x => x.id === rec.id)) { now.splice(Math.min(at, now.length), 0, rec); saveAll(now); } drawSaved(); });
       return;
     }
     openSaved(rec);
   });
+  function undoToast(msg, undo) {
+    let t = document.getElementById("gl-toast");
+    if (!t) { t = document.createElement("div"); t.id = "gl-toast"; t.className = "gl-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.innerHTML = `<span></span><button type="button">Undo</button>`; t.firstChild.textContent = msg;
+    t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 5000);
+    t.querySelector("button").onclick = () => { t.classList.remove("on"); undo(); };
+  }
   function openSaved(r) {
     window.GL_OPENED = r.id;
     document.getElementById("f-name").value = r.name || "";
@@ -395,7 +404,10 @@
     ["Blog", "Articles on Astrology, Vastu and more", `${SITE}/blog`],
     ["Contact", "Write to us or call", `${SITE}/contact`],
     ["Visit grihalok.com", "", SITE]];
-  mk("more", `<div class="card" id="lang-card"><h3 style="margin-top:0">Language</h3>
+  mk("more", `<div class="card" id="style-card"><h3 style="margin-top:0">Chart Style</h3>
+      <span class="seg" id="style-seg" role="group" aria-label="Chart style">${[["north", "North Indian"], ["south", "South Indian"], ["east", "East Indian"]].map(([k, l]) => `<button type="button" data-cs="${k}">${l}</button>`).join("")}</span>
+      <p class="small muted" style="margin-bottom:0">Used for every chart. You can also change it above any chart.</p></div>
+    <div class="card" style="margin-top:1rem" id="lang-card"><h3 style="margin-top:0">Language</h3>
       <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span></div>
     <div class="card" style="margin-top:1rem"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
     <div class="card" style="margin-top:1rem" id="follow-card"><h3 style="margin-top:0">Follow Griha Lok</h3>
@@ -425,6 +437,23 @@
       <ul class="morelist small"><li><a href="${SITE}/privacy"><b>Privacy Policy</b></a></li><li><a href="${SITE}/terms"><b>Terms of Use</b></a></li>
       <li><a href="https://github.com/grihalok/birth-chart"><b>Source Code</b><span>GNU AGPL v3</span></a></li></ul>
       <p class="small muted" id="app-ver" style="margin-bottom:0"></p></div>`);
+  const styleSeg = document.getElementById("style-seg");
+  const markStyle = () => { let v = "north"; try { v = localStorage.getItem("gl-style") || "north"; } catch {} styleSeg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cs === v)); };
+  markStyle();
+  styleSeg.addEventListener("click", e => { const b = e.target.closest("[data-cs]"); if (!b || !window.GL_SET_STYLE) return; window.GL_SET_STYLE(b.dataset.cs); markStyle(); });
+  document.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-style-sel]")) setTimeout(markStyle); });
+  /* the grouped chart tabs stick just under the app header */
+  const setAh = () => { const h = document.querySelector(".apphead"); if (h) document.documentElement.style.setProperty("--ah", h.offsetHeight + "px"); };
+  setAh(); addEventListener("resize", setAh);
+  /* slim chart header: round icon buttons */
+  const ico = { edit: '<path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    another: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    pdf: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' };
+  [[".who .edit", "edit", "Edit details"], [".who .another", "another", "New chart"], ["#dl-pdf", "pdf", "PDF report"]].forEach(([q, k, l]) => {
+    const b = document.querySelector(q); if (!b) return;
+    b.classList.add("ib"); b.setAttribute("aria-label", l); b.title = l;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+  });
   document.getElementById("share-app").addEventListener("click", async () => {
     const text = "Cast your Vedic birth chart with NavGraha by Griha Lok: Rashi, Navamsa, all Divisional Charts, Dashas, Transits and a PDF Report.";
     // iPhone: the website until the App Store listing exists; Android: the Play Store listing

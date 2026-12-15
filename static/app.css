@@ -217,3 +217,143 @@ body.app .seg-in { border-radius: 12px; border-color: rgba(46,58,86,.16); backgr
 .sv-msg .err { color: #a3352d; }
 .sv-open .sv-k i { color: var(--ink-soft); }
 body.app .pj-tools:not(.pj-open) .pj-loc { display: none; }   /* Use My Location lives in the phone sheet (16 Dec 2026) */
+
+/* ================================================================ Chart section redesign (approved by Arcchit, 16 Dec 2026) */
+/* slim header: name, one line of birth details, three round icon buttons */
+body.app.chart-on #scr-chart > .km-switch { display: none; }
+body.app .who { display: flex; align-items: center; gap: .6rem; padding: .2rem 0 .5rem; }
+body.app .who h1 { font-size: 1.35rem; margin: 0; line-height: 1.15; }
+body.app .who .meta { font-size: .86rem; margin-top: .15rem; }
+body.app .who > div:first-child { flex: 1; min-width: 0; }
+body.app .who .no-print { display: flex; gap: .4rem; flex-shrink: 0; }
+body.app .btn.ib { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; }
+body.app .btn.ib svg { width: 20px; height: 20px; }
+/* buttons in Title Case, as written */
+body.app .btn, body.app .seg button, body.app .it-bar button { text-transform: none; letter-spacing: .01em; }
+
+/* five grouped tabs and a sub-row */
+body.app #tabs { display: none; }
+.gnav { position: sticky; top: 0; z-index: 30; background: var(--paper, #FBF8F2); margin: 0 -1rem .8rem; padding: 0 1rem; border-bottom: 1px solid #e6dcc8; }
+.g-row { display: grid; grid-template-columns: repeat(5, 1fr); }
+.g-row button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .7rem .2rem .55rem; font: 600 .95rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
+.g-row button.on { color: var(--navy, #2E3A56); border-bottom-color: var(--brass, #a97c2f); }
+.g-sub { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .6rem; scrollbar-width: none; }
+.g-sub::-webkit-scrollbar { display: none; }
+.g-sub button { flex: none; border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .32rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; white-space: nowrap; cursor: pointer; }
+.g-sub button.on { background: var(--navy, #2E3A56); border-color: var(--navy, #2E3A56); color: #fff; }
+
+/* sub-tabs show one section of a pane */
+#panes[data-sub="sb"] .st-bb, #panes[data-sub="sb"] .st-vb,
+#panes[data-sub="bb"] .st-sb, #panes[data-sub="bb"] .st-vb,
+#panes[data-sub="vb"] .st-sb, #panes[data-sub="vb"] .st-bb { display: none; }
+#panes[data-sub="bb"] .pane[data-pane="strength"] > .grid2, #panes[data-sub="vb"] .pane[data-pane="strength"] > .grid2 { margin-top: 0 !important; display: block; }
+#panes[data-sub="ch"] .kp-rp, #panes[data-sub="ch"] .kp-tabs,
+#panes[data-sub="rp"] .kp-ch, #panes[data-sub="rp"] .kp-tabs,
+#panes[data-sub="pl"] .kp-ch, #panes[data-sub="pl"] .kp-rp, #panes[data-sub="cu"] .kp-ch, #panes[data-sub="cu"] .kp-rp,
+#panes[data-sub="sig"] .kp-ch, #panes[data-sub="sig"] .kp-rp, #panes[data-sub="asp"] .kp-ch, #panes[data-sub="asp"] .kp-rp { display: none; }
+#panes[data-sub="pl"] .kp-tabs > .itabs > .it-bar, #panes[data-sub="cu"] .kp-tabs > .itabs > .it-bar, #panes[data-sub="asp"] .kp-tabs > .itabs > .it-bar { display: none; }
+#panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="pl"], #panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="cu"], #panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="wa"] { display: none; }
+body.app .pane[data-pane="kp"] > .card + .card { margin-top: 1.1rem; }
+
+/* footer only on the Overview */
+body.app.chart-on:not(.ov-on) .calcnote { display: none; }
+
+/* am or pm is chosen, never assumed */
+.ampm.need button { border-color: #c0392b !important; }
+.ampm.need::after { content: "Choose am or pm"; position: absolute; left: 0; top: 100%; margin-top: .25rem; font-size: .78rem; color: #b03a2e; white-space: nowrap; }
+.ampm { position: relative; }
+
+/* Overview: the Rashi chart first */
+.ov-tools { flex-wrap: wrap; gap: .5rem; }
+.ov-tg { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.tg { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .25rem .7rem; font: 500 .84rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
+.tg.on { background: #f7ecd4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
+.st-sel { width: auto; padding: .25rem 1.8rem .25rem .7rem; font-size: .86rem; border-radius: 99px; min-height: 0; }
+body.app .ov-card .ov-main svg { width: 100%; max-width: 520px; }
+details.about { margin-top: .6rem; }
+details.about summary { cursor: pointer; color: var(--brass, #a97c2f); font: 600 .9rem "EB Garamond", Georgia, serif; list-style: none; }
+details.about summary::after { content: " ⓘ"; }
+details.about summary::-webkit-details-marker { display: none; }
+.ov-more { margin-top: 1.1rem; }
+.ov-mh { margin: 0 0 .5rem; font-size: 1.05rem; }
+body.app .ov-more .it-bar { display: flex; flex-wrap: wrap; gap: .4rem; border: 0; }
+body.app .ov-more .it-bar button { border: 1px solid #ddd2bd; border-radius: 99px; padding: .3rem .75rem; background: #fff; }
+body.app .ov-more .it-bar button.on { background: var(--navy, #2E3A56); color: #fff; border-color: var(--navy, #2E3A56); }
+
+/* chips and links */
+.chiprow { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .4rem 0 .6rem; }
+.chiprow button, .vg-all { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .3rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; cursor: pointer; }
+.chiprow button.on, .vg-all.on { background: var(--navy, #2E3A56); border-color: var(--navy, #2E3A56); color: #fff; }
+.vg-all { padding: 0 .2rem 0 .5rem; }
+.vg-all select { border: 0; background: transparent; color: inherit; font: inherit; padding: .3rem 1.4rem .3rem .2rem; width: auto; min-height: 0; }
+.vg-all.on select { color: #fff; }
+body.app .vg-chips + * { margin-top: 0; }
+.swipe-hint { color: #aaa093; font-size: .8em; margin-left: .3rem; }
+.more-link { display: block; margin: .7rem auto 0; background: none; border: 0; color: var(--brass, #a97c2f); font: 600 .95rem "EB Garamond", Georgia, serif; cursor: pointer; }
+
+/* Dashas: running now */
+.run-now { background: var(--navy, #2E3A56); color: #fff; border-radius: 12px; padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.run-now .k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #e3c48a; }
+.run-now .v { font: 700 1.35rem "EB Garamond", serif; margin: .2rem 0; }
+.run-now .v i { font-style: normal; color: #e3c48a; margin: 0 .35rem; }
+.run-now .d { font-size: .86rem; color: #d6dbe8; line-height: 1.45; }
+body.app .dasha .it-bar { flex-wrap: nowrap; }
+
+/* Transits: one chart at a time, events as cards */
+.sw-centre { display: flex; gap: .5rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.tr-one.tr-t > .chartbox:last-child, .tr-one.tr-n > .chartbox:first-child { display: none; }
+.tr-one { display: block !important; }
+.ev-list { display: grid; gap: .5rem; }
+.ev { border: 1px solid #ece3d1; border-radius: 10px; padding: .6rem .8rem; background: #fff; }
+.ev.more { display: none; }
+.ev .dt { font-size: .8rem; color: #8a7f6c; }
+.ev .tx { margin: .1rem 0; }
+
+/* Varshaphala: the office under the graha */
+.office { font-size: .78rem; color: #8a7f6c; font-weight: 400; }
+
+/* Ashtakavarga as charts */
+.av-tools { margin: -.2rem 0 .6rem; }
+.av-charts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.av-charts .chartbox { margin: 0; }
+.av-charts .cap { font-size: .8rem; }
+
+/* KP: ruling planets as a short list; even header sizes */
+.rpl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+.rpl dt { color: #6b6355; font-size: .9rem; }
+.rpl dd { margin: 0; text-align: right; }
+table.kp th, table.kp th .kpn, table.kp th .kpw { font-size: .74rem; }
+
+/* Jaimini: compact karaka list */
+.karl { list-style: none; margin: 0; padding: 0; }
+.karl li { display: flex; align-items: center; gap: .7rem; padding: .5rem 0; border-bottom: 1px solid #f0e9dc; }
+.karl li:last-child { border-bottom: 0; }
+.karl .kn { flex: 1; display: flex; flex-direction: column; }
+.karl .kn small { color: #8a7f6c; font-size: .8rem; }
+
+/* wide tables: first column stays put, a fade shows there is more to the right */
+body.app .tbl-wrap { position: relative; }
+body.app .tbl-wrap table th:first-child, body.app .tbl-wrap table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #eee5d4; }
+body.app .tbl-wrap.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+
+/* undo toast */
+.gl-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .25s; background: #2F2B26; color: #fff; border-radius: 10px; padding: .6rem .7rem .6rem 1rem; display: flex; gap: 1rem; align-items: center; z-index: 90; max-width: 92vw; }
+.gl-toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.gl-toast button { background: none; border: 0; color: #e3c48a; font: 700 .95rem "EB Garamond", serif; cursor: pointer; }
+/* fixes after the first look */
+body.app #result .who { flex-wrap: nowrap; align-items: center; margin-bottom: .4rem; }
+body.app #result .who .no-print { width: auto; flex-wrap: nowrap; }
+body.app #result .who .no-print .btn.ib { flex: 0 0 40px; width: 40px; height: 40px; min-width: 0; padding: 0 !important; box-shadow: none; }
+body.app #result .who .no-print .btn.ib:not(#dl-pdf) { background: #fff; border: 1px solid #ddd2bd; color: var(--navy, #2E3A56); }
+.gnav { top: var(--ah, 56px); }
+body.app .st-sel { display: inline-block; width: auto !important; max-width: 9rem; flex: none; }
+body.app .chart-tools .ov-tg { flex-wrap: nowrap; }
+body.app .ov-tools h2 { flex: 1 0 100%; }
+body.app .ov-tools .ov-tg { margin-left: 0; }
+body.app .sw-centre .st-sel, body.app .vg-sw .st-sel { margin: 0; }
+body.app .dasha .it-bar { display: flex; gap: .4rem; }
+body.app .dasha .it-bar button { flex: 1 1 0; min-width: 0; padding-left: .4rem; padding-right: .4rem; }
+.karl .jbadge { position: static; flex: none; }
+body.app .kp-ch .chart-tools { flex-wrap: wrap; gap: .5rem; }
+body.app .kp-ch .chart-tools h2 { flex: 1 0 100%; }
+body.app .kp-ch .ov-tg { margin-left: 0; }
