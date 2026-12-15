@@ -3,7 +3,16 @@
 Checked against Deva Guru's Graha Info panel for a reference chart (2 Dec 2026).
 Rules and their sources are written next to each table.
 """
+import os, sys
 import swisseph as swe
+# Arcchit's private research (grihalok/griha-lok-research), downloaded at build time into research/ (16 Dec 2026)
+_RESEARCH = os.environ.get("GL_RESEARCH") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "research")
+if os.path.isdir(_RESEARCH) and _RESEARCH not in sys.path:
+    sys.path.append(_RESEARCH)
+try:
+    import nadiamsa as _nadi
+except ImportError:                       # pragma: no cover - without the private research the D150 names are left out
+    _nadi = None
 
 SIGN_ABBR = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"]
 NAK_SPAN = 360 / 27
@@ -100,6 +109,7 @@ def devatas(lon):
         "D40": D40_GODS[(part(40) + (0 if odd else 6)) % 12],
         "D45": ["Brahma", "Shiva", "Vishnu"][(part(45) + mod) % 3],
         "D60": D60_GODS[part(60)] if odd else D60_GODS[59 - part(60)],
+        "D150": _nadi.nadiamsa(lon)["name"] if _nadi else "",          # Deva Keralam's Nadiamsa name
     }
 
 
@@ -139,7 +149,7 @@ def compute(jd, lons, speeds, retro, sunrise_tithi, shunya_signs, mandi_lon=None
         info = {"gana": GANA_NAME[GANA[nk]],
                 "gana_from_lagna": GANA_NAME[GANA[(nk - lag_nk) % 27]],   # Deva Guru's default column
                 "gana_from_moon": GANA_NAME[GANA[(nk - moon_nk) % 27]], "hoda": HODA[nk][pada], "amsa": amsa,
-                "devata": devatas(lon)}
+                "devata": devatas(lon), "nadiamsa": _nadi.nadiamsa(lon) if _nadi else None}
         if body in eq:
             info["latitude"] = round(eq[body][0], 4)
             info["declination"] = round(eq[body][1], 4)
