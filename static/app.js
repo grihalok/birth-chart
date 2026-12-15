@@ -450,6 +450,7 @@ document.addEventListener("click", e => {
     return;
   }
   if (e.target.id === "tr-now" && C) { loadTransit(); return; }
+  if (e.target.id === "asp-now" && C) { loadAspTransit(); return; }
   if (e.target.id === "pp-now" && C) { loadPakshi(null, true); return; }
   const b = e.target.closest("[data-style-switch] button");
   if (!b) return;
@@ -891,6 +892,43 @@ function kpCharts(K) {
     <div class="card"><h2>Cuspal Chart</h2>
       <div class="chartbox">${chartSVG(sign[1], cusp, "Cuspal Chart", true, { sign })}<div class="cap">Bhavas from the Placidus cusps</div></div></div></div>`;
 }
+/* ================================================================ western aspects (KP Star One's three tables) */
+const ASP_AB = { Sun: "SUN", Moon: "MON", Mars: "MAR", Mercury: "MER", Jupiter: "JUP", Venus: "VEN", Saturn: "SAT", Rahu: "RAH", Ketu: "KET", Uranus: "URA", Neptune: "NEP", Pluto: "PLU" };
+const ASP_CUSPS = ["ASC", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+const ASP_CLS = { Conjunction: "cj", Trine: "gd", Sextile: "gd", Tredecile: "g2", "Semi-quintile": "g3", "Semi-sextile": "g3", "Degree 162": "g3",
+  "Degrees 54": "g4", "Degrees 126": "g4", Square: "rd", Opposition: "rd", Quincunx: "rd", Sesquiquadrate: "pk" };
+const aspGrid = (rows, key, heads, fmt) => `<div class="tbl-wrap"><table class="asp-t"><thead><tr><th>Planet</th>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
+  rows.map(r => `<tr><th>${ASP_AB[r.planet]}</th>${r[key].map(c => `<td class="${c.aspect ? "a-" + ASP_CLS[c.aspect] : ""}">${fmt(c.angle)}${c.aspect ? `<small>${c.aspect}</small>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const aspCusp = x => x.toFixed(2), aspDeg = x => `${+x.toFixed(2)}°`;
+function aspTransitHTML() {
+  const T = C._aspT;
+  if (!T) return `<p class="loading">Working out the transits…</p>`;
+  if (T.error) return `<p class="note">The transits could not be loaded. Please try again.</p>`;
+  return `<div class="chart-tools"><span class="muted">${fmtDate(T.at_local.slice(0, 10))} · ${t12(T.at_local.slice(11, 16))} (UTC${T.utc_offset >= 0 ? "+" : ""}${T.utc_offset})</span>
+    <span style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:.5rem;align-items:center;margin:0">As on <input type="datetime-local" id="asp-at" value="${T.at_local}" style="width:auto"></label><button type="button" class="btn ghost" id="asp-now" style="padding:.35rem .9rem">Now</button></span></div>
+    ${aspGrid(T.aspects_to_natal_cusps, "cusps", ASP_CUSPS, aspCusp)}`;
+}
+async function loadAspTransit(atUTC) {
+  const A = C.kp && C.kp.aspects;
+  if (!A) return;
+  try {
+    const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
+    const body = { lat: +C.lat, lon: +C.lon, utc_offset: +C.tz, timezone: tzn, at: atUTC || null, natal_cusps: A.cusps, node: A.node };
+    const r = await fetch(`${API}/api/transit`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    C._aspT = await r.json();
+  } catch { C._aspT = { error: true }; }
+  const box = document.querySelector(".asp-tr"); if (box) box.innerHTML = aspTransitHTML();
+}
+function aspectsHTML(A) {
+  if (!A) return `<p class="note">This chart came from an older version of the calculator. Cast it again to see the aspects.</p>`;
+  if (!C._aspT) setTimeout(() => loadAspTransit(), 0);
+  return `<h3 class="it-h">Planetary Aspects to Planets</h3>${aspGrid(A.to_planets, "planets", A.to_planets.map(r => ASP_AB[r.planet]), aspDeg)}
+    <h3 class="it-h" style="margin-top:1.2rem">Planetary Aspects to Cusps</h3>${aspGrid(A.to_cusps, "cusps", ASP_CUSPS, aspCusp)}
+    <p class="note">The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.</p>
+    <h3 class="it-h" style="margin-top:1.2rem">Aspects - Transit Planets to Natal Cusps</h3><div class="asp-tr">${aspTransitHTML()}</div>
+    <p class="note">Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.</p>`;
+}
 function paneKP() {
   const K = C.kp;
   if (!K) return `<div class="card"><p class="note">This chart came from an older version of the calculator. Cast it again to see the KP pages.</p></div>`;
@@ -914,7 +952,8 @@ function paneKP() {
     ["pl", "Planets", `${planets}<p class="note">R retrograde, C combust. <span class="kpn">RL sign lord, NL star lord, SL sub lord, SS sub-sub lord. </span>Lords: Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu.</p>`],
     ["cu", "Cusps", `${cusps}<p class="note">Placidus cusps with the KP ayanamsa. A planet belongs to the bhava from its cusp up to the next cusp.</p>`],
     ["sh", "House Significators", `${sigH}<p class="note"><span class="kpn">Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord. </span>For each house, from the strongest to the weakest: planets in the star of an occupant, the occupants, planets in the star of the lord of the cusp's sign, and that lord.</p>`],
-    ["sp", "Planet Significators", `${sigP}<p class="note">The houses each planet signifies. A house counts twice when the planet's star lord occupies it and twice when the planet itself occupies it, once when the star lord owns its cusp sign and once when the planet owns it: four and over very strong, three strong, two normal, one weak.</p>`]]);
+    ["sp", "Planet Significators", `${sigP}<p class="note">The houses each planet signifies. A house counts twice when the planet's star lord occupies it and twice when the planet itself occupies it, once when the star lord owns its cusp sign and once when the planet owns it: four and over very strong, three strong, two normal, one weak.</p>`],
+    ["wa", "Western Aspects", aspectsHTML(K.aspects)]]);
   return `${top}<div style="margin-top:1.1rem">${kpCharts(K)}</div><div class="card itcard" style="margin-top:1.1rem">${tabs}</div>`;
 }
 
@@ -1088,6 +1127,10 @@ document.addEventListener("change", e => {
     const off = C._transit.utc_offset, [d, t] = e.target.value.split("T"), [y, mo, da] = d.split("-").map(Number), [hh, mi] = t.split(":").map(Number);
     const utc = new Date(Date.UTC(y, mo - 1, da, hh, mi) - off * 3600e3).toISOString();
     loadTransit(utc); return;
+  }
+  if (e.target.id === "asp-at" && e.target.value && C._aspT && !C._aspT.error) {
+    const off = C._aspT.utc_offset, [d, t] = e.target.value.split("T"), [y, mo, da] = d.split("-").map(Number), [hh, mi] = t.split(":").map(Number);
+    loadAspTransit(new Date(Date.UTC(y, mo - 1, da, hh, mi) - off * 3600e3).toISOString()); return;
   }
   if (e.target.id === "pp-at" && e.target.value && C && C.pancha_pakshi) { loadPakshi(e.target.value + ":00", true); return; }
   if (e.target.id === "varsha-sel") { window._varshaYear = +e.target.value; const sec = document.querySelector('.pane[data-pane="varsha"]'); if (sec) sec.innerHTML = paneVarsha(); return; }
