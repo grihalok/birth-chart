@@ -719,3 +719,33 @@ table.asp-t td.a-pk { background: #ff8a8a; color: #000; }
 .pp-rel.fr { background: #dcebe1; color: #2E6B47; } .pp-rel.en { background: #f3dcd6; color: #9A3A2C; }
 .pp-pill { border-radius: 99px; padding: 1px 10px; font-weight: 700; font-size: .88rem; }
 @media print { .pp-yama .pp-subs { display: block; } .pp-dn > .itabs > .it-p { display: block !important; } }
+
+/* Website result in the Daily Panchang look (Arcchit, 15 Dec 2026): glass cards with a brass edge, pill tabs and buttons */
+body.site-look #result .card { background: rgba(255,253,248,.78); border: 1px solid rgba(160,116,42,.24); border-radius: 20px; box-shadow: 0 14px 36px rgba(110,80,30,.08); padding: 1.5rem 1.6rem; }
+body.site-look #result .who { background: rgba(255,253,248,.78); border: 1px solid rgba(160,116,42,.24); border-radius: 20px; box-shadow: 0 14px 36px rgba(110,80,30,.08); padding: 1.2rem 1.6rem; margin-bottom: 1rem; align-items: center; }
+body.site-look #result .who .btn { border-radius: 999px; padding: .62rem 1.3rem; font-size: .9rem; letter-spacing: .06em; }
+body.site-look #result .who .btn.ghost { background: #FFFEF9; border: 1px solid rgba(160,116,42,.32); color: #2E3A56; }
+body.site-look #result .who .btn.ghost:hover { border-color: #A0742A; }
+body.site-look #result .who #dl-pdf { background: linear-gradient(180deg, #F1D08A, #D9AE55); color: #2E3A56; border: 0; box-shadow: 0 6px 16px rgba(160,116,42,.25); }
+body.site-look #result .tabs { background: rgba(255,253,248,.92); border: 1px solid rgba(160,116,42,.24); border-radius: 999px; padding: 5px; gap: 2px; box-shadow: 0 8px 22px rgba(110,80,30,.07); top: 8px; }
+body.site-look #result .tabs button { border: 0; border-radius: 999px; padding: .5rem 1.05rem; white-space: nowrap; }
+body.site-look #result .tabs button.on { background: #2E3A56; color: #F4EEE2; border: 0; }
+body.site-look #result .tabs button:focus { outline: none; } body.site-look #result .tabs button:focus-visible { outline: 2px solid rgba(160,116,42,.5); }
+body.site-look #result .it-bar { border-bottom: 1px dashed rgba(160,116,42,.28); gap: .45rem; }
+body.site-look #result .itabs.closed > .it-bar { border-bottom: 0; padding-bottom: 0; }
+body.site-look #result .it-bar button { border-radius: 999px; border: 1px solid rgba(160,116,42,.30); background: #FFFEF9; color: #2E3A56; padding: .45rem 1.05rem; }
+body.site-look #result .it-bar button.on { background: #2E3A56; border-color: #2E3A56; color: #F4EEE2; }
+body.site-look #result .seg { border-radius: 999px; border: 0; background: #ece5d6; padding: 3px; }
+body.site-look #result .seg button { background: transparent; border-radius: 999px; padding: .35rem .95rem; }
+body.site-look #result .seg button.on { background: #2E3A56; color: #F4EEE2; }
+body.site-look #result h2 { position: relative; }
+body.site-look #result .key, body.site-look #result .tbl-wrap { border-radius: 14px; }
+body.site-look #result .tbl-wrap { border: 1px solid rgba(160,116,42,.20); background: #FFFEF9; overflow: auto; }
+body.site-look #result th { border-bottom: 1px solid rgba(160,116,42,.35); color: #A0742A; background: #fbf5e8; }
+body.site-look #result .key { background: #fbf6ec; border-color: rgba(160,116,42,.2); }
+body.site-look #result select, body.site-look #result input[type=date], body.site-look #result input[type=datetime-local] { border-radius: 10px; border: 1px solid rgba(160,116,42,.30); background: #FFFEF9; }
+body.site-look #result .btn.ghost { border-radius: 999px; border-color: rgba(160,116,42,.32); background: #FFFEF9; }
+@media (max-width: 600px) {
+  body.site-look #result .card, body.site-look #result .who { border-radius: 16px; padding: 1.1rem 1rem; }
+  body.site-look #result .who .btn { padding: .55rem 1rem; }
+}
