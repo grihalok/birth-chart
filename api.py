@@ -42,6 +42,17 @@ with gzip.open(os.path.join(HERE, "engine", "places.json.gz"), "rt", encoding="u
 COUNTRIES = _P["countries"]
 PLACES = _P["places"]                       # [name, state, cc, lat, lon, tz, population, alt names]
 NAMES = [[_norm(p[0])] + p[7] for p in PLACES]
+# Country search (Arcchit, 15 Dec 2026: "Bahrain" found nothing): typing a country lists its largest towns.
+_CC_ALIAS = {"usa": "US", "us": "US", "america": "US", "uk": "GB", "england": "GB", "britain": "GB", "great britain": "GB",
+             "uae": "AE", "emirates": "AE", "dubai": None}
+CC_BY_NAME = {_norm(n): cc for cc, n in COUNTRIES.items()}
+CC_BY_NAME.update({k: v for k, v in _CC_ALIAS.items() if v})
+_BIG = [i for i, p in enumerate(PLACES) if p[6] >= 100000]       # towns for the spelling fallback
+
+
+def _countries_for(needle):
+    if len(needle) < 3: return []
+    return [cc for name, cc in CC_BY_NAME.items() if name == needle or (len(needle) >= 4 and name.startswith(needle))]
 
 
 @app.get("/api/places")
@@ -61,6 +72,24 @@ def places(q: str = Query(..., min_length=2, max_length=60), limit: int = 10):
         if hint and hint not in _norm(f"{p[1]} {COUNTRIES.get(p[2], '')} {p[2]}"): continue
         if len(buckets[k]) < limit: buckets[k].append(p)       # PLACES is sorted by population
     res = [p for b in buckets for p in b][:limit]
+    if not hint:
+        ccs = _countries_for(needle)
+        if ccs:
+            # the exact name of a country comes before towns that merely start with it ("India" before "Indianapolis")
+            first = buckets[0] if needle in CC_BY_NAME else res
+            seen = {id(p) for p in first}
+            towns = [p for p in PLACES if p[2] in ccs and id(p) not in seen][:limit]
+            res = (first + towns + [p for p in res if id(p) not in seen and p not in towns])[:limit]
+    if not res and not hint and len(needle) >= 4:
+        # a misspelling ("baharain"): the nearest country name, else the nearest name of a town of 100,000 or more
+        import difflib
+        near = difflib.get_close_matches(needle, list(CC_BY_NAME), n=1, cutoff=0.8)
+        if near:
+            res = [p for p in PLACES if p[2] == CC_BY_NAME[near[0]]][:limit]
+        else:
+            big = {n: i for i in reversed(_BIG) for n in NAMES[i]}
+            idx = [big[m] for m in difflib.get_close_matches(needle, list(big), n=limit * 2, cutoff=0.82)]
+            res = [PLACES[i] for i in dict.fromkeys(idx)][:limit]
     return [{"name": p[0], "state": p[1], "country": COUNTRIES.get(p[2], p[2]), "cc": p[2],
              "lat": p[3], "lon": p[4], "timezone": p[5],
              "label": ", ".join(x for x in (p[0], p[1], COUNTRIES.get(p[2], p[2])) if x)} for p in res]
