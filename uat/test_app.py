@@ -329,7 +329,10 @@ def test_app_kundli_milan(browser, coverage, app_url):
     page.click('.km-person[data-who=boy] .km-change'); page.click("[data-pick=boy]"); page.click(".km-x")
     page.click("[data-pick=boy]"); page.click('.km-list button[data-i="1"]')
     girl = '.km-person[data-who=girl]'
-    page.fill(f"{girl} .km-name", "Typed Sample"); page.fill(f"{girl} .km-date", "2001-05-17"); page.fill(f"{girl} .km-time", "07:45")
+    page.fill(f"{girl} .km-name", "Typed Sample")
+    page.click(f"{girl} .km-dd"); page.keyboard.type("17052001"); page.keyboard.type("0745")     # typed boxes, as in the Birth Chart form
+    page.click(f"{girl} [data-ap=pm]"); page.click(f"{girl} [data-ap=am]")
+    assert page.input_value(f"{girl} .km-date") == "2001-05-17" and page.input_value(f"{girl} .km-time") == "07:45"
     page.fill(f"{girl} .km-place", "j"); page.fill(f"{girl} .km-place", "jaipur")
     page.wait_for_selector(f"{girl} .km-suggest button"); page.click(f"{girl} .km-suggest button")
     page.click(".km-go"); page.wait_for_selector(".km-res", timeout=30000)
@@ -357,7 +360,8 @@ def test_app_kundli_milan_failures_and_empty_saved(browser, coverage, app_url):
     page.click("[data-pick=boy]"); assert "Charts you cast" in page.inner_text(".km-sheet"); page.click(".km-sheet", position={"x": 5, "y": 5})
     for who, place in (("boy", "delhi"), ("girl", "mumbai")):
         p = f'.km-person[data-who={who}]'
-        page.fill(f"{p} .km-date", "1990-01-01"); page.fill(f"{p} .km-time", "12:00:30")
+        page.evaluate(f"""() => {{ const b = document.querySelector('{p}'); b.querySelector('.km-date').value = '1990-01-01';
+            b.querySelector('.km-time').value = '12:00:30'; }}""")
         page.fill(f"{p} .km-place", place); page.wait_for_selector(f"{p} .km-suggest button"); page.click(f"{p} .km-suggest button")
     page.click(".km-go"); page.wait_for_function("document.querySelector('.km-err').textContent.includes('Please check')")
     page.unroute("**/api/milan"); page.route("**/api/milan", lambda r: r.abort())

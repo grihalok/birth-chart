@@ -18,7 +18,7 @@ APP_DIR = os.environ.get("GL_APP_DIR", "")            # checkout of the app bran
 MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
 
 VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390, "height": 844}}
-WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js")}
+WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js", "web-milan.js")}
 APP_SCRIPTS = {f"app/{n}": rf"/(?:__app__|__site__)/static/{re.escape(n)}" for n in
                ("app.js", "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js",
                 "milan-view.js", "share-cards.js")}

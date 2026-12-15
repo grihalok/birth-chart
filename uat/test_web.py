@@ -163,6 +163,57 @@ def test_embedded_on_grihalok_opens_chart_page(browser, coverage, engine, viewpo
     done(page, coverage)
 
 
+def test_kundli_milan_on_the_website(browser, coverage, engine, viewport):
+    """grihalok.com/birth-chart: the Birth Chart / Kundli Milan switch and the matching screen (15 Dec 2026)."""
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/?embed=1&look=site&gl-owner=1")
+    assert page.is_visible("#birth-card") and not page.is_visible("#km-sec")
+    page.click("[data-kmw=milan]")
+    assert page.is_visible("#km-sec") and not page.is_visible("#birth-card") and not page.is_visible("#transit-card")
+    assert page.locator(".km-pick").count() == 0                 # no saved charts on the website
+    for i, (nm, d, t, pl) in enumerate([("Rahul", "1994-03-12", "10:20:00", "delhi"), ("Ananya", "1996-08-25", "06:45:00", "jaipur")]):
+        f = page.locator(".km-fields").nth(i)
+        f.locator(".km-name").fill(nm); f.locator(".km-date").fill(d); f.locator(".km-time").fill(t)
+        f.locator(".km-place").fill(pl); f.locator(".km-suggest button").first.click()
+    page.click(".km-go"); page.wait_for_selector(".km-res", timeout=30000)
+    assert "Parashara" not in page.inner_text("#km-sec")
+    assert page.get_attribute(".km-book", "target") == "_top"
+    assert page.get_attribute(".km-book", "href").endswith("/services/marriage-matching")
+    with page.expect_download() as dl:
+        page.click(".km-share")
+    assert dl.value.suggested_filename.endswith(".png")
+    page.evaluate("() => { navigator.canShare = () => true; window.__shared = 0; navigator.share = async () => { window.__shared++; }; }")
+    page.click(".km-share"); page.wait_for_function("window.__shared === 1")              # phones: the share sheet
+    page.evaluate("() => { navigator.share = async () => { const e = new Error('x'); e.name = 'AbortError'; throw e; }; }")
+    page.click(".km-share"); page.wait_for_timeout(300)                                   # closed by the visitor: nothing else happens
+    page.click("[data-kmw=chart]")
+    assert page.is_visible("#birth-card") and not page.is_visible("#km-sec")
+    coverage.collect(page)                                       # the next page load starts the scripts afresh
+    page.goto(engine + "/?embed=1&look=site&tab=milan")          # a link straight to Kundli Milan
+    assert page.is_visible("#km-sec")
+    done(page, coverage)
+
+
+def test_current_transit_chart_on_the_website(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.add_init_script("window.__opened = []; window.open = (u) => { const w = { location: { href: '' } }; window.__opened.push(w); return w; };")
+    page.context.grant_permissions(["geolocation"]); page.context.set_geolocation({"latitude": 28.6139, "longitude": 77.209})
+    page.goto(engine + "/?embed=1&look=site")
+    page.click("#tc-go")
+    page.wait_for_function("window.__opened.length > 0 && window.__opened[0].location.href.includes('#c=')")
+    assert "/chart#c=" in page.evaluate("window.__opened[0].location.href")
+    # location refused: the message, and the tab opened at the click is closed again
+    page2 = make_page(browser, coverage, viewport)
+    page2.add_init_script("window.__closed = 0; window.open = () => ({ close() { window.__closed++; } });"
+                          "navigator.geolocation.getCurrentPosition = (ok, bad) => bad({ code: 1 });")
+    page2.goto(engine + "/?embed=1&look=site")
+    page2.click("#tc-go")
+    assert "blocked in this browser" in page2.inner_text("#tc-err")
+    assert page2.evaluate("window.__closed") == 1
+    done(page2, coverage)
+    done(page, coverage)
+
+
 def test_chart_page_from_the_handoff_draws_in_place(browser, coverage, engine, viewport):
     body = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "lat": 28.6139, "lon": 77.209,
             "timezone": "Asia/Kolkata", "utc_offset": None, "place": "New Delhi"}
