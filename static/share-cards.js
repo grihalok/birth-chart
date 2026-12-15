@@ -106,7 +106,7 @@
   /* the result of a Kundli Milan: names, score and the three doshas, never the birth details */
   async function match(r) {
     await ready(); const [cv, c] = canvas(), [nb, ng] = r.names;
-    top(c, L("Kundli Milan", "कुंडली मिलान"), `${nb} & ${ng}`, L("Ashtakoota, as in Parashara's Light", "अष्टकूट, पराशर लाइट की विधि से"));
+    top(c, L("Kundli Milan", "कुंडली मिलान"), `${nb} & ${ng}`, L("Ashtakoota and Mangal Dosha", "अष्टकूट और मंगल दोष"));
     const v = window.GLMilan ? window.GLMilan.verdict(r.total) : ["", "good"], ring = 200, cx = W / 2, cy = 520;
     c.lineWidth = 26; c.strokeStyle = "#eee9dd"; c.beginPath(); c.arc(cx, cy, ring, 0, 7); c.stroke();
     c.strokeStyle = BRASS; c.lineCap = "round"; c.beginPath(); c.arc(cx, cy, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * r.total / 36); c.stroke(); c.lineCap = "butt";

@@ -59,7 +59,7 @@
   const KM_SW = on => `<div class="km-switch seg" role="tablist"><button type="button" data-km="chart" class="${on === "chart" ? "on" : ""}">Birth Chart</button><button type="button" data-km="milan" class="${on === "milan" ? "on" : ""}">Kundli Milan</button></div>`;
   main.insertAdjacentHTML("afterbegin", KM_SW("chart"));
   const milan = mk("milan", KM_SW("milan") + '<div id="km-root"></div>');
-  if (window.GLMilan) window.GLMilan.mount(document.getElementById("km-root"), { saved: () => loadAll(), book: SITE + "/services/marriage-matching",
+  if (window.GLMilan) window.GLMilan.mount(document.getElementById("km-root"), { saved: () => loadAll(), book: SITE + "/services/marriage-matching", typed: true,
     share: (blob, name) => window.GL_SAVE_FILE(blob, name, "Share the Match") });
   document.addEventListener("click", e => { const b = e.target.closest("[data-km]"); if (b) go(b.dataset.km); });
 
@@ -114,7 +114,7 @@
   };
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]} ${y}`; };
   const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SRC = { pl9: "from Parashara's Light", jhora: "from JHora" };
+  const SRC = { pl9: "imported", jhora: "from JHora" };
   const saved = mk("saved", "");
   let svMsg = "";                                                   // the result of the last backup or import, shown under the buttons
   function drawSaved(filter = (document.getElementById("sv-q") || {}).value || "") {
@@ -129,11 +129,11 @@
         <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
         : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>
       <div class="card sv-io"><h2>Back Up and Import</h2>
-      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light.</p>
+      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring in charts saved as .xml files by other astrology software.</p>
       <div class="sv-btns"><button type="button" class="btn" id="sv-backup">Back Up All Charts</button>
         <button type="button" class="btn ghost" id="sv-restore">Restore a Backup</button>
-        <button type="button" class="btn ghost" id="sv-pl9">Import from Parashara's Light</button></div>
-      <p class="note sv-how">In Parashara's Light, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
+        <button type="button" class="btn ghost" id="sv-pl9">Import Chart Files</button></div>
+      <p class="note sv-how">In your astrology software, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
       <div class="sv-msg" id="sv-msg" role="status">${svMsg}</div>
       <input type="file" id="sv-file" multiple accept=".json,.xml,application/json,text/xml,application/xml" hidden></div>`;
     const qi = document.getElementById("sv-q");

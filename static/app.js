@@ -98,13 +98,14 @@ function choose(p) {
    Day / month / year and hours : minutes : seconds (optional) with am / pm, typed rather than picked from a wheel.
    The hidden #f-date (YYYY-MM-DD) and #f-time (HH:MM or HH:MM:SS, 24-hour) keep the old values, so the rest of the
    code reads and writes them as before; writing them fills the typed boxes. */
-(function typedDateTime() {
-  const fd = $("#f-date"), ft = $("#f-time"), dd = $("#f-dd"), mm = $("#f-mm"), yy = $("#f-yy"), hh = $("#f-hh"), mi = $("#f-mi"), ss = $("#f-ss");
+// Also used by Kundli Milan (milan-view.js) through window.GL_TYPED_DT, so both forms take dates the same way (15 Dec 2026).
+function typedDateTime(E) {
+  const { fd, ft, dd, mm, yy, hh, mi, ss } = E;
   if (!dd) return;
   const P = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   const pad = (v, n) => String(v).padStart(n, "0");
   let ap = "am";
-  const apBtns = [...document.querySelectorAll("[data-ap]")];
+  const apBtns = E.ap || [];
   const setAp = v => { ap = v; apBtns.forEach(b => b.classList.toggle("on", b.dataset.ap === v)); };
   function compose() {
     const d = +dd.value, m = +mm.value, y = yy.value;
@@ -164,7 +165,10 @@ function choose(p) {
   const PS = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   order.forEach(el => Object.defineProperty(el, "value", { get() { return PS.get.call(el); }, set(v) { PS.set.call(el, v); fit(el); } }));
   fitAll(); document.fonts?.ready?.then(fitAll); addEventListener("load", fitAll);
-})();
+}
+window.GL_TYPED_DT = typedDateTime;
+typedDateTime({ fd: $("#f-date"), ft: $("#f-time"), dd: $("#f-dd"), mm: $("#f-mm"), yy: $("#f-yy"), hh: $("#f-hh"), mi: $("#f-mi"), ss: $("#f-ss"),
+  ap: [...document.querySelectorAll("#birth [data-ap]")] });
 
 /* ================================================================ current transit chart
    One button: the chart of this moment at the user's current location (device location, the device's clock and time
