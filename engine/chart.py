@@ -19,6 +19,7 @@ import shadbala
 import grahainfo
 import nadi
 import kp
+import aspects as western
 import varsha
 import pakshi
 
@@ -777,7 +778,8 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "pancha_pakshi": pakshi.natal(jd, bodies["Moon"][0], lat, lon, tz),
             "nava_tara": nava_tara(rows),
             "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local),
-            "kp": kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7)}
+            "kp": {**kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7),
+                   "aspects": western.natal(jd, lat, lon, "true" if true_node else "mean")}}
 
 
 def summary(c):
