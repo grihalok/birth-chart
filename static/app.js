@@ -923,11 +923,12 @@ async function loadAspTransit(atUTC) {
 function aspectsHTML(A) {
   if (!A) return `<p class="note">This chart came from an older version of the calculator. Cast it again to see the aspects.</p>`;
   if (!C._aspT) setTimeout(() => loadAspTransit(), 0);
-  return `<h3 class="it-h">Planetary Aspects to Planets</h3>${aspGrid(A.to_planets, "planets", A.to_planets.map(r => ASP_AB[r.planet]), aspDeg)}
-    <h3 class="it-h" style="margin-top:1.2rem">Planetary Aspects to Cusps</h3>${aspGrid(A.to_cusps, "cusps", ASP_CUSPS, aspCusp)}
-    <p class="note">The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.</p>
-    <h3 class="it-h" style="margin-top:1.2rem">Aspects - Transit Planets to Natal Cusps</h3><div class="asp-tr">${aspTransitHTML()}</div>
-    <p class="note">Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.</p>`;
+  const orbs = `<p class="note">Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.</p>`;
+  return `<div class="asp-tabs">${itabs("wa", [
+    ["pp", kpSN("Aspects to Planets", "Planets"), `${aspGrid(A.to_planets, "planets", A.to_planets.map(r => ASP_AB[r.planet]), aspDeg)}${orbs}`],
+    ["pc", kpSN("Aspects to Cusps", "Cusps"), `${aspGrid(A.to_cusps, "cusps", ASP_CUSPS, aspCusp)}
+      <p class="note">The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.</p>${orbs}`],
+    ["tr", kpSN("Transit to Natal Cusps", "Transit"), `<div class="asp-tr">${aspTransitHTML()}</div>${orbs}`]])}</div>`;
 }
 function paneKP() {
   const K = C.kp;
