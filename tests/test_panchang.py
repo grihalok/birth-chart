@@ -136,3 +136,34 @@ def test_monthly_ephemeris(client, at):
 def test_ephemeris_sun_matches_swiss_ephemeris(client):
     d = get(client, "/api/ephemeris", year=2026, month=12, at="05:30", timezone="Asia/Kolkata")
     assert "Sun" in str(d)
+
+
+def test_sub_horas(client):
+    """Each hora splits into 7 equal sub-horas: the first is the hora's own lord, then the hora order
+    (Arcchit, 15 Dec 2026; checked against the order in the Cosmic Insights app's list)."""
+    import transit as T
+    d = get(client, "/api/panchang", date="2026-12-15", **DELHI)
+    for h in d["horas"]["day"] + d["horas"]["night"]:
+        s = h["sub"]
+        assert len(s) == 7 and s[0]["lord"] == h["lord"]
+        assert s[0]["start"] == h["start"] and s[-1]["end"] == h["end"]
+        for a, b in zip(s, s[1:]):
+            assert a["end"] == b["start"]
+            assert T.HORA_CYCLE.index(b["lord"]) == (T.HORA_CYCLE.index(a["lord"]) + 1) % 7
+    # Tuesday 15 Dec 2026, Delhi: the 4th day hora is Mercury's, then Moon, Saturn, Jupiter, Mars, Sun, Venus
+    merc = d["horas"]["day"][3]
+    assert [x["lord"] for x in merc["sub"]] == ["Mercury", "Moon", "Saturn", "Jupiter", "Mars", "Sun", "Venus"]
+    # equal parts: the whole hora in seven
+    parts = T.sub_horas("Sun", 0.0, 7.0)
+    assert [p[1] for p in parts] == [0, 1, 2, 3, 4, 5, 6] and parts[-1][2] == 7.0
+
+
+def test_running_sub_hora():
+    import swisseph as swe
+    import transit as T
+    jd = swe.julday(2026, 12, 15, 4.5)            # 10:00 am IST
+    h = T.horas(jd, 28.6139, 77.209, 5.5)
+    cur = h["current"]
+    assert cur["lord"] == "Mercury" and len(cur["sub"]) == 7
+    assert cur["sub"][cur["sub_now"]]["lord"] == "Saturn"
+    assert cur["sub"][cur["sub_now"]]["start"] <= "2026-12-15T10:00" < cur["sub"][cur["sub_now"]]["end"]
