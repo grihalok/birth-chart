@@ -31,6 +31,18 @@ def fire(page, event, data=None):
     page.evaluate("([ev, d]) => (window.__gl.listeners[ev] || []).forEach(f => f(d))", [event, data])
 
 
+def every_tab(page, each=None):
+    """The chart's five grouped tabs and every sub-tab under them (app, 16 Dec 2026)."""
+    for g in ("chart", "timing", "strength", "jaimini", "kp"):
+        page.click(f'#gnav [data-g="{g}"]')
+        subs = page.locator("#gnav [data-gs]").count()
+        for i in range(max(subs, 1)):
+            if subs:
+                page.click(f'#gnav [data-gs="{i}"]')
+            if each:
+                each()
+
+
 def cast(page, name="Sample", date="01/01/2000", time="09:30", ap="am", place="delhi"):
     """The app's own date and time boxes: DD/MM/YYYY and HH:MM with am or pm, typed as on a phone keypad."""
     tab(page, "chart")
@@ -95,11 +107,14 @@ def test_app_opens_on_panchang_and_every_screen(browser, coverage, app_url):
 def test_app_chart_saved_backup_and_import(browser, coverage, app_url, tmp_path):
     page = open_app(browser, coverage, app_url, saved=SAMPLES)
     cast(page)
-    for t in page.query_selector_all("#tabs button"):
-        t.click(); explore(page, "#panes")
+    every_tab(page, lambda: explore(page, "#panes"))
     page.click("#dl-pdf"); page.wait_for_function("window.__gl.files.length > 0", timeout=60000)
     page.click(".btn.edit"); page.click('.ampm button[data-ap="pm"]'); page.click("#go"); page.wait_for_selector("#result:not([hidden])")
+    tab(page, "more"); page.click('#style-seg [data-cs="south"]'); page.click('#style-seg [data-cs="north"]')
+    tab(page, "chart"); page.select_option("#panes [data-style-sel] >> nth=0", "east")
     page.click(".another")
+    assert page.locator(".ampm.need").count() == 0
+    page.click("#f-hh"); page.keyboard.type("0930"); assert page.locator("#birth .ampm.need").count() == 1
     tab(page, "saved")
     assert page.locator(".svlist li").count() == len(SAMPLES) + 1
     page.fill("#sv-q", "london"); page.dispatch_event("#sv-q", "input")
@@ -114,7 +129,9 @@ def test_app_chart_saved_backup_and_import(browser, coverage, app_url, tmp_path)
     page.set_input_files("#sv-file", [str(backup), str(tmp_path / "pl9.xml"), str(tmp_path / "junk.txt"), str(tmp_path / "list.json")])
     page.wait_for_selector("text=Charts added")
     assert "could not be read" in page.inner_text("#sv-msg")
-    page.click(".svlist li:has-text('London Sample') .sv-del")       # the confirm box is accepted
+    page.click(".svlist li:has-text('London Sample') .sv-del")       # removed at once, with Undo
+    page.click("#gl-toast button"); page.wait_for_selector(".svlist li:has-text('London Sample')")
+    page.click(".svlist li:has-text('London Sample') .sv-del")
     page.click(".svlist li .sv-open")
     page.wait_for_selector("#scr-chart.on #result:not([hidden])", timeout=30000)
     tab(page, "saved")
@@ -130,8 +147,7 @@ def test_app_in_hindi_on_iphone(browser, coverage, app_url):
     page.click('#lang-seg button[data-l="en"]'); page.click('#lang-seg button[data-l="hi"]')
     page.click("#share-app")
     cast(page)
-    for t in page.query_selector_all("#tabs button"):
-        t.click()
+    every_tab(page)
     page.click("#dl-pdf"); page.wait_for_function("window.__gl.files.length > 0", timeout=60000)
     tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table"); explore(page, "#scr-ephemeris", skip=("a[href]",))
     page.click('#lang-seg button[data-l="en"]') if page.is_visible("#lang-seg") else None
