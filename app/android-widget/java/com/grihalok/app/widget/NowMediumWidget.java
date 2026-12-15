@@ -21,6 +21,7 @@ public class NowMediumWidget extends BaseWidget {
         v.setTextViewText(R.id.w_place, shortPlace(place).toUpperCase());
         v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
         timeLeft(v, n, h[0], R.id.w_hora_bar, R.id.w_hora_left, R.id.w_hora_sub);
+        v.setTextViewText(R.id.w_hora_subh, subHora(n, h[0]));
         v.setTextViewText(R.id.w_hora_next, h[1] == null ? "" : next(h[1], h[1].optString("lord"), null));
         String q = ch[0] == null ? null : ch[0].optString("quality");
         v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));

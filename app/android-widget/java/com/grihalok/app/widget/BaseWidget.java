@@ -86,7 +86,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
             R.id.w_pp_until, R.id.w_k_sub, R.id.w_pp_sub_until };
     private static final int[] TEXT = { R.id.w_nak, R.id.w_yoga, R.id.w_rise, R.id.w_set, R.id.w_sunrise, R.id.w_sunset,
             R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub,
-            R.id.w_hora_next, R.id.w_chog_next };
+            R.id.w_hora_next, R.id.w_chog_next, R.id.w_hora_subh };
 
     static String style(Context c) {
         String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-style", "card");
@@ -163,6 +163,23 @@ public abstract class BaseWidget extends AppWidgetProvider {
             v.setChronometer(left, base, WidgetCore.L("%s left"), true);
             v.setChronometerCountDown(left, true);
         } else v.setTextViewText(left, WidgetCore.to(WidgetCore.Now.hm(p.optString("end"))));
+    }
+    /** "Sub-hora  Moon  to 9:57 am": the sub-hora running inside the hora (Arcchit, 15 Dec 2026). */
+    static CharSequence subHora(WidgetCore.Now n, JSONObject hora) {
+        org.json.JSONArray ss = hora == null ? null : hora.optJSONArray("sub");
+        for (int i = 0; ss != null && i < ss.length(); i++) {
+            JSONObject s = ss.optJSONObject(i);
+            java.util.Date a = n.d(s.optString("start")), b = n.d(s.optString("end"));
+            if (a == null || b == null || n.at.before(a) || !n.at.before(b)) continue;
+            android.text.SpannableStringBuilder t = new android.text.SpannableStringBuilder();
+            t.append(WidgetCore.L("Sub-hora") + "  ", new android.text.style.RelativeSizeSpan(0.85f), 0);
+            int k = t.length();
+            t.append(s.optString("lord"));
+            t.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), k, t.length(), 0);
+            t.append("  ").append(WidgetCore.to(WidgetCore.Now.hm(s.optString("end"))));
+            return t;
+        }
+        return "";
     }
     /** "NEXT  Mars · 9:38–10:29 am": the label small, the name bold and in its own colour. */
     static CharSequence next(JSONObject p, String name, Integer colour) {
