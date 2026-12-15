@@ -371,3 +371,15 @@ def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
     page.evaluate("() => { delete C._pp; document.querySelector('.pane[data-pane=pakshi]').innerHTML = panePakshi(); }")
     page.wait_for_function("document.querySelector('.pp-loading') && document.querySelector('.pp-loading').textContent.includes('could not be loaded')", timeout=30000)
     done(page, coverage)
+
+
+def test_opens_on_the_divisional_chart_asked_for(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/?varga=150")
+    cast(page)
+    assert page.locator("#tabs button.on").get_attribute("data-p") == "vargas"
+    assert page.eval_on_selector("#vsel", "e => e.value") == "D150"
+    assert "NADIAMSA" in page.inner_text("#vinfo thead").upper() and "Deva Keralam" in page.inner_text("#vinfo")
+    page.select_option("#vsel", "D9")
+    assert "DEITY" in page.inner_text("#vinfo thead").upper()
+    done(page, coverage)
