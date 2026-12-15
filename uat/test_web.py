@@ -318,3 +318,24 @@ def test_site_embeds_load_without_errors(browser, coverage, engine, viewport, pa
     page.goto(engine + path)
     page.wait_for_load_state("networkidle")
     done(page, coverage)
+
+
+def test_western_aspects_on_the_kp_page(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    cast(page)
+    page.click("#tabs button[data-p=kp]")
+    page.click("[data-itk=wa]")
+    page.wait_for_selector(".asp-tr table.asp-t", timeout=30000)
+    tables = page.query_selector_all("[data-itp=wa] table.asp-t")
+    assert len(tables) == 3
+    assert page.locator("[data-itp=wa] table.asp-t").nth(0).locator("tbody tr").count() == 10     # no nodes between planets
+    assert page.locator("[data-itp=wa] table.asp-t").nth(1).locator("tbody tr").count() == 12
+    assert "Conjunction" in page.inner_text("[data-itp=wa]")
+    page.click("#asp-now"); page.wait_for_selector(".asp-tr table.asp-t")
+    page.fill("#asp-at", "2027-01-15T10:00"); page.dispatch_event("#asp-at", "change")
+    page.wait_for_function("document.querySelector('#asp-at') && document.querySelector('#asp-at').value === '2027-01-15T10:00'")
+    page.route("**/api/transit", lambda r: r.abort())
+    page.click("#asp-now"); page.wait_for_selector(".asp-tr .note")
+    assert "could not be loaded" in page.inner_text(".asp-tr")
+    done(page, coverage)
