@@ -31,6 +31,10 @@ jobs:
         run: pip install -r requirements.txt -r requirements-build.txt -r requirements-test.txt
       - name: Town list (engine/places.json.gz)
         run: python build_places.py
+      - name: Private research (grihalok/griha-lok-research)
+        env:
+          RESEARCH_TOKEN: ${{ secrets.RESEARCH_TOKEN }}
+        run: python fetch_research.py research
       - name: Unit tests with coverage (fails under 90%)
         run: python -m pytest tests -q --cov --cov-report=term --cov-report=xml
       - uses: actions/upload-artifact@v6
@@ -63,6 +67,10 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Town list (engine/places.json.gz)
         run: python build_places.py
+      - name: Private research (grihalok/griha-lok-research)
+        env:
+          RESEARCH_TOKEN: ${{ secrets.RESEARCH_TOKEN }}
+        run: python fetch_research.py research
       - name: UAT journeys, website and app screens (fails under 90% front-end coverage)
         working-directory: uat
         env:
