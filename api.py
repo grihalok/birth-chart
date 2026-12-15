@@ -337,6 +337,8 @@ def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Quer
     try:                                   # Day's Highlight (12 Dec 2026): the day read as guidance, for the app
         import highlight
         out["highlight"] = highlight.highlight(out["date"], lat, lon, tz, d=out)
+        import dayline                     # the Day's Line (16 Dec 2026, draft)
+        out["highlight"].update(dayline.day_line(out, out["highlight"]))
     except Exception:
         out["highlight"] = None
     return out

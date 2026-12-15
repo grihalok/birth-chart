@@ -20,6 +20,11 @@ Planetary Aspects to Planets, Planetary Aspects to Cusps, and Aspects - Transit 
 Sextile 6, Sesquiquadrate and Quincunx 3, Semi-sextile, Semi-quintile (36), Degrees 54, Tredecile (108) and Degree 162 2,
 Degrees 126 0.5; the first aspect in order of angle wins, and Degrees 54 and 126 are read to cusps only.
 
+The Panchang's Day's Highlight (`engine/highlight.py`) carries the Day's message (`engine/dayline.py`, 16 Dec 2026):
+"Today is [Vara lord]'s day and [Tithi]'s [quality]: [the Tithi's action] and [the strong part of the day]", then the
+card's yoga note and hold-off time for the place asked for, and the punchline "Time has a quality. Choose your moment."
+On phones the place and date box folds into the card's header, with a sheet for the place, Use My Location and a calendar.
+
 Opened on its own, the page at navgraha.grihalok.com goes to grihalok.com/birth-chart (and `/panchang` to
 grihalok.com/daily-panchang), where it is shown inside the site. The API and the embedded frames stay here.
 
