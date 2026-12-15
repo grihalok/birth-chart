@@ -78,3 +78,16 @@ def test_unknown_widget_timezone_and_dates(client):
 def test_cors_allows_the_website(client):
     r = client.options("/api/chart", headers={"Origin": "https://www.grihalok.com", "Access-Control-Request-Method": "POST"})
     assert r.headers.get("access-control-allow-origin") == "https://www.grihalok.com"
+
+
+@pytest.mark.parametrize("node", ["true", "mean"])
+def test_transit_aspects_to_natal_cusps(client, node):
+    import aspects, swisseph as swe
+    cusps = aspects.natal(swe.julday(2000, 1, 1, 6.5), 28.61, 77.21)["cusps"]
+    body = {"lat": 28.6139, "lon": 77.209, "utc_offset": 5.5, "at": "2026-12-15T06:00:00Z", "natal_cusps": cusps, "node": node}
+    r = client.post("/api/transit", json=body)
+    assert r.status_code == 200, r.text[:300]
+    rows = r.json()["aspects_to_natal_cusps"]
+    assert [x["planet"] for x in rows] == aspects.ORDER and all(len(x["cusps"]) == 12 for x in rows)
+    assert "aspects_to_natal_cusps" not in client.post("/api/transit", json={**body, "natal_cusps": None}).json()
+    assert client.post("/api/transit", json={**body, "natal_cusps": cusps[:5]}).status_code == 422
