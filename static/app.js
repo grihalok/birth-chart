@@ -8,6 +8,8 @@ const t12 = window.GL_T12;
   const q = new URLSearchParams(location.search);
   if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
   if (q.get("look") === "site") document.body.classList.add("site-look");
+  // ?varga=150 (the site's divisional chart calculator pages, 15 Dec 2026): the chart opens on that divisional chart
+  const vg = q.get("varga"); if (vg && /^\d{1,3}$/.test(vg)) window._openVarga = "D" + vg;
   const mb = document.querySelector(".menu-btn");
   if (mb) mb.addEventListener("click", () => document.querySelector(".sitehead").classList.toggle("open"));
   // tell a host page how tall we are, so it can size the frame
@@ -143,7 +145,7 @@ $("#birth").addEventListener("submit", async e => {
   // which the browser never sends to the server.
   // (A chart opened from the hand-off, #c=, is drawn right here in the frame: that frame is already the chart's own page.)
   if (document.body.classList.contains("embed") && !document.body.classList.contains("handoff-view")) {
-    const hash = `#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
+    const hash = `#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}${window._openVarga ? "&v=" + window._openVarga.slice(1) : ""}`;
     let url = `${location.origin}${location.pathname}${hash}`;
     // On the new grihalok.com the chart opens on the site's own chart page (www.grihalok.com/chart), in the site's look (14 Dec 2026)
     if (document.body.classList.contains("site-look")) {
@@ -702,9 +704,9 @@ function drawVarga(n) {
   const dev = b => ((gi[b] || {}).devata || {})[n];
   const hasDev = C.positions.some(p => dev(p.body));
   $("#vinfo").innerHTML = `<h3 style="margin-top:0">${esc(vc.name)}: ${esc(titleCase(vc.signifies))}</h3>` +
-    table(["Graha", "Sign", "House", "Degree", "Dignity", ...(hasDev ? ["Deity"] : [])], C.positions.map(p => { const x = vc.positions[p.body];
+    table(["Graha", "Sign", "House", "Degree", "Dignity", ...(hasDev ? [n === "D150" ? "Nadiamsa" : "Deity"] : [])], C.positions.map(p => { const x = vc.positions[p.body];
       return `<tr><td>${p.body === "Ascendant" ? "Lagna" : p.body}</td><td>${x.sign}</td><td class="c">${x.house}</td><td>${x.degree || "<span class='muted'>n/a</span>"}</td><td>${x.dignity || ""}</td>${hasDev ? `<td>${esc(dev(p.body) || "")}</td>` : ""}</tr>`; })) +
-    `<p class="note">Rule used: ${esc(vc.rule)}.${hasDev ? " Deity: the presiding deity of the part of the sign each graha occupies in this chart (BPHS)." : " Parashara names no presiding deities for this chart."}</p>`;
+    `<p class="note">Rule used: ${esc(vc.rule)}.${!hasDev ? " Parashara names no presiding deities for this chart." : n === "D150" ? " Nadiamsa: the name of the part of the sign, one 150th of it, that each graha occupies, from Deva Keralam (Chandra Kala Nadi)." : " Deity: the presiding deity of the part of the sign each graha occupies in this chart (BPHS)."}</p>`;
   requestAnimationFrame(fitVarga);
 }
 /* Divisional charts on wide screens: chart top level with the heading, bottom level with the last table row */
@@ -1082,7 +1084,7 @@ function ppTables(T, key) {
     const a = +new Date(R.from), b = +new Date(R.to), m = +new Date(T.moment || R.from);
     const pct = Math.max(0, Math.min(100, Math.round(100 * (m - a) / Math.max(1, b - a))));
     const dots = [0, 1, 2, 3, 4].map(k => `<i class="${k < PP_STR[R.activity] ? "on" : ""}"></i>`).join("");
-    hero = `<div class="pp-hero"><div class="pp-lbl g"><span>${birth ? "At Birth" : "Right Now"}</span> · <span>${T.bird}</span></div>
+    hero = `<div class="pp-hero"><div class="pp-lbl g"><span>${birth ? "At Birth" : C._ppPicked ? "At the moment chosen" : "Right Now"}</span> · <span>${T.bird}</span></div>
       <div class="pp-hrow"><div><div class="pp-act" style="color:${PP_HERO[R.activity]}">${R.activity}</div>
       <div class="pp-sub"><span>Sub-period</span>: <span>${R.sub_bird}</span> · <span>${R.sub_activity}</span></div></div>
       <div class="pp-str"><div class="pp-dots">${dots}</div><span>Strength</span></div></div>
@@ -1100,7 +1102,7 @@ async function loadPakshi(atLocal, show) {
     const q = new URLSearchParams({ bird: C.pancha_pakshi.bird, lat: +C.lat, lon: +C.lon, ...(tzn ? { timezone: tzn } : { utc_offset: +C.tz }), ...(atLocal ? { at: atLocal } : {}) });
     const r = await fetch(`${API}/api/pakshi?${q}`);
     if (!r.ok) throw new Error();
-    C._pp = await r.json();
+    C._pp = await r.json(); C._ppPicked = !!atLocal;
   } catch { const sec = pane(); const l = sec && sec.querySelector(".pp-loading"); if (l) l.textContent = "The table could not be loaded. Please try again."; return; }
   if (show) window._it.pp = "now";
   delete window._it["ppdn-now"];
@@ -1194,7 +1196,9 @@ function show(c) {
   $("#r-meta").innerHTML = `${fmtDate(d)} · ${esc(t12(t))} (UTC${off}) · ${esc(c.input?.place || "")} · ${(+c.lat).toFixed(4)}°, ${(+c.lon).toFixed(4)}°`;
   $("#result").hidden = false;
   document.body.classList.add("chart-on");   // the form is put away until "Cast a New Chart"
-  renderAll("overview");
+  const ov = window._openVarga && c.varga_charts && c.varga_charts[window._openVarga] ? window._openVarga : null;
+  if (ov) window._varga = ov;
+  renderAll(ov ? "vargas" : "overview");
   if (window.GL_ON_CHART) window.GL_ON_CHART(c);   // phone app: keep it in the saved charts
   tabsEl.scrollLeft = 0; tabFade();
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1202,7 +1206,8 @@ function show(c) {
 
 /* a chart opened from the phone hand-off: #c=<details>. Fill the form, cast, then drop the details from the address bar */
 (function () {
-  const m = location.hash.match(/^#c=(.+)$/); if (!m) return;
+  const m = location.hash.match(/^#c=([^&]+)(?:&v=(\d{1,3}))?$/); if (!m) return;
+  if (m[2]) window._openVarga = "D" + m[2];
   let b; try { b = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch { return; }
   history.replaceState(null, "", location.pathname + location.search);
   document.body.classList.add("handoff-view");   // a chart opened from grihalok.com: show the chart only, not the form
