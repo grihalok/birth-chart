@@ -238,7 +238,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       return {
         verdict: `<div class="pj-verdict dh"><svg class="dh-pet" width="64" height="64" viewBox="-50 -50 100 100" aria-hidden="true">${pet}<circle r="7" fill="#F4EEE2"/></svg>
           <div class="dh-vt"><div class="dh-k">${L(today ? "Today" : "The Day", today ? "आज" : "यह दिन")}</div><div class="dh-h">${esc(L(h.headline, h.headline_hi))}</div>${strong ? `<div class="dh-s">${strong}</div>` : ""}</div>
-          <p class="dh-body">${esc(L(h.body, h.body_hi))}</p>
+          <p class="dh-body">${esc(HI ? h.body_hi : (h.line || h.body))}</p>${h.punchline && !HI ? `<p class="dh-punch">${esc(h.punchline)}</p>` : ""}
           <button type="button" class="dh-btn" data-dh-share>${L("Share the Day", "यह दिन साझा करें")}</button></div>`,
         // Now and Best Times as their own light cards under the navy box (Arcchit, 13 Dec 2026)
         times: `${nowRow ? `<div class="card pj-nowc dh">${nowRow}${nwLists}</div>` : ""}
@@ -347,8 +347,17 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>
       `<span class="pj-f ${esc(f.kind)}"><b>${esc(f.name)}</b>${f.time ? ` <small>${LY("Sun enters at", "सूर्य प्रवेश")} ${hm(f.time)}${dayOf(f.time, d.date)}</small>` : FK[f.kind] ? ` <small>${LY(FK[f.kind], { Festival: "त्योहार", Vrat: "व्रत" }[FK[f.kind]])}</small>` : ""}</span>`).join("")}</div>` : "";
 
+    // compact phone header (Arcchit, 16 Dec 2026): the place and date box goes on phones; the date heads this card with
+    // arrows either side, the place under it opens a sheet (place, Use My Location, calendar), and a Today pill shows on other dates
+    const onToday = d.date === (place && place.timezone ? nowAt(place.timezone).slice(0, 10) : d.date);
+    const town = String(label || "").split(",")[0];
+    const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
+    const bar = `<div class="pj-bar"><button type="button" class="pj-arr" data-pj="prev" aria-label="${LY("Previous day", "पिछला दिन")}">‹</button>
+      <div class="pj-mid" data-pj="sheet" role="button" tabindex="0" aria-label="${LY("Change the place or date", "स्थान या तिथि बदलें")}"><div class="pj-bd">${esc(d.weekday.slice(0, 3))}, ${nice(d.date)}</div>
+        <div class="pj-bp">${PIN}<span>${esc(town)}</span><span class="pj-chev" aria-hidden="true">▾</span>${onToday ? "" : `<span class="pj-tp" data-pj="today" role="button" tabindex="0">${LY("Today", "आज")}</span>`}</div></div>
+      <button type="button" class="pj-arr" data-pj="next" aria-label="${LY("Next day", "अगला दिन")}">›</button></div>`;
     return `
-      <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>
+      <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>${bar}
         <div class="jchips pj-chips"><span class="jchip" data-month>${esc(d.month_purnimanta)}</span><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
         <span class="jchip">${esc(d.ritu)} Ritu</span><span class="jchip">${esc(d.ayana)}</span></div></div>
         ${HL.verdict}
@@ -419,6 +428,55 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-nwt]"); if (t) nwt(t); });
     document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const t = e.target.closest && e.target.closest("[data-nwt]"); if (t) { e.preventDefault(); nwt(t); } });
   }
+
+  // the sheet behind the compact header: on phones the page's place and date box (.pj-tools) is hidden and opens as a
+  // bottom sheet (in the app and on the page itself) or in place above the card (when the page is embedded in grihalok.com)
+  (function compactHeader() {
+    const $id = id => document.getElementById(id), tools = () => document.querySelector(".pj-tools");
+    const MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let ym = null;
+    const close = () => { document.body.classList.remove("pj-sheet"); const t = tools(); if (t) t.classList.remove("pj-open"); };
+    function drawCal() {
+      const t = tools(), c = t && t.querySelector(".pj-cal"); if (!c) return;
+      const sel = ($id("pj-day") || {}).value || "", [y, m] = ym.split("-").map(Number);
+      const tz = LAST && LAST.place && LAST.place.timezone;
+      const td = tz ? nowAt(tz).slice(0, 10) : "";
+      const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), p2 = n => String(n).padStart(2, "0");
+      let cells = ["S", "M", "T", "W", "T", "F", "S"].map(x => `<b>${x}</b>`).join("") + "<i></i>".repeat(first);
+      for (let n = 1; n <= days; n++) { const v = `${y}-${p2(m)}-${p2(n)}`;
+        cells += `<button type="button" data-pj="d" data-v="${v}" class="${v === sel ? "s" : ""}${v === td ? " t" : ""}">${n}</button>`; }
+      c.innerHTML = `<div class="pj-calh"><button type="button" data-pj="m" data-n="-1" aria-label="Previous month">‹</button><span>${MN[m - 1]} ${y}</span>
+        <button type="button" data-pj="m" data-n="1" aria-label="Next month">›</button></div><div class="pj-grid">${cells}</div>`;
+    }
+    function open() {
+      const t = tools(); if (!t) return;
+      if (!t.querySelector(".pj-cal")) {
+        t.insertAdjacentHTML("afterbegin", `<div class="pj-grab" data-pj="close" aria-hidden="true"></div>`);
+        t.insertAdjacentHTML("beforeend", `<div class="pj-calw"><div class="pj-calk">Date</div><div class="pj-cal"></div></div>
+          <div class="pj-foot"><button type="button" class="btn ghost" data-pj="today">Today</button><button type="button" class="btn" data-pj="close">Done</button></div>`);
+      }
+      if (!document.querySelector(".pj-shbg")) document.body.insertAdjacentHTML("beforeend", `<div class="pj-shbg" data-pj="close"></div>`);
+      ym = (($id("pj-day") || {}).value || new Date().toISOString()).slice(0, 7); drawCal();
+      t.classList.add("pj-open"); document.body.classList.add("pj-sheet");
+      if (document.body.classList.contains("embed")) t.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    document.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest("#pj-suggest button")) { setTimeout(close, 60); return; }
+      const b = e.target.closest && e.target.closest("[data-pj]"); if (!b) return;
+      const k = b.dataset.pj, click = id => { const x = $id(id); if (x) x.click(); };
+      if (k === "prev") click("pj-prev");
+      else if (k === "next") click("pj-next");
+      else if (k === "today") { click("pj-today"); close(); }
+      else if (k === "sheet") open();
+      else if (k === "close") close();
+      else if (k === "m") { const [y, m] = ym.split("-").map(Number), x = new Date(Date.UTC(y, m - 1 + +b.dataset.n, 1)); ym = x.toISOString().slice(0, 7); drawCal(); }
+      else if (k === "d") { const i = $id("pj-day"); if (i) { i.value = b.dataset.v; i.dispatchEvent(new Event("change", { bubbles: true })); } close(); }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") close();
+      if ((e.key === "Enter" || e.key === " ") && e.target.dataset && (e.target.dataset.pj === "sheet" || e.target.dataset.pj === "today")) { e.preventDefault(); e.target.click(); }
+    });
+  })();
 
   window.GLPanchang = { html, nowAt };
 })();

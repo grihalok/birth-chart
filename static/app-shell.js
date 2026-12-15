@@ -247,7 +247,8 @@
       <div class="place"><label for="pj-place">Place</label><input id="pj-place" autocomplete="off" value="${escH(PJ.place.label)}"><div class="suggest" id="pj-suggest"></div></div>
       <div class="pj-date"><button type="button" class="btn ghost" id="pj-prev" aria-label="Previous day">‹</button>
         <input type="date" id="pj-day"><button type="button" class="btn ghost" id="pj-next" aria-label="Next day">›</button>
-        <button type="button" class="btn ghost" id="pj-today">Today</button></div></div>
+        <button type="button" class="btn ghost" id="pj-today">Today</button></div>
+      <div class="pj-loc"><button type="button" class="btn ghost" id="pj-here">Use My Location</button></div></div>
     <div id="pj-out" class="pjv"><p class="loading">Working out the Panchang…</p></div>`);
   const todayAt = tz => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch { return todayISO(); } };
   const dayOf = (s, d) => s && s.slice(0, 10) !== d ? ` <span class="muted small">(${nice(s.slice(0, 10)).replace(/ \d{4}$/, "")})</span>` : "";
@@ -318,6 +319,8 @@
     }, () => {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 });
   }
   followPhone();
+  // Use My Location in the place and date sheet (16 Dec 2026): follow the phone again, even after a town was picked by hand
+  document.getElementById("pj-here").addEventListener("click", () => { PJ.picked = false; followPhone(); });
   if (CP.App) CP.App.addListener("resume", () => { if (Date.now() - lastFix > 30 * 60 * 1000) { PJ.picked = false; followPhone(); } });
   document.addEventListener("click", e => { if (!e.target.closest("#scr-panchang .place")) pjBox.classList.remove("open"); });
 

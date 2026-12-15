@@ -216,3 +216,4 @@ body.app .seg-in { border-radius: 12px; border-color: rgba(46,58,86,.16); backgr
 .sv-msg:empty { display: none; }
 .sv-msg .err { color: #a3352d; }
 .sv-open .sv-k i { color: var(--ink-soft); }
+body.app .pj-tools:not(.pj-open) .pj-loc { display: none; }   /* Use My Location lives in the phone sheet (16 Dec 2026) */
