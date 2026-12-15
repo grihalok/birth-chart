@@ -316,3 +316,64 @@ def test_next_site_panchang_failures_and_frames(browser, coverage, app_site_url)
     page.set_content(f'<iframe src="{app_site_url["url"]}panchang.html" width="900" height="600"></iframe><iframe src="{app_site_url["url"]}index.html" width="900" height="600"></iframe>')
     page.wait_for_timeout(2000)
     done(page, coverage)
+
+
+def test_app_kundli_milan(browser, coverage, app_url):
+    """Kundli Milan: both from Saved, then one typed; the result, Dashkoota, the booking link and the share card."""
+    page = open_app(browser, coverage, app_url, saved=SAMPLES)
+    tab(page, "chart")
+    page.click("#scr-chart [data-km=milan]"); page.wait_for_selector("#scr-milan.on")
+    page.click(".km-go"); assert "Please give both" in page.inner_text(".km-err")
+    page.click("[data-pick=boy]"); page.fill(".km-sq", "london"); page.dispatch_event(".km-sq", "input")
+    page.click(".km-list li:not([hidden]) button"); assert "London Sample" in page.inner_text('.km-person[data-who=boy] .km-chosen')
+    page.click('.km-person[data-who=boy] .km-change'); page.click("[data-pick=boy]"); page.click(".km-x")
+    page.click("[data-pick=boy]"); page.click('.km-list button[data-i="1"]')
+    girl = '.km-person[data-who=girl]'
+    page.fill(f"{girl} .km-name", "Typed Sample"); page.fill(f"{girl} .km-date", "2001-05-17"); page.fill(f"{girl} .km-time", "07:45")
+    page.fill(f"{girl} .km-place", "j"); page.fill(f"{girl} .km-place", "jaipur")
+    page.wait_for_selector(f"{girl} .km-suggest button"); page.click(f"{girl} .km-suggest button")
+    page.click(".km-go"); page.wait_for_selector(".km-res", timeout=30000)
+    assert page.locator(".km-t tbody tr").first.is_visible() and "of 36" in page.inner_text(".km-ring")
+    page.click(".km-dk-tog"); assert page.locator(".km-dk.open").count() == 1
+    page.click(".km-share"); page.wait_for_function("window.__gl.files.length > 0", timeout=30000)
+    page.click(".km-book")
+    # the other verdicts and Mangal dosha outcomes, drawn from a stored result
+    page.evaluate("""() => { const V = window.GLMilan.verdict; return [V(34)[1], V(26)[1], V(20)[1], V(10)[1]]; }""")
+    page.evaluate("""async () => { const d = JSON.parse(JSON.stringify(document.getElementById('km-root')._last));
+        d.mangal.result = 'present'; d.mangal.cancelled_by = []; d.total = 12; document.querySelector('.km-out').innerHTML = window.GLMilan._result(d, {});
+        d.mangal.result = 'none'; d.total = 34; d.kootas[7].dosha = true; document.querySelector('.km-out').innerHTML = window.GLMilan._result(d, {});
+        d.mangal.boy = { lagna: false, moon: false }; await window.GLShareCards.match(d); d.mangal.result = 'present'; await window.GLShareCards.match(d);
+        d.total = 20; await window.GLShareCards.match(d); }""")
+    page.click('#scr-milan [data-km=chart]'); page.wait_for_selector("#scr-chart.on")
+    page.click("#scr-chart [data-km=milan]"); tab(page, "saved"); page.click('.appnav button[data-scr="chart"]')
+    page.wait_for_selector("#scr-milan.on")
+    done(page, coverage)
+
+
+def test_app_kundli_milan_failures_and_empty_saved(browser, coverage, app_url):
+    page = open_app(browser, coverage, app_url, saved=[])
+    page.route("**/api/milan", lambda r: r.fulfill(status=422, content_type="application/json", body='{"detail": "Please check both dates, times and places."}'))
+    tab(page, "chart"); page.click("#scr-chart [data-km=milan]")
+    page.click("[data-pick=boy]"); assert "Charts you cast" in page.inner_text(".km-sheet"); page.click(".km-sheet", position={"x": 5, "y": 5})
+    for who, place in (("boy", "delhi"), ("girl", "mumbai")):
+        p = f'.km-person[data-who={who}]'
+        page.fill(f"{p} .km-date", "1990-01-01"); page.fill(f"{p} .km-time", "12:00:30")
+        page.fill(f"{p} .km-place", place); page.wait_for_selector(f"{p} .km-suggest button"); page.click(f"{p} .km-suggest button")
+    page.click(".km-go"); page.wait_for_function("document.querySelector('.km-err').textContent.includes('Please check')")
+    page.unroute("**/api/milan"); page.route("**/api/milan", lambda r: r.abort())
+    page.click(".km-go"); page.wait_for_function("document.querySelector('.km-err').textContent.includes('could not be calculated')")
+    page.route("**/api/places*", lambda r: r.abort())
+    page.fill('.km-person[data-who=boy] .km-place', "pune"); page.wait_for_timeout(500)
+    done(page, coverage)
+
+
+def test_app_share_the_day_as_a_picture(browser, coverage, app_url):
+    page = open_app(browser, coverage, app_url)
+    page.wait_for_selector("[data-dh-share]", timeout=30000)
+    page.click("[data-dh-share]"); page.wait_for_function("window.__gl.files.length > 0", timeout=30000)
+    # in Hindi, and when the picture cannot be made the text is shared instead
+    page.evaluate("async () => { window.GL_I18N && window.GL_I18N.set && window.GL_I18N.set('hi'); }")
+    page.click("[data-dh-share]"); page.wait_for_timeout(1500)
+    page.evaluate("() => { window.GLShareCards.day = async () => null; }")
+    page.click("[data-dh-share]"); page.wait_for_timeout(800)
+    done(page, coverage)
