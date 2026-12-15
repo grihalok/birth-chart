@@ -648,3 +648,19 @@ body.site-look .handoff { background: rgba(255,254,249,.8); border-color: rgba(1
 /* KP tables: full sign and nakshatra names on wide screens, short ones on phones (11 Dec 2026) */
 .kpn{display:none}
 @media (max-width:600px){.kpw{display:none}.kpn{display:inline}table.kp td,table.kp th{padding-left:.3rem;padding-right:.3rem}table.kp th{letter-spacing:.04em}table.kp{font-size:.92rem}table.kp .kp-rc{display:none}table.kp sup{font-size:.62em;margin-left:1px}}
+
+/* Western aspects (KP pages): KP Star One's colours */
+table.asp-t { border-collapse: collapse; font-size: .8rem; min-width: 100%; }
+table.asp-t th, table.asp-t td { border: 1px solid #d9d2c5; padding: .35rem .4rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.asp-t thead th, table.asp-t tbody th { background: #fce5cc; color: #000; font-weight: 600; }
+table.asp-t td { background: #fff; color: #000; }
+table.asp-t td small { display: block; font-size: .68rem; line-height: 1.2; margin-top: .1rem; }
+table.asp-t td.a-cj { background: #fff176; color: #000; }
+table.asp-t td.a-gd { background: #006400; color: #fff; }
+table.asp-t td.a-g2 { background: #00a000; color: #fff; }
+table.asp-t td.a-g3 { background: #66ff99; color: #000; }
+table.asp-t td.a-g4 { background: #99ff99; color: #000; }
+table.asp-t td.a-rd { background: #ff1a1a; color: #fff; }
+table.asp-t td.a-pk { background: #ff8a8a; color: #000; }
+.asp-tr .chart-tools { margin-bottom: .6rem; }
+@media print { table.asp-t td, table.asp-t th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
