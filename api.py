@@ -252,6 +252,8 @@ class TransitIn(BaseModel):
     at: Optional[str] = None                      # ISO time in UTC; now if missing
     natal_lagna: Optional[str] = None             # sign names, to count houses from them
     natal_moon: Optional[str] = None
+    natal_cusps: Optional[list[float]] = Field(None, min_length=12, max_length=12)   # the chart's kp.aspects.cusps
+    node: Optional[str] = None                    # "true" or "mean", as the natal chart
 
 
 @app.post("/api/transit")
@@ -270,7 +272,11 @@ def transits(b: TransitIn):
         except Exception:
             pass
     idx = lambda s: transit.SIGNS.index(s) if s in transit.SIGNS else None
-    return transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
+    out = transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
+    if b.natal_cusps:
+        import aspects
+        out["aspects_to_natal_cusps"] = aspects.transit_to_natal(aspects.jd_of(when), b.natal_cusps, "mean" if b.node == "mean" else "true")
+    return out
 
 
 # ---------------------------------------------------------------- daily panchang (the app's Panchang screen)

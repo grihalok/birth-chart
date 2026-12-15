@@ -14,6 +14,12 @@ Gana, Bhakoot and Nadi doshas), Mangal dosha for both charts with its cancellati
 Dashkoota (44 points), matched to Parashara's Light 9 on sample pairs; the caste point is counted where PL's
 printed totals leave it out. Nothing a visitor enters is stored.
 
+The KP page adds Western aspects (`engine/aspects.py`), matched figure for figure to KP Star One's three tables:
+Planetary Aspects to Planets, Planetary Aspects to Cusps, and Aspects - Transit Planets to Natal Cusps (the last through
+`/api/transit` with the chart's `natal_cusps`). Placidus cusps; orbs: Conjunction 11, Opposition 8, Trine, Square and
+Sextile 6, Sesquiquadrate and Quincunx 3, Semi-sextile, Semi-quintile (36), Degrees 54, Tredecile (108) and Degree 162 2,
+Degrees 126 0.5; the first aspect in order of angle wins, and Degrees 54 and 126 are read to cusps only.
+
 Opened on its own, the page at navgraha.grihalok.com goes to grihalok.com/birth-chart (and `/panchang` to
 grihalok.com/daily-panchang), where it is shown inside the site. The API and the embedded frames stay here.
 
