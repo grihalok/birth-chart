@@ -25,6 +25,12 @@ The Panchang's Day's Highlight (`engine/highlight.py`) carries the Day's message
 card's yoga note and hold-off time for the place asked for, and the punchline "Time has a quality. Choose your moment."
 On phones the place and date box folds into the card's header, with a sheet for the place, Use My Location and a calendar.
 
+In the app (v1.2), the birth chart is laid out for phones (16 Dec 2026): a slim header with round Edit, New and PDF buttons;
+five grouped tabs (Chart, Timing, Strength, Jaimini, KP) with a row of sub-tabs; the Rashi chart first with Karakas and
+Arudhas toggles; one chart at a time on Transits, KP and Nadi; a Running Now dasha card; Coming Transits as cards; the
+Ashtakavarga as a table or as small charts; sticky first columns on wide tables; am or pm chosen, never assumed; the chart
+style in More; and Undo when a saved chart is removed. The website keeps its own layout.
+
 Opened on its own, the page at navgraha.grihalok.com goes to grihalok.com/birth-chart (and `/panchang` to
 grihalok.com/daily-panchang), where it is shown inside the site. The API and the embedded frames stay here.
 
