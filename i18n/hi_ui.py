@@ -26,7 +26,7 @@ PHRASES = {
     "Panchang": "पंचांग", "Chart": "कुंडली", "Ephemeris": "ग्रह स्पष्ट", "Saved": "सहेजी", "More": "और",
     "Daily Panchang": "दैनिक पंचांग", "Vedic Birth Chart": "वैदिक जन्म कुंडली", "Saved Charts": "सहेजी कुंडलियाँ",
     "More from Griha Lok": "गृह लोक से और", "Your Vedic Birth Chart": "आपकी वैदिक जन्म कुंडली",
-    "Birth Chart": "जन्म कुंडली", "Menu ☰": "मेनू ☰", "Menu": "मेनू", "Settings": "सेटिंग्स", "Close": "बंद करें",
+    "Birth Chart": "जन्म कुंडली", "Kundli Milan": "कुंडली मिलान", "Menu ☰": "मेनू ☰", "Menu": "मेनू", "Settings": "सेटिंग्स", "Close": "बंद करें",
     "Done": "हो गया",
     # Panchang screen
     "Place": "स्थान", "Today": "आज", "Previous day": "पिछला दिन", "Next day": "अगला दिन",
