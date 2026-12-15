@@ -191,6 +191,7 @@ struct RightNowView: View {
             Eyebrow(text: L("Now", n.lang) + " · " + n.clock.hm(entry.date), t: t)
             Spacer(minLength: 4)
             live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
+            subLine(n, t)
             Spacer(minLength: 6)
             live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 16)
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -207,6 +208,7 @@ struct RightNowView: View {
             HStack(alignment: .top, spacing: 7) {
                 VStack(alignment: .leading, spacing: 0) {
                     live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
+                    subLine(n, t)
                     nextLine(h2.map { ($0.lord, $0.start, $0.end) }, t.title, n, t)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
                 VStack(alignment: .leading, spacing: 0) {
@@ -235,6 +237,17 @@ struct RightNowView: View {
                 Spacer(minLength: 0)
                 Text(n.lang == .hi ? n.clock.hm(end) + " तक" : "ends " + n.clock.hm(end)).font(serif(10)).foregroundStyle(t.muted).lineLimit(1)
             }.padding(.top, 3)
+        }
+    }
+
+    /// "Sub-hora Moon to 9:57 am": the sub-hora running inside the hora (Arcchit, 15 Dec 2026)
+    @ViewBuilder
+    func subLine(_ n: Now, _ t: Theme) -> some View {
+        if let s = n.subHora {
+            (Text(L("Sub-hora", n.lang) + " ").font(serif(9.5)).foregroundStyle(t.muted)
+                + Text(s.lord).font(serif(11, .bold)).foregroundStyle(t.title)
+                + Text(" " + (n.lang == .hi ? n.clock.hm(s.end) + " तक" : "to " + n.clock.hm(s.end))).font(serif(10)).foregroundStyle(t.muted))
+                .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 3)
         }
     }
 

@@ -11,7 +11,8 @@ let API = "https://navgraha.grihalok.com"
 // ---------------------------------------------------------------- data from /api/widget
 struct Span: Codable { let name: String; let end: String? }
 struct Win: Codable { let start: String; let end: String }
-struct Hora: Codable { let lord: String; let start: String; let end: String }
+struct SubHora: Codable { let lord: String; let start: String; let end: String }
+struct Hora: Codable { let lord: String; let start: String; let end: String; let sub: [SubHora]? }   // sub: the 7 sub-horas (15 Dec 2026)
 struct Chog: Codable { let name: String; let quality: String?; let start: String; let end: String }
 struct Halves<T: Codable>: Codable { let day: [T]; let night: [T] }
 struct Fest: Codable { let name: String; let kind: String?; let major: Bool? }
@@ -248,6 +249,10 @@ struct Now {
     var nextDay: WDay? { dayIndex + 1 < data.days.count ? data.days[dayIndex + 1] : nil }
     var hora: (Hora?, Hora?) { current(day.horas, { $0.start }, { $0.end }, next: nextDay?.horas) }
     var chog: (Chog?, Chog?) { current(day.choghadiya, { $0.start }, { $0.end }, next: nextDay?.choghadiya) }
+    /// the sub-hora running now, inside the running hora
+    var subHora: SubHora? {
+        (hora.0?.sub ?? []).first { (clock.d($0.start) ?? .distantFuture) <= at && at < (clock.d($0.end) ?? .distantPast) }
+    }
 
     /// (main activity, until, sub-period bird, its activity, until) for the chosen bird at this moment
     var pakshi: (String, String, String, String, String)? {
@@ -325,13 +330,14 @@ struct Provider: AppIntentTimelineProvider {
         for d in data.days {
             for s in [d.sunrise, d.sunset, d.next_sunrise] { if let x = c.d(s) { marks.insert(x) } }
             for s in d.tithi + d.nakshatra + d.yoga + (d.karana ?? []) { if let x = c.d(s.end) { marks.insert(x) } }
-            for h in d.horas.day + d.horas.night { if let x = c.d(h.start) { marks.insert(x) } }
+            for h in d.horas.day + d.horas.night { if let x = c.d(h.start) { marks.insert(x) }
+                for s in h.sub ?? [] { if let x = c.d(s.start) { marks.insert(x) } } }   // and each sub-hora
             for h in d.choghadiya.day + d.choghadiya.night { if let x = c.d(h.start) { marks.insert(x) } }
             if let x = c.d(d.date + "T00:00") { marks.insert(x) }
         }
         let horizon = now.addingTimeInterval(12 * 3600)
         let times = [now] + marks.filter { $0 > now && $0 <= horizon }.sorted()
-        let entries = times.prefix(70).map { Entry(date: $0, data: data, place: p, style: configuration.background, lang: configuration.language) }
+        let entries = times.prefix(160).map { Entry(date: $0, data: data, place: p, style: configuration.background, lang: configuration.language) }
         return Timeline(entries: entries, policy: .after(min(horizon, now.addingTimeInterval(6 * 3600))))
     }
 }
@@ -368,7 +374,7 @@ struct PakshiProvider: AppIntentTimelineProvider {
 let HINDI: [String: String] = [
     "Today": "आज", "Tomorrow": "कल", "Hora": "होरा", "Choghadiya": "चौघड़िया", "Now": "अभी", "Right now": "अभी",
     "to": "तक", "then": "फिर", "Abhijit": "अभिजित", "Rahu Kaal": "राहुकाल", "Sunrise": "सूर्योदय", "Sunset": "सूर्यास्त",
-    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Karana": "करण", "Next": "अगला", "Next Hora": "अगली होरा", "Coming up": "आगामी",
+    "Moonrise": "चंद्रोदय", "Moonset": "चंद्रास्त", "Nakshatra": "नक्षत्र", "Yoga": "योग", "Karana": "करण", "Next": "अगला", "Next Hora": "अगली होरा", "Sub-hora": "उप-होरा", "Coming up": "आगामी",
     "day": "दिन", "days": "दिन", "and": "और", "Festivals": "त्योहार", "HORA": "होरा",
     "Connecting to the Panchang…": "पंचांग से जुड़ रहे हैं…",
     "min": "मिनट", "left": "शेष", "Good for everything": "सभी कार्यों के लिए शुभ", "Auspicious": "शुभ", "Good for travel": "यात्रा के लिए अच्छा", "Better to wait": "प्रतीक्षा करें",
