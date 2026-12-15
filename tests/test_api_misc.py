@@ -91,3 +91,18 @@ def test_transit_aspects_to_natal_cusps(client, node):
     assert [x["planet"] for x in rows] == aspects.ORDER and all(len(x["cusps"]) == 12 for x in rows)
     assert "aspects_to_natal_cusps" not in client.post("/api/transit", json={**body, "natal_cusps": None}).json()
     assert client.post("/api/transit", json={**body, "natal_cusps": cusps[:5]}).status_code == 422
+
+
+def test_places_by_country_and_misspelling(client):
+    """Typing a country lists its largest towns; a misspelt country or big town still finds it (15 Dec 2026)."""
+    labels = lambda q, **k: [p["label"] for p in client.get("/api/places", params={"q": q, **k}).json()]
+    for q in ("Bahrain", "baharain", "Bahrein"):
+        got = labels(q, limit=5)
+        assert got and all(l.endswith("Bahrain") for l in got) and any(l.startswith("Manama") for l in got)
+    assert all(l.endswith("India") for l in labels("India", limit=5))          # before Indianapolis
+    assert labels("Indi", limit=3)[0].startswith("Indi,")                      # a town of that name still comes first
+    assert labels("Delhi", limit=1) == ["Delhi, NCT, India"]                    # towns are unchanged
+    assert all(l.endswith("United Arab Emirates") for l in labels("UAE", limit=3))
+    assert any(l.startswith("Bengaluru") for l in labels("bangalre"))
+    assert labels("qwertyu") == []
+    assert labels("Bahrain", **{}) and labels("manama, bahrain")[0].startswith("Manama")
