@@ -24,7 +24,8 @@
 <link rel="canonical" href="https://www.grihalok.com/birth-chart">
 <meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. No sign-up needed.">
 <meta name="theme-color" content="#2E3A56">
-<link rel="stylesheet" href="static/styles.css?v=20261211p">
+<link rel="stylesheet" href="static/styles.css?v=20261215a">
+<link rel="stylesheet" href="static/milan.css?v=20261215a">
 <link rel="icon" href="static/favicon.png">
 </head>
 <body>
@@ -66,6 +67,11 @@
     <p>Enter the date, time and place of birth. Every figure is calculated afresh and nothing you enter is stored.</p>
   </section>
 
+  <div class="km-switch seg" id="km-sw" role="tablist" aria-label="Birth Chart or Kundli Milan">
+    <button type="button" role="tab" data-kmw="chart" class="on" aria-selected="true">Birth Chart</button>
+    <button type="button" role="tab" data-kmw="milan" aria-selected="false">Kundli Milan</button>
+  </div>
+
   <section class="card" id="birth-card">
     <h2 class="edit-head">Edit Birth Details</h2>
     <form class="birth" id="birth" autocomplete="off">
@@ -94,6 +100,14 @@
       </div>
     </form>
   </section>
+
+  <section class="transit-card" id="transit-card">
+    <button class="btn" id="tc-go" type="button">Cast Current Transit Chart</button>
+    <p class="note">The chart of this very moment, for where you are now.</p>
+    <p class="err" id="tc-err"></p>
+  </section>
+
+  <section id="km-sec" hidden><div id="km-root"></div></section>
 
   <section id="result" hidden>
     <div class="print-head print-only">
@@ -146,6 +160,9 @@
     <div class="copy">© 2026 by Arcchit Agarwal</div>
   </div>
 </footer>
-<script src="static/app.js?v=20261214b"></script>
+<script src="static/app.js?v=20261215a"></script>
+<script src="static/share-cards.js?v=20261215a"></script>
+<script src="static/milan-view.js?v=20261215a"></script>
+<script src="static/web-milan.js?v=20261215a"></script>
 </body>
 </html>

@@ -94,6 +94,37 @@ function choose(p) {
   $("#placeinfo").textContent = `${p.lat.toFixed(4)}°, ${p.lon.toFixed(4)}° · ${p.timezone}`;
 }
 
+/* ================================================================ current transit chart
+   One button: the chart of this moment at the user's current location (device location, the device's clock and time
+   zone). Cast through the same form, named "Transit Chart", and not added to Saved. */
+$("#go")?.addEventListener("click", () => { window.GL_NO_SAVE = false; });   // a chart cast from the form is saved as before
+$("#tc-go")?.addEventListener("click", () => {
+  const btn = $("#tc-go"), err = $("#tc-err"), label = btn.textContent;
+  err.textContent = "";
+  if (!navigator.geolocation) { err.textContent = "Location is not available on this device."; return; }
+  // inside grihalok.com the chart opens in a new tab: open it now, while the click still counts, so it is not blocked
+  if (document.body.classList.contains("embed") && !window.GL_APP) { try { window.GL_PRE_WIN = window.open("", "_blank"); } catch { window.GL_PRE_WIN = null; } }
+  btn.disabled = true; btn.textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    btn.disabled = false; btn.textContent = label;
+    const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
+    let tz = "UTC"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch {}
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    window.GL_NO_SAVE = true;
+    $("#f-name").value = "Transit Chart";
+    $("#f-date").value = `${parts.year}-${parts.month}-${parts.day}`;
+    $("#f-time").value = `${parts.hour}:${parts.minute}:${parts.second}`;
+    choose({ label: `Current location (${lat.toFixed(2)}, ${lon.toFixed(2)})`, lat, lon, timezone: tz });
+    $("#birth").requestSubmit();
+  }, e => {
+    btn.disabled = false; btn.textContent = label;
+    if (window.GL_PRE_WIN) { try { window.GL_PRE_WIN.close(); } catch {} window.GL_PRE_WIN = null; }
+    err.textContent = e && e.code === 1 ? (window.GL_APP ? "Location is turned off for NavGraha. Allow it in the phone's Settings, or cast the chart from the form above." : "Location is blocked in this browser. Allow it for this site, or cast the chart from the form above.")
+      : "Your location could not be found. Please try again.";
+  }, { timeout: 15000, maximumAge: 300000 });
+});
+
 /* ================================================================ submit */
 $("#birth").addEventListener("submit", async e => {
   e.preventDefault();
@@ -122,13 +153,14 @@ $("#birth").addEventListener("submit", async e => {
       url = `${SITES.includes(host) ? host : "https://www.grihalok.com"}/chart${hash}`;
     }
     // the new grihalok.com offers "Save to My Account": hand it the details, only to Griha Lok's own sites
-    if (document.body.classList.contains("site-look")) {
+    if (document.body.classList.contains("site-look") && !window.GL_NO_SAVE) {   // a transit chart is not offered for saving
       for (const o of ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"]) {
         try { parent.postMessage({ type: "gl-chart-cast", chart: body }, o); } catch (e) { /* not that site */ }
       }
     }
-    let w = null;
-    try { w = window.open(url, "_blank"); } catch { w = null; }
+    let w = window.GL_PRE_WIN || null; window.GL_PRE_WIN = null;
+    if (w) { try { w.location.href = url; } catch { w = null; } }
+    if (!w) { try { w = window.open(url, "_blank"); } catch { w = null; } }
     const old = $(".handoff"); if (old) old.remove();
     const note = document.createElement("div"); note.className = "handoff";
     note.innerHTML = w ? `Your chart has opened in a new tab. <a href="${url}" target="_blank" rel="noopener">Open it again</a>`
