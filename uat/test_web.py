@@ -371,6 +371,7 @@ def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
     with page.expect_response(lambda r: "/api/pakshi" in r.url, timeout=30000):     # let "Now" finish loading first
         page.click("#pp-now")
     page.wait_for_selector("[data-itp=now] .pp-hero", timeout=30000)
+    page.wait_for_load_state("networkidle")                  # every earlier table request has landed before the failure check
     page.route("**/api/pakshi*", lambda r: r.abort())
     page.evaluate("() => { delete C._pp; document.querySelector('.pane[data-pane=pakshi]').innerHTML = panePakshi(); }")
     page.wait_for_function("document.querySelector('.pp-loading') && document.querySelector('.pp-loading').textContent.includes('could not be loaded')", timeout=30000)
