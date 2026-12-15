@@ -314,8 +314,8 @@ public final class WidgetCore {
                         JSONArray a = h.optJSONArray(half);
                         for (int j = 0; a != null && j < a.length(); j++) {
                             best = earlier(best, d(a.optJSONObject(j).optString("start")));
-                            JSONArray ss = a.optJSONObject(j).optJSONArray("sub");      // and each sub-hora
-                            for (int k = 0; ss != null && k < ss.length(); k++) best = earlier(best, d(ss.optJSONObject(k).optString("start")));
+                            JSONArray sh = a.optJSONObject(j).optJSONArray("sub");      // and each sub-hora
+                            for (int m = 0; sh != null && m < sh.length(); m++) best = earlier(best, d(sh.optJSONObject(m).optString("start")));
                         }
                     }
                 }
