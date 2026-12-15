@@ -40,12 +40,12 @@
   nav.className = "appnav";
   nav.innerHTML = TABS.map(([k, l]) => `<button type="button" data-scr="${k}" class="${k === "chart" ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></button>`).join("");
   document.body.appendChild(nav);
-  const SUB = { chart: "Vedic Birth Chart", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
-  let current = "chart";
+  const SUB = { chart: "Vedic Birth Chart", milan: "Kundli Milan", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", more: "More from Griha Lok" };
+  let current = "chart", chartSub = "chart";            // the Chart tab remembers Birth Chart or Kundli Milan
   function go(k) {
-    current = k;
+    current = k; if (k === "chart" || k === "milan") chartSub = k;
     document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === `scr-${k}`));
-    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.scr === k));
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.scr === (k === "milan" ? "chart" : k)));
     document.getElementById("ah-sub").textContent = SUB[k];
     if (k === "saved") drawSaved();
     if (k === "panchang" && !PJ.loaded) loadPanchang();
@@ -53,7 +53,15 @@
     window.scrollTo(0, 0);
     if (k === "chart") requestAnimationFrame(() => { if (typeof fitOv === "function") fitOv(); });
   }
-  nav.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.scr); });
+  nav.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.scr === "chart" ? chartSub : b.dataset.scr); });
+
+  /* Kundli Milan (15 Dec 2026): a second page of the Chart tab */
+  const KM_SW = on => `<div class="km-switch seg" role="tablist"><button type="button" data-km="chart" class="${on === "chart" ? "on" : ""}">Birth Chart</button><button type="button" data-km="milan" class="${on === "milan" ? "on" : ""}">Kundli Milan</button></div>`;
+  main.insertAdjacentHTML("afterbegin", KM_SW("chart"));
+  const milan = mk("milan", KM_SW("milan") + '<div id="km-root"></div>');
+  if (window.GLMilan) window.GLMilan.mount(document.getElementById("km-root"), { saved: () => loadAll(), book: SITE + "/services/marriage-matching",
+    share: (blob, name) => window.GL_SAVE_FILE(blob, name, "Share the Match") });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-km]"); if (b) go(b.dataset.km); });
 
   /* "Cast another chart": back to an empty form */
   const another = document.querySelector(".another");
