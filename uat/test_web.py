@@ -192,6 +192,12 @@ def panchang_journey(page, coverage, url):
     explore(page, "#pj-out", skip=("a[href]",))
     for t in page.query_selector_all("[data-nwt]"):
         t.focus(); page.keyboard.press("Enter"); page.keyboard.press(" ")
+    # sub-horas: every hora in the lists opens to its 7 sub-horas
+    hd = page.query_selector_all("#pj-out details.pj-hd")
+    assert len(hd) >= 12 and all(len(x.query_selector_all(".pj-sr")) == 7 for x in hd)
+    closed = page.query_selector("#pj-out details.pj-hd:not([open]) > summary")
+    if closed and closed.is_visible():
+        closed.click(); assert closed.evaluate("s => s.parentElement.open")
     # the day moves on by itself, and the page refreshes today's marks
     page.clock.run_for(6 * 60 * 1000)
     day = page.input_value("#pj-day")
