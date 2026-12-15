@@ -38,8 +38,8 @@ NADIAMSA_EXAMPLES = [
 ]
 
 
-# Nadiamsa (D150) is still being built (with Arcchit, through March 2027): these run once engine/nadiamsa.py is published
-nadiamsa_ready = pytest.mark.skipif(not os.path.exists(os.path.join(ROOT, "engine", "nadiamsa.py")), reason="nadiamsa.py not published yet")
+# Nadiamsa (D150) lives in Arcchit's private research (grihalok/griha-lok-research, downloaded into research/)
+nadiamsa_ready = pytest.mark.skipif(not os.path.exists(os.path.join(ROOT, "research", "nadiamsa.py")), reason="private research not downloaded")
 
 
 @nadiamsa_ready
@@ -61,7 +61,7 @@ def test_nadiamsa_halves_kalas_and_spans():
 
 @nadiamsa_ready
 def test_nadiamsa_module_self_check_runs():
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "engine", "nadiamsa.py")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "research", "nadiamsa.py")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "all Deva Keralam examples pass" in r.stdout
 
 
