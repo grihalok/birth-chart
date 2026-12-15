@@ -176,6 +176,15 @@ def test_chart_page_from_the_handoff_draws_in_place(browser, coverage, engine, v
         done(page, coverage)
 
 
+def test_city_panchang_opens_on_its_city(browser, coverage, engine):
+    """grihalok.com/panchang/<city> embeds the Panchang set to that city (15 Dec 2026)."""
+    page = make_page(browser, coverage, "phone")
+    page.goto(engine + "/panchang?embed=1&look=site&city=gurugram&gl-owner=1")
+    page.wait_for_selector("#pj-out .card", timeout=30000)
+    assert page.input_value("#pj-place").startswith("Gurugram")
+    done(page, coverage)
+
+
 def test_daily_panchang_page(browser, coverage, engine, viewport):
     page = make_page(browser, coverage, viewport)
     panchang_journey(page, coverage, engine + "/panchang?gl-owner=1")
