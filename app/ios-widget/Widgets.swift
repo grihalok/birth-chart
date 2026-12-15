@@ -199,7 +199,7 @@ struct RightNowView: View {
 
     func medium(_ n: Now, _ t: Theme) -> some View {
         let (h, h2) = n.hora, (c, c2) = n.chog
-        return VStack(alignment: .leading, spacing: 7) {
+        return VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Eyebrow(text: "\(L("Right now", n.lang)) · \(n.clock.hm(entry.date))", t: t)
                 Spacer()
@@ -207,14 +207,14 @@ struct RightNowView: View {
             }
             HStack(alignment: .top, spacing: 7) {
                 VStack(alignment: .leading, spacing: 0) {
-                    live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
-                    subLine(n, t)
+                    // the sub-hora sits on the name line, so the medium widget keeps its room (iPad, 15 Dec 2026)
+                    live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 17, trailing: subTag(n, t))
                     nextLine(h2.map { ($0.lord, $0.start, $0.end) }, t.title, n, t)
-                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t, v: 6)
                 VStack(alignment: .leading, spacing: 0) {
-                    live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 18)
+                    live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 17)
                     nextLine(c2.map { ($0.name, $0.start, $0.end) }, t.quality(c2?.quality), n, t)
-                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t)
+                }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glassPane(t, v: 6)
             }
             HStack(spacing: 7) {
                 if let a = n.day.abhijit { strip(L("Abhijit", n.lang), n.clock.span(a.start, a.end), t.good, t) }
@@ -225,9 +225,15 @@ struct RightNowView: View {
 
     /// Name, a bar that fills as the period runs and a live countdown to its end (both update by themselves).
     @ViewBuilder
-    func live(_ k: String, _ name: String, _ col: Color, _ bar: Color, _ start: String?, _ end: String?, _ n: Now, _ t: Theme, size: CGFloat) -> some View {
+    func live(_ k: String, _ name: String, _ col: Color, _ bar: Color, _ start: String?, _ end: String?, _ n: Now, _ t: Theme, size: CGFloat, trailing: Text? = nil) -> some View {
         Text(k).font(serif(10)).tracking(0.4).foregroundStyle(t.muted)
-        Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
+            if let trailing {
+                Spacer(minLength: 0)
+                trailing.lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
         if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
             ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                 .progressViewStyle(.linear).tint(bar).padding(.top, 3)
@@ -235,7 +241,8 @@ struct RightNowView: View {
                 (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
                     .font(serif(11, .bold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
                 Spacer(minLength: 0)
-                Text(n.lang == .hi ? n.clock.hm(end) + " तक" : "ends " + n.clock.hm(end)).font(serif(10)).foregroundStyle(t.muted).lineLimit(1)
+                Text(n.lang == .hi ? n.clock.hm(end) + " तक" : "ends " + n.clock.hm(end)).font(serif(10)).foregroundStyle(t.muted)
+                    .lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
             }.padding(.top, 3)
         }
     }
@@ -251,10 +258,18 @@ struct RightNowView: View {
         }
     }
 
+    /// The short sub-hora tag beside the hora's name in the medium widget: "Sub Sun to 11:54 am"
+    func subTag(_ n: Now, _ t: Theme) -> Text? {
+        guard let s = n.subHora else { return nil }
+        return Text((n.lang == .hi ? "उप " : "Sub ")).font(serif(9)).foregroundStyle(t.muted)
+            + Text(s.lord).font(serif(10.5, .bold)).foregroundStyle(t.title)
+            + Text(" " + (n.lang == .hi ? n.clock.hm(s.end) + " तक" : "to " + n.clock.hm(s.end))).font(serif(9.5)).foregroundStyle(t.muted)
+    }
+
     @ViewBuilder
     func nextLine(_ x: (String, String, String)?, _ col: Color, _ n: Now, _ t: Theme) -> some View {
         if let x {
-            Rectangle().fill(t.rule).frame(height: 1).padding(.top, 5)
+            Rectangle().fill(t.rule).frame(height: 1).padding(.top, 4)
             (Text((n.lang == .hi ? "अगला" : "NEXT") + "  ").font(serif(8.5)).foregroundStyle(t.muted)
                 + Text(x.0).font(serif(11, .bold)).foregroundStyle(col)
                 + Text(" · " + n.clock.span(x.1, x.2)).font(serif(11)).foregroundStyle(t.text))
