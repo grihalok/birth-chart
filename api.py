@@ -129,6 +129,39 @@ def make_chart(b: BirthIn):
     return c
 
 
+# ---------------------------------------------------------------- Kundli Milan (15 Dec 2026)
+class MilanIn(BaseModel):
+    boy: BirthIn
+    girl: BirthIn
+
+
+@app.post("/api/milan")
+def kundli_milan(m: MilanIn):
+    """Ashtakoota with its Dosha column, Dashkoota and Mangal dosha, scored as Parashara's Light 9 does."""
+    import milan
+    charts = []
+    for b in (m.boy, m.girl):
+        b.lang = "en"
+        tz = b.utc_offset
+        if tz is None:
+            try:
+                local = datetime.strptime(f"{b.date} {b.time[:5]}", "%Y-%m-%d %H:%M")
+                tz = ZoneInfo(b.timezone or "").utcoffset(local).total_seconds() / 3600
+            except Exception:
+                raise HTTPException(422, "Please check both dates, times and places.")
+        if not 1800 <= int(b.date[:4]) <= 2399:
+            raise HTTPException(422, "Dates from 1800 to 2399 are supported.")
+        charts.append(chart.compute(b.name.strip() or "Chart", b.date, b.time, tz, b.lat, b.lon, varsha_years=[]))
+    names = (m.boy.name.strip() or "the boy", m.girl.name.strip() or "the girl")
+    out = milan.match(*charts)
+    out["mangal"] = milan.mangal_match(*charts, names=names)
+    out["dashkoota"] = milan.dashkoota(*charts)
+    out["names"] = list(names)
+    out["moon"] = [{"sign": p["sign"], "nakshatra": p["nakshatra"], "pada": p["pada"]}
+                   for c in charts for p in c["positions"] if p["body"] == "Moon"]
+    return out
+
+
 # ---------------------------------------------------------------- branded PDF report
 _LOGO = {"png": None, "tried": False}
 LOGO_URL = ("https://static.wixstatic.com/media/7a5db7_c9dd8d5e8c5f4e5e94169cbacfc0779b~mv2.png/v1/crop/"

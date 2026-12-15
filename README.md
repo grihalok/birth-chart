@@ -9,7 +9,13 @@ nakshatras and Graha Info flags (Pushkara, Mrityu bhaga, gandanta, sandhi, combu
 Yogini and Jaimini Chara dashas, Nadi progression, Tajaka Varshaphala (Muntha, year lord, Pancha-vargiya
 and Harsha bala, Mudda dasha), Shadbala, Bhava bala, Vimshopaka, Ashtakavarga, Jaimini points and the panchang.
 The Rashi chart, on screen and in the PDF report, carries each graha's chara karaka and all twelve Arudha padas
-(AL, UL, A2 to A11). Nothing a visitor enters is stored.
+(AL, UL, A2 to A11). Kundli Milan (`engine/milan.py`, `/api/milan`) scores the Ashtakoota (36 gunas, with the
+Gana, Bhakoot and Nadi doshas), Mangal dosha for both charts with its cancellations, and the South Indian
+Dashkoota (44 points), matched to Parashara's Light 9 on sample pairs; the caste point is counted where PL's
+printed totals leave it out. Nothing a visitor enters is stored.
+
+Opened on its own, the page at navgraha.grihalok.com goes to grihalok.com/birth-chart (and `/panchang` to
+grihalok.com/daily-panchang), where it is shown inside the site. The API and the embedded frames stay here.
 
 ## Settings
 Swiss Ephemeris, Lahiri (Chitrapaksha) ayanamsa, true node, whole-sign houses, Parashari vargas,
@@ -26,7 +32,7 @@ Then open http://localhost:8000 (or http://localhost:8000/?demo for a sample cha
 
 | Path | What it is |
 |---|---|
-| `api.py` | Web server: the page, `/api/places`, `/api/chart`, `/api/varsha`, `/api/docs` |
+| `api.py` | Web server: the page, `/api/places`, `/api/chart`, `/api/varsha`, `/api/milan`, `/api/docs` |
 | `engine/` | The calculator (`chart.py` and its modules), Swiss Ephemeris files in `ephe/`, the town list |
 | `static/` | The page: HTML, JavaScript, CSS, fonts |
 | `Dockerfile` | Container build for hosting |
