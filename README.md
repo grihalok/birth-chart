@@ -12,7 +12,7 @@ Nothing a visitor enters is stored.
 
 ## Settings
 Swiss Ephemeris, Lahiri (Chitrapaksha) ayanamsa, true node, whole-sign houses, Parashari vargas,
-7 chara karakas, Vimshottari year of 365.2425 days. Results are checked against Parashara's Light 9.
+7 chara karakas, Vimshottari year of 365.2425 days. Results are checked figure by figure against leading professional software.
 
 ## Run it
 ```
