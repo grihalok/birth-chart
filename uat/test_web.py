@@ -361,8 +361,10 @@ def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
     for k in ("night", "day", "night"):
         page.click(f"[data-it=ppdn-now] > .it-bar [data-itk={k}]")
         assert page.locator(f"[data-it=ppdn-now] > [data-itp={k}].on").count() == 1
-    page.click("[data-it=ppdn-now] > [data-itp=night] details.pp-yama >> nth=0 >> summary")
-    assert page.locator("[data-it=ppdn-now] > [data-itp=night] details.pp-yama[open]").count() >= 1
+    night = "[data-it=ppdn-now] > [data-itp=night] details.pp-yama"
+    before = page.locator(f"{night}[open]").count()            # at night the current yama is already open
+    page.click(f"{night}:not([open]) >> nth=0 >> summary")
+    assert page.locator(f"{night}[open]").count() == before + 1
     page.fill("#pp-at", "2027-01-15T23:30"); page.dispatch_event("#pp-at", "change")
     page.wait_for_function("document.querySelector('#pp-at') && document.querySelector('#pp-at').value === '2027-01-15T23:30'", timeout=30000)
     assert page.locator("[data-it=ppdn-now] > [data-itp=night].on").count() == 1     # a night moment opens on Night
