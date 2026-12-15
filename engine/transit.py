@@ -127,6 +127,13 @@ WEEKDAY_LORD = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun"] 
 VARA = ["Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara", "Ravivara"]
 
 
+def sub_horas(lord, a, b):
+    """The 7 equal sub-horas of a hora from a to b (any time scale): the first belongs to the hora's own
+    lord, then each passes to the next graha in HORA_CYCLE (Arcchit, 15 Dec 2026)."""
+    k0, step = HORA_CYCLE.index(lord), (b - a) / 7
+    return [(HORA_CYCLE[(k0 + i) % 7], a + i * step, a + (i + 1) * step) for i in range(7)]
+
+
 def _sun_event(jd, lat, lon, kind):
     """First Hindu sunrise or sunset (centre of the disc, no refraction, as panchang.py) after jd."""
     fl = (swe.CALC_RISE if kind == "rise" else swe.CALC_SET) | swe.BIT_HINDU_RISING
@@ -167,9 +174,12 @@ def horas(jd, lat, lon, tz_hours):
     for h in seq[i - 1:i + 2]:
         out.append({"lord": h["lord"], "part": h["part"], "number": h["number"],
                     "start": fmt(h["start_jd"]), "end": fmt(h["end_jd"]),
-                    "minutes": round((h["end_jd"] - h["start_jd"]) * 1440)})
+                    "minutes": round((h["end_jd"] - h["start_jd"]) * 1440),
+                    "sub": [{"lord": l, "start": fmt(a), "end": fmt(b)}
+                            for l, a, b in sub_horas(h["lord"], h["start_jd"], h["end_jd"])]})
     cur = seq[i]
     out[1]["elapsed"] = round((jd - cur["start_jd"]) / (cur["end_jd"] - cur["start_jd"]), 4)
+    out[1]["sub_now"] = min(6, int((jd - cur["start_jd"]) / (cur["end_jd"] - cur["start_jd"]) * 7))
     return {"vara": VARA[wd], "vara_lord": WEEKDAY_LORD[wd], "sunrise": fmt(r0), "sunset": fmt(s0),
             "previous": out[0], "current": out[1], "next": out[2]}
 

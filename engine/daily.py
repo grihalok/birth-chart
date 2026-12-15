@@ -232,13 +232,17 @@ def _tithi_types(sr, nsr, iso):
 
 def _hora_table(sr, ss, nsr, wd, iso):
     """All 24 horas of the Vedic day: 12 from sunrise to sunset, 12 from sunset to the next sunrise.
-    The first belongs to the weekday lord; each passes to the next graha in T.HORA_CYCLE."""
+    The first belongs to the weekday lord; each passes to the next graha in T.HORA_CYCLE.
+    Each hora carries its 7 equal sub-horas ("sub"), the first ruled by the hora's own lord."""
     k0 = T.HORA_CYCLE.index(T.WEEKDAY_LORD[wd])
     out = {}
     for part, a, b, off in (("day", sr, ss, 0), ("night", ss, nsr, 12)):
         step = (b - a) / 12
-        out[part] = [{"lord": T.HORA_CYCLE[(k0 + off + i) % 7], "number": i + 1,
-                      "start": iso(a + i * step), "end": iso(a + (i + 1) * step)} for i in range(12)]
+        out[part] = []
+        for i in range(12):
+            lord, s, e = T.HORA_CYCLE[(k0 + off + i) % 7], a + i * step, a + (i + 1) * step
+            out[part].append({"lord": lord, "number": i + 1, "start": iso(s), "end": iso(e),
+                              "sub": [{"lord": l, "start": iso(x), "end": iso(y)} for l, x, y in T.sub_horas(lord, s, e)]})
     return out
 
 
