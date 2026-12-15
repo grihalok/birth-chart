@@ -373,8 +373,9 @@ def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
     page.wait_for_selector("[data-itp=now] .pp-hero", timeout=30000)
     page.wait_for_load_state("networkidle")                  # every earlier table request has landed before the failure check
     page.route("**/api/pakshi*", lambda r: r.abort())
-    page.evaluate("() => { delete C._pp; document.querySelector('.pane[data-pane=pakshi]').innerHTML = panePakshi(); }")
-    page.wait_for_function("document.querySelector('.pp-loading') && document.querySelector('.pp-loading').textContent.includes('could not be loaded')", timeout=30000)
+    msg = page.evaluate("""async () => { delete C._pp; const p = document.querySelector('.pane[data-pane=pakshi]'); p.innerHTML = panePakshi();
+        await loadPakshi(); const l = p.querySelector('.pp-loading'); return l ? l.textContent : p.innerText.slice(0, 200); }""")
+    assert "could not be loaded" in msg, msg
     done(page, coverage)
 
 
