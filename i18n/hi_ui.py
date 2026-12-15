@@ -14,14 +14,14 @@ PHRASES = {
     "Earlier": "पहले",
     # Saved: backup and import
     "Back Up and Import": "बैकअप और आयात", "Back Up All Charts": "सभी कुंडलियों का बैकअप", "Restore a Backup": "बैकअप वापस लाएँ",
-    "Import from Parashara's Light": "पराशर्स लाइट से आयात",
-    "Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring charts in from Parashara's Light.": "अपनी कुंडलियों की प्रति Files, iCloud, Google Drive या ईमेल में रखें, और पराशर्स लाइट से कुंडलियाँ लाएँ।",
-    "In Parashara's Light, export each chart as an .xml file and send it to this phone. You can choose several files at once.": "पराशर्स लाइट में हर कुंडली को .xml फ़ाइल के रूप में निर्यात करें और इस फ़ोन पर भेजें। आप एक साथ कई फ़ाइलें चुन सकते हैं।",
+    "Import Chart Files": "कुंडली फ़ाइलें आयात करें",
+    "Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring in charts saved as .xml files by other astrology software.": "अपनी कुंडलियों की प्रति Files, iCloud, Google Drive या ईमेल में रखें, और अन्य ज्योतिष सॉफ़्टवेयर से .xml फ़ाइलों में सहेजी कुंडलियाँ लाएँ।",
+    "In your astrology software, export each chart as an .xml file and send it to this phone. You can choose several files at once.": "अपने ज्योतिष सॉफ़्टवेयर में हर कुंडली को .xml फ़ाइल के रूप में निर्यात करें और इस फ़ोन पर भेजें। आप एक साथ कई फ़ाइलें चुन सकते हैं।",
     "Charts backed up:": "बैकअप हुई कुंडलियाँ:", "Charts added:": "जोड़ी गई कुंडलियाँ:", "No new charts were added.": "कोई नई कुंडली नहीं जुड़ी।",
     "Already saved, so skipped:": "पहले से सहेजी, इसलिए छोड़ी गईं:", "Files that could not be read:": "जो फ़ाइलें पढ़ी नहीं जा सकीं:",
     "There are no saved charts to back up yet.": "बैकअप के लिए अभी कोई सहेजी कुंडली नहीं है।",
     "The backup could not be saved. Please try again.": "बैकअप सहेजा नहीं जा सका। कृपया फिर प्रयास करें।",
-    "from Parashara's Light": "पराशर्स लाइट से", "from JHora": "जगन्नाथ होरा से",
+    "imported": "आयातित", "from JHora": "जगन्नाथ होरा से",
     # navigation and headers
     "Panchang": "पंचांग", "Chart": "कुंडली", "Ephemeris": "ग्रह स्पष्ट", "Saved": "सहेजी", "More": "और",
     "Daily Panchang": "दैनिक पंचांग", "Vedic Birth Chart": "वैदिक जन्म कुंडली", "Saved Charts": "सहेजी कुंडलियाँ",
