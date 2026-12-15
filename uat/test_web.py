@@ -342,3 +342,32 @@ def test_western_aspects_on_the_kp_page(browser, coverage, engine, viewport):
     page.click("#asp-now"); page.wait_for_selector(".asp-tr .note")
     assert "could not be loaded" in page.inner_text(".asp-tr")
     done(page, coverage)
+
+
+def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/")
+    cast(page)
+    page.click("#tabs button[data-p=pakshi]")
+    page.wait_for_selector(".pp-birdc .pp-name")
+    assert page.locator(".pp-birdc .pp-chip.fr").count() >= 1
+    birth = '[data-it=pp] > [data-itp=birth]'
+    assert page.locator(f"{birth} .pp-hero").count() == 1
+    assert page.locator(f"{birth} details.pp-yama.cur[open]").count() == 1        # the yama of the birth opens by itself
+    assert page.locator(f"{birth} .pp-sr.pp-now").count() == 1
+    page.click("[data-it=pp] > .it-bar [data-itk=now]")
+    page.wait_for_selector("[data-itp=now] .pp-hero .pp-bar", timeout=30000)
+    assert page.locator("[data-itp=now] details.pp-yama").count() == 10
+    for k in ("night", "day", "night"):
+        page.click(f"[data-it=ppdn-now] > .it-bar [data-itk={k}]")
+        assert page.locator(f"[data-it=ppdn-now] > [data-itp={k}].on").count() == 1
+    page.click("[data-it=ppdn-now] > [data-itp=night] details.pp-yama >> nth=0 >> summary")
+    assert page.locator("[data-it=ppdn-now] > [data-itp=night] details.pp-yama[open]").count() >= 1
+    page.fill("#pp-at", "2027-01-15T23:30"); page.dispatch_event("#pp-at", "change")
+    page.wait_for_function("document.querySelector('#pp-at') && document.querySelector('#pp-at').value === '2027-01-15T23:30'", timeout=30000)
+    assert page.locator("[data-it=ppdn-now] > [data-itp=night].on").count() == 1     # a night moment opens on Night
+    page.click("#pp-now"); page.wait_for_selector("[data-itp=now] .pp-hero", timeout=30000)
+    page.route("**/api/pakshi*", lambda r: r.abort())
+    page.evaluate("() => { delete C._pp; document.querySelector('.pane[data-pane=pakshi]').innerHTML = panePakshi(); }")
+    page.wait_for_function("document.querySelector('.pp-loading') && document.querySelector('.pp-loading').textContent.includes('could not be loaded')", timeout=30000)
+    done(page, coverage)
