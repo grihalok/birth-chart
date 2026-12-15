@@ -187,3 +187,45 @@ def done(page, coverage):
 @pytest.fixture(params=list(VIEWPORTS))
 def viewport(request):
     return request.param
+
+
+# The Panchang's place and date box sits behind the compact header on phones (16 Dec 2026): these helpers use the
+# header and its sheet when they are showing, and the box itself on wider screens.
+def pj_ready(page):
+    page.wait_for_selector("#pj-out .pj-head, #pj-out > .card > .loading")
+
+
+def pj_sheet(page):
+    pj_ready(page)
+    if page.is_visible(".pj-bar") and not page.is_visible(".pj-tools"):
+        page.click(".pj-bar .pj-mid")
+        page.wait_for_selector(".pj-tools.pj-open")
+
+
+def pj_go(page, which):
+    pj_ready(page)
+    if page.is_visible(".pj-bar"):
+        if which == "today":
+            if page.is_visible(".pj-tp"):
+                page.click(".pj-tp")
+            else:
+                pj_sheet(page); page.click(".pj-foot [data-pj=today]")
+        else:
+            page.click(f".pj-bar [data-pj={which}]")
+    else:
+        page.click(f"#pj-{which}")
+
+
+def pj_date(page, v):
+    pj_ready(page)
+    if page.is_visible(".pj-bar"):
+        pj_sheet(page)
+        y, m = map(int, v[:7].split("-"))
+        for _ in range(24):
+            if page.query_selector(f'.pj-grid button[data-v="{v}"]'):
+                break
+            cy, cm = page.evaluate("() => document.querySelector('.pj-grid button').dataset.v.slice(0, 7)").split("-")
+            page.click(f'.pj-calh [data-n="{1 if (y, m) > (int(cy), int(cm)) else -1}"]')
+        page.click(f'.pj-grid button[data-v="{v}"]')
+    else:
+        page.fill("#pj-day", v); page.dispatch_event("#pj-day", "change")

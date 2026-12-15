@@ -3,7 +3,7 @@ import base64, json
 
 import pytest
 
-from conftest import make_page, done
+from conftest import make_page, done, pj_sheet, pj_go, pj_date
 
 SAMPLE = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "place": "Delhi"}
 
@@ -261,19 +261,19 @@ def panchang_journey(page, coverage, url):
     # the day moves on by itself, and the page refreshes today's marks
     page.clock.run_for(6 * 60 * 1000)
     day = page.input_value("#pj-day")
-    page.click("#pj-next"); page.wait_for_function(f"document.querySelector('#pj-day').value !== '{day}'")
-    page.click("#pj-prev"); page.click("#pj-prev")
-    page.fill("#pj-day", "2026-12-15"); page.dispatch_event("#pj-day", "change")
+    pj_go(page, "next"); page.wait_for_function(f"document.querySelector('#pj-day').value !== '{day}'")
+    pj_go(page, "prev"); pj_go(page, "prev")
+    pj_date(page, "2026-12-15")
     page.wait_for_function("document.querySelector('#pj-out').innerText.includes('15 Dec 2026')")
-    page.click("#pj-today")
+    pj_go(page, "today")
     # another place, by keyboard and by tap
-    page.click("#pj-place"); page.fill("#pj-place", "londo"); page.clock.run_for(400)
+    pj_sheet(page); page.click("#pj-place"); page.fill("#pj-place", "londo"); page.clock.run_for(400)
     page.wait_for_selector("#pj-suggest.open button")
     page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter")
     page.wait_for_function("document.querySelector('#pj-place').value.includes('London')")
-    page.fill("#pj-place", "mumb"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open button"); page.click("#pj-suggest button")
-    page.fill("#pj-place", "x"); page.fill("#pj-place", "zzqqxx"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open .loading")
-    page.click("#pj-out")
+    pj_sheet(page); page.fill("#pj-place", "mumb"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open button"); page.click("#pj-suggest button")
+    pj_sheet(page); page.fill("#pj-place", "x"); page.fill("#pj-place", "zzqqxx"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open .loading")
+    page.click("#pj-out") if not page.is_visible(".pj-tools.pj-open") else page.click(".pj-calk")
     page.click("#pj-here")
     page.wait_for_function("document.querySelector('#pj-place').value.startsWith('Your location')")
     # remembered on the next visit; menu on small screens

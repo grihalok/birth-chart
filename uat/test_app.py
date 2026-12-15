@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from conftest import make_page, done
+from conftest import make_page, done, pj_sheet, pj_go, pj_date
 from test_web import explore, panchang_journey, panchang_failure
 
 PHONE = "phone"
@@ -60,13 +60,16 @@ PL9 = """<?xml version="1.0"?><!DOCTYPE x><BirthData><BirthInfo><FirstName>Publi
 def test_app_opens_on_panchang_and_every_screen(browser, coverage, app_url):
     page = open_app(browser, coverage, app_url, prefs={"widget-style": "clear-light", "widget-bird": "Owl"})
     explore(page, "#scr-panchang", skip=("a[href]",))
-    page.click("#pj-next"); page.click("#pj-prev"); page.click("#pj-today")
-    page.fill("#pj-day", "2026-12-15"); page.dispatch_event("#pj-day", "change")
+    pj_go(page, "next"); pj_go(page, "prev"); pj_go(page, "next"); pj_go(page, "today")
+    pj_date(page, "2026-12-15")
     page.wait_for_function("document.querySelector('#pj-out').innerText.includes('15 Dec 2026')")
-    page.click("#pj-place"); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
+    pj_sheet(page); page.click(".pj-calh [data-n='1']"); page.click(".pj-calh [data-n='-1']"); page.keyboard.press("Escape")
+    pj_sheet(page); page.click(".pj-shbg", position={"x": 20, "y": 20}) if page.is_visible(".pj-shbg") else None
+    pj_sheet(page); page.click("#pj-place"); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
     page.keyboard.press("ArrowDown"); page.keyboard.press("Enter") if False else page.click("#pj-suggest button")
     page.wait_for_function("document.querySelector('#pj-place').value.includes('London')")
-    page.fill("#pj-place", "zzqqxx"); page.wait_for_selector("#pj-suggest.open")
+    pj_sheet(page); page.fill("#pj-place", "zzqqxx"); page.wait_for_selector("#pj-suggest.open")
+    page.click(".pj-calk") if page.is_visible(".pj-calk") else None; page.click("#pj-here"); page.click(".pj-foot [data-pj=close]") if page.is_visible(".pj-foot") else None
     page.click(".apphead")
     for s in ("ephemeris", "saved", "more", "chart", "panchang"):
         tab(page, s)
@@ -150,7 +153,7 @@ def test_app_links_back_button_resume_and_rating(browser, coverage, app_url):
         fire(page, "appUrlOpen", {"url": url})
     fire(page, "backButton")                                    # back to the Panchang
     assert page.is_visible("#scr-panchang.on")
-    page.fill("#pj-place", "delh"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open")
+    pj_sheet(page); page.fill("#pj-place", "delh"); page.clock.run_for(400); page.wait_for_selector("#pj-suggest.open")
     fire(page, "backButton")                                    # closes the list
     page.evaluate("window.scrollTo(0, 2000)"); fire(page, "backButton")
     page.evaluate("window.scrollTo(0, 0)"); fire(page, "backButton")
@@ -291,7 +294,7 @@ def test_app_ephemeris_screen(browser, coverage, app_url):
         page.click(".eph-nav[data-go='1']")
     page.click(".eph-today")
     page.click(".eph-title")
-    tab(page, "panchang"); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
+    tab(page, "panchang"); pj_sheet(page); page.fill("#pj-place", "londo"); page.wait_for_selector("#pj-suggest.open button")
     page.locator("#pj-suggest button").first.dispatch_event("click")
     tab(page, "ephemeris"); page.wait_for_function("document.querySelector('#eph-events').innerText.includes('London')")
     tab(page, "chart"); tab(page, "ephemeris")
