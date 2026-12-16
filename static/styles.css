@@ -1,23 +1,12 @@
-/* Griha Lok birth chart: matches grihalok.com. Libre Caslon Text, Inter and Cinzel as on grihalok.com (OFL), ink #2F2B26 on #FFFEF9, navy #2E3A56. */
-/* Type (16 Dec 2026): the fonts of grihalok.com, so the website, the Birth Chart, the Panchang, the app and the PDF report match:
-   Libre Caslon Text for headings and the chart's graha names, Inter for text, tables and buttons, Cinzel for small capital labels,
-   Tiro Devanagari Hindi for Hindi. All SIL Open Font Licence (fonts/OFL-*.txt). */
-@font-face { font-family: "Inter"; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Inter"; font-weight: 500; src: url(fonts/inter-latin-500-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Inter"; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Inter"; font-weight: 700 900; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Inter"; font-weight: 400 500; src: url(fonts/inter-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Inter"; font-weight: 600 900; src: url(fonts/inter-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-weight: 400 500; src: url(fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-weight: 600 900; src: url(fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-style: italic; font-weight: 400 900; src: url(fonts/libre-caslon-text-latin-400-italic.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-weight: 400 500; src: url(fonts/libre-caslon-text-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Libre Caslon Text"; font-weight: 600 900; src: url(fonts/libre-caslon-text-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
-@font-face { font-family: "Cinzel"; font-weight: 400 500; src: url(fonts/cinzel-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cinzel"; font-weight: 600; src: url(fonts/cinzel-latin-600-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Cinzel"; font-weight: 700 900; src: url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Tiro Devanagari Hindi"; font-weight: 400 900; src: url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; font-display: swap; }
-@font-face { font-family: "Tiro Devanagari Hindi"; font-style: italic; font-weight: 400 900; src: url(fonts/tiro-devanagari-hindi-devanagari-400-italic.woff2) format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; font-display: swap; }
+/* Griha Lok birth chart: matches grihalok.com. EB Garamond throughout (OFL), ink #2F2B26 on #FFFEF9, navy #2E3A56. */
+@font-face { font-family: "EB Garamond"; font-weight: 400; src: url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 500; src: url(fonts/eb-garamond-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; src: url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 700; src: url(fonts/eb-garamond-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 800; src: url(fonts/eb-garamond-latin-800-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 400; src: url(fonts/eb-garamond-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-weight: 600; src: url(fonts/eb-garamond-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; src: url(fonts/eb-garamond-latin-400-italic.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Noto Serif Devanagari"; font-weight: 400; src: url(fonts/noto-serif-devanagari-devanagari-400-normal.woff2) format("woff2"); font-display: swap; }
 
 :root {
@@ -41,11 +30,11 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
-  font: 17px/1.55 Inter, "Tiro Devanagari Hindi", Georgia, serif;
+  font: 17px/1.55 "EB Garamond", Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .dev { font-family: "Noto Serif Devanagari", serif; }
-h1, h2, h3 { font-family: Inter, "Tiro Devanagari Hindi", Georgia, serif; font-weight: 800; letter-spacing: 0; color: var(--ink); }
+h1, h2, h3 { font-family: "EB Garamond", Georgia, serif; font-weight: 800; letter-spacing: 0; color: var(--ink); }
 h2 { font-size: 1.45rem; color: var(--ink); margin: 0 0 .8rem; line-height: 1.2; }
 h3 { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 1.4rem 0 .6rem; }
 a { color: var(--navy); }
@@ -56,7 +45,7 @@ a { color: var(--navy); }
 .topbar .social { display: flex; gap: 20px; align-items: center; }
 .topbar .social img { width: 22px; height: 22px; display: block; }
 .topbar .cta { display: flex; gap: 12px; }
-.topbar .cta a { font: 700 13px/1 Inter, "Tiro Devanagari Hindi", Georgia, serif; text-transform: uppercase; text-decoration: none; padding: 8px 14px; border-radius: 2px; letter-spacing: .02em; }
+.topbar .cta a { font: 700 13px/1 "EB Garamond", Georgia, serif; text-transform: uppercase; text-decoration: none; padding: 8px 14px; border-radius: 2px; letter-spacing: .02em; }
 .topbar .cta .o { color: var(--cream); border: 1px solid rgba(255,254,249,.55); }
 .topbar .cta .w { color: var(--navy); background: var(--cream); border: 1px solid var(--cream); }
 .sitehead { background: var(--cream); border-bottom: 1px solid var(--ink); }
@@ -65,7 +54,7 @@ a { color: var(--navy); }
 .sitehead nav { display: flex; flex-wrap: wrap; gap: .4rem 2.1rem; }
 .sitehead nav a { color: var(--ink); font-size: 18px; letter-spacing: .9px; text-decoration: underline; text-underline-offset: 3px; }
 .sitehead nav a:hover, .sitehead nav a.cur { color: #8a8378; }
-.menu-btn { display: none; margin-left: auto; background: none; border: 0; font: 600 16px Inter, "Tiro Devanagari Hindi"; color: var(--ink); cursor: pointer; }
+.menu-btn { display: none; margin-left: auto; background: none; border: 0; font: 600 16px "EB Garamond"; color: var(--ink); cursor: pointer; }
 
 .wrap { max-width: 1310px; margin: 0 auto; }
 main.wrap { padding: 1.25rem; }
@@ -79,7 +68,7 @@ main.wrap { padding: 1.25rem; }
 
 form.birth { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .9rem 1rem; }
 form.birth .place { grid-column: 1 / -1; position: relative; }
-label { display: block; font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 600; font-size: .82rem; letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: .3rem; }
+label { display: block; font-family: "EB Garamond"; font-weight: 600; font-size: .82rem; letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: .3rem; }
 input, select {
   width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink);
   background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: .55rem .7rem;
@@ -103,7 +92,7 @@ details.manual summary { cursor: pointer; color: var(--navy); }
 details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: .6rem; }
 .actions { grid-column: 1 / -1; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
 .btn {
-  font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
+  font-family: "EB Garamond"; font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
   background: var(--navy); color: var(--cream); border: 1px solid var(--navy); border-radius: 2px;
   padding: .8rem 1.7rem; cursor: pointer;
 }
@@ -121,7 +110,7 @@ details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); ga
 .tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 1.1rem; position: sticky; top: 0; background: var(--cream); z-index: 10; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
-  font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 600; font-size: 1rem; letter-spacing: .02em; white-space: nowrap;
+  font-family: "EB Garamond"; font-weight: 600; font-size: 1rem; letter-spacing: .02em; white-space: nowrap;
   background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-soft); padding: .8rem .9rem; cursor: pointer;
 }
 .tabs button.on { color: var(--navy); border-bottom-color: var(--navy); font-weight: 700; }
@@ -132,22 +121,22 @@ details.manual .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); ga
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.1rem; }
 .key { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem .95rem; }
-.key .k { font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 600; font-size: .74rem; letter-spacing: .1em; color: var(--navy); text-transform: uppercase; }
+.key .k { font-family: "EB Garamond"; font-weight: 600; font-size: .74rem; letter-spacing: .1em; color: var(--navy); text-transform: uppercase; }
 .key .v { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
 .key .d { font-size: .9rem; color: var(--ink-soft); }
 
 .chartbox { text-align: center; }
 .chartbox svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
-.chartbox .cap { font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 700; font-size: .95rem; letter-spacing: .04em; color: var(--ink-soft); margin-top: .4rem; }
+.chartbox .cap { font-family: "EB Garamond"; font-weight: 700; font-size: .95rem; letter-spacing: .04em; color: var(--ink-soft); margin-top: .4rem; }
 .chart-tools { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: .8rem; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
-.seg button { border: 0; background: #fff; font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 600; font-size: .85rem; letter-spacing: .03em; padding: .4rem .8rem; cursor: pointer; color: var(--ink-soft); }
+.seg button { border: 0; background: #fff; font-family: "EB Garamond"; font-weight: 600; font-size: .85rem; letter-spacing: .03em; padding: .4rem .8rem; cursor: pointer; color: var(--ink-soft); }
 .seg button.on { background: var(--navy); color: var(--cream); }
 
 /* tables */
 .tbl-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 1rem; }
-th { font-family: Inter, "Tiro Devanagari Hindi"; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+th { font-family: "EB Garamond"; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--ink); white-space: nowrap; }
 td { padding: .42rem .55rem; border-bottom: 1px solid #ebe8e1; white-space: nowrap; }
 td.num, th.num { text-align: right; }
 td.c, th.c { text-align: center; }
@@ -464,7 +453,7 @@ body.handoff-view #result { margin-top: 1.6rem; }
 @media (max-width: 600px) {
   .ovlay { grid-template-columns: 1fr; }
   .ov-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-  .ov-btns button { font: 600 .95rem Inter, "Tiro Devanagari Hindi", serif; padding: .6rem .4rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+  .ov-btns button { font: 600 .95rem "EB Garamond", serif; padding: .6rem .4rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
   .ov-btns button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .ovlay .ov-s { display: none; }
   .ovlay .ov-s.open { display: block; }
@@ -496,7 +485,7 @@ body.handoff-view #result { margin-top: 1.6rem; }
 /* information tabs (Overview, Dashas) */
 .it-bar { display: flex; flex-wrap: wrap; gap: .45rem; padding-bottom: .9rem; border-bottom: 1px solid var(--line); }
 .itabs.closed > .it-bar { padding-bottom: 0; border-bottom: 0; }   /* Overview with its panel closed */
-.it-bar button { font: 600 .98rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .02em; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 2px;
+.it-bar button { font: 600 .98rem "EB Garamond", serif; letter-spacing: .02em; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 2px;
   background: #fff; color: var(--ink-soft); cursor: pointer; }
 .it-bar button:hover { border-color: var(--navy); color: var(--navy); }
 .it-bar button.on { background: var(--navy); border-color: var(--navy); color: var(--cream); }
@@ -514,7 +503,7 @@ html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carr
 /* every nakshatra box the same size: the number and the grahas on a small top line, the name below (up to two lines) */
 .nt-n { background: #F6F1E7; border-radius: 6px; padding: .4rem .65rem .5rem; display: flex; flex-direction: column; gap: .1rem; min-height: 3.6rem; }
 .nt-top { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem; min-height: 1.1rem; }
-.nt-k { font: 600 .78rem/1 Inter, "Tiro Devanagari Hindi", serif; color: var(--brass); letter-spacing: .04em; }
+.nt-k { font: 600 .78rem/1 "EB Garamond", serif; color: var(--brass); letter-spacing: .04em; }
 .nt-gs { display: flex; gap: .3rem; }
 .nt-nm { font-weight: 500; line-height: 1.2; }
 .nt-g { font-weight: 700; font-size: .85rem; line-height: 1; }
@@ -561,15 +550,15 @@ html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carr
 /* Jaimini & Special Points tiles, and gold badges on the Key Info boxes */
 .jtiles{display:grid;gap:.7rem}.jtiles.k7{grid-template-columns:repeat(4,1fr)}.jtiles.k3{grid-template-columns:repeat(3,1fr)}.jtiles.kp7{grid-template-columns:repeat(4,1fr)}.jtiles.kp10{grid-template-columns:repeat(5,minmax(0,1fr))}
 .jt{position:relative;border:1px solid var(--line);border-radius:4px;padding:.8rem .9rem;background:#fff}
-.jt.small{padding:.55rem .7rem}.jt-n{font:600 .74rem Inter, "Tiro Devanagari Hindi",serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.jt.small{padding:.55rem .7rem}.jt-n{font:600 .74rem "EB Garamond",serif;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
 .jt-g{font-size:1.3rem;line-height:1.25;margin-top:.15rem}.jt.small .jt-g{font-size:1.08rem}.jt-m{font-size:.9rem;color:var(--ink-soft);font-style:italic}
 .jbadge{position:absolute;top:.7rem;right:.75rem;min-width:2.3rem;height:2.3rem;padding:0 .3rem;border-radius:50%;display:grid;place-items:center;
-  background:#f6ecd5;color:#8a6a33;font:700 .82rem Inter, "Tiro Devanagari Hindi",serif;border:1px solid #e1c98f}
+  background:#f6ecd5;color:#8a6a33;font:700 .82rem "EB Garamond",serif;border:1px solid #e1c98f}
 .jbadge.sm{position:static;display:inline-grid;min-width:2.1rem;height:2.1rem}
 .jchips{display:flex;flex-wrap:wrap;gap:.45rem}.jchip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border:1px solid var(--line);border-radius:999px;background:#fbf8f1;font-size:1rem}
 .jx{color:var(--brass);font-size:.9rem}
 .jstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-bottom:1rem}.jk{text-align:center;border:1px solid var(--line);border-radius:4px;padding:.45rem .2rem;background:#fbf8f1}
-.jk-a{display:block;font:700 .76rem Inter, "Tiro Devanagari Hindi",serif;letter-spacing:.08em;color:#8a6a33}.jab{display:inline-block;min-width:2rem;font:700 .8rem Inter, "Tiro Devanagari Hindi",serif;color:#8a6a33}
+.jk-a{display:block;font:700 .76rem "EB Garamond",serif;letter-spacing:.08em;color:#8a6a33}.jab{display:inline-block;min-width:2rem;font:700 .8rem "EB Garamond",serif;color:#8a6a33}
 .card.jc h2{border-bottom:1px solid var(--brass);padding-bottom:.45rem}
 @media (max-width:860px){.jtiles.k7{grid-template-columns:1fr 1fr}.jtiles.k3{grid-template-columns:1fr 1fr}.jstrip{grid-template-columns:repeat(4,1fr)}}
 .key.kb { position: relative; padding-right: 3.4rem; }
@@ -689,7 +678,7 @@ table.asp-t td.a-pk { background: #ff8a8a; color: #000; }
 .pp-bh { display: flex; gap: 14px; align-items: center; }
 .pp-medal { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 50%; border: 2px solid #C9A24A; display: grid; place-items: center; color: var(--navy, #2E3A56); background: #fbf4e3; }
 .pp-medal svg { width: 36px; height: 36px; }
-.pp-name { font-size: 2rem; font-weight: 800; color: var(--navy, #2E3A56); line-height: 1.05; font-family: Inter, "Tiro Devanagari Hindi", Georgia, serif; }
+.pp-name { font-size: 2rem; font-weight: 800; color: var(--navy, #2E3A56); line-height: 1.05; font-family: "EB Garamond", Georgia, serif; }
 .pp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
 .pp-facts div { background: #f6f1e7; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; }
 .pp-facts span { font-size: .8rem; color: #7c7568; } .pp-facts b { font-size: 1.08rem; }
@@ -702,7 +691,7 @@ table.asp-t td.a-pk { background: #ff8a8a; color: #000; }
 .pp-dn { margin-top: 14px; } .pp-dn > .itabs > .it-bar { margin-bottom: 8px; }
 .pp-hero { background: var(--navy, #2E3A56); color: #fff; border-radius: 18px; padding: 16px 18px; margin-top: .6rem; }
 .pp-hrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
-.pp-act { font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-family: Inter, "Tiro Devanagari Hindi", Georgia, serif; }
+.pp-act { font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-family: "EB Garamond", Georgia, serif; }
 .pp-sub { color: #d8dbe4; margin-top: 2px; }
 .pp-str { text-align: center; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #aab1c4; }
 .pp-dots { display: flex; gap: 4px; margin-bottom: 4px; justify-content: center; }
@@ -760,12 +749,3 @@ body.site-look #result .btn.ghost { border-radius: 999px; border-color: rgba(160
   body.site-look #result .card, body.site-look #result .who { border-radius: 16px; padding: 1.1rem 1rem; }
   body.site-look #result .who .btn { padding: .55rem 1rem; }
 }
-
-/* Type (16 Dec 2026): headings in Libre Caslon Text, small capital labels in Cinzel (they win over the font set in the other style sheets) */
-html { font-size: 15px; }
-body { font-size: 15.5px; }
-h1, h2, h3, .dh-h, .pj-bd, div.pj-day { font-family: "Libre Caslon Text", "Tiro Devanagari Hindi", Georgia, serif !important; font-weight: 700; letter-spacing: -.005em; }
-.pj-verdict .dh-body { font-family: "Libre Caslon Text", "Tiro Devanagari Hindi", Georgia, serif !important; font-style: italic; font-size: .95rem !important; line-height: 1.55 !important; }
-.bt-k, .hlbl, .jt-n, .key .k, .km-h, .km-k, .km-t th, .pb-tag, .pj-best .dh-tag, .pj-calk, .pj-cyt, .pj-fl, .pj-lk, .pj-now, .pj-nowc .nw-h,
-.pj-nowc .nw-k, .pj-nowc .nw-nk, .pj-sk, .pj-sun .k, .pj-verdict .dh-k, .pj-verdict .dh-punch, .pj-ycolh, .pp-lbl, .pp-tag, .run-now .k,
-.sp-at, .tx-k, label, th, .pj-lr .k, .pj-head .k { font-family: Cinzel, "Tiro Devanagari Hindi", serif !important; }

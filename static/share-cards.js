@@ -11,7 +11,7 @@
     const and = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android";
     return and ? L("Get NavGraha on Google Play", "NavGraha गूगल प्ले पर पाएँ") : L("Get NavGraha on the App Store", "NavGraha ऐप स्टोर पर पाएँ");
   };
-  const F = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px "Libre Caslon Text", "Noto Serif Devanagari", Georgia, serif`;
+  const F = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px "EB Garamond", "Noto Serif Devanagari", Georgia, serif`;
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   let wordmark = null;
 
