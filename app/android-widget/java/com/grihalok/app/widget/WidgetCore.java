@@ -27,7 +27,7 @@ public final class WidgetCore {
     static final String API = "https://navgraha.grihalok.com";
     static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
             NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class, ClockSmallWidget.class,
-            ClockMediumWidget.class };
+            ClockMediumWidget.class, HoraSmallWidget.class, HoraMediumWidget.class, HoraLargeWidget.class };
 
     private WidgetCore() {}
 
