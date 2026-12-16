@@ -117,6 +117,26 @@ def test_widget_feed(client, lang):
     assert d2
 
 
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_widget_moon_notes(client, lang):
+    """The Moon widget (1.3.2): every nakshatra carries its lord, deity and the course group's lines, every tithi
+    its group, and the next Purnima and Amavasya come with their day's tithis and nakshatras."""
+    d = get(client, "/api/widget", lang=lang, date="2026-12-17", **DELHI)
+    for day in d["days"] + d["lunar"]:
+        for s in day["nakshatra"]:
+            assert s["lord"] and s["deity"] and s["group"] and s["good"] and s["avoid"]
+        for t in day["tithi"]:
+            assert t["group"]
+    pb = d["days"][1]["nakshatra"][0]
+    if lang == "en":
+        assert (pb["name"], pb["lord"], pb["group"]) == ("Purva Bhadrapada", "Jupiter", "Fierce")
+        assert pb["good"] == "confronting opponents and demolition"
+        assert [x["kind"] for x in d["lunar"]] == ["Purnima", "Amavasya"]
+        assert d["lunar"][0]["date"] == "2026-12-23" and "Purnima" in d["lunar"][0]["tithi"][d["lunar"][0]["focus"]]["name"]
+    else:
+        assert (pb["lord"], pb["group"]) == ("गुरु", "उग्र")
+
+
 @pytest.mark.parametrize("bird", ["Vulture", "Owl", "Crow", "Cock", "Peacock"])
 def test_pancha_pakshi(client, bird):
     get(client, "/api/pakshi", bird=bird, at="2026-12-15T06:30:00Z", **DELHI)
