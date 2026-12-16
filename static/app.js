@@ -660,7 +660,7 @@ function paneOverview() {
       <details class="about"><summary>About this chart</summary>
       <p class="note">Bhava chart: planets placed by Sripati bhava. ${STYLE === "north" ? "House numbers show the sign of each bhava madhya, so a sign can repeat." : "Boxes count bhavas from the Lagna sign."} Rashi Tulya Navamsa: each graha in its navamsa sign, with houses counted from the Rashi Lagna. Rashi chart: degree and nakshatra of each graha, As is the Lagna and BB the Bhrigu Bindu, listed in degree order within each house.</p>
       <p class="note">On the Rashi chart each graha carries its Jaimini chara karaka (AK to DK). AL is the Arudha Lagna, UL the Upapada and A2 to A11 the other Arudha padas. (R) marks a retrograde graha.</p></details></div>
-      <div class="card itcard ov-more"><h3 class="ov-mh">More About This Chart</h3>${itabs("ov", [["key", "Key Info", keysHTML], ["pos", "Planetary Positions", positionsHTML()],
+      <div class="card itcard ov-more">${itabs("ov", [["key", "Key Info", keysHTML], ["pos", "Planetary Positions", positionsHTML()],
         ["pan", "Birth Panchang", BP.pan], ["cal", "Hindu Calendar", BP.cal], ["ava", "Avakhada Chakra", BP.ava], ["nt", "Nava Tara", navaTaraHTML()]])}</div>`;
   }
   let h = `<div class="card itcard">${itabs("ov", [["key", "Key Info", keysHTML], ["pos", "Planetary Positions", positionsHTML()],
@@ -1075,12 +1075,7 @@ function paneKP() {
   if (!K) return `<div class="card"><p class="note">This chart came from an older version of the calculator. Cast it again to see the KP pages.</p></div>`;
   const R = K.ruling_planets;
   const rp = R.map(r => `<div class="jt small"><div class="jt-n">${r.name}</div><div class="jt-g">${gc(r.planet)}</div></div>`).join("");
-  const rpl = APPUI ? `<div class="card kp-rp"><h2>Ruling Planets</h2><dl class="rpl">${R.map(r => `<dt>${r.name}</dt><dd>${gc(r.planet)}</dd>`).join("")}
-      <dt>Fortuna</dt><dd><b>${K.fortuna.sign}</b> <span class="muted">${kpDeg(K.fortuna.degree)}</span></dd>
-      <dt>Balance of Dasha</dt><dd>${gc(K.dasha_balance.lord)} <span class="muted">${K.dasha_balance.years}y ${K.dasha_balance.months}m ${K.dasha_balance.days}d</span></dd>
-      <dt>KP Ayanamsa</dt><dd><b>${kpDeg(K.settings.ayanamsa_value)}</b></dd></dl>
-    <p class="note">The day lord is that of the Vedic day of birth, counted from sunrise.</p></div>` : "";
-  const top = rpl || `<div class="card"><h2>Ruling Planets</h2><div class="jtiles kp10">${rp}
+  const top = `<div class="card kp-rp"><h2>Ruling Planets</h2><div class="jtiles kp10">${rp}
       <div class="jt small"><div class="jt-n">Fortuna</div><div class="jt-g"><b>${K.fortuna.sign}</b> <span class="muted">${kpDeg(K.fortuna.degree)}</span></div></div>
       <div class="jt small"><div class="jt-n">Balance of Dasha</div><div class="jt-g">${gc(K.dasha_balance.lord)} <span class="muted">${K.dasha_balance.years}y ${K.dasha_balance.months}m ${K.dasha_balance.days}d</span></div></div>
       <div class="jt small"><div class="jt-n">KP Ayanamsa</div><div class="jt-g"><b>${kpDeg(K.settings.ayanamsa_value)}</b></div></div></div>
@@ -1324,7 +1319,8 @@ document.addEventListener("change", e => {
 });
 /* ================================================================ app: five grouped tabs with a sub-row (Arcchit, 16 Dec 2026) */
 const GROUPS = [
-  ["chart", "Chart", [["overview", "", "Rashi & Key Charts"], ["vargas", "", "Divisional Charts"]]],
+  ["chart", "Chart", [["overview", "chart", "Rashi Chart"], ["vargas", "", "Divisional Charts"], ["overview", "key", "Key Info"], ["overview", "pos", "Planetary Positions"],
+    ["overview", "pan", "Birth Panchang"], ["overview", "cal", "Hindu Calendar"], ["overview", "ava", "Avakhada Chakra"], ["overview", "nt", "Nava Tara"]]],
   ["timing", "Timing", [["dashas", "", "Dashas"], ["transit", "", "Transits"], ["pakshi", "", "Pancha Pakshi"], ["nadi", "", "Nadi"], ["varsha", "", "Varshaphala"]]],
   ["strength", "Strength", [["strength", "sb", "Shadbala"], ["strength", "bb", "Bhava Bala"], ["strength", "vb", "Vimshopaka"], ["ashtaka", "", "Ashtakavarga"]]],
   ["jaimini", "Jaimini", [["jaimini", "", "Jaimini"]]],
@@ -1335,6 +1331,12 @@ function applySub() {
   if (!APPUI) return;
   const [g, i] = GCUR, [pane, sub] = GROUPS.find(x => x[0] === g)[2][i];
   $("#panes").dataset.sub = sub || "";
+  if (pane === "overview" && sub !== "chart") {
+    const box = document.querySelector('.pane[data-pane="overview"] .itabs[data-it="ov"]');
+    if (box) { window._it.ov = sub;
+      box.querySelectorAll(":scope > .it-bar [data-itk]").forEach(b => b.classList.toggle("on", b.dataset.itk === sub));
+      box.querySelectorAll(":scope > .it-p").forEach(x => x.classList.toggle("on", x.dataset.itp === sub)); }
+  }
   if (pane === "kp") {
     const want = { pl: "pl", cu: "cu", sig: "sh", asp: "wa" }[sub];
     const box = document.querySelector('.pane[data-pane="kp"] .itabs[data-it="kp"]');

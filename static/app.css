@@ -233,14 +233,15 @@ body.app .btn, body.app .seg button, body.app .it-bar button { text-transform: n
 
 /* five grouped tabs and a sub-row */
 body.app #tabs { display: none; }
-.gnav { position: sticky; top: 0; z-index: 30; background: var(--paper, #FBF8F2); margin: 0 -1rem .8rem; padding: 0 1rem; border-bottom: 1px solid #e6dcc8; }
-.g-row { display: grid; grid-template-columns: repeat(5, 1fr); }
-.g-row button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .7rem .2rem .55rem; font: 600 .95rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
-.g-row button.on { color: var(--navy, #2E3A56); border-bottom-color: var(--brass, #a97c2f); }
+.gnav { position: sticky; top: 0; z-index: 30; background: var(--paper, #FBF8F2); margin: 0 -1rem .8rem; padding: .55rem 1rem 0; border-bottom: 1px solid #eee5d4; }
+/* the five tabs as pills on a soft track (Arcchit, 16 Dec 2026) */
+.g-row { display: flex; gap: .25rem; background: #F1EADC; border-radius: 99px; padding: .25rem; margin-bottom: .55rem; }
+.g-row button { flex: 1; border: 0; border-radius: 99px; padding: .5rem .2rem; background: none; font: 600 .95rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
+.g-row button.on { background: var(--navy, #2E3A56); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .g-sub { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .6rem; scrollbar-width: none; }
 .g-sub::-webkit-scrollbar { display: none; }
 .g-sub button { flex: none; border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .32rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; white-space: nowrap; cursor: pointer; }
-.g-sub button.on { background: var(--navy, #2E3A56); border-color: var(--navy, #2E3A56); color: #fff; }
+.g-sub button.on { background: #F7ECD4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
 
 /* sub-tabs show one section of a pane */
 #panes[data-sub="sb"] .st-bb, #panes[data-sub="sb"] .st-vb,
@@ -357,3 +358,25 @@ body.app .dasha .it-bar button { flex: 1 1 0; min-width: 0; padding-left: .4rem;
 body.app .kp-ch .chart-tools { flex-wrap: wrap; gap: .5rem; }
 body.app .kp-ch .chart-tools h2 { flex: 1 0 100%; }
 body.app .kp-ch .ov-tg { margin-left: 0; }
+
+/* Chart: the chart details are sub-tabs (Option A, 16 Dec 2026) */
+#panes[data-sub="chart"] .ov-more,
+#panes[data-sub="key"] .ov-card, #panes[data-sub="pos"] .ov-card, #panes[data-sub="pan"] .ov-card,
+#panes[data-sub="cal"] .ov-card, #panes[data-sub="ava"] .ov-card, #panes[data-sub="nt"] .ov-card { display: none; }
+body.app .ov-more { margin-top: 0; }
+body.app .ov-more > .itabs > .it-bar { display: none; }
+
+/* Panchang: the five limbs in their own parchment card (16 Dec 2026) */
+body.app .pj-head.pj-panc { margin-top: 1rem; background: linear-gradient(160deg, #FBF4E4 0%, #F3E6C8 100%); border: 1px solid #dcc79c; color: #2F2B26; }
+body.app .pj-panc .pc-h { margin: 0 0 .2rem; font: 700 1.25rem "EB Garamond", serif; color: var(--navy, #2E3A56); }
+body.app .pj-panc * { color: inherit; }
+body.app .pj-panc .pj-lr, body.app .pj-panc > .pj-sun { background: #fff; border: 1px solid #eadcbd !important; }
+body.app .pj-panc .pj-limbs { border-top-color: #e2d3b3; }
+body.app .pj-panc .k, body.app .pj-panc .pj-ap, body.app .pj-panc small, body.app .pj-panc .muted { color: #6f624c !important; }
+body.app .pj-panc b, body.app .pj-panc strong { color: var(--navy, #2E3A56) !important; }
+body.app .pj-panc .pj-pc, body.app .pj-panc [class*="pct"] { color: #8a6420 !important; }
+body.app .pj-panc .pj-lb { background: #efe5cf; }
+body.app .pj-panc .jchip, body.app .pj-panc .pj-f { background: #fff; border-color: #d9c49a; }
+body.app .pj-head:not(.pj-panc) { padding-bottom: 1.1rem; }
+body.app .pj-panc .pj-si[style*="a9c3e6"] { color: #6b86ad !important; }
+body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
