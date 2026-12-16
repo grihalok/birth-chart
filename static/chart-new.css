@@ -133,3 +133,7 @@ body.newui .ov-more { margin-top: 0; }
 body.newui .ov-more > .itabs > .it-bar { display: none; }
 
 /* Panchang: the five limbs in their own parchment card (16 Dec 2026) */
+
+/* transits on the Rashi chart (16 Dec 2026) */
+.trkey { font-size: .82rem; color: #c8641a; text-align: center; margin: .35rem 0 0; }
+.trkey b { font-size: .7em; vertical-align: super; }
