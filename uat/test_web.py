@@ -214,6 +214,36 @@ def test_current_transit_chart_on_the_website(browser, coverage, engine, viewpor
     done(page, coverage)
 
 
+def test_transit_screen_on_the_website(browser, coverage, engine, viewport):
+    """Timing › Transits on grihalok.com uses the app's Transit screen, with the transits small in saffron over the chart (16 Dec 2026)."""
+    body = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "lat": 28.6139, "lon": 77.209,
+            "timezone": "Asia/Kolkata", "utc_offset": None, "place": "New Delhi"}
+    h = base64.b64encode(json.dumps(body).encode()).decode()
+    page = make_page(browser, coverage, viewport)
+    page.goto(f"{engine}/?embed=1&look=site#c={h}")
+    page.wait_for_selector("#result:not([hidden])", timeout=30000)
+    page.click('#gnav [data-g="timing"]'); page.click('#gnav .g-sub button:has-text("Transits")')
+    page.wait_for_selector("#tx-root .tx-card", timeout=30000)
+    assert "From My Lagna" not in page.inner_text("#tx-root table")
+    assert "place of birth" in page.inner_text("#tx-root .tx-change")
+    page.click('#tx-root [data-tx="n"]')
+    assert page.locator("#tx-root svg text.nt.tr").count() >= 5                     # the transiting grahas, small, in saffron
+    assert "transits in saffron" in page.inner_text("#tx-root .cap")
+    page.select_option("#tx-root [data-style-sel]", "south")
+    page.click('#tx-root [data-tx="t"]')
+    page.click('#tx-root [data-tx="change"]'); page.fill("#tx-at", "2027-03-01T10:00"); page.dispatch_event("#tx-at", "change")
+    page.wait_for_function("document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
+    page.select_option("#tx-filter", "all")
+    if page.locator('#tx-root [data-tx="all"]').count(): page.click('#tx-root [data-tx="all"]')
+    page.click('#tx-root [data-tx="now"]')
+    page.wait_for_function("!document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
+    page.wait_for_timeout(1500)
+    page.route("**/api/transit", lambda r: r.abort())
+    page.select_option("#tx-root [data-style-sel]", "north")            # redrawn for now, so fetched again: fails
+    page.wait_for_function("document.querySelector('#tx-root').innerText.includes('could not be loaded')")
+    done(page, coverage)
+
+
 def test_chart_page_from_the_handoff_draws_in_place(browser, coverage, engine, viewport):
     body = {"name": "Sample", "date": "2000-01-01", "time": "12:00", "lat": 28.6139, "lon": 77.209,
             "timezone": "Asia/Kolkata", "utc_offset": None, "place": "New Delhi"}
