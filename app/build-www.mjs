@@ -1,6 +1,7 @@
 // Builds app/www from the website's own front end (../static), so the app and the website share one code base.
 // The app version calls the live server (navgraha.grihalok.com) and adds the app screens (app-shell.js, app.css).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { THEMES, recolour, surfaces } from "./themes.mjs";
 const API = process.env.GL_API || "https://navgraha.grihalok.com";
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www", { recursive: true });
@@ -29,5 +30,17 @@ if(im.complete)shown();else{im.addEventListener("load",shown);im.addEventListene
 setTimeout(function(){var e=document.getElementById("gl-launch");e.classList.add("out");setTimeout(function(){e.remove();d.classList.remove("gl-launch")},400)},1400)})()</script>`;
 html = html.replace("</head>", LAUNCH + "\n</head>").replace(/<body([^>]*)>/, "<body$1>\n" + LAUNCH_BODY);
 if (!html.includes('id="gl-launch"')) throw new Error("launch screen not inserted");
+// themes (1.3.2): one style sheet per theme, and a few lines that load it before the page is drawn
+const BASE = ["styles", "panchang", "ephemeris", "app", "milan"];
+for (const [id, t] of Object.entries(THEMES)) {
+  const css = BASE.map(n => `/* ${n}.css */\n` + recolour(readFileSync(`../static/${n}.css`, "utf8"), t)).join("\n") + surfaces(t);
+  writeFileSync(`www/static/theme-${id}.css`, css);
+}
+const THEME_BOOT = `<script>(function(){try{var t=localStorage.getItem("gl-theme");if(!t||!/^(${Object.keys(THEMES).join("|")})$/.test(t))return;
+var b=/static\\/(styles|panchang|ephemeris|app|milan)\\.css/;document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){if(b.test(l.getAttribute("href")))l.disabled=true});
+var l=document.createElement("link");l.rel="stylesheet";l.href="static/theme-"+t+".css";document.head.appendChild(l);document.documentElement.setAttribute("data-theme",t);
+var c={${Object.entries(THEMES).map(([id, t]) => `${id}:"${t.head}"`).join(",")}}[t],m=document.querySelector('meta[name="theme-color"]');if(m&&c)m.setAttribute("content",c)}catch(e){}})()</script>`;
+html = html.replace(/(<link rel="stylesheet" href="static\/milan\.css">)/, "$1\n" + THEME_BOOT);
+if (!html.includes('localStorage.getItem("gl-theme")')) throw new Error("theme loader not inserted");
 writeFileSync("www/index.html", html);
 console.log(`www built (API ${API})`);
