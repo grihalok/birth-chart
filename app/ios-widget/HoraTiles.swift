@@ -5,6 +5,7 @@
 // the cards open the app, which asks once (navgraha://alerts).
 import AppIntents
 import SwiftUI
+import UIKit
 import UserNotifications
 import WidgetKit
 
@@ -120,6 +121,54 @@ struct HoraProvider: AppIntentTimelineProvider {
     }
 }
 
+// ---------------------------------------------------------------- glass (1.3.2, Arcchit 17 Dec 2026)
+/// The widget card as glass: a deep tint, a sheen from the top left and a bright hairline edge.
+struct GlassBackground: View {
+    var style: BgStyle = .card
+    @Environment(\.colorScheme) var scheme
+    var body: some View {
+        if style != .card { Color.clear } else {
+            let dark = scheme == .dark
+            ZStack {
+                LinearGradient(colors: dark ? [Color(hex: 0x252E52), Color(hex: 0x0E1222)] : [Color(hex: 0xFFFDF6), Color(hex: 0xF3EADA)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color.white.opacity(dark ? 0.16 : 0.7), .clear], startPoint: .topLeading, endPoint: UnitPoint(x: 0.45, y: 0.45))
+                RadialGradient(colors: [Color(hex: 0xE3BC68, dark ? 0.10 : 0.08), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 220)
+                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.2 : 0.85), lineWidth: 1)
+            }
+        }
+    }
+}
+
+extension View {
+    /// A glass tile: lighter at the top, with a fine bright edge.
+    func glassTile(_ t: Theme, r: CGFloat = 16) -> some View {
+        self.background(RoundedRectangle(cornerRadius: r).fill(LinearGradient(colors: t.dark ? [Color.white.opacity(0.15), Color.white.opacity(0.05)] : [Color.white.opacity(0.97), Color.white.opacity(0.7)], startPoint: .top, endPoint: .bottom)))
+            .overlay(RoundedRectangle(cornerRadius: r).strokeBorder(Color.white.opacity(t.dark ? 0.16 : 0.9), lineWidth: 1))
+    }
+}
+
+/// A planet's glyph on a softly glowing disc of its colour.
+struct GlyphDisc: View {
+    let lord: String
+    var size: CGFloat = 34
+    var dark = true
+    var body: some View {
+        let c = Planet.colour(lord)
+        Text(Planet.glyph(lord)).font(.system(size: size * 0.5)).foregroundStyle(dark ? c.mix(.white, 0.25) : c)
+            .frame(width: size, height: size)
+            .background(Circle().fill(c.opacity(dark ? 0.28 : 0.18)).shadow(color: c.opacity(0.55), radius: size * 0.28))
+    }
+}
+
+extension Color {
+    func mix(_ o: Color, _ k: Double) -> Color {
+        let a = UIColor(self).cgColor.components ?? [0, 0, 0, 1], b = UIColor(o).cgColor.components ?? [1, 1, 1, 1]
+        func at(_ x: [CGFloat], _ i: Int) -> Double { Double(x.count > 2 ? x[i] : x[0]) }
+        return Color(.sRGB, red: at(a, 0) * (1 - k) + at(b, 0) * k, green: at(a, 1) * (1 - k) + at(b, 1) * k, blue: at(a, 2) * (1 - k) + at(b, 2) * k)
+    }
+}
+
 // ---------------------------------------------------------------- views
 struct HoraTilesView: View {
     let entry: Entry
@@ -147,7 +196,7 @@ struct HoraTilesView: View {
             switch family {
             case .accessoryCircular: AccessoryWidgetBackground()
             case .accessoryInline, .accessoryRectangular: Color.clear
-            default: CardBackground(style: entry.style)
+            default: GlassBackground(style: entry.style)
             }
         }
     }
@@ -164,7 +213,10 @@ struct HoraTilesView: View {
         let col = Planet.colour(h.lord)
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: big ? 20 : 17)
-                .fill(LinearGradient(colors: [col, col.opacity(0.82)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(LinearGradient(colors: [col.mix(.white, 0.08), col.mix(.black, 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: big ? 20 : 17)
+                .fill(LinearGradient(colors: [Color.white.opacity(0.28), .clear], startPoint: .topLeading, endPoint: UnitPoint(x: 0.5, y: 0.45)))
+            RoundedRectangle(cornerRadius: big ? 20 : 17).strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
             VStack(alignment: .leading, spacing: 0) {
                 Text(big ? w("HORA NOW · ", "अभी की होरा · ") + n.clock.hm(entry.date).uppercased() : w("NOW", "अभी"))
                     .font(serif(9.5, .semibold)).tracking(1.1).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
@@ -176,7 +228,7 @@ struct HoraTilesView: View {
                     Text(until(n.clock, h.end, n.lang)).font(serif(11.5)).opacity(0.9).lineLimit(1)
                 } else if big {
                     HStack(alignment: .center, spacing: 10) {
-                        Text(Planet.glyph(h.lord)).font(.system(size: 44))
+                        Text(Planet.glyph(h.lord)).font(.system(size: 50))
                         VStack(alignment: .leading, spacing: 0) {
                             Text(hi ? h.lord + " होरा" : h.lord + " Hora").font(serif(26, .bold)).lineLimit(1).minimumScaleFactor(0.7)
                             if let l = hindiLine(h.lord) { Text(l).font(.system(size: 15)).opacity(0.88) }
@@ -185,9 +237,9 @@ struct HoraTilesView: View {
                     Spacer(minLength: 4)
                     Text(n.clock.span(h.start, h.end)).font(serif(13)).opacity(0.92)
                 } else {
-                    Text(Planet.glyph(h.lord)).font(.system(size: 38)).padding(.top, 2)
+                    Text(Planet.glyph(h.lord)).font(.system(size: 42)).padding(.top, 2)
                     Spacer(minLength: 2)
-                    Text(h.lord).font(serif(21, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(h.lord).font(serif(24, .bold)).lineLimit(1).minimumScaleFactor(0.7)
                     if let l = hindiLine(h.lord) { Text(l).font(.system(size: 12.5)).opacity(0.88) }
                     Text(until(n.clock, h.end, n.lang)).font(serif(11.5)).opacity(0.9).lineLimit(1).padding(.top, 4)
                 }
@@ -217,8 +269,10 @@ struct HoraTilesView: View {
         let col = Planet.colour(h.lord)
         let face = content()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 14).fill(on ? col.opacity(t.dark ? 0.42 : 0.24) : Planet.soft(h.lord, t.dark)))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(on ? col : .clear, lineWidth: 2))
+            .glassTile(t)
+            .overlay(alignment: .bottom) { Rectangle().fill(col).frame(height: 3) }
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(on ? col : .clear, lineWidth: 2))
             .overlay(alignment: .topTrailing) {
                 if on { Image(systemName: "bell.fill").font(.system(size: 9.5)).foregroundStyle(col).padding(6) }
             }
@@ -231,9 +285,9 @@ struct HoraTilesView: View {
     }
 
     func cardBody(_ n: Now, _ h: Hora, _ t: Theme, glyph: CGFloat = 18, name: CGFloat = 12.5, hindi: Bool = false) -> some View {
-        VStack(spacing: 1) {
-            Text(Planet.glyph(h.lord)).font(.system(size: glyph)).foregroundStyle(Planet.colour(h.lord))
-            Text(h.lord).font(serif(name, .semibold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
+        VStack(spacing: 2) {
+            GlyphDisc(lord: h.lord, size: glyph * 1.9, dark: t.dark).padding(.bottom, 2)
+            Text(h.lord).font(serif(name, .bold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
             if hindi, !self.hi, let x = Planet.toHindi[Planet.key(h.lord)] { Text(x).font(.system(size: 10.5)).foregroundStyle(t.muted) }
             Text(n.clock.dayTag(h.start) + n.clock.hm(h.start)).font(serif(10.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.7)
         }.padding(.horizontal, 2)
@@ -267,7 +321,7 @@ struct HoraTilesView: View {
                 ForEach(next, id: \.start) { h in
                     card(n, h, t) {
                         HStack(spacing: 5) {
-                            Text(Planet.glyph(h.lord)).font(.system(size: 16)).foregroundStyle(Planet.colour(h.lord))
+                            GlyphDisc(lord: h.lord, size: 28, dark: t.dark)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(h.lord).font(serif(12, .semibold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
                                 Text(n.clock.hm(h.start)).font(serif(10)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.7)
@@ -286,7 +340,7 @@ struct HoraTilesView: View {
             VStack(spacing: 6) {
                 header(n, next, t).padding(.top, 3)
                 HStack(spacing: 5) {
-                    ForEach(next, id: \.start) { h in card(n, h, t) { cardBody(n, h, t) } }
+                    ForEach(next, id: \.start) { h in card(n, h, t) { cardBody(n, h, t, glyph: 19, name: 14, hindi: true) } }
                 }
             }
         }.padding(10)

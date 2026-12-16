@@ -157,6 +157,7 @@ struct MoonDisc: View {
                 Circle().strokeBorder(dark ? Color.white.opacity(0.14) : Color(hex: 0xB9A983, 0.5), lineWidth: 1)
             }
         }.aspectRatio(1, contentMode: .fit)
+            .shadow(color: plain ? .clear : Color(hex: 0xFFECBE, dark ? 0.45 : 0.3), radius: 14)   // moonlight (glass look)
     }
 }
 
@@ -182,7 +183,7 @@ struct MoonView: View {
             switch family {
             case .accessoryCircular: AccessoryWidgetBackground()
             case .accessoryInline, .accessoryRectangular: Color.clear
-            default: CardBackground(style: entry.style)
+            default: GlassBackground(style: entry.style)
             }
         }
     }
@@ -206,11 +207,11 @@ struct MoonView: View {
                 MoonDisc(elongation: m.elongation, dark: t.dark).frame(width: 52, height: 52)
             }
             Spacer(minLength: 0)
-            Text(m.shortName).font(serif(21, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+            Text(m.shortName).font(serif(20, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
             Text("\(m.paksha) · \(m.lit)% " + w("lit", "प्रकाशित")).font(serif(11.5)).foregroundStyle(t.muted).lineLimit(1)
             Rectangle().fill(t.rule).frame(height: 1).padding(.vertical, 6)
             Text(w("NAKSHATRA", "नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
-            Text(m.nakshatra?.name ?? "").font(serif(14, .bold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
+            Text(m.nakshatra?.name ?? "").font(serif(20, .bold)).foregroundStyle(t.title).lineLimit(2).minimumScaleFactor(0.7)
         }.padding(14)
     }
 
@@ -240,7 +241,7 @@ struct MoonView: View {
     func medium(_ n: Now, _ m: MoonFacts, _ t: Theme) -> some View {
         HStack(spacing: 14) {
             VStack(spacing: 6) {
-                MoonDisc(elongation: m.elongation, dark: t.dark).frame(width: 104, height: 104)
+                MoonDisc(elongation: m.elongation, dark: t.dark).frame(width: 112, height: 112)
                 Text("\(m.lit)% " + w("lit", "प्रकाशित")).font(serif(11)).foregroundStyle(t.muted)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -254,10 +255,11 @@ struct MoonView: View {
                 } else {
                     Text(m.label).font(serif(11, .semibold)).foregroundStyle(t.label).padding(.top, 3)
                 }
+                noteView(m, t, lines: 2).padding(.top, 6)
                 Spacer(minLength: 4)
                 Text(w("NAKSHATRA", "नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
-                Text(m.nakshatra?.name ?? "").font(serif(15, .bold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
-                Text(((m.nakshatra?.lord).map { $0 + " · " } ?? "") + until(n.clock, m.nakshatra?.end, n.lang))
+                Text(m.nakshatra?.name ?? "").font(serif(21, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.6)
+                Text(((m.nakshatra?.lord).map { w("Lord ", "स्वामी ") + $0 + " · " } ?? "") + until(n.clock, m.nakshatra?.end, n.lang))
                     .font(serif(11)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
             }
         }.padding(14)
@@ -293,18 +295,13 @@ struct MoonView: View {
                     .frame(width: 40, height: 40).background(Circle().strokeBorder(t.gold.opacity(0.6), lineWidth: 1))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(w("NAKSHATRA OF THE DAY", "दिन का नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
-                    Text(nk?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(nk?.name ?? "").font(serif(25, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.6)
                     Text([nk?.lord.map { w("Lord ", "स्वामी ") + $0 }, nk?.deity.map { w("Deity ", "देवता ") + $0 }, until(n.clock, nk?.end, n.lang)]
                             .compactMap { $0 }.joined(separator: " · "))
                         .font(serif(11)).foregroundStyle(t.muted).lineLimit(2).minimumScaleFactor(0.8)
                 }
             }
-            if let g = nk?.group, let good = nk?.good, let avoid = nk?.avoid {
-                (Text(g.uppercased()).font(serif(8.5, .semibold)).foregroundStyle(isHarsh(g) ? t.bad : t.label)
-                    + Text("  " + (hi ? "\(good) के लिए शुभ; \(avoid) किसी और दिन के लिए रखें।" : "Good for \(good); keep \(avoid) for another day."))
-                        .font(serif(12)).foregroundStyle(t.text))
-                    .lineLimit(3).minimumScaleFactor(0.8).padding(.top, 8)
-            }
+            noteView(m, t, lines: 3).padding(.top, 8)
             Spacer(minLength: 6)
             HStack(spacing: 6) {
                 pageButton(0, L("Today", n.lang), t)
@@ -314,13 +311,28 @@ struct MoonView: View {
         }.padding(15)
     }
 
+    /// The nakshatra's course line on a glass pill: "FIERCE  Good for …; keep … for another day."
+    @ViewBuilder
+    func noteView(_ m: MoonFacts, _ t: Theme, lines: Int) -> some View {
+        if let nk = m.nakshatra, let g = nk.group, let good = nk.good, let avoid = nk.avoid {
+            (Text(g.uppercased()).font(serif(8.5, .semibold)).foregroundStyle(isHarsh(g) ? t.bad : t.label)
+                + Text("  " + (hi ? "\(good) के लिए शुभ; \(avoid) किसी और दिन के लिए रखें।" : "Good for \(good); keep \(avoid) for another day."))
+                    .font(serif(11.5)).foregroundStyle(t.text))
+                .lineLimit(lines).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 9).padding(.vertical, 6).glassTile(t, r: 12)
+        }
+    }
+
     func pageButton(_ p: Int, _ label: String, _ t: Theme) -> some View {
         let on = entry.page == p
         return Button(intent: MoonPageIntent(p)) {
             Text(label).font(serif(12.5, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity).padding(.vertical, 7)
                 .foregroundStyle(on ? (t.dark ? Color(hex: 0x1F2944) : .white) : t.text)
-                .background(Capsule().fill(on ? (t.dark ? t.gold : t.title) : t.pill))
+                .background(Capsule().fill(on ? AnyShapeStyle(t.dark ? t.gold : t.title)
+                    : AnyShapeStyle(LinearGradient(colors: t.dark ? [Color.white.opacity(0.14), Color.white.opacity(0.05)] : [Color.white.opacity(0.95), Color.white.opacity(0.7)], startPoint: .top, endPoint: .bottom))))
+                .overlay(Capsule().strokeBorder(on ? .clear : Color.white.opacity(t.dark ? 0.18 : 0.9), lineWidth: 1))
         }.buttonStyle(.plain)
     }
 
