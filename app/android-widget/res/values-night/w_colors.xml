@@ -13,4 +13,5 @@
     <color name="w_good_bg">#2286CFA0</color>
     <color name="w_bad_bg">#22F0A090</color>
     <color name="w_track">#29FFFFFF</color>
+    <color name="w_btn_on">#EDC26C</color>
 </resources>
