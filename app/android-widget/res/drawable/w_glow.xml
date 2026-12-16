@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a soft round glow, tinted with the planet colour -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><gradient android:type="radial" android:gradientRadius="50%p" android:startColor="#FFFFFFFF" android:centerColor="#66FFFFFF" android:endColor="#00FFFFFF"/></shape>
