@@ -211,3 +211,6 @@ body.newui #tx-root select { -webkit-appearance: none; appearance: none; width: 
   body.newui #tx-root .tx-card .chartbox { max-width: 520px; margin: 0 auto; }
   body.newui #tx-root .ev-list { grid-template-columns: 1fr 1fr; }
 }
+
+/* rounded like the app (16 Dec 2026) */
+body.newui .jt { border-radius: 14px; }

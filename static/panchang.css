@@ -463,3 +463,13 @@ body .pj-panc .pj-si[style*="a9c3e6"] { color: #6b86ad !important; }
 body .pj-panc .pj-lt em { color: #8a6420 !important; }
 @media (max-width: 760px) { body .pj-panc .pc-h { grid-row: auto; } }
 body .pj-panc .pj-lr { border-radius: 12px; padding: .55rem .7rem .6rem !important; } body .pj-panc > .pj-sun { border-radius: 14px; padding: .45rem .6rem; } body .pj-panc .pj-limbs { gap: .6rem; border-top: 0; }
+
+/* rounded like the app (16 Dec 2026): the website's tab buttons are pills, and the time boxes, yoga cards and
+   windows have the app's soft 14px corners */
+body.site-look .it-bar { display: inline-flex; gap: .35rem; border: 0; padding: .3rem; background: #f1ebdf; border-radius: 99px; flex-wrap: wrap; }
+body.site-look .it-bar button { border: 0; border-radius: 99px; background: transparent; padding: .45rem 1.2rem; font: 600 .95rem "EB Garamond", Georgia, serif;
+  color: #6b6355; text-transform: none; letter-spacing: .01em; transition: background .18s, color .18s; }
+body.site-look .it-bar button.on { background: #2E3A56; color: #fff; box-shadow: 0 2px 8px rgba(46,58,86,.22); }
+body.site-look .pj-btns button { border-radius: 99px; }
+body.site-look .pj-win, body.site-look .pj-c, body.site-look .pj-yt, body.site-look .pj-sy, body.site-look .pj-cy, body.site-look .pj-sr { border-radius: 14px; }
+body.site-look details.pj-h > summary.pj-c, body.site-look summary.pj-c { border-radius: 14px; }
