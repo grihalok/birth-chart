@@ -494,3 +494,8 @@ body.app .th-sw i { display: block; width: 18px; height: 26px; }
 .mc-tr span:last-child { font-size: .8rem; color: var(--ink-soft); }
 body.app .mc-btn:active, body.app .mc-co:active, body.app .mc-tr:active { transform: scale(.97); }
 .mc-hero h2 + .mc-by { display: block; margin: -.05rem 0 .45rem; font: italic 1rem "EB Garamond", serif; color: #e3bc68; }
+.mc-car.mc-two { margin: 0; padding: .2rem 0 .4rem; overflow: visible; }
+.mc-car.mc-two .mc-co { flex: 1 1 0; height: 180px; }
+.mc-all { display: block; margin-top: .6rem; text-align: center; text-decoration: none; padding: .7rem; border-radius: 999px;
+  border: 1px solid rgba(46,58,86,.18); background: #fffef9; color: var(--navy); font: 600 1rem "EB Garamond", serif; }
+body.app .mc-all:active { transform: scale(.97); }

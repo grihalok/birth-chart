@@ -421,8 +421,7 @@
   const COURSES = [
     ["Mysteries of Panchang", "Vedic Astrology", "cal", "mc-green", "mysteries-of-panchang"],
     ["The Jaimini Code", "Vedic Astrology", "astro", "mc-navy", "jaimini-astrology"],
-    ["Complete Vastu", "Vastu", "vastu", "mc-earth", "complete-vastu"],
-    ["Complete Numerology", "Numerology", "num", "mc-teal", "complete-numerology"]];
+];  // two courses here, the rest under See All Courses (Arcchit, 17 Dec)
   const moreConsult = () => `<div class="mc-hero card" id="consult-card">
       <small class="mc-kick">Personal Consultation</small>
       <h2>Your Chart, Read by Arcchit</h2>
@@ -430,8 +429,9 @@
       <p>A one to one reading for career, marriage, health, home and timing.</p>
       <div class="mc-chips">${[["Vedic Astrology", "astro"], ["Vastu", "vastu"], ["Numerology", "num"], ["Graphology", "graph"]].map(([n, i]) => `<span class="mc-chip">${MI[i]}<span>${n}</span></span>`).join("")}</div>
       <div class="mc-act"><a class="mc-btn" href="${SITE}/book-online">Book a Consultation</a><a class="mc-how" href="${SITE}/book-online">How it works ›</a></div></div>
-    <div class="mc-row"><b>Courses</b><a href="${SITE}/courses">See all ›</a></div>
-    <div class="mc-car" role="list">${COURSES.map(([n, s, i, c, u]) => `<a role="listitem" class="mc-co ${c}" href="${SITE}/courses/${u}"><span class="mc-big" aria-hidden="true">${MI[i]}</span><span class="mc-ic" aria-hidden="true">${MI[i]}</span><small>${s}</small><b data-noi18n>${n}</b></a>`).join("")}</div>
+    <div class="mc-row"><b>Courses</b></div>
+    <div class="mc-car mc-two" role="list">${COURSES.map(([n, s, i, c, u]) => `<a role="listitem" class="mc-co ${c}" href="${SITE}/courses/${u}"><span class="mc-big" aria-hidden="true">${MI[i]}</span><span class="mc-ic" aria-hidden="true">${MI[i]}</span><small>${s}</small><b data-noi18n>${n}</b></a>`).join("")}</div>
+    <a class="mc-all" href="${SITE}/courses">See All Courses ›</a>
     <div class="mc-trio">${[["Blog", "Articles", "blog", "/blog"], ["Contact", "Write or call", "call", "/contact"], ["Website", "grihalok.com", "web", ""]].map(([t, d, i, u]) => `<a class="mc-tr" href="${SITE}${u}"><span class="mc-ti" aria-hidden="true">${MI[i]}</span><b>${t}</b><span${u ? "" : " data-noi18n"}>${d}</span></a>`).join("")}</div>`;
   mk("more", `<div class="card" id="style-card"><h3 style="margin-top:0">Chart Style</h3>
       <span class="seg" id="style-seg" role="group" aria-label="Chart style">${[["north", "North Indian"], ["south", "South Indian"], ["east", "East Indian"]].map(([k, l]) => `<button type="button" data-cs="${k}">${l}</button>`).join("")}</span>
