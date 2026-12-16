@@ -1217,10 +1217,7 @@ function txDraw() {
   const town = String(TX.place.label || "").split(",")[0];
   const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
   const over = C && TX.view === "n";
-  // Over My Chart (16 Dec 2026): the natal chart as drawn on the Rashi chart, with the transits small in saffron, a raised T on each, as with the Transits toggle there
-  const natalB = over ? C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })) : [];
-  const trB = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), retro: p.retrograde, tr: true }));
-  const chart = over ? `${chartSVG(si(pos("Ascendant").sign), natalB, "Transit on Natal", true, null, trB)}<div class="cap">The chart of ${esc(C.name)} · <span style="color:#c8641a">transits in saffron, marked T</span></div>`
+  const chart = over ? `${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Over the chart of ${esc(C.name)} · <i style="color:#111">natal grahas in small black italics</i></div>`
     : `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
   const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
   const heads = ["Graha", "Sign", "Degree", "Nakshatra"];
