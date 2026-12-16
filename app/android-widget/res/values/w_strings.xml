@@ -9,4 +9,7 @@
     <string name="w_info_pakshi_desc">Your birth bird\'s Pancha Pakshi activity and sub-period now</string>
     <string name="w_info_clock_small_desc">Day Clock: a clock with the next 12 hours of Choghadiya and Hora around it</string>
     <string name="w_info_clock_medium_desc">Day Clock with what is on now, the Hora, Abhijit and Rahu Kaal</string>
+    <string name="w_info_hora_small_desc">Horas Ahead: the hora now and the next two</string>
+    <string name="w_info_hora_medium_desc">Horas Ahead: the hora now and the next four. Tap a hora to be alerted when it begins</string>
+    <string name="w_info_hora_large_desc">Horas Ahead: the hora now and the next six. Tap a hora to be alerted when it begins</string>
 </resources>
