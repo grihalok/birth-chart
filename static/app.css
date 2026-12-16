@@ -409,3 +409,24 @@ body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
   body.app .pj-panc .pj-lr { border-radius: 14px; padding: .7rem .85rem .75rem !important; }
   body.app .pj-panc .pc-h { order: 0; } body.app .pj-panc > .pj-sun { order: 1; } body.app .pj-panc .pj-limbs { order: 2; } body.app .pj-panc .pj-fest { order: 3; }
 }
+
+/* drop-downs (1.3, 16 Dec 2026): one control drawn like the chips beside it: a pill with a hairline border,
+   the house font and a fine gold chevron; Divisional Charts has one chart picker beside the chart style */
+body.app #result select, body.app #tx-root select {
+  -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.3rem; line-height: 1.2;
+  border: 1px solid #ddd2bd; border-radius: 99px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
+  padding: 0 2.2rem 0 1rem; font: 500 .95rem "EB Garamond", Georgia, serif; color: #2E3A56; box-shadow: none; outline: none;
+}
+body.app #result select:focus-visible, body.app #tx-root select:focus-visible { border-color: #a97c2f; box-shadow: 0 0 0 3px rgba(169,124,47,.15); }
+body.app .st-sel { max-width: none; }
+body.app .ov-tg .tg { height: 2.3rem; padding: 0 .95rem; display: inline-flex; align-items: center; }
+body.app .vg-lay { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "sel sw" "chart chart" "info info"; align-items: center; gap: .8rem .5rem; }
+body.app .vg-sel { justify-content: flex-start; }
+body.app .vg-sel select { width: 100%; max-width: 100%; }
+body.app .vg-sw { justify-content: flex-end; }
+@media (min-width: 701px) {
+  body.app .vg-lay { grid-template-columns: 1fr 1fr; grid-template-areas: "sw sel" "chart info"; gap: 1.1rem; }
+  body.app .vg-sw { justify-content: flex-start; }
+  body.app .vg-sel select { width: auto; min-width: 260px; max-width: 360px; }
+  body.app .vg-chart, body.app .vg-info { align-self: start; }
+}

@@ -811,7 +811,7 @@ function paneVarsha() {
 function paneVargas() {
   const opts = Object.keys(C.varga_charts).map(k => `<option value="${k}">${k} · ${VARGA_NAMES[k]}</option>`).join("");
   let h = `<div class="card no-print"><div class="vg-lay">
-    <div class="vg-sw">${styleSwitch("vg")}</div>${APPUI ? `<div class="chiprow vg-chips">${["D9", "D10", "D7", "D60", "D150"].filter(k => C.varga_charts[k]).map(k => `<button type="button" data-vg="${k}">${k === "D9" ? "D9 Navamsa" : k}</button>`).join("")}<span class="vg-all"><select id="vsel" aria-label="All divisional charts">${opts}</select></span></div>` : `<div class="vg-sel"><select id="vsel">${opts}</select></div>`}
+    <div class="vg-sw">${styleSwitch("vg")}</div><div class="vg-sel"><select id="vsel" aria-label="Divisional chart">${opts}</select></div>
     <div class="chartbox vg-chart" id="vchart"></div><div class="vg-info" id="vinfo"></div></div></div>
     <div class="print-only">${(() => { const ks = Object.keys(C.varga_charts), out = [];
       for (let i = 0; i < ks.length; i += 12) out.push(`<div class="vgrid">${ks.slice(i, i + 12).map(k =>
