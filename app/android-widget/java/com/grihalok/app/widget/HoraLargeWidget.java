@@ -6,6 +6,5 @@ import com.grihalok.app.R;
 public class HoraLargeWidget extends HoraTilesWidget {
     @Override protected int layout() { return R.layout.w_hora_large; }
     @Override protected int cards() { return 6; }
-    @Override protected boolean showHindi() { return true; }
     @Override protected boolean bigHero() { return true; }
 }

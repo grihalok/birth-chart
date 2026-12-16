@@ -15,8 +15,13 @@ final class MoonArt {
     static Bitmap render(int px, double elongation, boolean dark) {
         Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        float r = px / 2f - 1, cx = px / 2f, cy = px / 2f;
+        float r = px / 2f * 0.86f, cx = px / 2f, cy = px / 2f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        // a soft glow of moonlight around the disc (glass look, 17 Dec 2026)
+        p.setShader(new android.graphics.RadialGradient(cx, cy, px / 2f, new int[] { dark ? 0x59FFECBE : 0x33E8C987, dark ? 0x26FFECBE : 0x14E8C987, 0x00FFECBE },
+                new float[] { 0.78f, 0.88f, 1f }, Shader.TileMode.CLAMP));
+        c.drawCircle(cx, cy, px / 2f, p);
+        p.setShader(null);
         p.setColor(dark ? 0xFF2A3557 : 0xFFD9D2C3);
         c.drawCircle(cx, cy, r, p);
         Path lit = lit(cx, cy, r, elongation);

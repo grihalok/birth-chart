@@ -28,18 +28,19 @@ import java.util.Set;
 public abstract class HoraTilesWidget extends BaseWidget {
     /** How many upcoming horas the size shows as cards. */
     protected abstract int cards();
-    protected boolean showHindi() { return false; }
+    protected boolean showHindi() { return true; }      // the Hindi name under each tile (not on the small size)
     protected boolean bigHero() { return false; }
     protected boolean heroHindi() { return true; }
     @Override protected int refreshMinutes() { return 10; }
 
+    // root, glyph disc, alert edge, glyph, name, Hindi name, time, bell, glow, colour bar (glass look, 17 Dec 2026)
     static final int[][] T = {
-        { R.id.w_t0, R.id.w_t0_bg, R.id.w_t0_ring, R.id.w_t0_g, R.id.w_t0_n, R.id.w_t0_h, R.id.w_t0_t, R.id.w_t0_bell },
-        { R.id.w_t1, R.id.w_t1_bg, R.id.w_t1_ring, R.id.w_t1_g, R.id.w_t1_n, R.id.w_t1_h, R.id.w_t1_t, R.id.w_t1_bell },
-        { R.id.w_t2, R.id.w_t2_bg, R.id.w_t2_ring, R.id.w_t2_g, R.id.w_t2_n, R.id.w_t2_h, R.id.w_t2_t, R.id.w_t2_bell },
-        { R.id.w_t3, R.id.w_t3_bg, R.id.w_t3_ring, R.id.w_t3_g, R.id.w_t3_n, R.id.w_t3_h, R.id.w_t3_t, R.id.w_t3_bell },
-        { R.id.w_t4, R.id.w_t4_bg, R.id.w_t4_ring, R.id.w_t4_g, R.id.w_t4_n, R.id.w_t4_h, R.id.w_t4_t, R.id.w_t4_bell },
-        { R.id.w_t5, R.id.w_t5_bg, R.id.w_t5_ring, R.id.w_t5_g, R.id.w_t5_n, R.id.w_t5_h, R.id.w_t5_t, R.id.w_t5_bell },
+        { R.id.w_t0, R.id.w_t0_disc, R.id.w_t0_ring, R.id.w_t0_g, R.id.w_t0_n, R.id.w_t0_h, R.id.w_t0_t, R.id.w_t0_bell, R.id.w_t0_glow, R.id.w_t0_bar },
+        { R.id.w_t1, R.id.w_t1_disc, R.id.w_t1_ring, R.id.w_t1_g, R.id.w_t1_n, R.id.w_t1_h, R.id.w_t1_t, R.id.w_t1_bell, R.id.w_t1_glow, R.id.w_t1_bar },
+        { R.id.w_t2, R.id.w_t2_disc, R.id.w_t2_ring, R.id.w_t2_g, R.id.w_t2_n, R.id.w_t2_h, R.id.w_t2_t, R.id.w_t2_bell, R.id.w_t2_glow, R.id.w_t2_bar },
+        { R.id.w_t3, R.id.w_t3_disc, R.id.w_t3_ring, R.id.w_t3_g, R.id.w_t3_n, R.id.w_t3_h, R.id.w_t3_t, R.id.w_t3_bell, R.id.w_t3_glow, R.id.w_t3_bar },
+        { R.id.w_t4, R.id.w_t4_disc, R.id.w_t4_ring, R.id.w_t4_g, R.id.w_t4_n, R.id.w_t4_h, R.id.w_t4_t, R.id.w_t4_bell, R.id.w_t4_glow, R.id.w_t4_bar },
+        { R.id.w_t5, R.id.w_t5_disc, R.id.w_t5_ring, R.id.w_t5_g, R.id.w_t5_n, R.id.w_t5_h, R.id.w_t5_t, R.id.w_t5_bell, R.id.w_t5_glow, R.id.w_t5_bar },
     };
 
     // ---------------------------------------------------------------- the seven planets
@@ -137,16 +138,22 @@ public abstract class HoraTilesWidget extends BaseWidget {
             String key = st.length() >= 16 ? st.substring(0, 16) : st;
             boolean set = on.contains(key);
             if (set && firstOn == null) firstOn = h;
-            v.setInt(t[1], "setColorFilter", set ? mix(colour(l), dk ? 0xFF1F2944 : 0xFFFFFFFF, dk ? 0.45f : 0.28f) : soft(l, dk));
+            int pc = colour(l);
+            v.setInt(t[1], "setColorFilter", pc);                    // the glyph sits on a soft disc of its colour
+            v.setInt(t[1], "setImageAlpha", set ? 130 : (dk ? 70 : 48));
+            v.setInt(t[8], "setColorFilter", pc);                    // and a glow around it
+            v.setInt(t[8], "setImageAlpha", set ? 150 : (dk ? 95 : 70));
+            v.setInt(t[9], "setColorFilter", pc);                    // the colour bar along the bottom
             v.setViewVisibility(t[2], set ? View.VISIBLE : View.GONE);
-            v.setInt(t[2], "setColorFilter", colour(l));
+            v.setInt(t[2], "setColorFilter", pc);
             v.setViewVisibility(t[7], set ? View.VISIBLE : View.GONE);
-            v.setInt(t[7], "setColorFilter", colour(l));
+            v.setInt(t[7], "setColorFilter", pc);
             v.setTextViewText(t[3], glyph(l));
-            v.setTextColor(t[3], colour(l));
+            v.setTextColor(t[3], dk ? mix(colour(l), 0xFFFFFFFF, 0.75f) : colour(l));
             v.setTextViewText(t[4], l);
             v.setTextColor(t[4], text);
             if (showHindi() && !hi) { v.setTextViewText(t[5], planet(l)[1]); v.setTextColor(t[5], muted); v.setViewVisibility(t[5], View.VISIBLE); }
+            else v.setViewVisibility(t[5], View.GONE);
             v.setTextViewText(t[6], dayTag(n, st) + WidgetCore.Now.hm(st));
             v.setTextColor(t[6], muted);
             v.setOnClickPendingIntent(t[0], can ? toggle(c, h, n, place) : allow(c));

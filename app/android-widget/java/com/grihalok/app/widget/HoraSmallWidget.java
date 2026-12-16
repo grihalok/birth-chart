@@ -7,4 +7,5 @@ public class HoraSmallWidget extends HoraTilesWidget {
     @Override protected int layout() { return R.layout.w_hora_small; }
     @Override protected int cards() { return 2; }
     @Override protected boolean heroHindi() { return false; }
+    @Override protected boolean showHindi() { return false; }
 }

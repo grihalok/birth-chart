@@ -96,7 +96,7 @@ public abstract class MoonWidget extends BaseWidget {
         Facts f = facts(n, page, hi);
         if (f == null) { v.setViewVisibility(R.id.w_body, View.GONE); v.setViewVisibility(R.id.w_wait, View.VISIBLE); return; }
         float dp = c.getResources().getDisplayMetrics().density;
-        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 50 : 96) * dp), f.elong, dk));
+        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 58 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
         String tname = f.tithi.optString("name"), shortName = last(tname), lit = f.lit() + "% " + (hi ? "प्रकाशित" : "lit");
         String nakName = f.nak == null ? "" : f.nak.optString("name");
         v.setTextViewText(R.id.w_m_tithi, shortName);
@@ -122,7 +122,8 @@ public abstract class MoonWidget extends BaseWidget {
                 v.setViewVisibility(R.id.w_m_bar, View.GONE); v.setViewVisibility(R.id.w_m_label, View.VISIBLE);
                 v.setTextViewText(R.id.w_m_label, f.label);
             }
-            v.setTextViewText(R.id.w_m_nsub, (lord.isEmpty() ? "" : lord + " · ") + n.until(f.nak));
+            v.setTextViewText(R.id.w_m_nsub, (lord.isEmpty() ? "" : (hi ? "स्वामी " : "Lord ") + lord + " · ") + n.until(f.nak));
+            note(v, f, hi, dk);
             v.setOnClickPendingIntent(R.id.w_m_prev, go(c, (page + 2) % 3));
             v.setOnClickPendingIntent(R.id.w_m_next, go(c, (page + 1) % 3));
             return;
@@ -146,17 +147,7 @@ public abstract class MoonWidget extends BaseWidget {
         if (!deity.isEmpty()) sub.append(hi ? "देवता " : "Deity ").append(deity).append(" · ");
         sub.append(n.until(f.nak));
         v.setTextViewText(R.id.w_m_nsub, sub.toString());
-        String grp = f.nak == null ? "" : f.nak.optString("group", ""), good = f.nak == null ? "" : f.nak.optString("good", ""), avoid = f.nak == null ? "" : f.nak.optString("avoid", "");
-        if (!grp.isEmpty() && !good.isEmpty()) {
-            boolean harsh = grp.equals("Fierce") || grp.equals("Sharp") || grp.equals("उग्र") || grp.equals("तीक्ष्ण");
-            SpannableStringBuilder note = new SpannableStringBuilder(grp.toUpperCase());
-            note.setSpan(new ForegroundColorSpan(harsh ? (dk ? 0xFFFFB09F : 0xFF9A3A2C) : gold), 0, note.length(), 0);
-            note.setSpan(new RelativeSizeSpan(0.75f), 0, note.length(), 0);
-            note.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, note.length(), 0);
-            note.append("  ").append(hi ? good + " के लिए शुभ; " + avoid + " किसी और दिन के लिए रखें।" : "Good for " + good + "; keep " + avoid + " for another day.");
-            v.setTextViewText(R.id.w_m_note, note);
-            v.setViewVisibility(R.id.w_m_note, View.VISIBLE);
-        } else v.setViewVisibility(R.id.w_m_note, View.GONE);
+        note(v, f, hi, dk);
         JSONArray lunar = n.data.optJSONArray("lunar");
         String third = lunar != null && lunar.length() > 0 ? lunar.optJSONObject(0).optString("kind") : "Purnima";
         if (hi) third = "Purnima".equals(third) ? "पूर्णिमा" : "अमावस्या";
@@ -165,10 +156,24 @@ public abstract class MoonWidget extends BaseWidget {
         for (int i = 0; i < 3; i++) {
             v.setTextViewText(ids[i], labels[i]);
             boolean on = i == page;
-            v.setInt(ids[i], "setBackgroundResource", on ? R.drawable.w_btn_on : R.drawable.w_btn);
+            v.setInt(ids[i], "setBackgroundResource", on ? R.drawable.w_btn_on : R.drawable.w_gbtn);
             v.setTextColor(ids[i], on ? (dk ? 0xFF1F2944 : 0xFFFFFFFF) : (dk ? 0xFFF7F2E9 : 0xFF2F2B26));
             v.setOnClickPendingIntent(ids[i], go(c, i));
         }
+    }
+
+    /** The nakshatra's course line: "FIERCE  Good for confronting opponents and demolition; keep … for another day." */
+    static void note(RemoteViews v, Facts f, boolean hi, boolean dk) {
+        String grp = f.nak == null ? "" : f.nak.optString("group", ""), good = f.nak == null ? "" : f.nak.optString("good", ""), avoid = f.nak == null ? "" : f.nak.optString("avoid", "");
+        if (grp.isEmpty() || good.isEmpty()) { v.setViewVisibility(R.id.w_m_note, View.GONE); return; }
+        boolean harsh = grp.equals("Fierce") || grp.equals("Sharp") || grp.equals("उग्र") || grp.equals("तीक्ष्ण");
+        SpannableStringBuilder note = new SpannableStringBuilder(grp.toUpperCase());
+        note.setSpan(new ForegroundColorSpan(harsh ? (dk ? 0xFFFFB09F : 0xFF9A3A2C) : (dk ? 0xFFEDC26C : 0xFF9A6F1E)), 0, note.length(), 0);
+        note.setSpan(new RelativeSizeSpan(0.78f), 0, note.length(), 0);
+        note.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, note.length(), 0);
+        note.append("  ").append(hi ? good + " के लिए शुभ; " + avoid + " किसी और दिन के लिए रखें।" : "Good for " + good + "; keep " + avoid + " for another day.");
+        v.setTextViewText(R.id.w_m_note, note);
+        v.setViewVisibility(R.id.w_m_note, View.VISIBLE);
     }
 
     /** "Purnima, Wed 23 Dec" (Shukla) or "Amavasya, Thu 7 Jan" (Krishna). */
