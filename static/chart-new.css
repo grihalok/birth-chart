@@ -188,3 +188,26 @@ body.newui .vg-chips button { height: 2.15rem; padding: 0 1rem; font-size: .93re
 }
 /* chips beside a drop-down are the same height as it */
 body.newui .ov-tg .tg { height: 2.15rem; padding: 0 1rem; font-size: .93rem; display: inline-flex; align-items: center; }
+
+/* the Transit screen on the website (Timing › Transits), as in the app (16 Dec 2026) */
+.tx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.tx-top h2 { margin: .1rem 0 0; }
+.tx-k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
+.tx-btn { padding: .35rem .9rem !important; flex: none; }
+.tx-change { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; }
+.tx-change p { flex-basis: 100%; margin: 0; }
+.tx-change[hidden] { display: none; }
+.tx-sw { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin: .8rem 0 .5rem; flex-wrap: wrap; }
+.tx-sw .st-sel { margin-left: auto; }
+body.newui #tx-root select { -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.15rem; border: 1px solid #ddd2bd; border-radius: 99px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
+  padding: 0 2.2rem 0 1rem; font: 500 .93rem "EB Garamond", Georgia, serif; color: #2E3A56; }
+@media (min-width: 901px) {
+  /* on a computer: the chart card and the positions side by side, coming transits below in two columns */
+  body.newui #tx-root { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; }
+  body.newui #tx-root > .card { margin-top: 0 !important; }
+  body.newui #tx-root > .card:last-child { grid-column: 1 / -1; }
+  body.newui #tx-root .tx-card .chartbox { max-width: 520px; margin: 0 auto; }
+  body.newui #tx-root .ev-list { grid-template-columns: 1fr 1fr; }
+}

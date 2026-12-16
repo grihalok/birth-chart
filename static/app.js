@@ -63,7 +63,7 @@ const shortDeg = d => (d || "").replace(/"$/, "").replace(/'\d\d$/, "'");   // 2
 
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let STYLE = store.get("gl-style") || "north";
-window.GL_SET_STYLE = v => { STYLE = v; store.set("gl-style", v); if (C) renderAll(currentTab()); };
+window.GL_SET_STYLE = v => { STYLE = v; store.set("gl-style", v); if (C) renderAll(currentTab()); if (typeof TX !== "undefined" && TX.data) txDraw(); };
 let C = null;   // current chart
 let place = null;
 
@@ -1066,6 +1066,81 @@ function birthParts() {
   return { pan, cal, ava };
 }
 
+/* ================================================================ the Transit screen (app tab, 16 Dec 2026; website Timing › Transits)
+   The sky now (or at a chosen time) for a place; with a chart open, also over that chart.
+   In the app the place is the Panchang tab's; on the website it is the place of birth. */
+const TX = { at: null, view: "t", filter: "slow", all: false, data: null, place: null, el: null };
+async function txLoad() {
+  const el = TX.el, pl = TX.place; if (!el || !pl) return;
+  const body = { lat: +pl.lat, lon: +pl.lon, timezone: pl.timezone || null, at: TX.at };
+  if (pl.utc_offset != null && !pl.timezone) body.utc_offset = pl.utc_offset;
+  if (C) { body.natal_lagna = pos("Ascendant").sign; body.natal_moon = pos("Moon").sign; }
+  try {
+    const r = await fetch(`${API}/api/transit`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    TX.data = await r.json(); TX.forChart = C ? C.birth_local + C.lat : "";
+  } catch { el.innerHTML = '<div class="card"><h2>Transits</h2><p class="muted">The transits could not be loaded. Please check the connection and try again.</p></div>'; return; }
+  txDraw();
+}
+function txDraw() {
+  const el = TX.el, T = TX.data; if (!el || !T) return;
+  const town = String(TX.place.label || "").split(",")[0];
+  const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
+  const over = C && TX.view === "n";
+  // Over My Chart (16 Dec 2026): the natal chart as drawn on the Rashi chart, with the transits small in saffron, a raised T on each, as with the Transits toggle there
+  const natalB = over ? C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })) : [];
+  const trB = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), retro: p.retrograde, tr: true }));
+  const chart = over ? `${chartSVG(si(pos("Ascendant").sign), natalB, "Transit on Natal", true, null, trB)}<div class="cap">The chart of ${esc(C.name)} · <span style="color:#c8641a">transits in saffron, marked T</span></div>`
+    : `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
+  const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
+  const heads = ["Graha", "Sign", "Degree", "Nakshatra"];
+  const rows = T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
+    <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td></tr>`);
+  const opts = [["all", "All grahas"], ["slow", "Jupiter, Saturn, Rahu, Ketu"], ...["Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Rahu", "Ketu"].map(x => [x, x])];
+  const ev = T.events.filter(e => TX.filter === "all" || (TX.filter === "slow" ? ["Jupiter", "Saturn", "Rahu", "Ketu"].includes(e.body) : e.body === TX.filter));
+  const what = e => e.type === "ingress" ? `Enters <b>${e.sign}</b>${e.retrograde ? ' <span class="muted small">retrograde</span>' : ""}`
+    : `Turns ${e.type === "retrograde" ? "retrograde" : "direct"} <span class="muted small">at ${e.sign} ${e.degree}</span>`;
+  el.innerHTML = `<div class="card tx-card"><div class="tx-top"><div><div class="tx-k">${TX.at ? "Transits" : "Transits Now"}</div><h2>${dt(T.at_local)}</h2>
+      <div class="muted small">${esc(town)} · Lagna ${T.lagna}</div></div><button type="button" class="btn ghost tx-btn" data-tx="change">Change</button></div>
+    <div class="tx-change"${TX.open ? "" : " hidden"}><label>Date and time <input type="datetime-local" id="tx-at" value="${T.at_local.slice(0, 16)}"></label>
+      <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">${window.GL_APP ? "The place is the one chosen on the Panchang tab." : "The place is the place of birth."}</p></div>
+    <div class="tx-sw">${C ? `<span class="seg"><button type="button" data-tx="t" class="${over ? "" : "on"}">Transit</button><button type="button" data-tx="n" class="${over ? "on" : ""}">Over My Chart</button></span>` : ""}${styleSwitch("tx")}</div>
+    <div class="chartbox">${chart}</div></div>
+    <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}</div>
+    <div class="card" style="margin-top:1rem"><div class="chart-tools"><h2 style="margin:0">Coming Transits</h2>
+      <select id="tx-filter">${opts.map(([v, l]) => `<option value="${v}"${v === TX.filter ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+      <p class="note" style="margin-top:-.3rem">Sign changes and retrograde and direct stations over the next two years, in the time of ${esc(town)}. The Moon is left out.</p>
+      <div class="ev-list">${ev.map((e, i) => `<div class="ev${i >= 8 && !TX.all ? " more" : ""}"><div class="dt">${dt(e.local)}</div><div class="tx"><b style="color:${PCOL[e.body]}">${e.body}</b> ${what(e)}</div>${e.house_from_natal_lagna ? `<div class="hs muted small">House ${e.house_from_natal_lagna} from My Lagna · ${e.house_from_natal_moon} from My Moon</div>` : ""}</div>`).join("")}</div>
+      ${ev.length > 8 && !TX.all ? `<button type="button" class="more-link" data-tx="all">Show all ${ev.length} ›</button>` : ""}</div>`;
+}
+window.GL_TRANSIT_SCREEN = (el, place) => {
+  const changed = !TX.place || TX.place.lat !== place.lat || TX.place.lon !== place.lon;
+  TX.el = el; TX.place = place;
+  const forChart = C ? C.birth_local + C.lat : "";
+  if (!TX.data || changed || TX.forChart !== forChart || !TX.at) { if (!TX.data) el.innerHTML = '<div class="card"><h2>Transits</h2><p class="loading">Working out the transits…</p></div>'; txLoad(); }
+  else txDraw();
+};
+if (APPUI) {
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-tx]"); if (!b || !TX.el || !TX.el.contains(b)) return;
+    const k = b.dataset.tx;
+    if (k === "change") { TX.open = !TX.open; txDraw(); }
+    else if (k === "now") { TX.at = null; TX.open = false; txLoad(); }
+    else if (k === "t" || k === "n") { TX.view = k; txDraw(); }
+    else if (k === "all") { TX.all = true; txDraw(); }
+  });
+  document.addEventListener("change", e => {
+    if (!TX.el || !TX.el.contains(e.target)) return;
+    if (e.target.id === "tx-filter") { TX.filter = e.target.value; TX.all = false; txDraw(); }
+    if (e.target.id === "tx-at" && e.target.value) {
+      const tz = TX.place.timezone || "UTC", v = e.target.value;
+      // the chosen wall-clock time in the place's time zone, as UTC
+      const guess = new Date(v + ":00Z"), off = (new Date(guess.toLocaleString("en-US", { timeZone: tz })) - new Date(guess.toLocaleString("en-US", { timeZone: "UTC" }))) / 60000;
+      TX.at = new Date(guess.getTime() - off * 60000).toISOString(); txLoad();
+    }
+  });
+}
+
 /* ================================================================ current transits */
 async function loadTransit(atUTC) {
   const pane = () => document.querySelector('.pane[data-pane="transit"]');
@@ -1101,6 +1176,12 @@ function horaStrip(H) {
     <div class="hora-row">${cell(H.previous, "prev")}${cell(H.current, "cur")}${cell(H.next, "next")}</div></div>`;
 }
 function paneTransit() {
+  if (APPUI) {   // the website shows the app's Transit screen (16 Dec 2026)
+    const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
+    const place = { lat: +C.lat, lon: +C.lon, timezone: tzn, label: (C.input && C.input.place) || "Place of birth", utc_offset: +C.tz };
+    setTimeout(() => { const el = document.getElementById("tx-root"); if (el) window.GL_TRANSIT_SCREEN(el, place); }, 0);
+    return '<div id="tx-root"></div>';
+  }
   const T = C._transit;
   if (!T) { loadTransit(); return `<div class="card"><h2>Current Transits</h2><p class="loading">Working out today's transits…</p></div>`; }
   const P = name => T.positions.find(p => p.body === name);
