@@ -11,7 +11,7 @@ body.app main.wrap, body.app .scr { padding: .9rem .8rem 1.2rem; }
 /* NavGraha by Griha Lok, one line (7 Dec 2026); the box keeps the header's old height so the sticky tabs below stay put */
 .ah-brand { line-height: 0; height: 31px; display: flex; align-items: center; min-width: 0; }
 .ah-brand img { height: 27px; width: auto; max-width: 100%; display: block; }
-.ah-sub { font: 600 .95rem Inter, "Tiro Devanagari Hindi", serif; color: rgba(255,254,249,.85); white-space: nowrap; }
+.ah-sub { font: 600 .95rem "EB Garamond", serif; color: rgba(255,254,249,.85); white-space: nowrap; }
 @media (max-width: 699px) { .ah-sub { display: none; } .apphead { justify-content: flex-start; } }
 body.app .tabs { top: calc(var(--sat) + 47px); }
 
@@ -24,7 +24,7 @@ body.app #result { scroll-margin-top: calc(var(--sat) + 58px); }
 .appnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid var(--line);
   display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: var(--sab); box-shadow: 0 -2px 10px rgba(47,43,38,.07); }
 .appnav button { border: 0; background: none; height: var(--navh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font: 600 .8rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .03em; color: var(--ink-soft); cursor: pointer; }
+  font: 600 .8rem "EB Garamond", serif; letter-spacing: .03em; color: var(--ink-soft); cursor: pointer; }
 .appnav svg { width: 24px; height: 24px; }
 .appnav button.on { color: var(--navy); }
 .appnav button.on svg { color: var(--brass); }
@@ -57,7 +57,7 @@ body.app #scr-ephemeris { padding-bottom: .6rem; }
 .fl-yt { background: #FF0000; }
 .fl-x { background: #111; }
 .morelist a .fl-t { flex: 1; color: var(--ink); font-size: inherit; display: flex; flex-direction: column; min-width: 0; }
-.morelist a .fl-go { flex: none; font: 600 .9rem Inter, "Tiro Devanagari Hindi", serif; color: var(--navy); border: 1px solid rgba(46,58,86,.2); border-radius: 999px; padding: .3rem .85rem; background: rgba(255,255,255,.85); }
+.morelist a .fl-go { flex: none; font: 600 .9rem "EB Garamond", serif; color: var(--navy); border: 1px solid rgba(46,58,86,.2); border-radius: 999px; padding: .3rem .85rem; background: rgba(255,255,255,.85); }
 #share-app { width: 100%; text-transform: none; font-size: 1.05rem; letter-spacing: .01em; }
 
 
@@ -158,7 +158,7 @@ body.app .svlist li, body.app .morelist li { border-bottom-color: rgba(46,58,86,
 
 /* Hindi: Devanagari needs no letter spacing or capitals (they break the joined letters) */
 body.lang-hi, body.lang-hi * { letter-spacing: 0 !important; text-transform: none !important; }
-body.lang-hi { font-family: Inter, "Tiro Devanagari Hindi", "Noto Serif Devanagari", "Kohinoor Devanagari", serif; }
+body.lang-hi { font-family: "EB Garamond", "Noto Serif Devanagari", "Kohinoor Devanagari", serif; }
 #lang-seg { display: flex; width: 100%; margin-top: .2rem; }
 #lang-seg button { flex: 1; font-size: 1rem; padding: .55rem .4rem; }
 
@@ -202,7 +202,7 @@ body.app .rm-row input:checked::after { left: 22px; }
 body.app .rm-row input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 body.app .rm-time { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid rgba(46,58,86,.1); font-weight: 600; }
 body.app .rm-time input { width: auto; }
-body.app .rm-row, body.app .rm-time { text-transform: none; letter-spacing: normal; font: 400 1rem Inter, "Tiro Devanagari Hindi", serif; color: #2f2b26; }
+body.app .rm-row, body.app .rm-time { text-transform: none; letter-spacing: normal; font: 400 1rem "EB Garamond", serif; color: #2f2b26; }
 body.app .rm-row b { font-weight: 600; font-size: 1.05rem; }
 
 /* typed date and time boxes take the app's field look */
@@ -236,11 +236,11 @@ body.app #tabs { display: none; }
 .gnav { position: sticky; top: 0; z-index: 30; background: var(--paper, #FBF8F2); margin: 0 -1rem .8rem; padding: .55rem 1rem 0; border-bottom: 1px solid #eee5d4; }
 /* the five tabs as pills on a soft track (Arcchit, 16 Dec 2026) */
 .g-row { display: flex; gap: .25rem; background: #F1EADC; border-radius: 99px; padding: .25rem; margin-bottom: .55rem; }
-.g-row button { flex: 1; border: 0; border-radius: 99px; padding: .5rem .2rem; background: none; font: 600 .95rem Inter, "Tiro Devanagari Hindi", Georgia, serif; color: #6b6355; cursor: pointer; }
+.g-row button { flex: 1; border: 0; border-radius: 99px; padding: .5rem .2rem; background: none; font: 600 .95rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
 .g-row button.on { background: var(--navy, #2E3A56); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 .g-sub { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .6rem; scrollbar-width: none; }
 .g-sub::-webkit-scrollbar { display: none; }
-.g-sub button { flex: none; border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .32rem .8rem; font: 500 .88rem Inter, "Tiro Devanagari Hindi", Georgia, serif; color: #4a443a; white-space: nowrap; cursor: pointer; }
+.g-sub button { flex: none; border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .32rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; white-space: nowrap; cursor: pointer; }
 .g-sub button.on { background: #F7ECD4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
 
 /* sub-tabs show one section of a pane */
@@ -267,12 +267,12 @@ body.app.chart-on:not(.ov-on) .calcnote { display: none; }
 /* Overview: the Rashi chart first */
 .ov-tools { flex-wrap: wrap; gap: .5rem; }
 .ov-tg { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
-.tg { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .25rem .7rem; font: 500 .84rem Inter, "Tiro Devanagari Hindi", Georgia, serif; color: #6b6355; cursor: pointer; }
+.tg { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .25rem .7rem; font: 500 .84rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
 .tg.on { background: #f7ecd4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
 .st-sel { width: auto; padding: .25rem 1.8rem .25rem .7rem; font-size: .86rem; border-radius: 99px; min-height: 0; }
 body.app .ov-card .ov-main svg { width: 100%; max-width: 520px; }
 details.about { margin-top: .6rem; }
-details.about summary { cursor: pointer; color: var(--brass, #a97c2f); font: 600 .9rem Inter, "Tiro Devanagari Hindi", Georgia, serif; list-style: none; }
+details.about summary { cursor: pointer; color: var(--brass, #a97c2f); font: 600 .9rem "EB Garamond", Georgia, serif; list-style: none; }
 details.about summary::after { content: " ⓘ"; }
 details.about summary::-webkit-details-marker { display: none; }
 .ov-more { margin-top: 1.1rem; }
@@ -283,19 +283,19 @@ body.app .ov-more .it-bar button.on { background: var(--navy, #2E3A56); color: #
 
 /* chips and links */
 .chiprow { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .4rem 0 .6rem; }
-.chiprow button, .vg-all { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .3rem .8rem; font: 500 .88rem Inter, "Tiro Devanagari Hindi", Georgia, serif; color: #4a443a; cursor: pointer; }
+.chiprow button, .vg-all { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .3rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; cursor: pointer; }
 .chiprow button.on, .vg-all.on { background: var(--navy, #2E3A56); border-color: var(--navy, #2E3A56); color: #fff; }
 .vg-all { padding: 0 .2rem 0 .5rem; }
 .vg-all select { border: 0; background: transparent; color: inherit; font: inherit; padding: .3rem 1.4rem .3rem .2rem; width: auto; min-height: 0; }
 .vg-all.on select { color: #fff; }
 body.app .vg-chips + * { margin-top: 0; }
 .swipe-hint { color: #aaa093; font-size: .8em; margin-left: .3rem; }
-.more-link { display: block; margin: .7rem auto 0; background: none; border: 0; color: var(--brass, #a97c2f); font: 600 .95rem Inter, "Tiro Devanagari Hindi", Georgia, serif; cursor: pointer; }
+.more-link { display: block; margin: .7rem auto 0; background: none; border: 0; color: var(--brass, #a97c2f); font: 600 .95rem "EB Garamond", Georgia, serif; cursor: pointer; }
 
 /* Dashas: running now */
 .run-now { background: var(--navy, #2E3A56); color: #fff; border-radius: 12px; padding: .9rem 1.1rem; margin-bottom: 1rem; }
-.run-now .k { font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .12em; text-transform: uppercase; color: #e3c48a; }
-.run-now .v { font: 700 1.35rem Inter, "Tiro Devanagari Hindi", serif; margin: .2rem 0; }
+.run-now .k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #e3c48a; }
+.run-now .v { font: 700 1.35rem "EB Garamond", serif; margin: .2rem 0; }
 .run-now .v i { font-style: normal; color: #e3c48a; margin: 0 .35rem; }
 .run-now .d { font-size: .86rem; color: #d6dbe8; line-height: 1.45; }
 body.app .dasha .it-bar { flex-wrap: nowrap; }
@@ -340,7 +340,7 @@ body.app .tbl-wrap.more-r { -webkit-mask-image: linear-gradient(to right, #000 c
 /* undo toast */
 .gl-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .25s; background: #2F2B26; color: #fff; border-radius: 10px; padding: .6rem .7rem .6rem 1rem; display: flex; gap: 1rem; align-items: center; z-index: 90; max-width: 92vw; }
 .gl-toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.gl-toast button { background: none; border: 0; color: #e3c48a; font: 700 .95rem Inter, "Tiro Devanagari Hindi", serif; cursor: pointer; }
+.gl-toast button { background: none; border: 0; color: #e3c48a; font: 700 .95rem "EB Garamond", serif; cursor: pointer; }
 /* fixes after the first look */
 body.app #result .who { flex-wrap: nowrap; align-items: center; margin-bottom: .4rem; }
 body.app #result .who .no-print { width: auto; flex-wrap: nowrap; }
@@ -368,7 +368,7 @@ body.app .ov-more > .itabs > .it-bar { display: none; }
 
 /* Panchang: the five limbs in their own parchment card (16 Dec 2026) */
 body.app .pj-head.pj-panc { margin-top: 1rem; background: linear-gradient(160deg, #FBF4E4 0%, #F3E6C8 100%); border: 1px solid #dcc79c; color: #2F2B26; }
-body.app .pj-panc .pc-h { margin: 0 0 .2rem; font: 700 1.25rem Inter, "Tiro Devanagari Hindi", serif; color: var(--navy, #2E3A56); }
+body.app .pj-panc .pc-h { margin: 0 0 .2rem; font: 700 1.25rem "EB Garamond", serif; color: var(--navy, #2E3A56); }
 body.app .pj-panc * { color: inherit; }
 body.app .pj-panc .pj-lr, body.app .pj-panc > .pj-sun { background: #fff; border: 1px solid #eadcbd !important; }
 body.app .pj-panc .pj-limbs { border-top-color: #e2d3b3; }
@@ -389,7 +389,7 @@ body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
 .trkey b { font-size: .7em; vertical-align: super; }
 .tx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
 .tx-top h2 { margin: .1rem 0 0; }
-.tx-k { font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
+.tx-k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
 .tx-btn { padding: .35rem .9rem !important; flex: none; }
 .tx-change { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
 .tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; }
@@ -415,7 +415,7 @@ body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
 body.app #result select, body.app #tx-root select {
   -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.3rem; line-height: 1.2;
   border: 1px solid #ddd2bd; border-radius: 99px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
-  padding: 0 2.2rem 0 1rem; font: 500 .95rem Inter, "Tiro Devanagari Hindi", Georgia, serif; color: #2E3A56; box-shadow: none; outline: none;
+  padding: 0 2.2rem 0 1rem; font: 500 .95rem "EB Garamond", Georgia, serif; color: #2E3A56; box-shadow: none; outline: none;
 }
 body.app #result select:focus-visible, body.app #tx-root select:focus-visible { border-color: #a97c2f; box-shadow: 0 0 0 3px rgba(169,124,47,.15); }
 body.app .st-sel { max-width: none; }

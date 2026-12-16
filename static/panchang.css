@@ -9,10 +9,10 @@
 
 /* date header: navy band with the Sun and Moon times */
 .pj-head { background: var(--navy); color: var(--cream); border-color: var(--navy); display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: center; }
-.pj-head .pj-day { font: 800 1.6rem/1.2 Inter, "Tiro Devanagari Hindi", serif; color: var(--cream); }
+.pj-head .pj-day { font: 800 1.6rem/1.2 "EB Garamond", serif; color: var(--cream); }
 .pj-head .pj-sub { color: #d9dce6; font-size: .98rem; margin: .15rem 0 .6rem; }
 .pj-fest { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; border-top: 1px solid rgba(255,254,249,.2); padding-top: .85rem; }
-.pj-fl { font: 600 .78rem/1 Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .12em; text-transform: uppercase; color: #e8c98a; margin-right: .35rem; }
+.pj-fl { font: 600 .78rem/1 "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #e8c98a; margin-right: .35rem; }
 .pj-f { display: inline-flex; align-items: baseline; gap: .4rem; padding: .28rem .75rem; border-radius: 999px; border: 1px solid rgba(255,254,249,.28); background: rgba(255,254,249,.08); color: var(--cream); font-size: .95rem; }
 .pj-f.festival { border-color: #c9a35a; background: rgba(201,163,90,.2); }
 .pj-f small { color: #c9cfdd; font-size: .78rem; }
@@ -20,17 +20,17 @@
 .pj-head .pj-chips { margin-top: .75rem; }
 .pj-chips .jchip { background: rgba(255,254,249,.1); border-color: rgba(255,254,249,.28); color: var(--cream); font-size: .9rem; padding: .2rem .65rem; }
 .pj-sun { display: grid; grid-template-columns: repeat(4, auto); gap: .4rem 1.4rem; text-align: center; }
-.pj-sun .k { display: block; font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }
+.pj-sun .k { display: block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; color: #c9cfdd; }
 .pj-sun b { font-size: 1.2rem; color: var(--cream); white-space: nowrap; }
 .pj-sun .pj-ap { font-size: .72em; font-weight: 600; color: #d9dce6; }
 /* the five limbs in the navy box (Arcchit, 10 Dec 2026): name, % left with a gold bar, end time and the next one */
 .pj-head > .pj-sun { grid-column: 2; grid-row: 1; }
 .pj-limbs { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 1.2rem; border-top: 1px solid rgba(255,254,249,.2); padding-top: .4rem; }
 .pj-lr { padding: .55rem 0; min-width: 0; }
-.pj-lk { font: 600 .72rem/1.2 Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .14em; text-transform: uppercase; color: #e8c98a; }
+.pj-lk { font: 600 .72rem/1.2 "EB Garamond", serif; letter-spacing: .14em; text-transform: uppercase; color: #e8c98a; }
 .pj-lt { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-top: .1rem; }
-.pj-lt b { font: 600 1.15rem/1.2 Inter, "Tiro Devanagari Hindi", serif; color: var(--cream); }
-.pj-lt em { font: 700 .95rem Inter, "Tiro Devanagari Hindi", serif; font-style: normal; color: #f1d08a; white-space: nowrap; }
+.pj-lt b { font: 600 1.15rem/1.2 "EB Garamond", serif; color: var(--cream); }
+.pj-lt em { font: 700 .95rem "EB Garamond", serif; font-style: normal; color: #f1d08a; white-space: nowrap; }
 .pj-lt em span { font-weight: 600; }
 .pj-lb { height: 5px; border-radius: 5px; background: rgba(255,254,249,.15); margin: .35rem 0 .3rem; overflow: hidden; }
 .pj-lb i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #f1d08a, #d9ae55); }
@@ -41,18 +41,18 @@
 
 /* Panchak and Bhadra (Arcchit, 10 Dec 2026) */
 .pb-h { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .35rem; }
-.pb-h b { font: 700 1.15rem Inter, "Tiro Devanagari Hindi", serif; color: var(--navy); }
-.pb-badge { font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .55rem; border-radius: 999px; }
+.pb-h b { font: 700 1.15rem "EB Garamond", serif; color: var(--navy); }
+.pb-badge { font: 600 .72rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .55rem; border-radius: 999px; }
 .pb-badge.off { background: #e9f1e6; color: #3f6b38; border: 1px solid #c9dcc3; }
 .pb-badge.on { background: #f7e3dc; color: #a2492f; border: 1px solid #e8c2b4; }
 .pb-now { font-size: .98rem; }
 .pb-def { font-size: .95rem; color: var(--ink-soft); margin: .2rem 0 .5rem; }
 .pb-up { border: 1px solid #eadfca; border-radius: 14px; padding: .6rem .8rem; margin-top: .5rem; background: #fffdf8; }
 .pb-up.cur { border-color: #e3b5a3; background: #fdf4ef; }
-.pb-up .t { font: 600 1.02rem/1.35 Inter, "Tiro Devanagari Hindi", serif; }
+.pb-up .t { font: 600 1.02rem/1.35 "EB Garamond", serif; }
 .pb-up .w { font-size: .9rem; color: var(--ink-soft); margin-top: .15rem; }
 .pb-l { color: var(--ink-soft); font-weight: 600; }
-.pb-tag { display: inline-block; font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .08em; text-transform: uppercase; color: #a16207; border: 1px solid #e3c98f; border-radius: 999px; padding: .05rem .5rem; margin-left: .2rem; vertical-align: middle; }
+.pb-tag { display: inline-block; font: 600 .72rem "EB Garamond", serif; letter-spacing: .08em; text-transform: uppercase; color: #a16207; border: 1px solid #e3c98f; border-radius: 999px; padding: .05rem .5rem; margin-left: .2rem; vertical-align: middle; }
 .pb-tag.bad { color: #a2492f; border-color: #e3b5a3; }
 .pb-ms { font-size: .88rem; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
 .pb-note { font-size: .86rem; color: var(--ink-soft); margin-top: .6rem; font-style: italic; }
@@ -76,7 +76,7 @@
 .pj-yh b { font-size: 1.12rem; }
 .pj-edge { margin: .2rem 0 .35rem; font-style: italic; }
 .pj-yw { margin-left: auto; font-variant-numeric: tabular-nums; font-size: .95rem; white-space: nowrap; }
-.pj-pill { font: 700 .7rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .08em; text-transform: uppercase; color: #8a6a33; background: #f6ecd5; border: 1px solid #e1c98f; border-radius: 999px; padding: .1rem .55rem; }
+.pj-pill { font: 700 .7rem "EB Garamond", serif; letter-spacing: .08em; text-transform: uppercase; color: #8a6a33; background: #f6ecd5; border: 1px solid #e1c98f; border-radius: 999px; padding: .1rem .55rem; }
 .pj-why { font-size: .9rem; font-style: italic; color: var(--ink-soft); }
 .pj-yt p, .pj-sy p { margin: .35rem 0 0; font-size: .98rem; line-height: 1.45; }
 .pj-yt b.g { color: #3f6b38; } .pj-yt b.r { color: #a2492f; }
@@ -97,7 +97,7 @@
 .pj-cy.off .pj-yh b { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.35); }
 .pj-cy.now { box-shadow: inset 0 0 0 1.5px var(--navy); }
 .pj-cy p { margin: .35rem 0 0; font-size: .98rem; line-height: 1.45; }
-.pj-cyt { font: 700 .68rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: .1rem .55rem; }
+.pj-cyt { font: 700 .68rem "EB Garamond", serif; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: .1rem .55rem; }
 .pj-cy.good .pj-cyt { color: #3f6b38; background: #e5efe1; }
 .pj-cy.bad .pj-cyt { color: #8a3a24; background: #f6e3dc; }
 .pj-cy.clear .pj-cyt { color: #8a6a33; background: #f6ecd5; }
@@ -108,14 +108,14 @@
 /* time windows */
 .pj-good h2 { color: #3f6b38; } .pj-bad h2 { color: #a2492f; }
 .pj-win { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem .7rem; border-radius: 4px; margin-top: .45rem; background: #f7f5ef; }
-.pj-win .pj-wn { font: 700 .95rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .02em; color: var(--ink); }
+.pj-win .pj-wn { font: 700 .95rem "EB Garamond", serif; letter-spacing: .02em; color: var(--ink); }
 .pj-win .pj-wn small { display: block; font-weight: 400; font-style: italic; font-size: .82rem; color: var(--ink-soft); }
 .pj-win b { text-align: right; white-space: nowrap; }
 .pj-win b span { font-weight: 400; }
 .pj-win.good { background: #eef3ea; border-left: 3px solid #3f6b38; }
 .pj-win.bad { background: #f6ece8; border-left: 3px solid #a2492f; }
 .pj-win.now { box-shadow: inset 0 0 0 1.5px var(--navy); }
-.pj-now { position: absolute; top: -.55rem; right: .5rem; font: 700 .68rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .08em; text-transform: uppercase;
+.pj-now { position: absolute; top: -.55rem; right: .5rem; font: 700 .68rem "EB Garamond", serif; letter-spacing: .08em; text-transform: uppercase;
   font-style: normal; background: var(--navy); color: var(--cream); padding: .05rem .45rem; border-radius: 999px; z-index: 1; }
 
 /* hora and choghadiya lists */
@@ -166,7 +166,7 @@
 .pj-btns { display: none; }
 @media (max-width: 600px) {
   .pj-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
-  .pj-btns button { font: 600 .95rem Inter, "Tiro Devanagari Hindi", serif; text-align: left; padding: .7rem .9rem 0.7rem 1.1rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+  .pj-btns button { font: 600 .95rem "EB Garamond", serif; text-align: left; padding: .7rem .9rem 0.7rem 1.1rem; border: 1px solid var(--brass); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
   .pj-btns button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .pjv .pj-s:not(.open) { display: none; }
   .pjv .grid2:not(:has(> .pj-s.open)) { display: none; }
@@ -178,14 +178,14 @@
 .sp { display: flex; flex-direction: column; gap: .6rem; }
 .sp-top { display: flex; justify-content: flex-end; }
 .sp-seg2 { display: inline-flex; background: #ece5d6; border-radius: 999px; padding: 3px; }
-.sp-seg2 button { border: 0; background: transparent; border-radius: 999px; padding: .35rem .95rem; min-height: 32px; font: 500 .95rem Inter, "Tiro Devanagari Hindi", serif; color: #2f2b26; cursor: pointer; }
+.sp-seg2 button { border: 0; background: transparent; border-radius: 999px; padding: .35rem .95rem; min-height: 32px; font: 500 .95rem "EB Garamond", serif; color: #2f2b26; cursor: pointer; }
 .sp-seg2 button.on { background: var(--navy); color: #f4eee2; font-weight: 600; }
 .sp-arc { border-radius: 20px; padding: .6rem .5rem .4rem; background: #fffef9; border: 1px solid #e8e0d0; }
 .sp-arc.sp-night { background: linear-gradient(170deg, #2e3a56, #1b233b); border-color: #2e3a56; }
 .sp-svg svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; }
 .sp-seg { cursor: pointer; }
-.sp-pl { font: 700 9px Inter, "Tiro Devanagari Hindi", serif; pointer-events: none; }
-.sp-lab { font: 500 11px Inter, "Tiro Devanagari Hindi", serif; fill: #6b6457; }
+.sp-pl { font: 700 9px "EB Garamond", serif; pointer-events: none; }
+.sp-lab { font: 500 11px "EB Garamond", serif; fill: #6b6457; }
 .sp-night .sp-lab { fill: #c9cfdd; }
 .sp-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; max-width: 420px; margin: .2rem auto 0; height: 30px; background: transparent; }
 .sp-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #e8dfcb, #e3bc68, #e8dfcb); }
@@ -194,10 +194,10 @@
 .sp-night .sp-range::-webkit-slider-thumb { background: #c9cfdd; }
 .sp-card { display: flex; flex-direction: column; gap: .5rem; }
 .sp-at { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: #8a6420; font-weight: 600; }
-.sp-back { border: 0; background: var(--navy); color: #f4eee2; border-radius: 999px; padding: .35rem .9rem; min-height: 32px; font: 600 .85rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.sp-back { border: 0; background: var(--navy); color: #f4eee2; border-radius: 999px; padding: .35rem .9rem; min-height: 32px; font: 600 .85rem "EB Garamond", serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
 .sp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .sp-box { border-radius: 14px; padding: .55rem .7rem; display: flex; flex-direction: column; }
-.sp-box b { font: 400 1.3rem Inter, "Tiro Devanagari Hindi", serif; font-weight: 600; }
+.sp-box b { font: 400 1.3rem "EB Garamond", serif; font-weight: 600; }
 .sp-box span { font-size: .85rem; color: #5a5448; }
 .sp-box small { font-size: .78rem; color: #6b6457; }
 .sp-hora { background: #f3eee3; }
@@ -211,7 +211,7 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
 /* Panchang cards on today's date: the limb running now leads (Arcchit, 8 Dec 2026) */
 .pj-earlier { font-size: .86rem; font-style: italic; color: var(--ink-soft, #7a7265); margin: .25rem 0 .1rem; line-height: 1.35; }
 .pj-nowpill { display: inline-block; vertical-align: middle; margin-left: .45rem; padding: .1rem .5rem; border-radius: 999px; background: #2E3A56; color: #fff;
-  font: 700 .62rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .1em; text-transform: uppercase; }
+  font: 700 .62rem "EB Garamond", serif; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Day's Highlight, merged into the navy day box (Arcchit, 13 Dec 2026): the reading under the date, Best Times under the limbs */
 .pj-head .pj-limbs { grid-row: 3; }
@@ -370,7 +370,7 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
 .pj-hchev { width: .5rem; height: .5rem; border-right: 1.5px solid #8a7f6d; border-bottom: 1.5px solid #8a7f6d; transform: rotate(45deg); margin: 0 .15rem .2rem .1rem; transition: transform .15s; }
 .pj-hd[open] > summary .pj-hchev { transform: rotate(-135deg); margin-bottom: -.2rem; }
 .pj-sub { margin: .25rem 0 .35rem 2.6rem; border-left: 2px solid rgba(160,116,42,.28); padding-left: .7rem; }
-.pj-sk { font: 600 .72rem Inter, "Tiro Devanagari Hindi", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #A0742A); margin: .15rem 0 .25rem; }
+.pj-sk { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #A0742A); margin: .15rem 0 .25rem; }
 .pj-sr { display: grid; grid-template-columns: 1.4rem 1fr auto; align-items: center; gap: .5rem; padding: .22rem .45rem; border-radius: 4px; font-size: .95rem; }
 .pj-sr:nth-child(odd) { background: rgba(247,245,239,.8); }
 .pj-sr.now { box-shadow: inset 0 0 0 1.5px var(--navy, #2E3A56); font-weight: 600; }
@@ -388,9 +388,9 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
   .pj-head .pj-day { display: none; }
   .pj-bar { display: flex; align-items: center; gap: .5rem; width: 100%; }
   .pj-arr { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(227,188,104,.45); background: rgba(255,255,255,.06);
-    color: #E3BC68; font: 400 1.35rem/1 Inter, "Tiro Devanagari Hindi", serif; display: grid; place-items: center; padding: 0 0 3px; cursor: pointer; }
+    color: #E3BC68; font: 400 1.35rem/1 "EB Garamond", serif; display: grid; place-items: center; padding: 0 0 3px; cursor: pointer; }
   .pj-mid { flex: 1; min-width: 0; text-align: center; cursor: pointer; border-radius: 12px; padding: .1rem 0; }
-  .pj-bd { font: 800 1.35rem/1.15 Inter, "Tiro Devanagari Hindi", serif; color: #fff; white-space: nowrap; }
+  .pj-bd { font: 800 1.35rem/1.15 "EB Garamond", serif; color: #fff; white-space: nowrap; }
   .pj-bp { margin-top: .2rem; display: inline-flex; align-items: center; gap: .3rem; font-size: .95rem; color: #E3BC68; max-width: 100%; }
   .pj-bp > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pj-bp svg { width: 13px; height: 13px; flex: none; }
