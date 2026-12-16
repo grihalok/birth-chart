@@ -34,7 +34,10 @@ WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
            ("ClockMediumWidget", "Day Clock, Wide", "w_info_clock_medium"),
            ("HoraSmallWidget", "Horas Ahead", "w_info_hora_small"),
            ("HoraMediumWidget", "Horas Ahead, Wide", "w_info_hora_medium"),
-           ("HoraLargeWidget", "Horas Ahead, Large", "w_info_hora_large")]
+           ("HoraLargeWidget", "Horas Ahead, Large", "w_info_hora_large"),
+           ("MoonSmallWidget", "Moon, Tithi and Nakshatra", "w_info_moon_small"),
+           ("MoonMediumWidget", "Moon, Tithi and Nakshatra, Wide", "w_info_moon_medium"),
+           ("MoonLargeWidget", "Moon, Tithi and Nakshatra, Large", "w_info_moon_large")]
 recv = "".join(f"""
         <receiver android:name=".widget.{cls}" android:label="{label}" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
@@ -45,7 +48,8 @@ s = open(mf).read()
 assert "TodaySmallWidget" not in s, "widgets already in the manifest"
 # hora alerts set from the Horas Ahead widget (1.3.2): the receiver, and the permissions it needs
 recv += """
-        <receiver android:name=".widget.HoraAlertReceiver" android:exported="false" />"""
+        <receiver android:name=".widget.HoraAlertReceiver" android:exported="false" />
+        <receiver android:name=".widget.MoonPageReceiver" android:exported="false" />"""
 s = s.replace("    </application>", recv + "\n    </application>", 1)
 for perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM"):
     if perm not in s:
