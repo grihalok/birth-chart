@@ -26,7 +26,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: System libraries for the PDF report (Pango, HarfBuzz)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+        run: |
+          # GitHub's runner image carries a Microsoft package source that sometimes refuses requests (403) and breaks apt; we need nothing from it
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
       - name: Install
         run: pip install -r requirements.txt -r requirements-build.txt -r requirements-test.txt
       - name: Town list (engine/places.json.gz)
@@ -60,7 +63,10 @@ jobs:
         with:
           node-version: 22
       - name: System libraries for the PDF report (Pango, HarfBuzz)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+        run: |
+          # GitHub's runner image carries a Microsoft package source that sometimes refuses requests (403) and breaks apt; we need nothing from it
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
       - name: Install
         run: |
           pip install -r requirements.txt -r requirements-build.txt -r uat/requirements-uat.txt
