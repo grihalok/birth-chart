@@ -407,6 +407,32 @@
     ["Blog", "Articles on Astrology, Vastu and more", `${SITE}/blog`],
     ["Contact", "Write to us or call", `${SITE}/contact`],
     ["Visit grihalok.com", "", SITE]];
+  // Consultations and courses (1.3.2, design A chosen by Arcchit, 17 Dec 2026): a consultation card, the courses
+  // as cards to swipe, and Blog, Contact and Website as three tiles. Courses as listed on grihalok.com/courses.
+  const MI = {
+    astro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18"/><path d="M3 3l18 18M21 3L3 21M12 3l9 9-9 9-9-9z"/></svg>',
+    vastu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 11l9-7 9 7"/><rect x="6" y="10" width="12" height="10"/><path d="M12 10v10M6 15h12"/></svg>',
+    num: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M13.5 16.5l1-4.6a2.6 2.6 0 1 0-1.2 1.4"/></svg>',
+    graph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 17c3-8 5-10 6-8s-2 8 1 8 4-9 6-9 1 6 3 6"/><path d="M3 20h18"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    blog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4"/><path d="M20 5v13h-6"/></svg>',
+    call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>' };
+  const COURSES = [
+    ["Mysteries of Panchang", "Vedic Astrology", "cal", "mc-green", "mysteries-of-panchang"],
+    ["The Jaimini Code", "Vedic Astrology", "astro", "mc-navy", "jaimini-astrology"],
+    ["Complete Vastu", "Vastu", "vastu", "mc-earth", "complete-vastu"],
+    ["Complete Numerology", "Numerology", "num", "mc-teal", "complete-numerology"]];
+  const moreConsult = () => `<div class="mc-hero card" id="consult-card">
+      <small class="mc-kick">Personal Consultation</small>
+      <h2>Your Chart, Read by Arcchit</h2>
+      <em class="mc-by">Founder of Griha Lok</em>
+      <p>A one to one reading for career, marriage, health, home and timing.</p>
+      <div class="mc-chips">${[["Vedic Astrology", "astro"], ["Vastu", "vastu"], ["Numerology", "num"], ["Graphology", "graph"]].map(([n, i]) => `<span class="mc-chip">${MI[i]}<span>${n}</span></span>`).join("")}</div>
+      <div class="mc-act"><a class="mc-btn" href="${SITE}/book-online">Book a Consultation</a><a class="mc-how" href="${SITE}/book-online">How it works ›</a></div></div>
+    <div class="mc-row"><b>Courses</b><a href="${SITE}/courses">See all ›</a></div>
+    <div class="mc-car" role="list">${COURSES.map(([n, s, i, c, u]) => `<a role="listitem" class="mc-co ${c}" href="${SITE}/courses/${u}"><span class="mc-big" aria-hidden="true">${MI[i]}</span><span class="mc-ic" aria-hidden="true">${MI[i]}</span><small>${s}</small><b data-noi18n>${n}</b></a>`).join("")}</div>
+    <div class="mc-trio">${[["Blog", "Articles", "blog", "/blog"], ["Contact", "Write or call", "call", "/contact"], ["Website", "grihalok.com", "web", ""]].map(([t, d, i, u]) => `<a class="mc-tr" href="${SITE}${u}"><span class="mc-ti" aria-hidden="true">${MI[i]}</span><b>${t}</b><span${u ? "" : " data-noi18n"}>${d}</span></a>`).join("")}</div>`;
   mk("more", `<div class="card" id="style-card"><h3 style="margin-top:0">Chart Style</h3>
       <span class="seg" id="style-seg" role="group" aria-label="Chart style">${[["north", "North Indian"], ["south", "South Indian"], ["east", "East Indian"]].map(([k, l]) => `<button type="button" data-cs="${k}">${l}</button>`).join("")}</span>
       <p class="small muted" style="margin-bottom:0">Used for every chart. You can also change it above any chart.</p></div>
@@ -416,7 +442,7 @@
       <div class="th-list" role="group" aria-label="Theme">${[["", "Cream and Navy", "#2E3A56", "#FFFEF9", "#A97C2F"], ["blackolive", "Ivory and Black Olive", "#2B2E22", "#F6F4EC", "#A08A55"], ["stone", "Stone and Olive", "#525840", "#E3E0D7", "#8F7B4E"],
         ["terracotta", "Terracotta and Olive", "#8A4A31", "#F2E8DA", "#6E7A4C"]].map(([k, n, a, b, c]) =>
         `<button type="button" class="th-opt" data-th="${k}"><span class="th-sw" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i></span><span class="th-n">${n}</span></button>`).join("")}</div></div>
-    <div class="card" style="margin-top:1rem"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
+    ${moreConsult()}
     <div class="card" style="margin-top:1rem" id="follow-card"><h3 style="margin-top:0">Follow Griha Lok</h3>
       <ul class="morelist follow">
         <li><a href="https://www.youtube.com/@GrihaLok"><span class="fl-i fl-yt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1-5.4 3.1z"/></svg></span>
