@@ -444,13 +444,85 @@ def _widget(day, lat, lon, tzname, lang="en", bird=None):
         fs = [{"name": f["name"], "kind": f["kind"], "major": _major(f)} for f in festivals.festivals(d.strftime("%Y-%m-%d"), lat, lon, tz)]
         if fs:
             upcoming.append({"date": d.strftime("%Y-%m-%d"), "festivals": fs})
-    out = {"timezone": tzname, "days": days, "upcoming": upcoming}
+    # the Moon widget (1.3.2): each nakshatra's lord, deity and course group, each tithi's group, and the next
+    # Purnima and Amavasya with their tithi and nakshatra (the widget's third page)
+    nxt = []
+    for kind in ("Purnima", "Amavasya"):
+        u = next((u for u in upcoming if any(kind in f["name"] for f in u["festivals"])), None)
+        if u:
+            d = datetime.strptime(u["date"], "%Y-%m-%d")
+            tz = tzinfo.utcoffset(d.replace(hour=12)).total_seconds() / 3600
+            p = daily.daily(u["date"], lat, lon, tz)
+            ts = p.get("tithi") or []
+            focus = next((i for i, t in enumerate(ts) if kind in (t.get("name") or "")), 0)   # the Purnima/Amavasya span
+            nxt.append({"kind": kind, "date": u["date"], "sunrise": p.get("sunrise"), "focus": focus,
+                        "tithi": ts, "nakshatra": p.get("nakshatra")})
+    nxt.sort(key=lambda x: x["date"])
+    for d in days + nxt:
+        _moon_notes(d)
+    out = {"timezone": tzname, "days": days, "upcoming": upcoming, "lunar": nxt}
     if bird:
         out["pakshi"] = {"bird": bird, "days": _pakshi_days(bird, days, lat, lon, tzinfo)}
     if lang != "en":
         import i18n
         out = i18n.tr_obj(out, lang)          # names of tithis, nakshatras, yogas, horas, Choghadiya, festivals
+        for d in out["days"] + out["lunar"]:
+            _moon_notes_hi(d)
     return out
+
+
+# ---------------------------------------------------------------- notes for the Moon widget (1.3.2)
+_NAK_ORDER = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha",
+              "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula",
+              "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada",
+              "Uttara Bhadrapada", "Revati"]
+_DASHA_LORD = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"]
+_GROUP_HI = {"Fixed": "स्थिर", "Movable": "चर", "Fierce": "उग्र", "Mixed": "मिश्र", "Swift": "क्षिप्र", "Soft": "मृदु", "Sharp": "तीक्ष्ण"}
+_GOOD_HI = {"Fixed": "स्थायी कार्य", "Movable": "यात्रा और बढ़ने वाले कार्य", "Swift": "छोटी यात्राएँ और शीघ्र कार्य",
+            "Soft": "कला और उत्सव", "Mixed": "पूजा और दैनिक खरीदारी", "Fierce": "विरोधियों का सामना और ध्वंस",
+            "Sharp": "दृढ़, निर्णायक और निजी कार्य"}
+_LORD_HI = {"Ketu": "केतु", "Venus": "शुक्र", "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगल", "Rahu": "राहु",
+            "Jupiter": "गुरु", "Saturn": "शनि", "Mercury": "बुध"}
+_DEITY_HI = {"Ashwini Kumaras": "अश्विनी कुमार", "Yama": "यम", "Agni": "अग्नि", "Brahma": "ब्रह्मा", "Chandra": "चंद्र",
+             "Rudra": "रुद्र", "Aditi": "अदिति", "Brihaspati": "बृहस्पति", "Sarpa": "सर्प", "Pitri": "पितृ", "Bhaga": "भग",
+             "Aryaman": "अर्यमा", "Surya": "सूर्य", "Tvashta": "त्वष्टा", "Vayu": "वायु", "Indragni": "इंद्राग्नि",
+             "Mitra": "मित्र", "Indra": "इंद्र", "Nirriti": "निर्ऋति", "Apah": "आपः", "Vishvedeva": "विश्वेदेव",
+             "Vishnu": "विष्णु", "Vasu": "वसु", "Varuna": "वरुण", "Ajaikapada": "अजैकपाद", "Ahirbudhnya": "अहिर्बुध्न्य",
+             "Pushan": "पूषा"}
+_TGROUP_HI = {"Nanda": "नंदा", "Bhadra": "भद्रा", "Jaya": "जया", "Rikta": "रिक्ता", "Purna": "पूर्णा"}
+
+
+def _moon_notes(d):
+    """Adds lord, deity, group and the course group's good-for and avoid lines to each nakshatra span, and the
+    tithi group (Nanda, Bhadra, Jaya, Rikta, Purna) to each tithi span. English; _moon_notes_hi translates."""
+    import highlight, grahainfo
+    for s in d.get("nakshatra") or []:
+        n = s.get("name")
+        if n not in _NAK_ORDER:
+            continue
+        i, g = _NAK_ORDER.index(n), highlight.NAK_GROUP.get(n)
+        s.update({"lord": _DASHA_LORD[i % 9], "deity": grahainfo.NAK_DEITY[i], "group": g,
+                  "good": highlight.GROUP_GOOD.get(g), "avoid": highlight.GROUP_AVOID.get(g)})
+    order = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami",
+             "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
+    for s in d.get("tithi") or []:
+        n = s.get("name") or ""
+        k = 15 if ("Purnima" in n or "Amavasya" in n) else next((j + 1 for j, x in enumerate(order) if n.endswith(x)), None)
+        if k:
+            s["group"] = highlight.GROUP_OF.get(k)
+
+
+def _moon_notes_hi(d):
+    import highlight_hi
+    for s in d.get("nakshatra") or []:
+        g = s.get("group")
+        if not g:
+            continue
+        s["good"], s["avoid"] = _GOOD_HI.get(g, s.get("good")), highlight_hi.WHAT.get(s.get("avoid"), s.get("avoid"))
+        s["lord"], s["deity"], s["group"] = _LORD_HI.get(s["lord"], s["lord"]), _DEITY_HI.get(s["deity"], s["deity"]), _GROUP_HI.get(g, g)
+    for s in d.get("tithi") or []:
+        if s.get("group"):
+            s["group"] = _TGROUP_HI.get(s["group"], s["group"])
 
 
 @app.get("/api/widget")
