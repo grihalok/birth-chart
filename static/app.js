@@ -1220,9 +1220,9 @@ function txDraw() {
   const chart = over ? `${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Over the chart of ${esc(C.name)} · <i style="color:#111">natal grahas in small black italics</i></div>`
     : `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
   const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
-  const heads = ["Graha", "Sign", "Degree", "Nakshatra", ...(C ? [">From My Lagna"] : [])];
+  const heads = ["Graha", "Sign", "Degree", "Nakshatra"];
   const rows = T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
-    <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td>${C ? `<td class="num">${p.house_from_natal_lagna ?? ""}</td>` : ""}</tr>`);
+    <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td></tr>`);
   const opts = [["all", "All grahas"], ["slow", "Jupiter, Saturn, Rahu, Ketu"], ...["Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Rahu", "Ketu"].map(x => [x, x])];
   const ev = T.events.filter(e => TX.filter === "all" || (TX.filter === "slow" ? ["Jupiter", "Saturn", "Rahu", "Ketu"].includes(e.body) : e.body === TX.filter));
   const what = e => e.type === "ingress" ? `Enters <b>${e.sign}</b>${e.retrograde ? ' <span class="muted small">retrograde</span>' : ""}`
@@ -1233,7 +1233,7 @@ function txDraw() {
       <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">The place is the one chosen on the Panchang tab.</p></div>
     <div class="tx-sw">${C ? `<span class="seg"><button type="button" data-tx="t" class="${over ? "" : "on"}">Transit</button><button type="button" data-tx="n" class="${over ? "on" : ""}">Over My Chart</button></span>` : ""}${styleSwitch("tx")}</div>
     <div class="chartbox">${chart}</div></div>
-    <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}${C ? `<p class="note">From My Lagna: the house each graha is passing through in the chart of ${esc(C.name)}.</p>` : ""}</div>
+    <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}</div>
     <div class="card" style="margin-top:1rem"><div class="chart-tools"><h2 style="margin:0">Coming Transits</h2>
       <select id="tx-filter">${opts.map(([v, l]) => `<option value="${v}"${v === TX.filter ? " selected" : ""}>${l}</option>`).join("")}</select></div>
       <p class="note" style="margin-top:-.3rem">Sign changes and retrograde and direct stations over the next two years, in the time of ${esc(town)}. The Moon is left out.</p>
