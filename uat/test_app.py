@@ -400,3 +400,27 @@ def test_app_share_the_day_as_a_picture(browser, coverage, app_url):
     page.evaluate("() => { window.GLShareCards.day = async () => null; }")
     page.click("[data-dh-share]"); page.wait_for_timeout(800)
     done(page, coverage)
+
+
+def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_url):
+    """The Transit tab with no chart and with a chart, and the saffron transits on the Rashi chart (16 Dec 2026)."""
+    page = open_app(browser, coverage, app_url)
+    tab(page, "transit"); page.wait_for_selector("#tx-root .tx-card")
+    assert "Over My Chart" not in page.inner_text("#tx-root")          # no chart open yet
+    page.select_option("#tx-filter", "Saturn")
+    tab(page, "chart"); cast(page)
+    page.click('[data-jt="trn"]'); page.wait_for_selector(".ov-main .trkey b")
+    assert page.locator(".ov-main text.nt.tr").count() > 0
+    page.click('[data-jt="trn"]'); page.wait_for_function("!document.querySelector('.ov-main .trkey')")
+    page.click('#gnav [data-g="timing"]'); assert "Transits" not in page.inner_text("#gnav .g-sub")
+    page.click('#gnav [data-g="chart"]'); assert "Pancha Pakshi" in page.inner_text("#gnav .g-sub")
+    tab(page, "transit"); page.wait_for_selector('#tx-root [data-tx="n"]')
+    page.click('[data-tx="n"]'); page.click('[data-tx="t"]')
+    page.select_option("#tx-root [data-style-sel]", "south")
+    page.click('[data-tx="change"]'); page.fill("#tx-at", "2027-03-01T10:00"); page.dispatch_event("#tx-at", "change")
+    page.wait_for_function("document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
+    page.select_option("#tx-filter", "all")
+    if page.locator('[data-tx="all"]').count(): page.click('[data-tx="all"]')
+    page.click('[data-tx="now"]')
+    page.wait_for_function("!document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
+    page.select_option("#tx-root [data-style-sel]", "north")
