@@ -9,7 +9,19 @@ import WidgetKit
 let API = "https://navgraha.grihalok.com"
 
 // ---------------------------------------------------------------- data from /api/widget
-struct Span: Codable { let name: String; let end: String? }
+struct Span: Codable {
+    let name: String
+    let end: String?
+    // in the feed from 1.3.2 (the Moon widget); optional so an older cached feed still reads
+    var start: String? = nil
+    var lord: String? = nil
+    var deity: String? = nil
+    var group: String? = nil
+    var good: String? = nil
+    var avoid: String? = nil
+}
+/// The next Purnima or Amavasya (1.3.2): that day's tithis and nakshatras; focus = the Purnima/Amavasya tithi.
+struct LunarDay: Codable { let kind: String; let date: String; let sunrise: String?; let focus: Int?; let tithi: [Span]; let nakshatra: [Span] }
 struct Win: Codable { let start: String; let end: String }
 struct SubHora: Codable { let lord: String; let start: String; let end: String }
 struct Hora: Codable { let lord: String; let start: String; let end: String; let sub: [SubHora]? }   // sub: the 7 sub-horas (15 Dec 2026)
@@ -54,6 +66,7 @@ struct WData: Codable {
     let days: [WDay]
     let upcoming: [UpDay]
     let pakshi: PFeed?
+    var lunar: [LunarDay]? = nil
 }
 
 // ---------------------------------------------------------------- the place, chosen in the widget's settings
@@ -305,6 +318,7 @@ struct Entry: TimelineEntry {
     var style: BgStyle = .card
     var lang: WLang = .en
     var bird: WBird = .unset
+    var page = 0                  // Moon widget: 0 today, 1 tomorrow, 2 the next Purnima or Amavasya (1.3.2)
     var canNotify = true          // Horas Ahead: may NavGraha send notifications (hora alerts, 1.3.2)
     var now: Now? { data.map { Now($0, date, lang) } }
 }
