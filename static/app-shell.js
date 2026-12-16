@@ -412,6 +412,10 @@
       <p class="small muted" style="margin-bottom:0">Used for every chart. You can also change it above any chart.</p></div>
     <div class="card" style="margin-top:1rem" id="lang-card"><h3 style="margin-top:0">Language</h3>
       <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span></div>
+    <div class="card" style="margin-top:1rem" id="theme-card"><h3 style="margin-top:0">Theme</h3>
+      <div class="th-list" role="group" aria-label="Theme">${[["", "Cream and Navy", "#2E3A56", "#FFFEF9", "#A97C2F"], ["blackolive", "Ivory and Black Olive", "#2B2E22", "#F6F4EC", "#A08A55"], ["stone", "Stone and Olive", "#525840", "#E3E0D7", "#8F7B4E"],
+        ["terracotta", "Terracotta and Olive", "#8A4A31", "#F2E8DA", "#6E7A4C"]].map(([k, n, a, b, c]) =>
+        `<button type="button" class="th-opt" data-th="${k}"><span class="th-sw" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i></span><span class="th-n">${n}</span></button>`).join("")}</div></div>
     <div class="card" style="margin-top:1rem"><ul class="morelist">${LINKS.map(([t, d, u]) => `<li><a href="${u}"><b>${t}</b>${d ? `<span>${d}</span>` : ""}</a></li>`).join("")}</ul></div>
     <div class="card" style="margin-top:1rem" id="follow-card"><h3 style="margin-top:0">Follow Griha Lok</h3>
       <ul class="morelist follow">
@@ -464,6 +468,19 @@
     const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
     try { if (CP.Share) await CP.Share.share({ title: "NavGraha by Griha Lok", text, url, dialogTitle: "Share NavGraha" }); else if (navigator.share) await navigator.share({ title: "NavGraha by Griha Lok", text, url }); } catch {}
   });
+  // theme (1.3.2): saved on this phone; the page loads the theme's style sheet before it is drawn (build-www.mjs)
+  {
+    const card = document.getElementById("theme-card");
+    let cur = ""; try { cur = localStorage.getItem("gl-theme") || ""; } catch {}
+    card.querySelectorAll("[data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === cur));
+    card.addEventListener("click", e => {
+      const b = e.target.closest("[data-th]"); if (!b || b.dataset.th === cur) return;
+      try { if (b.dataset.th) localStorage.setItem("gl-theme", b.dataset.th); else localStorage.removeItem("gl-theme"); } catch {}
+      try { sessionStorage.setItem("gl-open", "more"); } catch {}
+      location.reload();
+    });
+    if (!window.GL_APP) card.hidden = true;
+  }
   // language: the whole app, the Android widgets and the PDF report (static/i18n.js)
   {
     const seg = document.getElementById("lang-seg");
@@ -555,7 +572,8 @@
     if (CP.App) CP.App.addListener("resume", tick);
   })();
 
-  go("panchang");   // the app opens on today's Panchang
+  { let o = ""; try { o = sessionStorage.getItem("gl-open") || ""; sessionStorage.removeItem("gl-open"); } catch {}
+    go(o === "more" ? "more" : "panchang"); }   // the app opens on today's Panchang (or back on More after a theme change)
 
   /* ------------------------------------------------------------ Links into the app (1.2.1)
      navgraha://panchang, navgraha://panchang?date=YYYY-MM-DD, navgraha://chart, navgraha://ephemeris,
