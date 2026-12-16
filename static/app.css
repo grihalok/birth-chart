@@ -91,7 +91,8 @@ body.app .pj-head h2::after { display: none; }
 body.app .pj-f { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 /* inner rows and tiles: rounded */
-body.app .pj-win, body.app .pj-c, body.app .pj-yt, body.app .pj-sy { border-radius: 14px; }
+body.app .pj-win, body.app .pj-c, body.app .pj-yt, body.app .pj-sy, body.app .pj-cy, body.app .jt { border-radius: 14px; }
+body.app .pj-sr { border-radius: 10px; }
 body.app .pj-cg { box-shadow: 0 2px 6px rgba(46,58,86,.08); }
 body.app .jt { border-radius: 14px; border-color: rgba(46,58,86,.09); background: rgba(255,255,255,.88); box-shadow: 0 2px 10px rgba(46,58,86,.05); }
 body.app .jchip { border-color: rgba(46,58,86,.1); background: rgba(255,255,255,.8); }
