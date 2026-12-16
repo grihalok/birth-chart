@@ -445,3 +445,21 @@ body.site-look .suggest { border-radius: 12px; border-color: rgba(160,116,42,.30
   .pj-foot .btn:not(.ghost) { background: #2E3A56; color: #fff; border: 1px solid #2E3A56; }
 }
 @media (min-width: 601px) { .pj-grab, .pj-calw, .pj-foot { display: none !important; } }
+
+/* the five limbs in their own parchment Panchang card, as in the app (16 Dec 2026) */
+body .pj-head.pj-panc { margin-top: 1rem; background: linear-gradient(160deg, #FBF4E4 0%, #F3E6C8 100%) !important; border: 1px solid #dcc79c !important; color: #2F2B26 !important; box-shadow: none; }
+body .pj-panc .pc-h { margin: 0 0 .2rem; font: 700 1.25rem "EB Garamond", serif; color: var(--navy, #2E3A56) !important; grid-column: 1; grid-row: 1; align-self: center; }
+body .pj-panc * { color: inherit; }
+body .pj-panc .pj-fl { color: #8a6420 !important; }
+body .pj-panc .pj-lr, .pj-panc > .pj-sun { background: #fff; border: 1px solid #eadcbd !important; }
+body .pj-panc .pj-limbs { border-top-color: #e2d3b3; }
+body .pj-panc .k, .pj-panc .pj-ap, .pj-panc small, .pj-panc .muted { color: #6f624c !important; }
+body .pj-panc b, .pj-panc strong { color: var(--navy, #2E3A56) !important; }
+body .pj-panc .pj-pc, .pj-panc [class*="pct"] { color: #8a6420 !important; }
+body .pj-panc .pj-lb { background: #efe5cf; }
+body .pj-panc .jchip, .pj-panc .pj-f { background: #fff; border-color: #d9c49a; }
+body .pj-head:not(.pj-panc) { padding-bottom: 1.1rem; }
+body .pj-panc .pj-si[style*="a9c3e6"] { color: #6b86ad !important; }
+body .pj-panc .pj-lt em { color: #8a6420 !important; }
+@media (max-width: 760px) { body .pj-panc .pc-h { grid-row: auto; } }
+body .pj-panc .pj-lr { border-radius: 12px; padding: .55rem .7rem .6rem !important; } body .pj-panc > .pj-sun { border-radius: 14px; padding: .45rem .6rem; } body .pj-panc .pj-limbs { gap: .6rem; border-top: 0; }

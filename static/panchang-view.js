@@ -342,6 +342,8 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const yogaList = `<div class="pj-ycol"><div class="pj-ycolh">${LY("Tithis", "तिथियाँ")}</div>${[...tt].sort(ord).map(x => x.html).join("") || `<p class="muted pj-none">${LY("No tithi data for this day.", "इस दिन का तिथि विवरण नहीं है।")}</p>`}</div>
       <div class="pj-ycol"><div class="pj-ycolh">${LY("Yogas", "योग")}</div>${ys.map(x => x.html).join("") || `<p class="muted pj-none">${LY("No yoga of note falls on this day.", "इस दिन कोई उल्लेखनीय योग नहीं है।")}</p>`}</div>`;
 
+    // the reading has its own navy card and the five limbs a parchment Panchang card (Arcchit, 16 Dec 2026)
+    const SPLIT = true;
     const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
     const HL = dayHighlight();
     const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>
@@ -360,7 +362,8 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
       <div class="card pj-head"><div class="pj-hl"><div class="pj-day">${esc(d.weekday)}, ${nice(d.date)}</div>${bar}
         <div class="jchips pj-chips"><span class="jchip" data-month>${esc(d.month_purnimanta)}</span><span class="jchip">Vikram Samvat ${d.vikram_samvat}</span><span class="jchip">Saka ${d.saka_samvat}</span>
         <span class="jchip">${esc(d.ritu)} Ritu</span><span class="jchip">${esc(d.ayana)}</span></div></div>
-        ${HL.verdict}
+        ${HL.verdict}${SPLIT ? `</div>
+      <div class="card pj-head pj-panc"><h2 class="pc-h">${LY("Panchang", "पंचांग")}</h2>` : ""}
         <div class="pj-limbs">${limbRows(d, now)}</div>
         <div class="pj-sun">
           <div><span class="pj-si" style="color:#f0a35e">☀</span><span class="k">Sunrise</span><b>${sunT(d.sunrise)}</b></div>
