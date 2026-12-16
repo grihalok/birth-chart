@@ -397,3 +397,15 @@ body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
 .tx-sw { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin: .8rem 0 .5rem; flex-wrap: wrap; }
 .tx-sw .st-sel { margin-left: auto; }
 .tx-change[hidden] { display: none; }
+
+/* iPad and wide screens: the parchment Panchang card stacked like the phone (16 Dec 2026) */
+@media (min-width: 701px) {
+  body.app .pj-head.pj-panc { display: grid; grid-template-columns: 1fr; gap: .9rem; }
+  body.app .pj-panc .pc-h { grid-row: auto; grid-column: auto; margin: 0; }
+  body.app .pj-panc > .pj-sun { grid-column: auto; grid-row: auto; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center;
+    border-radius: 16px; padding: .7rem .4rem; border-top: 1px solid #eadcbd !important; }
+  body.app .pj-panc .pj-fest { grid-column: auto; grid-row: auto; }
+  body.app .pj-panc .pj-limbs { grid-column: auto; grid-row: auto; gap: .7rem; border-top: 0; padding-top: 0; }
+  body.app .pj-panc .pj-lr { border-radius: 14px; padding: .7rem .85rem .75rem !important; }
+  body.app .pj-panc .pc-h { order: 0; } body.app .pj-panc > .pj-sun { order: 1; } body.app .pj-panc .pj-limbs { order: 2; } body.app .pj-panc .pj-fest { order: 3; }
+}
