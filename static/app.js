@@ -1237,7 +1237,7 @@ function txDraw() {
     <div class="card" style="margin-top:1rem"><div class="chart-tools"><h2 style="margin:0">Coming Transits</h2>
       <select id="tx-filter">${opts.map(([v, l]) => `<option value="${v}"${v === TX.filter ? " selected" : ""}>${l}</option>`).join("")}</select></div>
       <p class="note" style="margin-top:-.3rem">Sign changes and retrograde and direct stations over the next two years, in the time of ${esc(town)}. The Moon is left out.</p>
-      <div class="ev-list">${ev.map((e, i) => `<div class="ev${i >= 8 && !TX.all ? " more" : ""}"><div class="dt">${dt(e.local)}</div><div class="tx"><b style="color:${PCOL[e.body]}">${e.body}</b> ${what(e)}</div>${e.house_from_natal_lagna ? `<div class="hs muted small">House ${e.house_from_natal_lagna} from My Lagna · ${e.house_from_natal_moon} from My Moon</div>` : ""}</div>`).join("")}</div>
+      <div class="ev-list">${ev.map((e, i) => `<div class="ev${i >= 8 && !TX.all ? " more" : ""}"><div class="dt">${dt(e.local)}</div><div class="tx"><b style="color:${PCOL[e.body]}">${e.body}</b> ${what(e)}</div></div>`).join("")}</div>
       ${ev.length > 8 && !TX.all ? `<button type="button" class="more-link" data-tx="all">Show all ${ev.length} ›</button>` : ""}</div>`;
 }
 window.GL_TRANSIT_SCREEN = (el, place) => {
