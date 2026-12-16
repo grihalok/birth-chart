@@ -158,3 +158,33 @@ body.newui #result .who .btn { font-weight: 600; letter-spacing: 0; text-transfo
 body.newui .g-row button { font-weight: 600; letter-spacing: 0; }
 body.newui .g-sub button, body.newui .chiprow button, body.newui .vg-all { font-weight: 500; letter-spacing: 0; }
 body.newui .g-sub button.on, body.newui .chiprow button.on { font-weight: 600; }
+
+/* drop-downs on the website (16 Dec 2026): one control, drawn like the chips beside it: a pill with a hairline border,
+   the house font and a fine chevron; no box inside a box */
+body.newui #result select {
+  -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.15rem; line-height: 1.2;
+  border: 1px solid #ddd2bd; border-radius: 99px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
+  padding: 0 2.2rem 0 1rem; font: 500 .93rem "EB Garamond", Georgia, serif; color: #2E3A56; cursor: pointer;
+  box-shadow: none; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+body.newui #result select:hover { border-color: #c9b48a; }
+body.newui #result select:focus-visible { border-color: #a97c2f; box-shadow: 0 0 0 3px rgba(169,124,47,.15); }
+body.newui .st-sel { max-width: none; }
+/* the "More Charts" list sits in the chip row as one more chip, and turns navy when it holds the chart on show */
+body.newui .vg-all { border: 0; background: none; padding: 0; border-radius: 0; display: inline-flex; }
+body.newui .vg-all.on select { background-color: #2E3A56; border-color: #2E3A56; color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e3c48a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+body.newui .vg-chips button { height: 2.15rem; padding: 0 1rem; font-size: .93rem; }
+@media (min-width: 761px) {
+  /* Divisional Charts: one toolbar line, the chart style over the chart and the chart choice over the table */
+  body.newui .vg-lay { grid-template-areas: "sw sel" "chart info"; align-items: center; row-gap: 1.1rem; }
+  body.newui .vg-sw { justify-content: flex-start; align-self: center; }
+  body.newui .vg-chips { margin: 0; align-self: center; }
+  body.newui .vg-chart, body.newui .vg-info { align-self: start; }
+}
+@media (min-width: 761px) {
+  body.newui .vg-sel { grid-area: sel; display: flex; justify-content: flex-start; align-items: center; }
+  body.newui .vg-sel select { max-width: 360px; min-width: 260px; }
+}
+/* chips beside a drop-down are the same height as it */
+body.newui .ov-tg .tg { height: 2.15rem; padding: 0 1rem; font-size: .93rem; display: inline-flex; align-items: center; }
