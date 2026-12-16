@@ -561,9 +561,26 @@
      navgraha://panchang, navgraha://panchang?date=YYYY-MM-DD, navgraha://chart, navgraha://ephemeris,
      navgraha://saved, navgraha://more. Used by App Store in-app events (e.g. Makar Sankranti opens the
      Panchang on 15 Jan 2027). iPhone: CFBundleURLTypes in ios.yml; Android: intent filter in android.yml. */
+  /* Hora alerts (1.3.2): the Horas Ahead widget opens navgraha://alerts when NavGraha may not send notifications yet.
+     Ask once, then say what happens next. The alerts themselves are set from the widget. */
+  async function allowHoraAlerts() {
+    go("more");
+    const LN = CP.LocalNotifications, note = document.getElementById("rm-note");
+    const say = t => { if (note) { note.textContent = t; const c = document.getElementById("remind-card"); if (c) c.scrollIntoView({ block: "center" }); } };
+    if (!LN) return;
+    try {
+      let p = await LN.checkPermissions();
+      if (p.display !== "granted") p = await LN.requestPermissions();
+      say(p.display === "granted"
+        ? (window.GL_I18N && window.GL_I18N.lang === "hi" ? "होरा अलर्ट चालू हैं। विजेट पर किसी होरा को टैप करें, वह आरंभ होने पर सूचना मिलेगी।" : "Hora alerts are on. Tap a hora on the Horas Ahead widget to be told when it begins.")
+        : (window.GL_I18N && window.GL_I18N.lang === "hi" ? "फ़ोन की सेटिंग्स में NavGraha के लिए सूचनाएँ बंद हैं।" : "Notifications are turned off for NavGraha in the phone's Settings."));
+    } catch {}
+  }
   const openLink = url => {
     const m = /^navgraha:\/\/([a-z]+)\/?(?:\?(.*))?$/i.exec(url || ""); if (!m) return;
-    const scr = m[1].toLowerCase(); if (!SUB[scr]) return;
+    const scr = m[1].toLowerCase();
+    if (scr === "alerts") { allowHoraAlerts(); return; }
+    if (!SUB[scr]) return;
     const date = new URLSearchParams(m[2] || "").get("date");
     go(scr);
     if (scr === "panchang" && date && /^\d{4}-\d{2}-\d{2}$/.test(date)) loadPanchang(date);
