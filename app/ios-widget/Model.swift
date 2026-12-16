@@ -305,6 +305,7 @@ struct Entry: TimelineEntry {
     var style: BgStyle = .card
     var lang: WLang = .en
     var bird: WBird = .unset
+    var canNotify = true          // Horas Ahead: may NavGraha send notifications (hora alerts, 1.3.2)
     var now: Now? { data.map { Now($0, date, lang) } }
 }
 
