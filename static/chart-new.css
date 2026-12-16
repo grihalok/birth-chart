@@ -137,3 +137,19 @@ body.newui .ov-more > .itabs > .it-bar { display: none; }
 /* transits on the Rashi chart (16 Dec 2026) */
 .trkey { font-size: .82rem; color: #c8641a; text-align: center; margin: .35rem 0 0; }
 .trkey b { font-size: .7em; vertical-align: super; }
+
+/* the website on a computer (16 Dec 2026): the tabs sit in their own card, the same width as the cards above and below,
+   with compact pills and evenly spaced sub-tabs; the page scrolls inside grihalok.com, so nothing is sticky */
+@media (min-width: 761px) {
+  body.newui .gnav { position: static; margin: 1.1rem 0 1.2rem; padding: .9rem 1.4rem 1rem; background: #fffdf8;
+    border: 1px solid #ece3d1; border-radius: 22px; box-shadow: 0 6px 20px rgba(46,58,86,.06); }
+  body.newui .g-row { display: inline-flex; gap: .3rem; margin: 0; padding: .3rem; }
+  body.newui .g-row button { flex: none; padding: .5rem 1.6rem; font-size: 1.02rem; }
+  body.newui .g-sub { flex-wrap: wrap; gap: .55rem; padding: .85rem 0 0; margin-top: .85rem; border-top: 1px solid #f0e8d8; overflow: visible; }
+  body.newui .g-sub button { padding: .36rem 1rem; font-size: .93rem; line-height: 1.25; }
+  body.newui #result .who .btn { letter-spacing: .02em; padding: .55rem 1.15rem; font-size: .95rem; }
+  body.newui #result .who .no-print { gap: .5rem; }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  body.newui .g-sub { gap: .4rem; } body.newui .g-sub button { padding: .32rem .75rem; font-size: .88rem; }
+}
