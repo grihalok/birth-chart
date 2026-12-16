@@ -173,7 +173,6 @@ struct MoonView: View {
                 switch family {
                 case .accessoryCircular: MoonDisc(elongation: m.elongation, plain: true).padding(6)
                 case .accessoryRectangular: lockRect(n, m)
-                case .accessoryInline: Text("☽\u{FE0E} \(m.paksha) \(m.shortName) · \(m.nakshatra?.name ?? "")")
                 case .systemLarge: large(n, m, t)
                 case .systemMedium: medium(n, m, t)
                 default: small(n, m, t)
@@ -347,6 +346,7 @@ struct MoonWidget: Widget {
         AppIntentConfiguration(kind: "MoonTithiNakshatra", intent: PlaceIntent.self, provider: MoonProvider()) { MoonView(entry: $0) }
             .configurationDisplayName("Moon, Tithi and Nakshatra")
             .description("The Moon as it is lit, the tithi and the nakshatra, with what the nakshatra favours. Step to tomorrow or the next Purnima or Amavasya.")
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+            // no inline line above the clock: "Tithi and Nakshatra" already shows it (Arcchit, 17 Dec 2026)
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
     }
 }
