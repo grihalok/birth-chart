@@ -12,4 +12,7 @@
     <string name="w_info_hora_small_desc">Horas Ahead: the hora now and the next two</string>
     <string name="w_info_hora_medium_desc">Horas Ahead: the hora now and the next four. Tap a hora to be alerted when it begins</string>
     <string name="w_info_hora_large_desc">Horas Ahead: the hora now and the next six. Tap a hora to be alerted when it begins</string>
+    <string name="w_info_moon_small_desc">Moon, Tithi and Nakshatra: the Moon as it is lit, the tithi and the nakshatra</string>
+    <string name="w_info_moon_medium_desc">Moon, Tithi and Nakshatra, with arrows to see tomorrow and the next Purnima or Amavasya</string>
+    <string name="w_info_moon_large_desc">Moon, Tithi and Nakshatra, with the nakshatra\'s lord, deity and what it favours</string>
 </resources>
