@@ -372,9 +372,15 @@ def test_pancha_pakshi_cards(browser, coverage, engine, viewport):
         page.click("#pp-now")
     page.wait_for_selector("[data-itp=now] .pp-hero", timeout=30000)
     page.wait_for_load_state("networkidle")                  # every earlier table request has landed before the failure check
-    page.route("**/api/pakshi*", lambda r: r.abort())
-    msg = page.evaluate("""async () => { delete C._pp; const p = document.querySelector('.pane[data-pane=pakshi]'); p.innerHTML = panePakshi();
-        await loadPakshi(); const l = p.querySelector('.pp-loading'); return l ? l.textContent : p.innerText.slice(0, 200); }""")
+    # the failure check (16 Dec 2026): every table request now fails inside the page, after any late one has landed,
+    # so a reply already on its way cannot redraw the pane in the middle of the check
+    msg = page.evaluate("""async () => {
+        await new Promise(r => setTimeout(r, 1500));
+        const f = window.fetch; window.fetch = (u, ...a) => String(u).includes('/api/pakshi') ? Promise.reject(new Error('offline')) : f(u, ...a);
+        try { delete C._pp; const p = document.querySelector('.pane[data-pane=pakshi]'); p.innerHTML = panePakshi();
+          await loadPakshi(); await new Promise(r => setTimeout(r, 50));
+          const l = p.querySelector('.pp-loading'); return l ? l.textContent : p.innerText.slice(0, 200); }
+        finally { window.fetch = f; } }""")
     assert "could not be loaded" in msg, msg
     done(page, coverage)
 
