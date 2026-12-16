@@ -2,7 +2,7 @@
 
 Adapted from the Griha Lok client report (report.py in the Birth Chart Calculator
 project). Same design: white cover with the gold logo, Cinzel headings,
-Inter text, Libre Caslon Text headings (the fonts of grihalok.com), brass rules. The hand-written parts of a client report
+Cormorant Garamond text, brass rules. The hand-written parts of a client report
 (the reading, guidance and signature) are left out here; the last page points
 to a consultation instead.
 
@@ -62,12 +62,10 @@ def fonts_css():
     global _FONTS_CSS
     if _FONTS_CSS is None:
         out = [font_face("Cinzel", f"cinzel-latin-{w}-normal.woff2", w) for w in (400, 600, 700)]
-        # the fonts of grihalok.com (16 Dec 2026): Inter for text, Libre Caslon Text for headings and the charts
         for sub in ("latin", "latin-ext"):
-            for w in ((400, 500, 600, 700) if sub == "latin" else (400, 600)):
-                out.append(font_face("Inter", f"inter-{sub}-{w}-normal.woff2", w))
-            for w, st in (("400", "normal"), ("700", "normal")) + ((("400", "italic"),) if sub == "latin" else ()):
-                out.append(font_face("Libre Caslon Text", f"libre-caslon-text-{sub}-{w}-{st}.woff2", w, st))
+            for w in (400, 500, 600):
+                for st in ("normal", "italic"):
+                    out.append(font_face("Cormorant Garamond", f"cormorant-garamond-{sub}-{w}-{st}.woff2", w, st))
         out += [font_face("Noto Serif Devanagari", f"noto-serif-devanagari-devanagari-{w}-normal.woff2", w) for w in (400, 600)]
         _FONTS_CSS = "\n".join(out)
     return _FONTS_CSS
@@ -135,7 +133,7 @@ def draw_chart(lag, occ, size, big):
         cx, cy = HC[h]
         y0 = cy - (len(rows) - 1) * fs * 0.55
         for i, r in enumerate(rows):
-            lines.append(f'<text x="{cx}" y="{y0 + i * fs * 1.1 + 5:.1f}" font-family="Libre Caslon Text" '
+            lines.append(f'<text x="{cx}" y="{y0 + i * fs * 1.1 + 5:.1f}" font-family="Cormorant Garamond" '
                          f'font-weight="600" font-size="{fs}" fill="#141B2E" text-anchor="middle">'
                          f'{" ".join(r)}</text>')
     lines.append("</svg>")
@@ -323,7 +321,7 @@ def rashi_svg(chart, size=380):
                 k *= 0.97
             if best is None or k > best[0] + 0.01: best = (k, lines, base)
         k, lines, base = best
-        out = "".join(f'<text x="{cx}" y="{base(i):.1f}" font-family="Libre Caslon Text" text-anchor="middle" '
+        out = "".join(f'<text x="{cx}" y="{base(i):.1f}" font-family="Cormorant Garamond" text-anchor="middle" '
                       f'dominant-baseline="middle">{" ".join(label(z) for z in l)}</text>' for i, l in enumerate(lines))
         return out if k >= 0.999 else f'<g transform="translate({cx} {ay}) scale({k:.3f}) translate({-cx} {-ay})">{out}</g>'
 
@@ -347,35 +345,35 @@ def rashi_svg(chart, size=380):
 CSS = """
 @page { size: A4; margin: 22mm 18mm 20mm 18mm; background: #FFFFFF;
   @top-left { content: "GRIHA LOK"; font-family: Cinzel; font-size: 9.5pt; color: #8A6A33; letter-spacing: 2pt; }
-  @top-right { content: "__CLIENT__"; font-family: 'Libre Caslon Text'; font-style: italic; font-size: 11pt; color: #1F2940; }
+  @top-right { content: "__CLIENT__"; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 11pt; color: #1F2940; }
   @bottom-center { content: counter(page); font-family: Cinzel; font-size: 10pt; color: #2F3B55; }
-  @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Inter'; font-size: 8.5pt; color: #5A5F6C; }
-  @bottom-left { content: "www.grihalok.com"; font-family: 'Inter'; font-size: 8.5pt; color: #5A5F6C; }
+  @bottom-right { content: "Vedic Birth Chart Report"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
+  @bottom-left { content: "www.grihalok.com"; font-family: 'Cormorant Garamond'; font-size: 10pt; color: #5A5F6C; }
 }
 @page cover { margin: 0; background: #FFFFFF;
   @top-left { content: none; } @top-right { content: none; }
   @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
-html { font-variant-numeric: lining-nums tabular-nums; font-family: 'Inter', 'Noto Serif Devanagari', sans-serif; font-size: 10.6pt; font-weight: 400; color: #16161D; line-height: 1.6; }
+html { font-variant-numeric: lining-nums; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.9pt; font-weight: 500; color: #16161D; line-height: 1.6; }
 .cover { page: cover; height: 297mm; position: relative; color: #1F2940; text-align: center; }
 .cover .frame { position: absolute; top: 12mm; left: 12mm; right: 12mm; bottom: 12mm; border: 1.2pt solid #B08D57; }
 .cover .frame2 { position: absolute; top: 15mm; left: 15mm; right: 15mm; bottom: 15mm; border: 0.5pt solid #B08D57; }
 .cover .inner { position: absolute; top: 46mm; left: 25mm; right: 25mm; }
 .wordmark { font-family: Cinzel; font-weight: 700; font-size: 34pt; letter-spacing: 6pt; color: #C9A45C; }
 .cover .logo { width: 95mm; }
-.cover .tag { font-family: 'Libre Caslon Text'; font-style: italic; font-weight: 500; font-size: 14pt; color: #5A4A28; margin-top: 2mm; }
+.cover .tag { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-size: 14pt; color: #5A4A28; margin-top: 2mm; }
 .cover .rule { width: 60mm; margin: 14mm auto; border-top: 0.8pt solid #B08D57; }
 .cover h1 { font-family: Cinzel; font-weight: 600; font-size: 27pt; letter-spacing: 3pt; color: #1F2940; margin: 0; }
 .cover .sub { font-family: Cinzel; font-size: 10pt; letter-spacing: 3pt; color: #C9A45C; margin-top: 4mm; }
-.cover .name { font-family: 'Libre Caslon Text'; font-weight: 700; font-size: 28pt; color: #1F2940; margin-top: 22mm; }
+.cover .name { font-family: 'Cormorant Garamond'; font-weight: 600; font-size: 28pt; color: #1F2940; margin-top: 22mm; }
 .cover .birth { font-size: 15pt; font-weight: 500; color: #2A2A33; margin-top: 3mm; line-height: 1.6; }
 .cover .foot { position: absolute; bottom: 26mm; left: 0; right: 0; font-size: 12.5pt; font-weight: 500; color: #2A2A33; }
 .cover .foot .by { font-family: Cinzel; font-weight: 600; font-size: 10.5pt; letter-spacing: 2pt; color: #8A6A33; }
 .dev { font-family: 'Noto Serif Devanagari'; }
 .cover .shubh { font-family: 'Noto Serif Devanagari'; font-size: 16pt; color: #8A6A33; margin-top: 5mm; }
 
-h2 { font-family: 'Libre Caslon Text'; font-weight: 700; font-size: 19pt; color: #1F2940; letter-spacing: 0; margin: 0 0 1mm 0; break-after: avoid; }
+h2 { font-family: Cinzel; font-weight: 600; font-size: 18pt; color: #1F2940; letter-spacing: 1.5pt; margin: 0 0 1mm 0; break-after: avoid; }
 h2 + .h2rule { border-top: 1.2pt solid #B08D57; width: 30mm; margin: 0 0 6mm 0; }
-h3 { font-family: 'Libre Caslon Text'; font-weight: 700; font-size: 13pt; color: #1F2940; letter-spacing: 0; margin: 7mm 0 2.5mm 0; break-after: avoid; }
+h3 { font-family: Cinzel; font-weight: 600; font-size: 12.5pt; color: #1F2940; letter-spacing: 1pt; margin: 7mm 0 2.5mm 0; break-after: avoid; }
 .section { break-before: page; }
 p { margin: 0 0 3mm 0; text-align: justify; hyphens: auto; }
 .lead { font-size: 14.5pt; }
@@ -884,7 +882,7 @@ def _svg_labels_to_html(svg):
         anchor = {"middle": "-50%", "end": "-100%"}.get(t.get("text-anchor"), "0")
         style = (f"position:absolute;left:{(x - vx) * k0:.2f}px;top:{(y - vy) * k0:.2f}px;"
                  f"transform:translate({anchor},{'-52%' if mid else '-78%'});white-space:nowrap;line-height:1;"
-                 f"font-family:'Libre Caslon Text','Noto Serif Devanagari';font-size:{fs * sc:.2f}px;"
+                 f"font-family:'Cormorant Garamond','Noto Serif Devanagari';font-size:{fs * sc:.2f}px;"
                  f"font-weight:{t.get('font-weight', '600')};color:{t.get('fill', '#141B2E')}")
         out, dy = [], 0.0
         for m in re.finditer(r"<tspan([^>]*)>(.*?)</tspan>|([^<]+)", inner, re.S):
