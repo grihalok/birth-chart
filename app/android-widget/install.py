@@ -31,7 +31,10 @@ WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
            ("CountdownWidget", "Coming Up", "w_info_countdown"),
            ("PakshiWidget", "Pancha Pakshi", "w_info_pakshi"),
            ("ClockSmallWidget", "Day Clock", "w_info_clock_small"),
-           ("ClockMediumWidget", "Day Clock, Wide", "w_info_clock_medium")]
+           ("ClockMediumWidget", "Day Clock, Wide", "w_info_clock_medium"),
+           ("HoraSmallWidget", "Horas Ahead", "w_info_hora_small"),
+           ("HoraMediumWidget", "Horas Ahead, Wide", "w_info_hora_medium"),
+           ("HoraLargeWidget", "Horas Ahead, Large", "w_info_hora_large")]
 recv = "".join(f"""
         <receiver android:name=".widget.{cls}" android:label="{label}" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
@@ -40,6 +43,12 @@ recv = "".join(f"""
 mf = os.path.join(MAIN, "AndroidManifest.xml")
 s = open(mf).read()
 assert "TodaySmallWidget" not in s, "widgets already in the manifest"
+# hora alerts set from the Horas Ahead widget (1.3.2): the receiver, and the permissions it needs
+recv += """
+        <receiver android:name=".widget.HoraAlertReceiver" android:exported="false" />"""
 s = s.replace("    </application>", recv + "\n    </application>", 1)
+for perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM"):
+    if perm not in s:
+        s = s.replace("<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
 open(mf, "w").write(s)
 print("Widgets added:", ", ".join(w[0] for w in WIDGETS))
