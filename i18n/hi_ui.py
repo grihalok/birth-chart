@@ -149,7 +149,7 @@ PHRASES = {
     "Janma Lagna lord": "जन्म लग्नेश", "Varsha Lagna lord": "वर्ष लग्नेश", "next Varsha Pravesh": "अगला वर्ष प्रवेश",
     "strongest Panchadhikari aspecting the Lagna": "लग्न पर दृष्टि वाला सबसे बली पंचाधिकारी",
     "Over My Chart": "मेरी कुंडली पर", "Transits Now": "अभी का गोचर", "Change": "बदलें", "Timing": "समय", "Strength": "बल",
-    "Arudhas": "आरूढ़", "Running Now": "अभी चल रही", "Chart Style": "कुंडली शैली", "From My Lagna": "मेरे लग्न से", "Date and time": "तिथि और समय",
+    "Arudhas": "आरूढ़", "Running Now": "अभी चल रही", "Chart Style": "कुंडली शैली", "Theme": "थीम", "Cream and Navy": "क्रीम और नेवी", "Ivory and Black Olive": "आइवरी और ब्लैक ऑलिव", "Stone and Olive": "स्टोन और ऑलिव", "Terracotta and Olive": "टेराकोटा और ऑलिव", "From My Lagna": "मेरे लग्न से", "Date and time": "तिथि और समय",
     "More About This Chart": "इस कुंडली के बारे में और", "About this chart": "इस कुंडली के बारे में", "Shadbala": "षड्बल", "Bhava Bala": "भाव बल",
     "Vimshopaka": "विंशोपक", "Ruling Planets": "शासक ग्रह", "Cusps": "भाव संधि", "Significators": "कारक ग्रह", "Aspects": "दृष्टियाँ",
     "Charts": "कुंडलियाँ", "Planets": "ग्रह", "Table": "तालिका", "As Charts": "कुंडली रूप में", "North Indian": "उत्तर भारतीय",
