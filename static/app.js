@@ -356,7 +356,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
     g += `<text x="200" y="192" class="ttl" text-anchor="middle"${STYLE === "east" && title.length > 15 ? ' style="font-size:12.5px"' : ""}>${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
-  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:700 16px 'Libre Caslon Text',serif;fill:#7a5418}
+  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}text.num{font:700 16px 'Libre Caslon Text',serif;fill:#7a5418}
   .pn{font:700 21px 'Libre Caslon Text',serif}.rt{font:700 15px 'Libre Caslon Text',serif}.kk{font:700 10.5px Inter,'Libre Caslon Text',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'Libre Caslon Text',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'Libre Caslon Text',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
   .dg{font:600 13px 'Libre Caslon Text',serif;fill:#6b645a}.gap{font-size:14px}.nk{font:600 12.5px 'Libre Caslon Text',serif;fill:#2F2B26}.asc{font:700 13px 'Libre Caslon Text',serif;fill:#a97c2f}
   .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'Libre Caslon Text',serif;fill:#111111}.nt.tr{font:700 15px 'Libre Caslon Text',serif;fill:#c8641a}.nt .tt{font-size:9.5px;font-weight:800}.ttl{font:800 16px 'Libre Caslon Text',serif;fill:#2F2B26}.sub{font:italic 14px 'Libre Caslon Text',serif;fill:#6b645a}</style>
@@ -892,7 +892,7 @@ function savSVG(src, hi = 28, lo = 24, ttl = "SAV") {
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">${ttl}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sarvashtakavarga chart">
-  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}.num{font:600 12px 'Libre Caslon Text',serif;fill:#a97c2f}
+  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}text.num{font:600 12px 'Libre Caslon Text',serif;fill:#a97c2f}
   .bv{font:700 30px 'Libre Caslon Text',serif;fill:#2E3A56}.bv.sm{font-size:24px}.bv.hi{fill:#a97c2f}.bv.lo{fill:#9a9284}.ascl{stroke:#a97c2f;stroke-width:1.2}
   .ttl{font:800 18px 'Libre Caslon Text',serif;fill:#2F2B26}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
@@ -928,7 +928,7 @@ function labelSVG(items, title) {
     g += `<text x="200" y="200" class="ttl" text-anchor="middle" dominant-baseline="middle">${title}</text>`;
   }
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg"><style>.hs{fill:#fff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}
-  .num{font:600 12px 'Libre Caslon Text',serif;fill:#a97c2f}.lb{font:700 17px 'Libre Caslon Text',serif;fill:#2E3A56}.lb.al{fill:#a97c2f}.lb.ul{fill:#be185d}
+  text.num{font:600 12px 'Libre Caslon Text',serif;fill:#a97c2f}.lb{font:700 17px 'Libre Caslon Text',serif;fill:#2E3A56}.lb.al{fill:#a97c2f}.lb.ul{fill:#be185d}
   .gp{font-size:10px}.ascl{stroke:#a97c2f;stroke-width:1.2}.ttl{font:800 16px 'Libre Caslon Text',serif;fill:#2F2B26}</style>
   <rect x="0" y="0" width="400" height="400" fill="#fff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
