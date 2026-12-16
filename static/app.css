@@ -380,3 +380,20 @@ body.app .pj-panc .jchip, body.app .pj-panc .pj-f { background: #fff; border-col
 body.app .pj-head:not(.pj-panc) { padding-bottom: 1.1rem; }
 body.app .pj-panc .pj-si[style*="a9c3e6"] { color: #6b86ad !important; }
 body.app .pj-panc .pj-lt em { color: #8a6420 !important; }
+
+/* the Transit tab and transits on the Rashi chart (16 Dec 2026) */
+.appnav { grid-template-columns: repeat(6, 1fr); }
+.appnav button { min-width: 0; }
+.appnav button span { font-size: .72rem; letter-spacing: 0; }
+.trkey { font-size: .82rem; color: #c8641a; text-align: center; margin: .35rem 0 0; }
+.trkey b { font-size: .7em; vertical-align: super; }
+.tx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.tx-top h2 { margin: .1rem 0 0; }
+.tx-k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
+.tx-btn { padding: .35rem .9rem !important; flex: none; }
+.tx-change { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; }
+.tx-change p { flex-basis: 100%; margin: 0; }
+.tx-sw { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin: .8rem 0 .5rem; flex-wrap: wrap; }
+.tx-sw .st-sel { margin-left: auto; }
+.tx-change[hidden] { display: none; }
