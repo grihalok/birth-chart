@@ -22,3 +22,13 @@ def test_no_jaimini_block_without_the_research(monkeypatch):
     assert jaimini.analyse({}) is None
     c = chart.compute("Sample", "2000-01-01", "12:00", 5.5, 28.6139, 77.209)
     assert "jaimini" not in c
+
+
+def test_private_research_loads_in_the_live_build():
+    """The Render build sets GL_REQUIRE_RESEARCH=1 (18 Dec 2026): the build stops unless both private files load,
+    so the site never goes live without the Jaimini readings or the D150 Nadiamsa names."""
+    if os.environ.get("GL_REQUIRE_RESEARCH") != "1":
+        pytest.skip("private research not required here")
+    import grahainfo
+    assert jaimini._rules is not None, "jaimini_rules.py did not load"
+    assert grahainfo._nadi is not None, "nadiamsa.py did not load"
