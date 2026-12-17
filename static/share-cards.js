@@ -3,7 +3,7 @@
    Every card ends with the NavGraha wordmark and "Get NavGraha on the App Store" (Google Play on Android). */
 "use strict";
 (function () {
-  const W = 1080, H = 1350, NAVY = "#2E3A56", NAVY_D = "#1F2940", BRASS = "#a97c2f", GOLD = "#e3bc68", CREAM = "#FFFEF9",
+  const W = 1080, NAVY = "#2E3A56", NAVY_D = "#1F2940", BRASS = "#a97c2f", GOLD = "#e3bc68", CREAM = "#FFFEF9",
     INK = "#2F2B26", SOFT = "#6b645a", GOOD = "#3f6b38", WARN = "#a2492f";
   const HI = () => !!(window.GL_I18N && window.GL_I18N.lang === "hi");
   const L = (en, hi) => (HI() && hi ? hi : en);
@@ -12,8 +12,9 @@
     return and ? L("Get NavGraha on Google Play", "NavGraha गूगल प्ले पर पाएँ") : L("Get NavGraha on the App Store", "NavGraha ऐप स्टोर पर पाएँ");
   };
   const F = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px "EB Garamond", "Noto Serif Devanagari", Georgia, serif`;
+  const spaced = t => /^[\x00-\x7F]*$/.test(t) ? t.toUpperCase().split("").join(String.fromCharCode(8202)) : t;   // letter-spacing for Latin only; it breaks Devanagari
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  let wordmark = null;
+  let wordmark = null, H = 1350;   // H grows for a chart picture with more than one chart
 
   async function ready() {
     try { await Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(600, 30)), document.fonts.load(F(400, 30, true))]); } catch {}
@@ -22,8 +23,8 @@
       try { await wordmark.decode(); } catch { wordmark = null; }
     }
   }
-  function canvas() { const c = document.createElement("canvas"); c.width = W; c.height = H; return [c, c.getContext("2d")]; }
-  const blob = c => new Promise(ok => c.toBlob(b => ok(b), "image/png"));
+  function canvas(h = 1350) { H = h; const c = document.createElement("canvas"); c.width = W; c.height = H; return [c, c.getContext("2d")]; }
+  const blob = (c, type = "image/png") => new Promise(ok => c.toBlob(b => ok(b), type, .92));
   function rr(x, c, X, Y, w, h, r) { c.beginPath(); c.moveTo(X + r, Y); c.arcTo(X + w, Y, X + w, Y + h, r); c.arcTo(X + w, Y + h, X, Y + h, r); c.arcTo(X, Y + h, X, Y, r); c.arcTo(X, Y, X + w, Y, r); c.closePath(); }
   function wrap(c, text, x, y, maxW, lh) {
     const words = String(text).split(" "); let line = "", yy = y;
@@ -39,7 +40,7 @@
   function top(c, eyebrow, title, sub, h = 288) {
     const g = c.createLinearGradient(0, 0, W, h); g.addColorStop(0, "#24304a"); g.addColorStop(.55, NAVY); g.addColorStop(1, "#3a4766");
     c.fillStyle = CREAM; c.fillRect(0, 0, W, H); c.fillStyle = g; c.fillRect(0, 0, W, h);
-    c.fillStyle = GOLD; c.font = F(600, 26); c.fillText(eyebrow.toUpperCase().split("").join(String.fromCharCode(8202)), 72, 92);
+    c.fillStyle = GOLD; c.font = F(600, 26); c.fillText(spaced(eyebrow), 72, 92);
     c.fillStyle = CREAM; c.font = F(600, 62); c.fillText(title, 72, 172);
     c.fillStyle = "#d5d9e4"; c.font = F(400, 32, true); c.fillText(sub, 72, 226);
     const r = c.createLinearGradient(72, 0, W - 72, 0); r.addColorStop(0, "rgba(227,188,104,0)"); r.addColorStop(.5, GOLD); r.addColorStop(1, "rgba(227,188,104,0)");
@@ -128,5 +129,98 @@
     return blob(cv);
   }
 
-  window.GLShareCards = { day, match };
+  /* ------------------------------------------------------------ the birth chart as a picture (Arcchit, 17 Dec 2026)
+     Rashi D1, Navamsa D9 and Bhava Chalit, any of them. One chart: 1080 × 1350. Two or three: the first large,
+     the others side by side below it, in one tall picture. The name is shown by default; the birth date, time and
+     place only when the person turns them on. JPEG. */
+  let fontCSS = null;
+  async function fonts() {   // a chart drawn as an image cannot see the page's fonts, so they travel inside the SVG
+    if (fontCSS !== null) return fontCSS;
+    const want = [["EB Garamond", 400, "eb-garamond-latin-400-normal"], ["EB Garamond", 600, "eb-garamond-latin-600-normal"],
+      ["EB Garamond", 700, "eb-garamond-latin-700-normal"], ["Inter", 600, "inter-latin-600-normal"], ["Inter", 800, "inter-latin-700-normal"]];
+    const b64 = async f => { const r = await fetch(`static/fonts/${f}.woff2`); const a = new Uint8Array(await r.arrayBuffer()); let s = "";
+      for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+    try { fontCSS = (await Promise.all(want.map(async ([fam, w, f]) => `@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${await b64(f)}) format('woff2')}`))).join(""); }
+    catch { fontCSS = ""; }
+    return fontCSS;
+  }
+  async function svgImage(svg, px) {
+    const css = await fonts();
+    const s = svg.replace("<svg ", `<svg width="${px}" height="${px}" `).replace("<style>", `<style>${css}`);
+    const url = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" }));
+    const im = new Image(); im.src = url;
+    try { await im.decode(); } catch { await new Promise(ok => { im.onload = ok; im.onerror = ok; }); }
+    URL.revokeObjectURL(url); return im;
+  }
+  async function drawChart(c, svg, label, x, y, size) {
+    c.fillStyle = "#ffffff"; rr(0, c, x - 14, y - 14, size + 28, size + 28, 18); c.fill();
+    c.strokeStyle = "rgba(169,124,47,.35)"; c.lineWidth = 2; c.stroke();
+    const im = await svgImage(svg, size * 2); c.drawImage(im, x, y, size, size);
+    c.textAlign = "center"; c.fillStyle = BRASS; c.font = F(700, size > 600 ? 30 : 25);
+    c.fillText(spaced(label), x + size / 2, y + size + (size > 600 ? 62 : 54)); c.textAlign = "left";
+  }
+  async function chart(o) {   // o: {name, meta, sub, charts: [{svg, label}], showName, showDetails}
+    await ready(); const n = o.charts.length;
+    const [cv, c] = canvas(n === 1 ? 1350 : 1960);
+    const title = o.showName && o.name ? o.name : L("Janma Kundli", "जन्म कुंडली");
+    top(c, L("Vedic Birth Chart", "वैदिक जन्म कुंडली"), title, o.showDetails && o.meta ? o.meta : o.sub);
+    await drawChart(c, o.charts[0].svg, o.charts[0].label, 140, 330, 800);
+    if (n > 1) {
+      const sm = o.charts.slice(1), sz = 440, gap = 92, x0 = (W - (sm.length * sz + (sm.length - 1) * gap)) / 2;
+      for (let i = 0; i < sm.length; i++) await drawChart(c, sm[i].svg, sm[i].label, x0 + i * (sz + gap), 1258, sz);
+    }
+    foot(c);
+    return blob(cv, "image/jpeg");
+  }
+
+  /* the Share Your Chart sheet. meta: {name, meta, sub, charts: {d1: {svg, label, chip, small}, d9: …, bh: …}} */
+  function openChart(meta) {
+    document.querySelectorAll(".csh-dim, .csh").forEach(e => e.remove());
+    const pick = new Set(["d1"]); let showName = true, showDetails = false, cur = null, busy = 0;
+    const dim = document.createElement("div"); dim.className = "csh-dim";
+    const sh = document.createElement("div"); sh.className = "csh"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", L("Share Your Chart", "अपनी कुंडली साझा करें"));
+    const keys = ["d1", "d9", "bh"].filter(k => meta.charts[k]);
+    sh.innerHTML = `<div class="csh-grab"></div><button type="button" class="csh-x" aria-label="${L("Close", "बंद करें")}">×</button>
+      <h3>${L("Share Your Chart", "अपनी कुंडली साझा करें")}</h3>
+      <div class="csh-pick">${keys.map(k => `<button type="button" data-cp="${k}" aria-pressed="${pick.has(k)}" class="${pick.has(k) ? "on" : ""}">${meta.charts[k].chip}<small>${meta.charts[k].small}</small></button>`).join("")}</div>
+      <div class="csh-prev"><img alt="${L("Preview of the picture", "चित्र का पूर्वावलोकन")}"></div>
+      <div class="csh-opts">
+        <label class="csh-opt"><span>${L("Show name", "नाम दिखाएँ")}</span><input type="checkbox" data-co="name" checked><i></i></label>
+        <label class="csh-opt"><span>${L("Show birth date, time and place", "जन्म तिथि, समय और स्थान दिखाएँ")}</span><input type="checkbox" data-co="det"><i></i></label></div>
+      <div class="csh-bt"><button type="button" class="csh-save">${L("Save Image", "चित्र सहेजें")}</button><button type="button" class="csh-share">${L("Share", "साझा करें")}</button></div>`;
+    document.body.append(dim, sh); document.body.classList.add("csh-on");
+    requestAnimationFrame(() => { dim.classList.add("in"); sh.classList.add("in"); });
+    const img = sh.querySelector(".csh-prev img");
+    const close = () => { dim.classList.remove("in"); sh.classList.remove("in"); document.body.classList.remove("csh-on");
+      setTimeout(() => { dim.remove(); sh.remove(); if (img.src) URL.revokeObjectURL(img.src); }, 260); document.removeEventListener("keydown", esc); };
+    const esc = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", esc);
+    async function render() {
+      const me = ++busy; sh.classList.add("busy");
+      const b = await chart({ name: meta.name, meta: meta.meta, sub: meta.sub, showName, showDetails, charts: keys.filter(k => pick.has(k)).map(k => meta.charts[k]) });
+      if (me !== busy) return;
+      cur = b; if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b); sh.classList.remove("busy");
+    }
+    const fname = () => `NavGraha ${showName && meta.name ? meta.name + " " : ""}Chart.jpg`.replace(/[\\/:*?"<>|]/g, "");
+    sh.addEventListener("click", async e => {
+      if (e.target.closest(".csh-x")) { close(); return; }
+      const cp = e.target.closest("[data-cp]");
+      if (cp) { const k = cp.dataset.cp; if (pick.has(k)) { if (pick.size > 1) pick.delete(k); } else pick.add(k);
+        sh.querySelectorAll("[data-cp]").forEach(x => { const on = pick.has(x.dataset.cp); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); render(); return; }
+      const save = e.target.closest(".csh-save"), share = e.target.closest(".csh-share");
+      if (!(save || share) || !cur) return;
+      const name = fname();
+      try {
+        if (window.GL_SAVE_FILE) await window.GL_SAVE_FILE(cur, name, save ? L("Save the Chart", "कुंडली सहेजें") : L("Share the Chart", "कुंडली साझा करें"));
+        else if (share && navigator.canShare && navigator.canShare({ files: [new File([cur], name, { type: "image/jpeg" })] })) await navigator.share({ files: [new File([cur], name, { type: "image/jpeg" })], title: name });
+        else { const a = document.createElement("a"); a.href = URL.createObjectURL(cur); a.download = name; a.click(); }
+      } catch {}
+    });
+    sh.addEventListener("change", e => { const co = e.target.closest("[data-co]"); if (!co) return;
+      if (co.dataset.co === "name") showName = co.checked; else showDetails = co.checked; render(); });
+    dim.addEventListener("click", close);
+    render();
+  }
+
+  window.GLShareCards = { day, match, chart, openChart };
 })();

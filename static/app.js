@@ -539,6 +539,16 @@ document.addEventListener("click", e => {
   }
   if (APPUI && C) {
     const re = (k, f) => { const sec = document.querySelector(`.pane[data-pane="${k}"]`); if (sec) { sec.innerHTML = f(); applySub(); } };
+    if (e.target.closest("[data-chshare]") && window.GLShareCards) {   // Share Your Chart: Rashi, Navamsa and Bhava Chalit as a picture
+      const asc = pos("Ascendant"), moon = pos("Moon"), hi = window.GL_I18N && window.GL_I18N.lang === "hi", T = x => (hi && window.GL_I18N.t ? window.GL_I18N.t(x) : x);
+      const nm = (document.getElementById("r-name") || {}).textContent || "", mt = (document.getElementById("r-meta") || {}).textContent || "";
+      window.GLShareCards.openChart({ name: nm.trim(), meta: mt.trim(),
+        sub: hi ? `लग्न ${T(asc.sign)} · चंद्र ${T(moon.sign)}` : `Lagna ${asc.sign} · Moon in ${moon.sign}`,
+        charts: { d1: { svg: vargaSVG("D1"), label: hi ? "राशि · D1" : "Rashi · D1", chip: T("Rashi"), small: "D1" },
+          d9: { svg: vargaSVG("D9"), label: hi ? "नवमांश · D9" : "Navamsa · D9", chip: T("Navamsa"), small: "D9" },
+          bh: { svg: bhavaSVG(), label: hi ? "भाव चलित" : "Bhava Chalit", chip: T("Bhava Chalit"), small: hi ? "श्रीपति" : "Sripati" } } });
+      return;
+    }
     const jt = e.target.closest("[data-jt]");
     if (jt) { const k = { kar: "gl-kar", aru: "gl-aru", trn: "gl-trn" }[jt.dataset.jt];
       store.set(k, jt.dataset.jt === "trn" ? (store.get(k) === "1" ? "0" : "1") : (store.get(k) === "0" ? "1" : "0")); re("overview", paneOverview); requestAnimationFrame(fitOv); return; }
@@ -662,7 +672,7 @@ function paneOverview() {
     const open = window._ovOpen || "";
     const sm = [["bhava", "Bhava Chalit", bhavaSVG(), "Bhava Chalit · Sripati"], ["d9", "Navamsa D9", vargaSVG("D9"), "Navamsa · D9"],
       ["rtn", "Rashi Tulya Navamsa", rtnSVG(), "Rashi Tulya Navamsa"], ["d10", "Dasamsa D10", vargaSVG("D10"), "Dasamsa · D10"]];
-    return `<div class="card ov-card"><div class="chart-tools ov-tools"><h2 style="margin:0">Rashi · D1</h2><span class="ov-tg">${tg("kar", k, "Karakas")}${tg("aru", a, "Arudhas")}${tg("trn", tn, "Transits")}${styleSwitch("ov")}</span></div>
+    return `<div class="card ov-card"><div class="chart-tools ov-tools"><h2 style="margin:0">Rashi · D1</h2>${window.GLShareCards ? `<button type="button" class="ch-share" data-chshare aria-label="Share the chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share</span></button>` : ""}<span class="ov-tg">${tg("kar", k, "Karakas")}${tg("aru", a, "Arudhas")}${tg("trn", tn, "Transits")}${styleSwitch("ov")}</span></div>
       <div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}${tn ? `<div class="trkey">${C._transit ? `<b>T</b> Transits as on ${fmtDate(C._transit.at_local.slice(0, 10))}, ${t12(C._transit.at_local.slice(11, 16))}` : "Working out today's transits…"}</div>` : ""}</div>
       <div class="ov-btns">${sm.map(([k2, l]) => `<button type="button" data-ov="${k2}" class="${open === k2 ? "on" : ""}" aria-expanded="${open === k2}">${l}</button>`).join("")}</div>
       ${sm.map(([k2, , svg, cap]) => `<div class="chartbox ov-s${open === k2 ? " open" : ""}" data-ovc="${k2}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>
@@ -1216,7 +1226,7 @@ function txDraw() {
   const el = TX.el, T = TX.data; if (!el || !T) return;
   const town = String(TX.place.label || "").split(",")[0];
   const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
-  const over = C && TX.view === "n";
+  const over = false;   // the Transit tab shows the sky only; transits over a chart are on the Rashi card (Transits chip). Arcchit, 17 Dec 2026
   const chart = over ? `${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Over the chart of ${esc(C.name)} · <i style="color:#111">natal grahas in small black italics</i></div>`
     : `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
   const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
@@ -1231,7 +1241,7 @@ function txDraw() {
       <div class="muted small">${esc(town)} · Lagna ${T.lagna}</div></div><button type="button" class="btn ghost tx-btn" data-tx="change">Change</button></div>
     <div class="tx-change"${TX.open ? "" : " hidden"}><label>Date and time <input type="datetime-local" id="tx-at" value="${T.at_local.slice(0, 16)}"></label>
       <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">The place is the one chosen on the Panchang tab.</p></div>
-    <div class="tx-sw">${C ? `<span class="seg"><button type="button" data-tx="t" class="${over ? "" : "on"}">Transit</button><button type="button" data-tx="n" class="${over ? "on" : ""}">Over My Chart</button></span>` : ""}${styleSwitch("tx")}</div>
+    <div class="tx-sw">${styleSwitch("tx")}</div>
     <div class="chartbox">${chart}</div></div>
     <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}</div>
     <div class="card" style="margin-top:1rem"><div class="chart-tools"><h2 style="margin:0">Coming Transits</h2>
