@@ -96,3 +96,18 @@ def test_report_rashi_chart_shows_karakas_and_all_arudha_padas(charts):
         keys = [p["key"] for p in t]
         assert keys == sorted(keys)
     assert report.pad_box([], 2, (1, 2, 3, 4)) == (1, 2, 3, 4) and report.pad_tags([], 2) == ""
+
+
+def test_arudha_padas_follow_the_course_rule_with_no_exceptions():
+    """Paramahamsa Yogananda's twelve padas as worked in The Jaimini Code (Leo lagna).
+    P8 (lord in own house) stays Pisces and P10 (lord 7th) stays Taurus: no exceptions."""
+    import sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "engine"))
+    from chart import arudha, SIGNS
+    S = {n: i for i, n in enumerate(SIGNS)}
+    cases = [("Leo", "Sagittarius", "Aries"), ("Virgo", "Sagittarius", "Pisces"), ("Libra", "Scorpio", "Sagittarius"),
+             ("Scorpio", "Pisces", "Cancer"), ("Sagittarius", "Pisces", "Gemini"), ("Capricorn", "Virgo", "Taurus"),
+             ("Aquarius", "Virgo", "Aries"), ("Pisces", "Pisces", "Pisces"), ("Aries", "Pisces", "Aquarius"),
+             ("Taurus", "Scorpio", "Taurus"), ("Gemini", "Sagittarius", "Gemini"), ("Cancer", "Leo", "Virgo")]
+    for house, lord, want in cases:
+        assert SIGNS[arudha(S[house], S[lord])] == want, house

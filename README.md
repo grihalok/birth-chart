@@ -36,7 +36,8 @@ grihalok.com/daily-panchang), where it is shown inside the site. The API and the
 
 ## Settings
 Swiss Ephemeris, Lahiri (Chitrapaksha) ayanamsa, true node, whole-sign houses, Parashari vargas,
-7 chara karakas, Vimshottari year of 365.2425 days. Results are checked figure by figure against leading professional software.
+7 chara karakas, Vimshottari year of 365.2425 days. Arudha padas counted with no exceptions
+(a lord in its own house or 7th gives the house itself; K.N. Rao's method, as taught in The Jaimini Code). Results are checked figure by figure against leading professional software.
 
 ## Run it
 ```
