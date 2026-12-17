@@ -299,3 +299,18 @@ body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-
 }
 @media (min-width: 700px) { .jr .kk-sw { display: none; } }
 .jr .kk-sw { border-radius: 999px; border: 1px solid rgba(46,58,86,.12); background: rgba(255,255,255,.7); padding: 3px; gap: 2px; overflow: visible; }
+
+/* Chara Karakas, option E (Arcchit, 18 Dec 2026): a refined list, two columns on wide screens */
+.ke-list { display: grid; margin-top: .4rem; }
+.ke-r { display: flex; align-items: center; gap: .8rem; padding: .65rem .2rem; border-bottom: 1px solid rgba(46,58,86,.08); font-family: "EB Garamond", serif; }
+.ke-r.ak { padding: .8rem .2rem; }
+.ke-ab { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: #f7ecd4; border: 1px solid #e6d3a8;
+  color: #8a5a12; font: 700 .85rem "EB Garamond", serif; }
+.ke-r.ak .ke-ab { background: var(--navy, #2E3A56); color: #E3BC68; border-color: var(--navy, #2E3A56); }
+.ke-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ke-nm b { font-size: 1.05rem; color: var(--navy, #2E3A56); }
+.ke-nm small { font-size: .88rem; color: #8a7f6a; }
+.ke-g { display: flex; flex-direction: column; align-items: flex-end; font-size: 1.1rem; text-align: right; }
+.ke-g small { font-size: .84rem; color: #6b6355; white-space: nowrap; }
+.ke-r:last-child { border-bottom: 0; }
+@media (min-width: 700px) { .ke-list { grid-template-columns: 1fr 1fr; column-gap: 2.2rem; } .ke-r:nth-last-child(-n+2) { border-bottom: 0; } }
