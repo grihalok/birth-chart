@@ -1133,18 +1133,25 @@ function jaiminiHTML(J) {
     const arS = (J.argala.find(h => h.sign === S) || { argalas: [] }).argalas.filter(x => x.holds);
     const ryK = [...new Set(J.raja_yogas.filter(y => y.chart === "Rashi" && [1, 4, 7, 10].includes(JHOUSE(S, y.signs[0]))).map(y => yname(y.name)))];
     const none = `<span class="muted">${H("None", "कोई नहीं")}</span>`;
-    const step = (n, t, v) => `<li><span class="sn">${n}</span><span><b>${t}</b><span class="sv">${v}</span></span></li>`;
-    cd = `<div class="card jr"><h2>${H("Reading the Chara Dasha", "चर दशा का विश्लेषण")}</h2>
-      <div class="run-now"><div class="k">${H("Running Now", "अभी चल रही")}</div><div class="v">${S}${ad ? `<i>·</i>${ad.sign}` : ""}</div><div class="nd-s">${S} ${H("until", "तक")} ${fmtDate(md.end)}${ad ? ` · ${ad.sign} ${H("until", "तक")} ${fmtDate(ad.end)}` : ""}</div></div>
-      <ol class="steps">
-        ${step(1, H("House", "भाव"), H(`${jord(JHOUSE(pos.Ascendant, S))} from the Lagna`, `लग्न से ${JHOUSE(pos.Ascendant, S)}वाँ`))}
-        ${step(2, H("Grahas in it", "इसमें स्थित ग्रह"), list(inS))}
-        ${step(3, H("Grahas aspecting it", "इस पर दृष्टि डालने वाले ग्रह"), list(asp))}
-        ${step(4, H("Chara karakas", "चर कारक"), kIn.join(", ") || none)}
-        ${step(5, H("Arudha padas", "आरूढ़ पद"), pads.join(", ") || none)}
-        ${step(6, H("Argala onto it", "इस पर अर्गला"), arS.map(x => `${x.grahas.map(gc).join(", ")} <small>${hn(x.house)}</small>`).join(" · ") || none)}
-        ${step(7, H("Raja yogas in kendras from it", "इससे केंद्रों में राजयोग"), ryK.join(", ") || none)}
-      </ol></div>`;
+    // option H (Arcchit, 18 Dec 2026): the running period beside the seven facts on wide screens, stacked on phones
+    const pct = m => { const t = Date.now(), s0 = Date.parse(m.start), e0 = Date.parse(m.end); return Math.max(0, Math.min(100, (t - s0) / (e0 - s0) * 100)).toFixed(1); };
+    const yrs1 = n => H(`${n} ${n === 1 ? "year" : "years"}`, `${n} वर्ष`);
+    const per = (lab, m, len) => `<div><span class="cdn-l">${lab}</span><span class="cdn-v">${m.sign}${len ? ` <small>${len}</small>` : ""}</span>`
+      + `<span class="cdn-d">${hi ? `${fmtDate(m.start)} से ${fmtDate(m.end)} तक` : `${fmtDate(m.start)} to ${fmtDate(m.end)}`}</span><span class="cdn-bar"><i style="width:${pct(m)}%"></i></span></div>`;
+    const facts = [
+      [H("House", "भाव"), H(`${jord(JHOUSE(pos.Ascendant, S))} from the Lagna`, `लग्न से ${JHOUSE(pos.Ascendant, S)}वाँ`)],
+      [H("Grahas in it", "इसमें स्थित ग्रह"), list(inS)],
+      [H("Aspected by", "दृष्टि"), list(asp)],
+      [H("Chara karakas", "चर कारक"), kIn.join(", ") || none],
+      [H("Arudha padas", "आरूढ़ पद"), pads.join(", ") || none],
+      [H("Argala onto it", "इस पर अर्गला"), arS.map(x => `${x.grahas.map(gc).join(", ")} <small>${hn(x.house)}</small>`).join(" · ") || none],
+      [H("Raja yogas in kendras", "केंद्रों में राजयोग"), ryK.join(", ") || none],
+    ];
+    cd = `<div class="card jr"><h2>${H("Reading the Chara Dasha", "चर दशा का विश्लेषण")}</h2><div class="cdh">
+      <div class="cdn"><div class="cdn-k">${H("Running Now", "अभी चल रही")}</div><div class="cdn-row">
+        ${per(H("Mahadasha", "महादशा"), md, yrs1(md.years))}${ad ? per(H("Antardasha", "अंतर्दशा"), ad, "") : ""}</div></div>
+      <div class="cdf">${facts.map(([l, v], i) => `<div class="cdf-r"><span class="cdf-n">${i + 1}</span><span class="cdf-l">${l}</span><span class="cdf-v">${v}</span></div>`).join("")}</div>
+    </div></div>`;
   }
 
   // Career periods from the Amatyakaraka

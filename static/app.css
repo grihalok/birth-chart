@@ -642,3 +642,30 @@ body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-
 .ke-g small { font-size: .84rem; color: #6b6355; white-space: nowrap; }
 .ke-r:last-child { border-bottom: 0; }
 @media (min-width: 700px) { .ke-list { grid-template-columns: 1fr 1fr; column-gap: 2.2rem; } .ke-r:nth-last-child(-n+2) { border-bottom: 0; } }
+
+/* Reading the Chara Dasha, option H (Arcchit, 18 Dec 2026): Running Now beside the seven facts on wide screens */
+.jr .cdn { border-radius: 18px; padding: 1rem 1.15rem; margin: .5rem 0 .9rem; color: #F4EEE2; font-family: "EB Garamond", serif;
+  background: radial-gradient(120% 90% at 100% 0%, #34436a 0%, #2e3a56 45%, #1b233b 100%); box-shadow: 0 8px 22px rgba(35,45,69,.22); }
+.jr .cdn-k { font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #E3BC68; margin-bottom: .45rem; }
+.jr .cdn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.jr .cdn-row > div { display: flex; flex-direction: column; gap: .1rem; }
+.jr .cdn-l { font-size: .85rem; color: rgba(244,238,226,.75); }
+.jr .cdn-v { font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #F4EEE2; }
+.jr .cdn-v small { font-size: .9rem; font-weight: 400; color: rgba(244,238,226,.75); }
+.jr .cdn-d { font-size: .85rem; color: rgba(244,238,226,.85); }
+.jr .cdn-bar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.16); margin-top: .45rem; overflow: hidden; }
+.jr .cdn-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f1d08a, #c99a45); border-radius: 5px; }
+.jr .cdf { display: grid; }
+.jr .cdf-r { display: flex; align-items: baseline; gap: .75rem; padding: .62rem .2rem; border-bottom: 1px solid rgba(46,58,86,.08); font-family: "EB Garamond", serif; }
+.jr .cdf-r:last-child { border-bottom: 0; }
+.jr .cdf-n { flex: none; align-self: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: #f7ecd4;
+  border: 1px solid #e6d3a8; color: #8a5a12; font: 700 .82rem "EB Garamond", serif; }
+.jr .cdf-l { flex: none; color: var(--navy, #2E3A56); font-weight: 600; font-size: 1rem; }
+.jr .cdf-v { flex: 1; text-align: right; font-size: 1rem; }
+.jr .cdf-v small { color: #8a7f6a; }
+@media (min-width: 700px) {
+  .jr .cdh { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.4rem; align-items: start; }
+  .jr .cdh .cdn { margin: .5rem 0 0; }
+  .jr .cdh .cdn-row { grid-template-columns: 1fr; gap: 1.1rem; }
+}
+body.lang-hi .jr .cdn-k { letter-spacing: 0; text-transform: none; }
