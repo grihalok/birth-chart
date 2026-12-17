@@ -53,7 +53,7 @@ EXPLORE_JS = """([scope, skip]) => {
 }"""
 
 
-def explore(page, scope, skip=("#dl-pdf", "#dl-json", ".another", ".btn.edit", "a[href]", "#tabs")):
+def explore(page, scope, skip=("#dl-pdf", "#dl-json", ".another", ".btn.edit", "a[href]", "#tabs", "[data-chshare]")):
     """Use every visible control inside `scope`, like a curious person would."""
     n = page.evaluate(EXPLORE_JS, [scope, list(skip)])
     page.wait_for_timeout(150)

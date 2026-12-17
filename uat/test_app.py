@@ -402,6 +402,29 @@ def test_app_share_the_day_as_a_picture(browser, coverage, app_url):
     done(page, coverage)
 
 
+def test_app_share_the_chart(browser, coverage, app_url):
+    """The share chip on the Rashi card opens Share Your Chart: Rashi, Navamsa and Bhava Chalit, name and birth details (17 Dec 2026)."""
+    page = open_app(browser, coverage, app_url)
+    tab(page, "chart"); cast(page)
+    page.click("[data-chshare]"); page.wait_for_selector(".csh.in")
+    page.wait_for_function("document.querySelector('.csh-prev img').naturalWidth === 1080")
+    assert page.evaluate("document.querySelector('.csh-prev img').naturalHeight") == 1350
+    page.click('[data-cp="d1"]')                                          # the last chart cannot be taken away
+    assert page.locator('.csh-pick .on').count() == 1
+    page.click('[data-cp="d9"]'); page.click('[data-cp="bh"]')
+    page.wait_for_function("document.querySelector('.csh-prev img').naturalHeight === 1960")
+    page.locator(".csh-opt").nth(1).click(); page.locator(".csh-opt").nth(0).click()
+    page.click('[data-cp="d9"]'); page.wait_for_timeout(600)
+    page.evaluate("() => { window.GL_SAVE_FILE = async () => {}; }")
+    page.click(".csh-save"); page.click(".csh-share")
+    page.click(".csh-x"); page.wait_for_function("!document.querySelector('.csh')")
+    page.click("[data-chshare]"); page.wait_for_selector(".csh.in"); page.keyboard.press("Escape")
+    page.wait_for_function("!document.querySelector('.csh')")
+    page.click("[data-chshare]"); page.wait_for_selector(".csh.in"); page.click(".csh-dim")
+    page.wait_for_function("!document.querySelector('.csh')")
+    done(page, coverage)
+
+
 def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_url):
     """The Transit tab with no chart and with a chart, and the saffron transits on the Rashi chart (16 Dec 2026)."""
     page = open_app(browser, coverage, app_url)
@@ -414,8 +437,8 @@ def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_
     page.click('[data-jt="trn"]'); page.wait_for_function("!document.querySelector('.ov-main .trkey')")
     page.click('#gnav [data-g="timing"]'); assert "Transits" not in page.inner_text("#gnav .g-sub")
     page.click('#gnav [data-g="chart"]'); assert "Pancha Pakshi" in page.inner_text("#gnav .g-sub")
-    tab(page, "transit"); page.wait_for_selector('#tx-root [data-tx="n"]')
-    page.click('[data-tx="n"]'); page.click('[data-tx="t"]')
+    tab(page, "transit"); page.wait_for_selector("#tx-root .tx-card")
+    assert "Over My Chart" not in page.inner_text("#tx-root")          # not with a chart open either (Arcchit, 17 Dec 2026)
     page.select_option("#tx-root [data-style-sel]", "south")
     page.click('[data-tx="change"]'); page.fill("#tx-at", "2027-03-01T10:00"); page.dispatch_event("#tx-at", "change")
     page.wait_for_function("document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
