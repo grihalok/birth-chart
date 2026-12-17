@@ -1123,7 +1123,7 @@ function jaiminiHTML(J) {
     const none = `<span class="muted">${H("None", "कोई नहीं")}</span>`;
     const step = (n, t, v) => `<li><span class="sn">${n}</span><span><b>${t}</b><span class="sv">${v}</span></span></li>`;
     cd = `<div class="card jr"><h2>${H("Reading the Chara Dasha", "चर दशा का विश्लेषण")}</h2>
-      <div class="nd-now"><div class="nd-k">${H("Running Now", "अभी चल रही")}</div><div class="nd-v">${S}${ad ? " · " + ad.sign : ""}</div><div class="nd-s">${S} ${H("until", "तक")} ${fmtDate(md.end)}${ad ? ` · ${ad.sign} ${H("until", "तक")} ${fmtDate(ad.end)}` : ""}</div></div>
+      <div class="run-now"><div class="k">${H("Running Now", "अभी चल रही")}</div><div class="v">${S}${ad ? `<i>·</i>${ad.sign}` : ""}</div><div class="nd-s">${S} ${H("until", "तक")} ${fmtDate(md.end)}${ad ? ` · ${ad.sign} ${H("until", "तक")} ${fmtDate(ad.end)}` : ""}</div></div>
       <ol class="steps">
         ${step(1, H("House", "भाव"), H(`${jord(JHOUSE(pos.Ascendant, S))} from the Lagna`, `लग्न से ${JHOUSE(pos.Ascendant, S)}वाँ`))}
         ${step(2, H("Grahas in it", "इसमें स्थित ग्रह"), list(inS))}
@@ -1164,9 +1164,9 @@ function jaiminiHTML(J) {
       <div class="jt small"><div class="jt-n">${H("Lord of the UL", "उपपद का स्वामी")}</div><div class="jt-g">${gc(U.lord)} · <b>${U.lord_sign}</b></div></div>
       <div class="jt small"><div class="jt-n">${H("Darakaraka", "दारकारक")}</div><div class="jt-g">${gc(U.darakaraka)} · <b>${U.darakaraka_sign}</b></div></div></div></div>`;
 
-  const course = `<a class="card jcourse" href="https://www.grihalok.com/courses/jaimini-astrology">
-    <span class="jc-k" data-noi18n>The Jaimini Code</span><span class="jc-h">${H("Learn to read all of this with Arcchit", "यह सब पढ़ना सीखें, अर्चित के साथ")}</span>
-    <span class="jc-p">${H("Chara Karakas, Arudhas, Argala, Raja Yogas and Chara Dasha, taught live with real charts.", "चर कारक, आरूढ़, अर्गला, राजयोग और चर दशा, वास्तविक कुंडलियों के साथ लाइव कक्षाओं में।")}</span><span class="jc-b">${H("See the Course", "पाठ्यक्रम देखें")}</span></a>`;
+  const course = `<a class="card mc-hero jcourse" href="https://www.grihalok.com/courses/jaimini-astrology">
+    <span class="mc-kick" data-noi18n>The Jaimini Code</span><h2>${H("Learn to read all of this with Arcchit", "यह सब पढ़ना सीखें, अर्चित के साथ")}</h2>
+    <p>${H("Chara Karakas, Arudhas, Argala, Raja Yogas and Chara Dasha, taught live with real charts.", "चर कारक, आरूढ़, अर्गला, राजयोग और चर दशा, वास्तविक कुंडलियों के साथ लाइव कक्षाओं में।")}</p><span class="mc-btn">${H("See the Course", "पाठ्यक्रम देखें")}</span></a>`;
   return kk + ry + arg + cd + cr + ak + up + course;
 }
 
