@@ -608,3 +608,8 @@ a.card.jcourse:active { transform: scale(.98); }
 }
 /* Hindi: no letter-spacing or capitals on Devanagari */
 body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-hi .jcourse .mc-kick { letter-spacing: 0; text-transform: none; }
+
+/* From the Karakamsha: the graha, then what it gives (only what is present; the sutras are not shown) */
+.jr .kres li { align-items: baseline; }
+.jr .kres li > span { display: flex; gap: .55rem; align-items: baseline; flex-wrap: wrap; }
+.jr .kres .yt { display: inline; }
