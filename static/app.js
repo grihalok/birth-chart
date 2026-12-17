@@ -964,13 +964,6 @@ function jsees(a, b) {
 }
 const JHI = () => !!(window.GL_I18N && window.GL_I18N.lang === "hi");
 const JKAB = { AK: "आका", AmK: "अमाका", BK: "भ्राका", MK: "माका", PK: "पुका", GK: "ज्ञाका", DK: "दाका" };
-const JSUTRA_HI = {
-  "Sun in or 2nd from the Karakamsha": "कारकांश में या उससे दूसरे भाव में सूर्य",
-  "Saturn in the 1st or 10th from the Karakamsha": "कारकांश से पहले या दसवें भाव में शनि",
-  "Mercury in or aspecting the 10th from the Karakamsha": "कारकांश से दसवें भाव में बुध, या उस पर बुध की दृष्टि",
-  "work connected with government": "सरकार से जुड़ा कार्य",
-  "renowned in one's line of work": "अपने कार्यक्षेत्र में प्रसिद्धि",
-  ", firm and constant with a benefic's aspect": ", शुभ ग्रह की दृष्टि से स्थिर और दृढ़" };
 const JWORD_HI = { "Exalted": "उच्च", "Debilitated": "नीच", "Own sign": "स्वराशि", "Moolatrikona": "मूलत्रिकोण", "Vargottama": "वर्गोत्तम",
   "in the Navamsa": "नवांश में", "in Jaimini raja yogas": "जैमिनी राजयोगों में", "with a natural benefic": "नैसर्गिक शुभ ग्रह के साथ" };
 const JFACT_HI = [[/^(\d+)th from the Lagna$/, "लग्न से $1वाँ"], [/^(\d+)th from the Karakamsha$/, "कारकांश से $1वाँ"],
@@ -996,16 +989,18 @@ function jaiminiHTML(J) {
   const yrs = n => `<small>${n} ${H(n === 1 ? "year" : "years", "वर्ष")}</small>`;
   const isNow = m => m.start <= today && today < m.end;
 
-  // Karakamsha: the Swamsha (D9 from the Karakamsha) and the sutras
+  // Karakamsha: the Swamsha (D9 from the Karakamsha) and what is present from it
   const d9 = C.varga_charts.D9;
   const d9b = C.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(d9.positions[p.body].sign), deg: d9.positions[p.body].degree }));
-  const sut = J.karakamsha.sutras.map(x => {
-    const mean = hi ? x.meaning.replace(/^[^,]+/, m => JSUTRA_HI[m] || m).replace(", firm and constant with a benefic's aspect", JSUTRA_HI[", firm and constant with a benefic's aspect"]) : x.meaning;
-    return `<li class="${x.present ? "yes" : ""}"><span class="yk">${x.present ? H("Present", "उपस्थित") : H("Absent", "अनुपस्थित")}</span><span><span class="yt">${hi ? JSUTRA_HI[x.rule] || x.rule : x.rule}</span><small>${mean}</small></span></li>`; }).join("");
+  const JRES_HI = { "work connected with government": "सरकार से जुड़ा कार्य", "renowned in one's line of work": "अपने कार्यक्षेत्र में प्रसिद्धि",
+    "renowned in one's line of work, firm and lasting": "अपने कार्यक्षेत्र में स्थिर और स्थायी प्रसिद्धि" };
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const ind = J.karakamsha.indications || [];
+  const sut = ind.map(x => `<li class="yes"><span>${gc(x.graha)}<span class="yt">${hi ? JRES_HI[x.result] || x.result : cap(x.result)}</span></span></li>`).join("");
   const kk = `<div class="card jr"><h2>${H("Karakamsha", "कारकांश")}</h2>
     <div class="jlead"><span>${H("Atmakaraka", "आत्मकारक")}</span> ${gc(AK)} <span>${H("in the Navamsa:", "नवांश में:")}</span> <b>${KL}</b></div>
     <div class="chartbox">${chartSVG(si(KL), d9b, "Swamsha", true)}<div class="cap">${H("The Navamsa from the Karakamsha (Swamsha)", "कारकांश से नवांश (स्वांश)")}</div></div>
-    <h3>${H("From the Karakamsha", "कारकांश से")}</h3><ul class="ylist">${sut}</ul></div>`;
+    ${sut ? `<h3>${H("From the Karakamsha", "कारकांश से")}</h3><ul class="ylist kres">${sut}</ul>` : ""}</div>`;
 
   // Raja yogas
   const st = y => Object.entries(y.strength || {}).filter(([, v]) => v.length).map(([g, v]) => `${g} ${v.map(wd).join(", ")}`).join("; ");
