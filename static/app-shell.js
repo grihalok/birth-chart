@@ -433,12 +433,7 @@
     <div class="mc-car mc-two" role="list">${COURSES.map(([n, s, i, c, u]) => `<a role="listitem" class="mc-co ${c}" href="${SITE}/courses/${u}"><span class="mc-big" aria-hidden="true">${MI[i]}</span><span class="mc-ic" aria-hidden="true">${MI[i]}</span><small>${s}</small><b data-noi18n>${n}</b></a>`).join("")}</div>
     <a class="mc-all" href="${SITE}/courses">See All Courses ›</a>
     <div class="mc-trio">${[["Blog", "Articles", "blog", "/blog"], ["Contact", "Write or call", "call", "/contact"], ["Website", "grihalok.com", "web", ""]].map(([t, d, i, u]) => `<a class="mc-tr" href="${SITE}${u}"><span class="mc-ti" aria-hidden="true">${MI[i]}</span><b>${t}</b><span${u ? "" : " data-noi18n"}>${d}</span></a>`).join("")}</div>`;
-  mk("more", `<div class="card" id="style-card"><h3 style="margin-top:0">Chart Style</h3>
-      <span class="seg" id="style-seg" role="group" aria-label="Chart style">${[["north", "North Indian"], ["south", "South Indian"], ["east", "East Indian"]].map(([k, l]) => `<button type="button" data-cs="${k}">${l}</button>`).join("")}</span>
-      <p class="small muted" style="margin-bottom:0">Used for every chart. You can also change it above any chart.</p></div>
-    <div class="card" style="margin-top:1rem" id="lang-card"><h3 style="margin-top:0">Language</h3>
-      <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span></div>
-    ${moreConsult()}
+  mk("more", `${moreConsult()}
     <div class="card" style="margin-top:1rem" id="follow-card"><h3 style="margin-top:0">Follow Griha Lok</h3>
       <ul class="morelist follow">
         <li><a href="https://www.youtube.com/@GrihaLok"><span class="fl-i fl-yt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1-5.4 3.1z"/></svg></span>
@@ -449,6 +444,12 @@
     <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Share the App</h3>
       <p class="small muted" style="margin-top:0">Know someone who would like to see their birth chart?</p>
       <button type="button" class="btn" id="share-app">Share NavGraha</button></div>
+    <!-- More (Arcchit, 18 Dec 2026): consultation and courses first; Chart Style and Language below Share the App -->
+    <div class="card" style="margin-top:1rem" id="style-card"><h3 style="margin-top:0">Chart Style</h3>
+      <span class="seg" id="style-seg" role="group" aria-label="Chart style">${[["north", "North Indian"], ["south", "South Indian"], ["east", "East Indian"]].map(([k, l]) => `<button type="button" data-cs="${k}">${l}</button>`).join("")}</span>
+      <p class="small muted" style="margin-bottom:0">Used for every chart. You can also change it above any chart.</p></div>
+    <div class="card" style="margin-top:1rem" id="lang-card"><h3 style="margin-top:0">Language</h3>
+      <span class="seg" id="lang-seg" role="group" aria-label="Language" data-noi18n>${((window.GL_I18N && window.GL_I18N.languages) || [["en", "English"]]).map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${n}</button>`).join("")}</span></div>
     <div class="card" style="margin-top:1rem" id="widget-card"><h3 style="margin-top:0">Home Screen Widgets</h3>
       <p class="small muted" style="margin-top:0" id="widget-help"></p>
       <div id="widget-style" hidden><label>Widget Background</label>

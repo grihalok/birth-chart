@@ -669,3 +669,17 @@ body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-
   .jr .cdh .cdn-row { grid-template-columns: 1fr; gap: 1.1rem; }
 }
 body.lang-hi .jr .cdn-k { letter-spacing: 0; text-transform: none; }
+
+/* Jaimini sub-tabs (Arcchit, 18 Dec 2026): each sub-tab shows its own cards; the course card shows on every one */
+#panes[data-sub="jk"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jk"]) { display: none !important; }
+#panes[data-sub="jm"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jm"]) { display: none !important; }
+#panes[data-sub="jy"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jy"]) { display: none !important; }
+#panes[data-sub="ja"] .pane[data-pane="jaimini"] [data-js]:not([data-js="ja"]) { display: none !important; }
+#panes[data-sub="jd"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jd"]) { display: none !important; }
+#panes[data-sub="jp"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jp"]) { display: none !important; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] { display: flex; flex-direction: column; gap: 1.1rem; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] #jread { display: contents; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] [data-js], #panes[data-sub^="j"] .pane[data-pane="jaimini"] .jcourse { margin-top: 0 !important; }
+
+/* More: the consultation card now opens the screen (18 Dec 2026) */
+#consult-card { margin-top: 0; }
