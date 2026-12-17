@@ -1010,13 +1010,17 @@ const aspectChips = sp => (sp.jaimini_aspects || []).map(a => { const [x, y] = a
 
 function paneJaimini() {
   const sp = C.special_points;
-  const kar = KAR.map(([n, ab, m]) => `<div class="jt"><span class="jbadge">${ab}</span><div class="jt-n">${n}</div><div class="jt-g">${gc(C.chara_karakas[n])}</div><div class="jt-m">${m}</div></div>`).join("");
   const spec = specials(sp).map(([n, , v]) => { const [s, d] = splitPos(v); return `<div class="jt small"><div class="jt-n">${n}</div><div class="jt-g"><b>${s}</b> <span class="muted">${d}</span></div></div>`; }).join("");
   const pts = [["Yogi", sp.yogi], ["Duplicate Yogi", sp.duplicate_yogi], ["Avayogi", sp.avayogi], ["Maheshwara", sp.maheshwara], ["Karakamsha", sp.karakamsha]]
     .map(([n, v]) => `<div class="jt small"><div class="jt-n">${n}</div><div class="jt-g">${PCOL[v] ? gc(v) : `<b>${v}</b>`}</div></div>`).join("");
   const items = Object.entries(sp.arudha_padas).map(([k, v]) => [k === "A1" ? "AL" : k === "A12" ? "UL" : k, v, k === "A1" ? "al" : k === "A12" ? "ul" : ""]);
-  const karl = `<ul class="karl">${KAR.map(([n, ab, m]) => `<li><span class="jbadge">${ab}</span><span class="kn"><b>${n}</b><small>${m}</small></span><span class="kg">${gc(C.chara_karakas[n])}</span></li>`).join("")}</ul>`;
-  return `<div class="card"><h2>Chara Karakas</h2>${APPUI ? karl : `<div class="jtiles k7">${kar}</div>`}</div>
+  // Chara Karakas, option E (Arcchit, 18 Dec 2026): name and meaning, then the graha with its degree and sign; two columns on wide screens
+  const kpos = {}; C.positions.forEach(p => { kpos[p.body] = p; });
+  const kdm = d => String(d || "").replace(/^(\d+)°(\d+)'.*$/, "$1° $2′");
+  const kel = `<div class="ke-list">${KAR.map(([n, ab, m], i) => { const g = C.chara_karakas[n], p = kpos[g] || {};
+    return `<div class="ke-r${i === 0 ? " ak" : ""}"><span class="ke-ab">${ab}</span><span class="ke-nm"><b>${n}</b><small>${m}</small></span>`
+      + `<span class="ke-g">${gc(g)}<small>${kdm(p.degree)} ${p.sign || ""}</small></span></div>`; }).join("")}</div>`;
+  return `<div class="card"><h2>Chara Karakas</h2>${kel}</div>
     <div class="grid2" style="margin-top:1.1rem"><div class="card"><div class="chart-tools"><h2 style="margin:0">Arudha Padas</h2>${styleSwitch("jm")}</div>
       <div class="chartbox">${labelSVG(items, "Arudha")}<div class="cap">AL Arudha Lagna · UL Upapada · A2 to A11</div></div></div>
       <div class="card"><h2>Special Lagnas</h2><div class="jtiles k3">${spec}</div>
