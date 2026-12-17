@@ -461,6 +461,10 @@ def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
         assert h in heads, h
     assert page.locator("#jread .ag").count() == 12
     assert page.get_attribute("#jread a.jcourse", "href").endswith("/courses/jaimini-astrology")
+    # phones: the Karakamsha | Swamsha switch shows one chart at a time
+    assert page.is_visible("#jread .kk-k") and not page.is_visible("#jread .kk-s")
+    page.click('#jread .kk-sw [data-kk="s"]')
+    assert page.is_visible("#jread .kk-s") and not page.is_visible("#jread .kk-k")
     page.evaluate("window.GL_I18N.set('hi')")
     page.wait_for_function("document.querySelector('#jread .card.jr h2').textContent.includes('कारकांश')")
     assert "अर्गला" in page.locator("#jread").inner_text()

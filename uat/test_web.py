@@ -440,4 +440,9 @@ def test_jaimini_readings_on_the_website(browser, coverage, engine, viewport):
         assert h in heads, h
     assert page.locator("#jread .ag").count() == 12
     assert page.get_attribute("#jread a.jcourse", "target") == "_top"
+    if viewport == "phone":       # one chart at a time, with the switch
+        page.click('#jread .kk-sw [data-kk="s"]')
+        assert page.is_visible("#jread .kk-s") and not page.is_visible("#jread .kk-k")
+    else:                         # both side by side, no switch
+        assert page.is_visible("#jread .kk-k") and page.is_visible("#jread .kk-s") and not page.is_visible("#jread .kk-sw")
     done(page, coverage)
