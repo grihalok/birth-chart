@@ -1048,6 +1048,13 @@ function jaiminiReadings() {
   return `<div id="jread">${jaiminiHTML(J)}</div>`;
 }
 window.addEventListener("gl-lang", () => { const box = document.getElementById("jread"); if (box && C && C.jaimini) box.innerHTML = jaiminiHTML(C.jaimini); });
+// phones: the Karakamsha | Swamsha switch shows one chart at a time (Arcchit, 18 Dec 2026)
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".kk-sw [data-kk]"); if (!b) return;
+  const card = b.closest(".card"), two = card && card.querySelector(".kk-two"); if (!two) return;
+  two.dataset.show = b.dataset.kk;
+  card.querySelectorAll(".kk-sw [data-kk]").forEach(x => x.classList.toggle("on", x === b));
+});
 function jaiminiHTML(J) {
   const hi = JHI(), H = (en, h) => hi ? h : en;
   const ab = k => hi ? (JKAB[k] || k) : k;
@@ -1066,6 +1073,8 @@ function jaiminiHTML(J) {
   // Karakamsha: the Swamsha (D9 from the Karakamsha) and what is present from it
   const d9 = C.varga_charts.D9;
   const d9b = C.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(d9.positions[p.body].sign), deg: d9.positions[p.body].degree }));
+  const d1 = C.varga_charts.D1;
+  const d1b = C.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(d1.positions[p.body].sign), deg: d1.positions[p.body].degree }));
   const JRES_HI = { "work connected with government": "सरकार से जुड़ा कार्य", "renowned in one's line of work": "अपने कार्यक्षेत्र में प्रसिद्धि",
     "renowned in one's line of work, firm and lasting": "अपने कार्यक्षेत्र में स्थिर और स्थायी प्रसिद्धि" };
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
@@ -1073,7 +1082,11 @@ function jaiminiHTML(J) {
   const sut = ind.map(x => `<li class="yes"><span>${gc(x.graha)}<span class="yt">${hi ? JRES_HI[x.result] || x.result : cap(x.result)}</span></span></li>`).join("");
   const kk = `<div class="card jr"><h2>${H("Karakamsha", "कारकांश")}</h2>
     <div class="jlead"><span>${H("Atmakaraka", "आत्मकारक")}</span> ${gc(AK)} <span>${H("in the Navamsa:", "नवांश में:")}</span> <b>${KL}</b></div>
-    <div class="chartbox">${chartSVG(si(KL), d9b, "Swamsha", true)}<div class="cap">${H("The Navamsa from the Karakamsha (Swamsha)", "कारकांश से नवांश (स्वांश)")}</div></div>
+    <div class="seg kk-sw" role="tablist"><button type="button" class="on" data-kk="k">${H("Karakamsha", "कारकांश")}</button><button type="button" data-kk="s">${H("Swamsha", "स्वांश")}</button></div>
+    <div class="kk-two" data-show="k">
+      <div class="chartbox kk-k">${chartSVG(si(KL), d1b, "Karakamsha", true)}<div class="cap">${H("Karakamsha: the Rashi chart from the Karakamsha", "कारकांश: कारकांश से राशि कुंडली")}</div></div>
+      <div class="chartbox kk-s">${chartSVG(si(KL), d9b, "Swamsha", true)}<div class="cap">${H("Swamsha: the Navamsa from the Karakamsha", "स्वांश: कारकांश से नवांश")}</div></div>
+    </div>
     ${sut ? `<h3>${H("From the Karakamsha", "कारकांश से")}</h3><ul class="ylist kres">${sut}</ul>` : ""}</div>`;
 
   // Raja yogas

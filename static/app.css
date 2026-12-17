@@ -613,3 +613,17 @@ body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-
 .jr .kres li { align-items: baseline; }
 .jr .kres li > span { display: flex; gap: .55rem; align-items: baseline; flex-wrap: wrap; }
 .jr .kres .yt { display: inline; }
+
+/* Karakamsha and Swamsha side by side on wide screens, one above the other on phones (Arcchit, 18 Dec 2026) */
+.jr .kk-two { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.jr .kk-two .chartbox svg { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+@media (min-width: 700px) { .jr .kk-two { grid-template-columns: 1fr 1fr; } }
+/* phones: a switch, one chart at a time; wider screens: both, no switch */
+.jr .kk-sw { display: inline-flex; margin: .2rem 0 .8rem; }
+.jr .kk-sw button { border: 0; background: transparent; padding: .4rem 1rem; border-radius: 999px; font: 600 .95rem "EB Garamond", serif; color: #6b6355; cursor: pointer; }
+.jr .kk-sw button.on { background: var(--navy, #2E3A56); color: #fff; }
+@media (max-width: 699px) {
+  .jr .kk-two[data-show="k"] .kk-s, .jr .kk-two[data-show="s"] .kk-k { display: none; }
+}
+@media (min-width: 700px) { .jr .kk-sw { display: none; } }
+.jr .kk-sw { border-radius: 999px; border: 1px solid rgba(46,58,86,.12); background: rgba(255,255,255,.7); padding: 3px; gap: 2px; overflow: visible; }
