@@ -781,7 +781,8 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local),
             "kp": {**kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7),
                    "aspects": western.natal(jd, lat, lon, "true" if true_node else "mean")}}
-    out["jaimini"] = jaimini.analyse(out)
+    j = jaimini.analyse(out)
+    if j: out["jaimini"] = j
     return out
 
 
