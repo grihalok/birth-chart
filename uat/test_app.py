@@ -420,7 +420,7 @@ def test_app_share_the_chart(browser, coverage, app_url):
     page.click(".csh-x"); page.wait_for_function("!document.querySelector('.csh')")
     page.click("[data-chshare]"); page.wait_for_selector(".csh.in"); page.keyboard.press("Escape")
     page.wait_for_function("!document.querySelector('.csh')")
-    page.click("[data-chshare]"); page.wait_for_selector(".csh.in"); page.click(".csh-dim")
+    page.click("[data-chshare]"); page.wait_for_selector(".csh.in"); page.wait_for_timeout(400); page.mouse.click(8, 8)   # tap outside the sheet
     page.wait_for_function("!document.querySelector('.csh')")
     done(page, coverage)
 
