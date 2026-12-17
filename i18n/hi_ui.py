@@ -118,7 +118,7 @@ PHRASES = {
     "Courses": "पाठ्यक्रम", "Learn Vedic Astrology, Vastu, Numerology and Graphology": "वैदिक ज्योतिष, वास्तु, अंक ज्योतिष और हस्तलेख विज्ञान सीखें",
     "Blog": "ब्लॉग", "Articles on Astrology, Vastu and more": "ज्योतिष, वास्तु और अन्य विषयों पर लेख",
     "Contact": "संपर्क", "Write to us or call": "हमें लिखें या फ़ोन करें", "Visit grihalok.com": "grihalok.com पर जाएँ",
-    "Personal Consultation": "व्यक्तिगत परामर्श", "Your Chart, Read by Arcchit": "आपकी कुंडली, अर्चित की दृष्टि से", "Founder of Griha Lok": "गृह लोक के संस्थापक",
+    "Personal Consultation": "व्यक्तिगत परामर्श", "Your Chart, Read by Arcchit": "आपकी कुंडली, अर्चित की दृष्टि से", "Founder of Griha Lok": "गृह लोक के संस्थापक", "Share the chart": "कुंडली साझा करें", "Share": "साझा करें",
     "A one to one reading for career, marriage, health, home and timing.": "करियर, विवाह, स्वास्थ्य, घर और सही समय पर आमने-सामने परामर्श।",
     "How it works ›": "कैसे होता है ›", "See All Courses ›": "सभी पाठ्यक्रम देखें ›", "Articles": "लेख", "Write or call": "लिखें या फ़ोन करें", "Website": "वेबसाइट",
     "Vedic Astrology": "वैदिक ज्योतिष", "Vastu": "वास्तु", "Numerology": "अंक ज्योतिष", "Graphology": "हस्तलेख विज्ञान",
