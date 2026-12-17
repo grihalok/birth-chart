@@ -214,3 +214,69 @@ body.newui #tx-root select { -webkit-appearance: none; appearance: none; width: 
 
 /* rounded like the app (16 Dec 2026) */
 body.newui .jt { border-radius: 14px; }
+
+
+/* The Jaimini Code course card, as on the app's More screen (17 Dec 2026) */
+.mc-hero { position: relative; overflow: hidden; margin-top: 1rem; color: #fff; padding: 1.35rem 1.25rem 1.25rem; border: 0;
+  background: radial-gradient(120% 90% at 100% 0%, #34436a 0%, #2e3a56 45%, #1b233b 100%) !important; }
+.mc-hero::before { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+  border: 1px solid rgba(227,188,104,.28); box-shadow: 0 0 0 22px rgba(227,188,104,.06), 0 0 0 46px rgba(227,188,104,.04); pointer-events: none; }
+.mc-kick { display: block; font: 600 .7rem "EB Garamond", serif; letter-spacing: .18em; text-transform: uppercase; color: #e3bc68; }
+.mc-hero h2 { font: 700 1.75rem/1.08 "EB Garamond", serif; margin: .35rem 0 .3rem; color: #fff; max-width: 85%; }
+.mc-hero p { margin: 0 0 .9rem; color: rgba(255,255,255,.82); font-size: 1rem; line-height: 1.3; max-width: 88%; }
+.mc-btn { display: inline-block; text-decoration: none; background: linear-gradient(180deg, #f1d08a, #c99a45); color: #2a2208 !important;
+  font: 700 1rem "EB Garamond", serif; padding: .7rem 1.25rem; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+/* Jaimini readings (17 Dec 2026), in the app's own pieces: EB Garamond throughout, rounded inner tiles like .jt,
+   pills like the sub-tabs, the Dashas' Running Now box and the More screen's course card */
+.card.jr { margin-top: 1.1rem; }
+.jr .note { margin-top: .2rem; }
+.jr .jlead { font: 400 1rem "EB Garamond", serif; margin: .3rem 0 .7rem; }
+.jr .jlead > span { color: var(--ink-soft, #6b6355); }
+.jr .jlead small { color: var(--ink-soft, #6b6355); font-size: .9rem; }
+.jr h3 { margin: 1rem 0 .5rem; }
+/* lists of tiles */
+.jr .ylist, .jr .plist, .jr .steps, .jr .ags { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.jr .ylist li, .jr .plist li, .jr .ag, .jr .steps li {
+  display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .85rem; border-radius: 14px;
+  background: rgba(255,255,255,.88); border: 1px solid rgba(46,58,86,.09); box-shadow: 0 2px 10px rgba(46,58,86,.05);
+  font: 400 1rem/1.3 "EB Garamond", serif; color: var(--ink, #2F2B26); }
+.jr .ag { display: block; }
+.jr .ylist .yt, .jr .steps .sv, .jr .plist .why { display: block; }
+.jr .ylist small, .jr .plist .why { color: var(--ink-soft, #6b6355); font-size: .92rem; margin-top: .15rem; display: block; }
+/* pills, drawn like the sub-tab chips */
+.jr .yk, .jr .gr, .jr .neg { flex: none; display: inline-block; white-space: nowrap; border-radius: 99px; padding: .12rem .6rem;
+  font: 600 .8rem/1.5 "EB Garamond", serif; font-style: normal; border: 1px solid #ddd2bd; background: #fff; color: #6b6355; }
+.jr .yes .yk { background: #eef5ea; border-color: #cfe0c6; color: #3f6b38; }
+.jr .gS { background: #eef5ea; border-color: #cfe0c6; color: #3f6b38; }
+.jr .gA { background: #f7ecd4; border-color: #e6d3a8; color: #8a5a12; }
+.jr .neg { margin-left: .35rem; background: #fbeee9; border-color: #efcfc5; color: #a0402c; padding: 0 .5rem; font-size: .76rem; }
+/* argala: house heading, then a row per argala */
+.jr .ag-h { display: flex; align-items: center; gap: .45rem; margin-bottom: .25rem; }
+.jr .ag-h b { font-size: 1.05rem; color: var(--navy, #2E3A56); }
+.jr .ag-h small { color: var(--ink-soft, #6b6355); }
+.jr .ag-h .gr { margin-left: auto; }
+.jr .ag-r { display: flex; gap: .5rem; align-items: baseline; font-size: .97rem; margin-top: .2rem; }
+.jr .ag-r i { flex: none; min-width: 5.4rem; font: italic 400 .9rem "EB Garamond", serif; color: var(--brass, #a97c2f); }
+/* Chara Dasha: the Running Now box is the Dashas' own (.run-now); numbered steps */
+.jr .run-now .nd-s { font: 400 .92rem "EB Garamond", serif; opacity: .88; }
+.jr .sn { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #f7ecd4; color: #8a5a12;
+  font: 700 .9rem "EB Garamond", serif; display: grid; place-items: center; }
+.jr .steps b { color: var(--navy, #2E3A56); }
+/* periods: dates on the left, the running one in the brass tint */
+.jr .plist .pd { flex: none; width: 5.6rem; font: 600 .95rem "EB Garamond", serif; color: var(--navy, #2E3A56); }
+.jr .plist .pd small { display: block; font-weight: 400; color: var(--ink-soft, #6b6355); font-size: .85rem; }
+.jr .plist small { color: var(--ink-soft, #6b6355); }
+.jr .plist li.now { background: #f7ecd4; border-color: #e6d3a8; }
+/* Upapada tiles */
+.jtiles.k2 { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+/* the course card, as in More */
+a.card.jcourse { display: block; margin-top: 1.1rem; text-decoration: none; }
+a.card.jcourse h2::after { display: none; }
+a.card.jcourse:active { transform: scale(.98); }
+/* iPad and wider: argala and periods in two columns */
+@media (min-width: 700px) {
+  .jr .ags, .jr .plist, .jr .ylist { grid-template-columns: 1fr 1fr; }
+}
+/* Hindi: no letter-spacing or capitals on Devanagari */
+body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-hi .jcourse .mc-kick { letter-spacing: 0; text-transform: none; }

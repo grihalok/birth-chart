@@ -425,3 +425,19 @@ def test_opens_on_the_divisional_chart_asked_for(browser, coverage, engine, view
     page.select_option("#vsel", "D9")
     assert "DEITY" in page.inner_text("#vinfo thead").upper()
     done(page, coverage)
+
+
+@pytest.mark.parametrize("viewport", ["computer", "phone"])
+def test_jaimini_readings_on_the_website(browser, coverage, engine, viewport):
+    """The Jaimini readings from The Jaimini Code (17 Dec 2026) on the website's chart page."""
+    page = make_page(browser, coverage, viewport)
+    page.goto(engine + "/?look=site")
+    cast(page)
+    page.click('#gnav [data-g="jaimini"]')
+    page.wait_for_selector("#jread .card.jr")
+    heads = page.locator("#jread .card.jr h2").all_inner_texts()
+    for h in ("Karakamsha", "Jaimini Raja Yogas", "Argala", "Career Periods", "Periods Needing Care", "Upapada and Marriage"):
+        assert h in heads, h
+    assert page.locator("#jread .ag").count() == 12
+    assert page.get_attribute("#jread a.jcourse", "target") == "_top"
+    done(page, coverage)
