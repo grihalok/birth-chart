@@ -544,3 +544,53 @@ body.app .ov-tools .ov-tg .st-sel { flex: 0 0 auto; max-width: none; height: 2.3
   body.app .ov-tools .ov-tg .tg { font-size: .8rem; padding: 0 .35rem; height: 2.1rem; }
   body.app .ov-tools .ov-tg .st-sel { font-size: .8rem; height: 2.1rem; padding-left: .55rem; padding-right: 1.25rem; background-position: right .4rem center; background-size: 9px 6px; }
 }
+
+/* iPad and wider (17 Dec 2026, Arcchit): the Rashi chart large across the card, the four key charts in one row below it */
+@media (min-width: 601px) {
+  body.app .ovlay { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem .9rem; }
+  body.app .ovlay .ov-main { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: 100%; max-width: 640px; }
+  body.app .ov-card .ov-main svg, body.app .ovlay .ov-main svg { width: 100%; max-width: 640px; }
+  body.app .ovlay .ov-s { display: block; }
+  body.app .ovlay .ov-s svg { display: block; width: 100%; height: auto; max-width: 100%; }
+  body.app .ovlay .ov-s .cap { text-align: center; }
+}
+
+/* Jaimini readings (17 Dec 2026) */
+.card.jr { margin-top: 1.1rem; }
+.jr .note { margin-top: .2rem; }
+.jr .jlead { font: 400 1rem 'EB Garamond', serif; margin: .3rem 0 .6rem; }
+.jr .jlead > span { color: #8a7f6a; }
+.jr .jlead small { color: #8a7f6a; }
+.jr .ylist, .jr .steps, .jr .plist { list-style: none; margin: .4rem 0 0; padding: 0; }
+.jr .ylist li { display: flex; gap: .6rem; align-items: baseline; padding: .55rem 0; border-top: 1px solid rgba(46,58,86,.08); font: 400 1rem 'EB Garamond', serif; }
+.jr .ylist .yt { display: block; }
+.jr .ylist small { display: block; color: #8a7f6a; font-size: .88rem; }
+.jr .yk { flex: none; font: 600 .66rem Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 999px; background: #f1ece2; color: #8a7f6a; }
+.jr .yes .yk { background: #e7f1e6; color: #2f6b2b; }
+.jr .ags .ag { border-top: 1px solid rgba(46,58,86,.08); padding: .6rem 0; }
+.jr .ag-h { display: flex; align-items: baseline; gap: .4rem; font: 400 1.02rem 'EB Garamond', serif; }
+.jr .ag-h small { color: #8a7f6a; }
+.jr .gr { margin-left: auto; font: 600 .62rem Inter, sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: .18rem .5rem; border-radius: 999px; }
+.jr .gS { background: #e7f1e6; color: #2f6b2b; } .jr .gA { background: #fbf0d9; color: #8a5a12; } .jr .gV { background: #f1ece2; color: #8a7f6a; }
+.jr .ag-r { display: flex; gap: .4rem; font: 400 .95rem 'EB Garamond', serif; margin-top: .15rem; }
+.jr .ag-r i { flex: none; min-width: 5.6rem; color: #8a7f6a; font: 600 .64rem/1.9 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; font-style: normal; }
+.jr .neg { display: inline-block; white-space: nowrap; margin-left: .3rem; font: 600 .6rem Inter, sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: .12rem .45rem; border-radius: 999px; background: #f8e4df; color: #a0402c; }
+.jr .nd-now { background: #2E3A56; color: #F4EEE2; border-radius: 16px; padding: .9rem 1rem; margin: .4rem 0 .7rem; }
+.jr .nd-k { font: 600 .7rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #E3BC68; }
+.jr .nd-v { font: 700 1.35rem 'EB Garamond', serif; margin: .2rem 0; }
+.jr .nd-s { font: 400 .9rem 'EB Garamond', serif; opacity: .85; }
+.jr .steps li { display: flex; gap: .7rem; padding: .55rem 0; border-top: 1px solid rgba(46,58,86,.08); font: 400 .98rem 'EB Garamond', serif; }
+.jr .steps .sv { display: block; }
+.jr .sn { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fbf0d9; color: #8a5a12; font: 700 .8rem Inter, sans-serif; display: flex; align-items: center; justify-content: center; }
+.jr .plist li { display: flex; gap: .8rem; padding: .6rem 0; border-top: 1px solid rgba(46,58,86,.08); font: 400 1rem 'EB Garamond', serif; }
+.jr .plist .pd { flex: none; width: 5.4rem; font: 600 .9rem 'EB Garamond', serif; color: #2E3A56; }
+.jr .plist .pd small { display: block; font-weight: 400; color: #8a7f6a; }
+.jr .plist small { color: #8a7f6a; }
+.jr .plist .why { display: block; font-size: .92rem; color: #5d5546; }
+.jr .plist li.now { background: #fbf0d9; margin: 0 -.6rem; padding: .6rem; border-radius: 10px; }
+.jtiles.k2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+a.card.jcourse { display: block; margin-top: 1.1rem; text-decoration: none; background: linear-gradient(160deg, #3C4C78, #2B3656); color: #F4EEE2; border: none; }
+.jcourse .jc-k { display: block; font: 600 .7rem Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #E3BC68; }
+.jcourse .jc-h { display: block; font: 700 1.4rem 'EB Garamond', serif; margin: .3rem 0; color: #F4EEE2; }
+.jcourse .jc-p { display: block; margin: .2rem 0 .9rem; opacity: .9; font: 400 1rem 'EB Garamond', serif; }
+.jcourse .jc-b { display: inline-block; background: #E3BC68; color: #2E3A56; border-radius: 999px; padding: .55rem 1.1rem; font: 700 .95rem 'EB Garamond', serif; }
