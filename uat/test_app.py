@@ -447,3 +447,23 @@ def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_
     page.click('[data-tx="now"]')
     page.wait_for_function("!document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
     page.select_option("#tx-root [data-style-sel]", "north")
+
+
+def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
+    """Jaimini readings from The Jaimini Code (17 Dec 2026): Karakamsha, Raja Yogas, Argala, Chara Dasha reading,
+    Career Periods, Periods Needing Care, Upapada and the course tile; redrawn in Hindi when the language changes."""
+    page = open_app(browser, coverage, app_url, platform="ios")
+    cast(page, time="12:00", ap="pm", place="new delhi")
+    page.click('#gnav [data-g="jaimini"]')
+    page.wait_for_selector("#jread .card.jr")
+    heads = page.locator("#jread .card.jr h2").all_inner_texts()
+    for h in ("Karakamsha", "Jaimini Raja Yogas", "Argala", "Career Periods", "Periods Needing Care", "Upapada and Marriage"):
+        assert h in heads, h
+    assert page.locator("#jread .ag").count() == 12
+    assert page.get_attribute("#jread a.jcourse", "href").endswith("/courses/jaimini-astrology")
+    page.evaluate("window.GL_I18N.set('hi')")
+    page.wait_for_function("document.querySelector('#jread .card.jr h2').textContent.includes('कारकांश')")
+    assert "अर्गला" in page.locator("#jread").inner_text()
+    page.evaluate("window.GL_I18N.set('en')")
+    page.wait_for_function("document.querySelector('#jread .card.jr h2').textContent === 'Karakamsha'")
+    done(page, coverage)
