@@ -946,13 +946,13 @@ function paneJaimini() {
   const kel = `<div class="ke-list">${KAR.map(([n, ab, m], i) => { const g = C.chara_karakas[n], p = kpos[g] || {};
     return `<div class="ke-r${i === 0 ? " ak" : ""}"><span class="ke-ab">${ab}</span><span class="ke-nm"><b>${n}</b><small>${m}</small></span>`
       + `<span class="ke-g">${gc(g)}<small>${kdm(p.degree)} ${p.sign || ""}</small></span></div>`; }).join("")}</div>`;
-  return `<div class="card"><h2>Chara Karakas</h2>${kel}</div>
-    <div class="grid2" style="margin-top:1.1rem"><div class="card"><div class="chart-tools"><h2 style="margin:0">Arudha Padas</h2>${styleSwitch("jm")}</div>
+  return `<div class="card" data-js="jk"><h2>Chara Karakas</h2>${kel}</div>
+    <div class="grid2" data-js="jp" style="margin-top:1.1rem"><div class="card"><div class="chart-tools"><h2 style="margin:0">Arudha Padas</h2>${styleSwitch("jm")}</div>
       <div class="chartbox">${labelSVG(items, "Arudha")}<div class="cap">AL Arudha Lagna · UL Upapada · A2 to A11</div></div></div>
       <div class="card"><h2>Special Lagnas</h2><div class="jtiles k3">${spec}</div>
       <h3>Yogi and Karakamsha</h3><div class="jtiles k3">${pts}</div>
       <h3>Dagdha Rashis</h3><div class="jchips">${(sp.dagdha_rashis || []).map(r => `<span class="jchip">${r}</span>`).join("") || "None"}</div></div></div>
-    <div class="card" style="margin-top:1.1rem"><h2>Jaimini Sign Aspects</h2><div class="jchips">${aspectChips(sp)}</div></div>${jaiminiReadings()}`;
+    <div class="card" data-js="jp" style="margin-top:1.1rem"><h2>Jaimini Sign Aspects</h2><div class="jchips">${aspectChips(sp)}</div></div>${jaiminiReadings()}`;
 }
 
 /* Jaimini readings (17 Dec 2026), from the engine's "jaimini" block. Rules: Arcchit's course, The Jaimini Code.
@@ -1010,7 +1010,7 @@ function jaiminiHTML(J) {
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
   const ind = J.karakamsha.indications || [];
   const sut = ind.map(x => `<li class="yes"><span>${gc(x.graha)}<span class="yt">${hi ? JRES_HI[x.result] || x.result : cap(x.result)}</span></span></li>`).join("");
-  const kk = `<div class="card jr"><h2>${H("Karakamsha", "कारकांश")}</h2>
+  const kk = `<div class="card jr" data-js="jm"><h2>${H("Karakamsha", "कारकांश")}</h2>
     <div class="jlead"><span>${H("Atmakaraka", "आत्मकारक")}</span> ${gc(AK)} <span>${H("in the Navamsa:", "नवांश में:")}</span> <b>${KL}</b></div>
     <div class="seg kk-sw" role="tablist"><button type="button" class="on" data-kk="k">${H("Karakamsha", "कारकांश")}</button><button type="button" data-kk="s">${H("Swamsha", "स्वांश")}</button></div>
     <div class="kk-two" data-show="k">
@@ -1026,7 +1026,7 @@ function jaiminiHTML(J) {
     : y.signs.length > 1 ? H(`mutual aspect, ${y.signs[0]} and ${y.signs[1]}`, `परस्पर दृष्टि, ${y.signs[0]} और ${y.signs[1]}`)
     : H(`aspected by ${(y.influences || []).join(", ")}`, `${(y.influences || []).join(", ")} की दृष्टि या युति`);
   const yl = J.raja_yogas.map(y => `<li class="yes"><span class="yk">${y.chart}</span><span><span class="yt"><b>${yname(y.name)}</b> · ${y.grahas.map(gc).join(H(" and ", " और "))}</span><small>${how(y)}${y.note ? " · " + H(y.note, "राजयोग और धनयोग") : ""}${st(y) ? " · " + st(y) : ""}</small></span></li>`).join("");
-  const ry = `<div class="card jr"><h2>${H("Jaimini Raja Yogas", "जैमिनी राजयोग")}</h2>
+  const ry = `<div class="card jr" data-js="jy"><h2>${H("Jaimini Raja Yogas", "जैमिनी राजयोग")}</h2>
     <p class="note">${H("AK, AmK, PK, DK and the 5th lord joined or in mutual sign aspect, in the Rashi and the Navamsa, with the Moon and Venus yogas and Maharaja Yoga.",
       "आत्मकारक, अमात्यकारक, पुत्रकारक, दारकारक और पंचमेश की युति या परस्पर राशि दृष्टि, राशि और नवांश दोनों में; साथ में चंद्र-शुक्र योग और महाराज योग।")}</p>
     <div class="jlead"><span>${H("5th lord", "पंचमेश")}</span> ${gc(J.fifth_lord)}</div>
@@ -1041,7 +1041,7 @@ function jaiminiHTML(J) {
       || `<div class="ag-r"><span class="muted">${H("No argala", "कोई अर्गला नहीं")}</span></div>`;
     return `<div class="ag"><div class="ag-h"><b>${H(`${jord(h.house)} house`, `${h.house}वाँ भाव`)}</b> <small>${h.sign}</small>${h.grade ? `<em class="gr ${gclass[h.grade]}">${H(h.grade, gname[h.grade])}</em>` : ""}</div>${rows}</div>`;
   }).join("");
-  const arg = `<div class="card jr"><h2>${H("Argala", "अर्गला")}</h2>
+  const arg = `<div class="card jr" data-js="ja"><h2>${H("Argala", "अर्गला")}</h2>
     <p class="note">${H("The 2nd, 4th and 11th intervene; the 12th, 10th and 3rd obstruct. Three malefics in the 3rd form Vipareeta argala. Benefics alone in the 5th or 9th, with the other trine empty, form Trikona argala. Rahu and Ketu are not counted.",
       "दूसरे, चौथे और ग्यारहवें भाव के ग्रह अर्गला देते हैं; बारहवें, दसवें और तीसरे के ग्रह विरोध करते हैं। तीसरे भाव में तीन पाप ग्रह विपरीत अर्गला बनाते हैं। पाँचवें या नौवें में केवल शुभ ग्रह हों और दूसरा त्रिकोण खाली हो, तो त्रिकोण अर्गला बनती है। राहु और केतु नहीं गिने जाते।")}</p>
     <div class="ags">${ag}</div></div>`;
@@ -1073,7 +1073,7 @@ function jaiminiHTML(J) {
       [H("Argala onto it", "इस पर अर्गला"), arS.map(x => `${x.grahas.map(gc).join(", ")} <small>${hn(x.house)}</small>`).join(" · ") || none],
       [H("Raja yogas in kendras", "केंद्रों में राजयोग"), ryK.join(", ") || none],
     ];
-    cd = `<div class="card jr"><h2>${H("Reading the Chara Dasha", "चर दशा का विश्लेषण")}</h2><div class="cdh">
+    cd = `<div class="card jr" data-js="jd"><h2>${H("Reading the Chara Dasha", "चर दशा का विश्लेषण")}</h2><div class="cdh">
       <div class="cdn"><div class="cdn-k">${H("Running Now", "अभी चल रही")}</div><div class="cdn-row">
         ${per(H("Mahadasha", "महादशा"), md, yrs1(md.years))}${ad ? per(H("Antardasha", "अंतर्दशा"), ad, "") : ""}</div></div>
       <div class="cdf">${facts.map(([l, v], i) => `<div class="cdf-r"><span class="cdf-n">${i + 1}</span><span class="cdf-l">${l}</span><span class="cdf-v">${v}</span></div>`).join("")}</div>
@@ -1082,7 +1082,7 @@ function jaiminiHTML(J) {
 
   // Career periods from the Amatyakaraka
   const CP = J.career_periods;
-  const cr = `<div class="card jr"><h2>${H("Career Periods", "करियर के काल")}</h2>
+  const cr = `<div class="card jr" data-js="jd"><h2>${H("Career Periods", "करियर के काल")}</h2>
     <p class="note">${H("Chara Dasha periods of the sign holding the Amatyakaraka, or with it 9th, 10th or 11th from them. The 10th is the strongest.",
       "चर दशा के वे काल जिनकी राशि में अमात्यकारक हो, या जिनसे अमात्यकारक नौवें, दसवें या ग्यारहवें भाव में हो। दसवाँ सबसे बलवान है।")}</p>
     <div class="jlead"><span>${H("Amatyakaraka", "अमात्यकारक")}</span> ${gc(CP.amatyakaraka)}${CP.qualifiers.length ? ` <small>${CP.qualifiers.map(wd).join(", ")}</small>` : ""}</div>
@@ -1092,7 +1092,7 @@ function jaiminiHTML(J) {
   // Periods needing care (Jaimini arishta)
   const CA = J.care_periods;
   const fact = f => { if (!hi) return f; for (const [re, rep] of JFACT_HI) if (re.test(f)) return f.replace(re, rep); return f; };
-  const ak = `<div class="card jr"><h2>${H("Periods Needing Care", "सावधानी के काल")}</h2>
+  const ak = `<div class="card jr" data-js="jd"><h2>${H("Periods Needing Care", "सावधानी के काल")}</h2>
     <p class="note">${H("Chara Dasha periods where two or more Jaimini arishta factors meet: the 6th, 8th or 12th from the Lagna or the Karakamsha, the AK 6th, 8th or 12th from the period's sign, the Gnatikaraka and the malefics, hemming by malefics, and the padas of the 6th, 8th and 12th.",
       "चर दशा के वे काल जिनमें जैमिनी के दो या अधिक अरिष्ट कारक मिलते हैं: लग्न या कारकांश से छठा, आठवाँ या बारहवाँ भाव; दशा राशि से छठे, आठवें या बारहवें में आत्मकारक; ज्ञातिकारक और पाप ग्रह; पाप ग्रहों से घिराव; और छठे, आठवें व बारहवें भाव के पद।")}</p>
     <div class="jlead"><span>${H("Gnatikaraka", "ज्ञातिकारक")}</span> ${gc(CA.gnatikaraka)}</div>
@@ -1103,7 +1103,7 @@ function jaiminiHTML(J) {
 
   // Upapada
   const U = J.upapada;
-  const up = `<div class="card jr"><h2>${H("Upapada and Marriage", "उपपद और विवाह")}</h2><div class="jtiles k2">
+  const up = `<div class="card jr" data-js="jp"><h2>${H("Upapada and Marriage", "उपपद और विवाह")}</h2><div class="jtiles k2">
       <div class="jt small"><div class="jt-n">${H("Upapada (UL)", "उपपद (UL)")}</div><div class="jt-g"><b>${U.sign}</b> · ${list(U.occupants)}</div></div>
       <div class="jt small"><div class="jt-n">${H("2nd from the UL", "उपपद से दूसरा")}</div><div class="jt-g"><b>${U.second_from}</b> · ${list(U.second_occupants)}</div></div>
       <div class="jt small"><div class="jt-n">${H("Lord of the UL", "उपपद का स्वामी")}</div><div class="jt-g">${gc(U.lord)} · <b>${U.lord_sign}</b></div></div>
@@ -1515,7 +1515,9 @@ const GROUPS = [
   // the app has its own Transit tab (16 Dec 2026); the website keeps Transits here
   ["timing", "Timing", [["dashas", "", "Dashas"], ...(window.GL_APP ? [] : [["transit", "", "Transits"]]), ["nadi", "", "Nadi Progression"], ["varsha", "", "Varshaphala"]]],
   ["strength", "Strength", [["strength", "sb", "Shadbala"], ["strength", "bb", "Bhava Bala"], ["strength", "vb", "Vimshopaka"], ["ashtaka", "", "Ashtakavarga"]]],
-  ["jaimini", "Jaimini", [["jaimini", "", "Jaimini"]]],
+  // Jaimini sub-tabs (Arcchit, 18 Dec 2026)
+  ["jaimini", "Jaimini", [["jaimini", "jk", "Karakas"], ["jaimini", "jm", "Karakamsha"], ["jaimini", "jy", "Raja Yogas"], ["jaimini", "ja", "Argala"],
+    ["jaimini", "jd", "Chara Dasha"], ["jaimini", "jp", "Arudhas"]]],
   ["kp", "KP", [["kp", "ch", "Charts"], ["kp", "rp", "Ruling Planets"], ["kp", "pl", "Planets"], ["kp", "cu", "Cusps"], ["kp", "sig", "Significators"], ["kp", "asp", "Aspects"]]]];
 const GSUB = {};   // the sub-tab last open in each group
 let GCUR = ["chart", 0];

@@ -455,7 +455,11 @@ def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
     page = open_app(browser, coverage, app_url, platform="ios")
     cast(page, time="12:00", ap="pm", place="new delhi")
     page.click('#gnav [data-g="jaimini"]')
-    page.wait_for_selector("#jread .card.jr")
+    page.wait_for_selector("#jread .card.jr", state="attached")
+    # six sub-tabs (18 Dec 2026), Karakas first
+    assert page.locator("#gnav [data-gs]").all_inner_texts() == ["Karakas", "Karakamsha", "Raja Yogas", "Argala", "Chara Dasha", "Arudhas"]
+    assert page.is_visible('[data-js="jk"]') and not page.is_visible('[data-js="jy"]')
+    page.click('#gnav [data-gs="1"]')                       # Karakamsha
     heads = page.locator("#jread .card.jr h2").all_inner_texts()
     for h in ("Karakamsha", "Jaimini Raja Yogas", "Argala", "Career Periods", "Periods Needing Care", "Upapada and Marriage"):
         assert h in heads, h

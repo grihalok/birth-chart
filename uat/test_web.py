@@ -434,7 +434,11 @@ def test_jaimini_readings_on_the_website(browser, coverage, engine, viewport):
     page.goto(engine + "/?look=site")
     cast(page)
     page.click('#gnav [data-g="jaimini"]')
-    page.wait_for_selector("#jread .card.jr")
+    page.wait_for_selector("#jread .card.jr", state="attached")
+    # six sub-tabs (18 Dec 2026), Karakas first
+    assert page.locator("#gnav [data-gs]").all_inner_texts() == ["Karakas", "Karakamsha", "Raja Yogas", "Argala", "Chara Dasha", "Arudhas"]
+    assert page.is_visible('[data-js="jk"]') and not page.is_visible('[data-js="jy"]')
+    page.click('#gnav [data-gs="1"]')                       # Karakamsha
     heads = page.locator("#jread .card.jr h2").all_inner_texts()
     for h in ("Karakamsha", "Jaimini Raja Yogas", "Argala", "Career Periods", "Periods Needing Care", "Upapada and Marriage"):
         assert h in heads, h
