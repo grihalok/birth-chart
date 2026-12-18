@@ -1219,10 +1219,14 @@ function kpCharts(K) {
 /* ================================================================ western aspects (KP Star One's three tables) */
 const ASP_AB = { Sun: "SUN", Moon: "MON", Mars: "MAR", Mercury: "MER", Jupiter: "JUP", Venus: "VEN", Saturn: "SAT", Rahu: "RAH", Ketu: "KET", Uranus: "URA", Neptune: "NEP", Pluto: "PLU" };
 const ASP_CUSPS = ["ASC", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-const ASP_CLS = { Conjunction: "cj", Trine: "gd", Sextile: "gd", Tredecile: "g2", "Semi-quintile": "g3", "Semi-sextile": "g3", "Degree 162": "g3",
-  "Degrees 54": "g4", "Degrees 126": "g4", Square: "rd", Opposition: "rd", Quincunx: "rd", Sesquiquadrate: "pk" };
-const aspGrid = (rows, key, heads, fmt) => `<div class="tbl-wrap"><table class="asp-t"><thead><tr><th>Planet</th>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
-  rows.map(r => `<tr><th>${ASP_AB[r.planet]}</th>${r[key].map(c => `<td class="${c.aspect ? "a-" + ASP_CLS[c.aspect] : ""}">${fmt(c.angle)}${c.aspect ? `<small>${c.aspect}</small>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+// colours as the desktop KP Star One: very good, good, mild good, very evil, mild evil (Arcchit, 18 Dec 2026)
+const ASP_CLS = { Conjunction: "cj", Trine: "gd", Sextile: "gd", "Bi-quintile": "gd", "Degrees 126": "gd", Quintile: "g2", Tredecile: "g2",
+  "Degrees 54": "g3", "Semi-quintile": "g3", "Semi-sextile": "g3", "Quin-decile": "g3", Vigintile: "g3", "Degree 162": "g3",
+  Opposition: "rd", Square: "rd", Quincunx: "rd", Sesquiquadrate: "pk", "Semi-square": "pk" };
+const aspCell = (c, fmt) => `<td class="${c.aspect ? "a-" + ASP_CLS[c.aspect] : ""}">${fmt(c.angle)}${c.aspect ? `<small>${c.aspect}</small>` : ""}</td>`;
+const aspGrid = (rows, key, heads, fmt, lagna) => `<div class="tbl-wrap"><table class="asp-t"><thead><tr><th>Planet</th>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${
+  lagna ? `<tr><th>Lagna</th>${lagna.map(c => aspCell(c, fmt)).join("")}</tr>` : ""}${
+  rows.map(r => `<tr><th>${ASP_AB[r.planet]}</th>${r[key].map(c => aspCell(c, fmt)).join("")}</tr>`).join("")}</tbody></table></div>`;
 const aspCusp = x => x.toFixed(2), aspDeg = x => `${+x.toFixed(2)}°`;
 function aspTransitHTML() {
   const T = C._aspT;
@@ -1247,9 +1251,10 @@ async function loadAspTransit(atUTC) {
 function aspectsHTML(A) {
   if (!A) return `<p class="note">This chart came from an older version of the calculator. Cast it again to see the aspects.</p>`;
   if (!C._aspT) setTimeout(() => loadAspTransit(), 0);
+  const orbsP = `<p class="note">Each figure is the planet on the left less the planet above, from 0 to 360°, read as KP Star One reads it: one way round, except the Conjunction, Opposition, Trine and Square. Orbs: Opposition 8°, Trine, Square and Sextile 6°, Bi-quintile, Quincunx and Sesquiquadrate 3°, Quintile, Tredecile, Degrees 54, Semi-square, Semi-quintile, Semi-sextile, Quin-decile, Vigintile and Degree 162 2°, Degrees 126 0.5°. Conjunction: Sun 8° applying and 12° separating, Moon 6° and 8°, the others 1° and 2°.</p>`;
   const orbs = `<p class="note">Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.</p>`;
   return `<div class="asp-tabs">${itabs("wa", [
-    ["pp", kpSN("Aspects to Planets", "Planets"), `${aspGrid(A.to_planets, "planets", A.to_planets.map(r => ASP_AB[r.planet]), aspDeg)}${orbs}`],
+    ["pp", kpSN("Aspects to Planets", "Planets"), `${aspGrid(A.to_planets, "planets", A.to_planets.map(r => ASP_AB[r.planet]), aspDeg, A.lagna)}${A.version >= 2 ? orbsP : orbs}`],
     ["pc", kpSN("Aspects to Cusps", "Cusps"), `${aspGrid(A.to_cusps, "cusps", ASP_CUSPS, aspCusp)}
       <p class="note">The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.</p>${orbs}`],
     ["tr", kpSN("Transit to Natal Cusps", "Transit"), `<div class="asp-tr">${aspTransitHTML()}</div>${orbs}`]])}</div>`;

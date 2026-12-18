@@ -285,3 +285,11 @@ PHRASES.update({
 # Sanskrit graha names used in the Hora and Vara labels
 LABELS.update({"Surya": "सूर्य", "Chandra": "चंद्र", "Mangala": "मंगल", "Budha": "बुध", "Guru": "गुरु", "Shukra": "शुक्र", "Shani": "शनि",
                "UL": "उल", "combust": "अस्त"})
+
+# KP aspects as the desktop KP Star One (18 Dec 2026)
+PHRASES.update({
+    "Quintile": "क्विंटाइल", "Bi-quintile": "बाई-क्विंटाइल", "Semi-square": "सेमी-स्क्वेयर", "Quin-decile": "क्विन-डेसाइल",
+    "Vigintile": "विजिंटाइल",
+    "Each figure is the planet on the left less the planet above, from 0 to 360°, read as KP Star One reads it: one way round, except the Conjunction, Opposition, Trine and Square. Orbs: Opposition 8°, Trine, Square and Sextile 6°, Bi-quintile, Quincunx and Sesquiquadrate 3°, Quintile, Tredecile, Degrees 54, Semi-square, Semi-quintile, Semi-sextile, Quin-decile, Vigintile and Degree 162 2°, Degrees 126 0.5°. Conjunction: Sun 8° applying and 12° separating, Moon 6° and 8°, the others 1° and 2°.":
+        "हर अंक बाईं ओर के ग्रह में से ऊपर के ग्रह को घटाकर है, 0 से 360° तक, और केपी स्टार वन की तरह पढ़ा गया है: एक ही दिशा में, युति, प्रतियुति, त्रिकोण और केंद्र को छोड़कर। दीप्तांश: प्रतियुति 8°, त्रिकोण, केंद्र और सेक्सटाइल 6°, बाई-क्विंटाइल, क्विंकंक्स और सेस्क्विक्वाड्रेट 3°, क्विंटाइल, ट्रेडेसाइल, 54 अंश, सेमी-स्क्वेयर, सेमी-क्विंटाइल, सेमी-सेक्सटाइल, क्विन-डेसाइल, विजिंटाइल और 162 अंश 2°, 126 अंश 0.5°। युति: सूर्य 8° निकट आते हुए और 12° दूर जाते हुए, चंद्र 6° और 8°, अन्य 1° और 2°।",
+})
