@@ -41,7 +41,7 @@
   nav.className = "appnav";
   nav.innerHTML = TABS.map(([k, l]) => `<button type="button" data-scr="${k}" class="${k === "chart" ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></button>`).join("");
   document.body.appendChild(nav);
-  const SUB = { chart: "Vedic Birth Chart", milan: "Kundli Milan", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", transit: "Transits", more: "More from Griha Lok" };
+  const SUB = { chart: "Vedic Birth Chart", milan: "Marriage Matching", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", transit: "Transits", more: "More from Griha Lok" };
   let current = "chart", chartSub = "chart";            // the Chart tab remembers Birth Chart or Kundli Milan
   function go(k) {
     current = k; if (k === "chart" || k === "milan") chartSub = k;
@@ -58,7 +58,7 @@
   nav.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.scr === "chart" ? chartSub : b.dataset.scr); });
 
   /* Kundli Milan (15 Dec 2026): a second page of the Chart tab */
-  const KM_SW = on => `<div class="km-switch seg" role="tablist"><button type="button" data-km="chart" class="${on === "chart" ? "on" : ""}">Birth Chart</button><button type="button" data-km="milan" class="${on === "milan" ? "on" : ""}">Kundli Milan</button></div>`;
+  const KM_SW = on => `<div class="km-switch seg" role="tablist"><button type="button" data-km="chart" class="${on === "chart" ? "on" : ""}">Birth Chart</button><button type="button" data-km="milan" class="${on === "milan" ? "on" : ""}">Marriage Matching</button></div>`;
   main.insertAdjacentHTML("afterbegin", KM_SW("chart"));
   const milan = mk("milan", KM_SW("milan") + '<div id="km-root"></div>');
   if (window.GLMilan) window.GLMilan.mount(document.getElementById("km-root"), { saved: () => loadAll(), book: SITE + "/services/marriage-matching", typed: true,
@@ -314,11 +314,24 @@
   // The Panchang follows the phone (Arcchit, 8 Dec 2026): each time the app opens, and when it comes back after
   // 30 minutes or more, it takes the phone's location and shows the nearest town (/api/nearest; the location goes
   // rounded to about 1 km and only the town is kept). Without location permission the last place stays.
+  /* Location (18 Dec 2026, Arcchit): on iPhone and iPad the app asks through Capacitor Geolocation, so iOS shows
+     "NavGraha" (not "localhost") and offers approximate location (Info.plist NSLocationDefaultAccuracyReduced).
+     Android and the website keep the browser's own geolocation. Errors come back with code 1 when permission is refused. */
+  window.GL_GET_POSITION = window.GL_GET_POSITION || function (ok, fail, opts) {
+    const C = window.Capacitor, G = C && C.getPlatform && C.getPlatform() === "ios" && C.Plugins && C.Plugins.Geolocation;
+    if (G) {
+      G.getCurrentPosition({ enableHighAccuracy: false, timeout: (opts && opts.timeout) || 15000, maximumAge: (opts && opts.maximumAge) || 0 })
+        .then(ok, e => fail && fail({ code: /denied|0003|permission/i.test(String((e && (e.code || e.message)) || "")) ? 1 : 2, message: e && e.message }));
+      return true;
+    }
+    if (!navigator.geolocation) return false;
+    navigator.geolocation.getCurrentPosition(ok, fail, opts);
+    return true;
+  };
   let lastFix = 0;
   function followPhone() {
-    if (!navigator.geolocation) return;
     lastFix = Date.now();
-    navigator.geolocation.getCurrentPosition(async pos => {
+    window.GL_GET_POSITION(async pos => {
       try {
         const q = new URLSearchParams({ lat: pos.coords.latitude.toFixed(2), lon: pos.coords.longitude.toFixed(2) });
         const r = await fetch(`${API}/api/nearest?${q}`); if (!r.ok) return;

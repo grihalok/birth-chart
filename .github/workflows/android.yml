@@ -68,7 +68,12 @@ jobs:
           B=$(find node_modules/@capacitor/android -name BridgeWebChromeClient.java)
           sed -i 's/Build.VERSION.SDK_INT >= Build.VERSION_CODES.S \&\&/true \&\&/' $B
           grep -q 'true &&' $B
-          ! grep -q ACCESS_FINE_LOCATION $M
+          # Libraries can bring precise location back in the merged manifest (the Geolocation plugin, 18 Dec 2026, is
+          # used on iPhone only): this removes it from the final app whatever a library asks for.
+          grep -q 'xmlns:tools=' $M || sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />\n</manifest>#' $M
+          ! grep ACCESS_FINE_LOCATION $M | grep -v 'tools:node="remove"'
+          grep -c 'xmlns:tools=' $M
           # Links into the app: navgraha:// (in-app events, website links)
           grep -q 'android:scheme="navgraha"' $M || python3 - "$M" <<'PY'
           import sys, re

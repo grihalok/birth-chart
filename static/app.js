@@ -183,9 +183,9 @@ $("#go")?.addEventListener("click", () => { window.GL_NO_SAVE = false; });   // 
 $("#tc-go")?.addEventListener("click", () => {
   const btn = $("#tc-go"), err = $("#tc-err"), label = btn.textContent;
   err.textContent = "";
-  if (!navigator.geolocation) { err.textContent = "Location is not available on this device."; return; }
+  const getPos = window.GL_GET_POSITION || ((ok, fail, o) => navigator.geolocation ? (navigator.geolocation.getCurrentPosition(ok, fail, o), true) : false);
   btn.disabled = true; btn.textContent = "Finding your location…";
-  navigator.geolocation.getCurrentPosition(pos => {
+  const asked = getPos(pos => {
     btn.disabled = false; btn.textContent = label;
     const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
     let tz = "UTC"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch {}
@@ -202,6 +202,7 @@ $("#tc-go")?.addEventListener("click", () => {
     err.textContent = e && e.code === 1 ? "Location is turned off for NavGraha. Allow it in the phone's Settings, or cast the chart from the form above."
       : "Your location could not be found. Please try again.";
   }, { timeout: 15000, maximumAge: 300000 });
+  if (!asked) { btn.disabled = false; btn.textContent = label; err.textContent = "Location is not available on this device."; }
 });
 
 /* ================================================================ submit */

@@ -1,12 +1,16 @@
 /* Griha Lok phone app (loaded only in the app build, after styles.css) */
-:root { --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); --navh: 62px; }
-body.app { padding-bottom: calc(var(--navh) + var(--sab)); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+:root { --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); --navh: 62px;
+  /* left and right edges (18 Dec 2026, iPhone Duo): the closed Duo puts the status bar down the right side and the cameras at a
+     short edge; phones in landscape put the camera at the left or right. Nothing the user reads or taps goes under them. */
+  --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)); }
+body.app { padding-bottom: calc(var(--navh) + var(--sab)); padding-left: var(--sal); padding-right: var(--sar); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
 body.app .topbar, body.app .sitehead, body.app footer.site, body.app .intro, body.app #dl-json, body.app .print-only { display: none !important; }
 body.app .calcnote div:last-child { display: none; }
 body.app main.wrap, body.app .scr { padding: .9rem .8rem 1.2rem; }
 
 /* header */
-.apphead { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--cream); padding: calc(var(--sat) + .55rem) 1rem .6rem;
+.apphead { position: sticky; top: 0; z-index: 40; background: var(--navy); color: var(--cream); padding: calc(var(--sat) + .55rem) calc(1rem + var(--sar)) .6rem calc(1rem + var(--sal));
+  margin-left: calc(-1 * var(--sal)); margin-right: calc(-1 * var(--sar));
   display: flex; align-items: center; justify-content: space-between; gap: .8rem; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
 /* NavGraha by Griha Lok, one line (7 Dec 2026); the box keeps the header's old height so the sticky tabs below stay put */
 .ah-brand { line-height: 0; height: 31px; display: flex; align-items: center; min-width: 0; }
@@ -121,7 +125,7 @@ body.app .tabs button.on { background: var(--navy); color: var(--cream); box-sha
 body.app .apphead { background: rgba(46,58,86,.95); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(35,45,69,.18); }
 
 /* bottom bar: a floating glass dock with a pill behind the chosen screen */
-.appnav { left: 12px; right: 12px; bottom: calc(var(--sab) + 10px); padding: 6px; border-radius: 28px; border: 1px solid rgba(255,255,255,.8);
+.appnav { left: calc(12px + var(--sal)); right: calc(12px + var(--sar)); bottom: calc(var(--sab) + 10px); padding: 6px; border-radius: 28px; border: 1px solid rgba(255,255,255,.8);
   background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
   box-shadow: 0 12px 34px rgba(46,58,86,.20), 0 1px 0 rgba(255,255,255,.9) inset; }
 .appnav button { height: calc(var(--navh) - 10px); border-radius: 22px; transition: background .2s, color .2s, transform .12s; }
@@ -167,9 +171,9 @@ body.lang-hi { font-family: "EB Garamond", "Noto Serif Devanagari", "Kohinoor De
    700px and wider (iPad mini upright is 744): screens at a readable width and the iPad Panchang layout.
    768px and wider: the bottom dock becomes a glass side rail. The iPad mini upright keeps the phone's bottom dock (Arcchit, 6 Dec 2026). */
 @media (min-width: 768px) {
-  body.app { --rail: 88px; padding-bottom: calc(var(--sab) + 1.5rem); padding-left: calc(var(--rail) + 22px); }
-  body.app .apphead { margin-left: calc(-1 * (var(--rail) + 22px)); padding-left: 1.4rem; padding-right: 1.4rem; }
-  .appnav { left: 12px; right: auto; top: calc(var(--sat) + 62px); bottom: auto; width: var(--rail); padding: 8px;
+  body.app { --rail: 88px; padding-bottom: calc(var(--sab) + 1.5rem); padding-left: calc(var(--rail) + 22px + var(--sal)); }
+  body.app .apphead { margin-left: calc(-1 * (var(--rail) + 22px + var(--sal))); padding-left: calc(1.4rem + var(--sal)); padding-right: calc(1.4rem + var(--sar)); }
+  .appnav { left: calc(12px + var(--sal)); right: auto; top: calc(var(--sat) + 62px); bottom: auto; width: var(--rail); padding: 8px;
     display: flex; flex-direction: column; gap: 4px; border-radius: 26px; }
   .appnav button { height: 70px; width: 100%; font-size: .82rem; border-radius: 20px; }
   .appnav svg { width: 26px; height: 26px; }
@@ -683,3 +687,15 @@ body.lang-hi .jr .cdn-k { letter-spacing: 0; text-transform: none; }
 
 /* More: the consultation card now opens the screen (18 Dec 2026) */
 #consult-card { margin-top: 0; }
+
+/* ============================================================ short screens on their side (18 Dec 2026, iPhone Duo closed,
+   phones in landscape): the bottom dock would cover a third of the screen, so it becomes a slim side rail, as on the iPad. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 767px) {
+  body.app { --rail: 72px; padding-bottom: calc(var(--sab) + 1rem); padding-left: calc(var(--rail) + 16px + var(--sal)); }
+  body.app .apphead { margin-left: calc(-1 * (var(--rail) + 16px + var(--sal))); padding-left: calc(1rem + var(--sal)); }
+  .appnav { left: calc(8px + var(--sal)); right: auto; top: calc(var(--sat) + 56px); bottom: auto; width: var(--rail); max-width: none; margin: 0;
+    padding: 5px; display: flex; flex-direction: column; gap: 2px; border-radius: 22px;
+    max-height: calc(100vh - var(--sat) - var(--sab) - 64px); overflow-y: auto; }
+  .appnav button { height: 48px; width: 100%; font-size: .68rem; gap: 1px; border-radius: 16px; }
+  .appnav svg { width: 20px; height: 20px; }
+}

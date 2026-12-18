@@ -82,6 +82,9 @@ jobs:
           # Cast Current Transit Chart asks for the location while the app is open (1.2)
           /usr/libexec/PlistBuddy -c "Delete :NSLocationWhenInUseUsageDescription" $PL || true
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string NavGraha uses your location to show the Panchang for the town you are in and to cast the chart of the current moment. Only the town is kept, on this phone." $PL
+          # approximate location by default (18 Dec 2026): iOS offers "Precise: Off"; the app needs only the town
+          /usr/libexec/PlistBuddy -c "Delete :NSLocationDefaultAccuracyReduced" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocationDefaultAccuracyReduced bool true" $PL
           # Links into the app: navgraha:// (in-app events, website links)
           /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" $PL || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" $PL
