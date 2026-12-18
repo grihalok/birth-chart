@@ -488,6 +488,14 @@
   /* the grouped chart tabs stick just under the app header */
   const setAh = () => { const h = document.querySelector(".apphead"); if (h) document.documentElement.style.setProperty("--ah", h.offsetHeight + "px"); };
   setAh(); addEventListener("resize", setAh);
+  /* iPhone Duo closed (Arcchit, 18 Dec 2026): iOS keeps a wide strip down the right for the camera and the time;
+     upright, the tabs go into that strip below the time instead of along the bottom. */
+  const setSideStrip = () => {
+    const pr = document.createElement("div"); pr.style.cssText = "position:fixed;visibility:hidden;padding-right:var(--sar)";
+    document.body.appendChild(pr); const sar = parseFloat(getComputedStyle(pr).paddingRight) || 0; pr.remove();
+    document.body.classList.toggle("sar-wide", sar >= 40 && innerHeight > innerWidth);
+  };
+  setSideStrip(); addEventListener("resize", setSideStrip); addEventListener("orientationchange", () => setTimeout(setSideStrip, 300));
   /* slim chart header: round icon buttons */
   const ico = { edit: '<path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
     another: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',

@@ -169,8 +169,10 @@ body.lang-hi { font-family: "EB Garamond", "Noto Serif Devanagari", "Kohinoor De
 
 /* ============================================================ iPad (6 Dec 2026)
    700px and wider (iPad mini upright is 744): screens at a readable width and the iPad Panchang layout.
-   768px and wider: the bottom dock becomes a glass side rail. The iPad mini upright keeps the phone's bottom dock (Arcchit, 6 Dec 2026). */
-@media (min-width: 768px) {
+   768px and wider: the bottom dock becomes a glass side rail. The iPad mini upright keeps the phone's bottom dock (Arcchit, 6 Dec 2026).
+   iPhone Duo open (Arcchit, 18 Dec 2026): the iPad layout with the side rail on the left, upright too (669 x 951),
+   so the rule also covers screens 600px wide and 600px tall (no phone on its side is that tall). */
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
   body.app { --rail: 88px; padding-bottom: calc(var(--sab) + 1.5rem); padding-left: calc(var(--rail) + 22px + var(--sal)); }
   body.app .apphead { margin-left: calc(-1 * (var(--rail) + 22px + var(--sal))); padding-left: calc(1.4rem + var(--sal)); padding-right: calc(1.4rem + var(--sar)); }
   .appnav { left: calc(12px + var(--sal)); right: auto; top: calc(var(--sat) + 62px); bottom: auto; width: var(--rail); padding: 8px;
@@ -699,3 +701,11 @@ body.lang-hi .jr .cdn-k { letter-spacing: 0; text-transform: none; }
   .appnav button { height: 48px; width: 100%; font-size: .68rem; gap: 1px; border-radius: 16px; }
   .appnav svg { width: 20px; height: 20px; }
 }
+
+/* iPhone Duo closed, upright (Arcchit, 18 Dec 2026): the tabs sit in iOS's right-hand strip, below the camera and the time */
+body.app.sar-wide { padding-bottom: calc(var(--sab) + 1rem); }
+body.app.sar-wide .appnav { left: auto; right: max(4px, calc((var(--sar) - 70px) / 2)); top: calc(var(--sat) + 168px); bottom: auto; width: 70px;
+  max-width: none; margin: 0; padding: 5px; display: flex; flex-direction: column; gap: 2px; border-radius: 22px;
+  max-height: calc(100vh - var(--sat) - var(--sab) - 180px); overflow-y: auto; }
+body.app.sar-wide .appnav button { height: 52px; width: 100%; font-size: .66rem; gap: 1px; border-radius: 16px; }
+body.app.sar-wide .appnav svg { width: 20px; height: 20px; }
