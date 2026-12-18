@@ -168,10 +168,10 @@
         : `<p class="km-can bad">${L("None of the classical cancellations applies, so the dosha stands.", "कोई शास्त्रीय परिहार लागू नहीं होता, अतः दोष बना रहता है।")}</p>`}</div>`;
     const dk = d.dashkoota, dkRow = k => `<tr><td class="n">${k.koota}</td><td class="p${k.points ? "" : " z"}">${half(k.points)} / ${k.max}</td></tr>`;
     return `<div class="card km-res">
-      <div class="km-who">${esc(nb)} &amp; ${esc(ng)}</div>
+      <div class="km-who">${esc(nb)} ${L("&amp;", "और")} ${esc(ng)}</div>
       <div class="km-score"><div class="km-ring" style="--p:${pct}"><div><b>${half(d.total)}</b><small>${L("of 36", "36 में से")}</small></div></div>
         <div><div class="km-vh ${vk}">${vh}</div><div class="km-vt">${why}</div></div></div>
-      <table class="km-t"><thead><tr><th>${L("Koota", "कूट")}</th><th>${esc(nb)} · ${esc(ng)}</th><th>${L("Gunas", "गुण")}</th><th>${L("Dosha", "दोष")}</th></tr></thead>
+      <table class="km-t"><thead><tr><th>${L("Koota", "कूट")}</th><th>${HI() ? "वर · कन्या" : `${esc(nb)} · ${esc(ng)}`}</th><th>${L("Gunas", "गुण")}</th><th>${L("Dosha", "दोष")}</th></tr></thead>
         <tbody>${d.kootas.map(row).join("")}</tbody></table>
       ${mang}
       <div class="km-dk"><button type="button" class="km-dk-tog"><span>${L("Dashkoota", "दशकूट")} <small>${L("South Indian, Kalaprakashika", "दक्षिण भारतीय, कालप्रकाशिका")}</small></span><b>${half(dk.total)} / 44</b></button>

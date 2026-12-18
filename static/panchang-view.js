@@ -355,7 +355,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const town = String(label || "").split(",")[0];
     const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
     const bar = `<div class="pj-bar"><button type="button" class="pj-arr" data-pj="prev" aria-label="${LY("Previous day", "पिछला दिन")}">‹</button>
-      <div class="pj-mid" data-pj="sheet" role="button" tabindex="0" aria-label="${LY("Change the place or date", "स्थान या तिथि बदलें")}"><div class="pj-bd">${esc(d.weekday.slice(0, 3))}, ${nice(d.date)}</div>
+      <div class="pj-mid" data-pj="sheet" role="button" tabindex="0" aria-label="${LY("Change the place or date", "स्थान या तिथि बदलें")}"><div class="pj-bd">${esc(window.GL_I18N && window.GL_I18N.lang === "hi" && window.GL_I18N.t ? window.GL_I18N.t(d.weekday) : d.weekday.slice(0, 3))}, ${nice(d.date)}</div>
         <div class="pj-bp">${PIN}<span>${esc(town)}</span><span class="pj-chev" aria-hidden="true">▾</span>${onToday ? "" : `<span class="pj-tp" data-pj="today" role="button" tabindex="0">${LY("Today", "आज")}</span>`}</div></div>
       <button type="button" class="pj-arr" data-pj="next" aria-label="${LY("Next day", "अगला दिन")}">›</button></div>`;
     return `

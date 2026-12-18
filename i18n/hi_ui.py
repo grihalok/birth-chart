@@ -163,7 +163,7 @@ PHRASES = {
     "Special Lagnas": "विशेष लग्न", "Arudha Padas": "आरूढ़ पद", "Yogi and Karakamsha": "योगी और कारकांश",
     "Jaimini Sign Aspects": "जैमिनी राशि दृष्टि", "Aspects Lagna": "लग्न पर दृष्टि", "Sarvashtakavarga Chart": "सर्वाष्टकवर्ग कुंडली",
     "Sarvashtakavarga chart": "सर्वाष्टकवर्ग कुंडली", "All grahas": "सभी ग्रह", "Deity": "देवता", "Kshetra (Graha)": "क्षेत्र (ग्रह)",
-    "Paya (by Rashi)": "पाया (राशि से)", "Janma Nakshatra": "जन्म नक्षत्र", "Sun in": "सूर्य", "As on": "दिनांक", "Aspects to Planets": "ग्रहों पर दृष्टि", "Aspects to Cusps": "भाव संधियों पर दृष्टि", "Transit to Natal Cusps": "गोचर से जन्म भाव संधियाँ", "Western Aspects": "पाश्चात्य दृष्टियाँ", "Your Birth Bird": "आपका जन्म पक्षी", "Nadiamsa": "नाड़ी अंश", "Nadiamsa: the name of the part of the sign, one 150th of it, that each graha occupies, from Deva Keralam (Chandra Kala Nadi).": "नाड़ी अंश: राशि के जिस भाग (उसका एक-डेढ़सौवाँ अंश) में हर ग्रह है, उस भाग का नाम, देव केरलम (चंद्र कला नाड़ी) से।", "Right Now": "अभी", "Ruling bird": "शासक पक्षी", "Dying bird": "मरण पक्षी", "Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Tap a yama to see them. Ruling is strongest, then Eating, Walking, Sleeping and Dying.": "हर दिन (सूर्योदय से सूर्यास्त) और रात (सूर्यास्त से अगले सूर्योदय) में पाँच याम होते हैं। हर याम में पक्षी की एक मुख्य क्रिया होती है, और याम पाँच उप-कालों में बँटता है। उन्हें देखने के लिए याम पर दबाएँ। शासन सबसे बलवान है, फिर भोजन, गमन, शयन और मरण।", "Planetary Aspects to Planets": "ग्रहों पर ग्रहों की दृष्टि", "Planetary Aspects to Cusps": "भाव संधियों पर ग्रहों की दृष्टि", "Aspects - Transit Planets to Natal Cusps": "दृष्टि - गोचर ग्रहों की जन्म भाव संधियों पर", "Working out the transits…": "गोचर की गणना हो रही है…", "The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.": "अंक भाव संधि में से ग्रह घटाकर है, 0 से 360° तक आगे गिना गया; दृष्टि छोटे चाप से पढ़ी गई है। प्लेसिडस भाव संधियाँ।", "Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.": "दीप्तांश: युति 11°, प्रतियुति 8°, त्रिकोण, केंद्र और षडाष्टक 6°, सेस्क्विक्वाड्रेट और क्विंकंक्स 3°, सेमी-सेक्सटाइल, सेमी-क्विंटाइल, 54 अंश, ट्रेडेसाइल और 162 अंश 2°, 126 अंश 0.5°। 54 और 126 अंश केवल भाव संधियों पर पढ़े जाते हैं।", "This chart came from an older version of the calculator. Cast it again to see the aspects.": "यह कुंडली पुराने संस्करण की है। दृष्टियाँ देखने के लिए कुंडली फिर से बनाएँ।",
+    "Paya (by Rashi)": "पाया (राशि से)", "Janma Nakshatra": "जन्म नक्षत्र", "Sun in": "सूर्य", "As on": "दिनांक", "Aspects to Planets": "ग्रहों पर दृष्टि", "Aspects to Cusps": "भाव संधियों पर दृष्टि", "Transit to Natal Cusps": "गोचर से जन्म भाव संधियाँ", "Western Aspects": "पाश्चात्य दृष्टियाँ", "Your Birth Bird": "आपका जन्म पक्षी", "Nadiamsa": "नाड़ी अंश", "Nadiamsa: the name of the part of the sign, one 150th of it, that each graha occupies, from Deva Keralam (Chandra Kala Nadi).": "नाड़ी अंश: राशि के जिस भाग (उसका एक-डेढ़सौवाँ अंश) में हर ग्रह है, उस भाग का नाम, देव केरलम (चंद्र कला नाड़ी) से।", "Right Now": "अभी", "Ruling bird": "शासक पक्षी", "Dying bird": "मरण पक्षी", "Each day (sunrise to sunset) and night (sunset to next sunrise) has five yamas. In each, the bird has a main activity, and the yama is split into five sub-periods. Tap a yama to see them. Ruling is strongest, then Eating, Walking, Sleeping and Dying.": "हर दिन (सूर्योदय से सूर्यास्त) और रात (सूर्यास्त से अगले सूर्योदय) में पाँच याम होते हैं। हर याम में पक्षी की एक मुख्य क्रिया होती है, और याम पाँच उप-कालों में बँटता है। उन्हें देखने के लिए याम पर दबाएँ। शासन सबसे बलवान है, फिर भोजन, गमन, शयन और मरण।", "Planetary Aspects to Planets": "ग्रहों पर ग्रहों की दृष्टि", "Planetary Aspects to Cusps": "भाव संधियों पर ग्रहों की दृष्टि", "Aspects - Transit Planets to Natal Cusps": "दृष्टि - गोचर ग्रहों की जन्म भाव संधियों पर", "Working out the transits…": "गोचर की गणना हो रही है…", "The figure is the cusp less the planet, counted forward from 0 to 360°; the aspect is read from the shorter arc. Placidus cusps.": "अंक भाव संधि में से ग्रह घटाकर है, 0 से 360° तक आगे गिना गया; दृष्टि छोटे चाप से पढ़ी गई है। प्लेसिडस भाव संधियाँ।", "Orbs: Conjunction 11°, Opposition 8°, Trine, Square and Sextile 6°, Sesquiquadrate and Quincunx 3°, Semi-sextile, Semi-quintile, Degrees 54, Tredecile and Degree 162 2°, Degrees 126 0.5°. Degrees 54 and 126 are read to the cusps only.": "दीप्तांश: युति 11°, प्रतियुति 8°, त्रिकोण, केंद्र और सेक्सटाइल 6°, सेस्क्विक्वाड्रेट और क्विंकंक्स 3°, सेमी-सेक्सटाइल, सेमी-क्विंटाइल, 54 अंश, ट्रेडेसाइल और 162 अंश 2°, 126 अंश 0.5°। 54 और 126 अंश केवल भाव संधियों पर पढ़े जाते हैं।", "This chart came from an older version of the calculator. Cast it again to see the aspects.": "यह कुंडली पुराने संस्करण की है। दृष्टियाँ देखने के लिए कुंडली फिर से बनाएँ।",
     "From lord": "स्वामी से", "Own sign": "स्वराशि", "Bhayat · Bhabhog": "भयात · भभोग", "Ayana · Gola": "अयन · गोल",
     "Uttarayan · Dakshin": "उत्तरायण · दक्षिण", "Total ÷ 4": "योग ÷ 4", "1. Special House": "1. विशेष भाव",
     "2. Own or Exaltation Sign": "2. स्वराशि या उच्च राशि", "3. Gender Half of the Chart": "3. कुंडली का लिंग भाग",
@@ -249,3 +249,43 @@ LABELS = {
     "Current": "वर्तमान", "Next": "अगला", "Previous": "पिछला", "Major": "मुख्य", "Sub": "उप", "lord": "स्वामी",
     "Required": "आवश्यक", "Neutral": "सम", "Mean": "माध्य", "True": "स्पष्ट", "Body": "पिंड",
 }
+
+# Jaimini sub-tabs and the KP (Western) aspect tables, Dec 2026
+PHRASES.update({
+    "Raja Yogas": "राजयोग", "Argala": "अर्गला",
+    "Conjunction": "युति", "Opposition": "प्रतियुति", "Trine": "त्रिकोण", "Square": "केंद्र", "Sextile": "सेक्सटाइल",
+    "Semi-sextile": "सेमी-सेक्सटाइल", "Semi-quintile": "सेमी-क्विंटाइल", "Quincunx": "क्विंकंक्स",
+    "Sesquiquadrate": "सेस्क्विक्वाड्रेट", "Tredecile": "ट्रेडेसाइल",
+    "Degree 162": "162 अंश", "Degrees 54": "54 अंश", "Degrees 126": "126 अंश",
+})
+# the three-letter planet codes and ASC of the aspect tables
+LABELS.update({"mahadasha": "महादशा", "mahadashas": "महादशाएँ"})
+ASPECT_ABBR = {"SUN": "सू", "MON": "चं", "MAR": "मं", "MER": "बु", "JUP": "गु", "VEN": "शु", "SAT": "श", "RAH": "रा",
+               "KET": "के", "URA": "हर्ष", "NEP": "नेप", "PLU": "प्लू", "ASC": "लग्न"}
+
+# found by the Hindi screen scan (UAT), 18 Dec 2026
+PHRASES.update({
+    "Marriage Matching": "कुंडली मिलान", "Yes": "हाँ", "‹ swipe ›": "‹ स्वाइप ›", "No": "नहीं",
+    "Show later periods (after age 100) ›": "बाद की अवधियाँ दिखाएँ (100 वर्ष की आयु के बाद) ›",
+    "Used for every chart. You can also change it above any chart.": "हर कुंडली के लिए। आप इसे किसी भी कुंडली के ऊपर भी बदल सकते हैं।",
+    "Cuspal": "भाव संधि", "Nak": "नक्ष.", "Pd": "पाद", "RL": "रा.स्वा.", "NL": "न.स्वा.", "SL": "उ.स्वा.", "SS": "उ.उ.स्वा.",
+    "Star Occ.": "स्थित के नक्ष.", "Occ.": "स्थित",
+    "R retrograde, C combust.": "व वक्री, अ अस्त।",
+    "RL sign lord, NL star lord, SL sub lord, SS sub-sub lord.": "रा.स्वा. राशि स्वामी, न.स्वा. नक्षत्र स्वामी, उ.स्वा. उप स्वामी, उ.उ.स्वा. उप-उप स्वामी।",
+    "Lords: Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu.": "स्वामी: सू सूर्य, चं चंद्र, मं मंगल, बु बुध, गु गुरु, शु शुक्र, श शनि, रा राहु, के केतु।",
+    "Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord. ": "स्थित के नक्ष.: किसी स्थित ग्रह के नक्षत्र में ग्रह; स्थित: भाव में स्थित ग्रह; नक्षत्र स्वामी: भाव संधि के राशि स्वामी के नक्षत्र में ग्रह। ",
+    "Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord.": "स्थित के नक्ष.: किसी स्थित ग्रह के नक्षत्र में ग्रह; स्थित: भाव में स्थित ग्रह; नक्षत्र स्वामी: भाव संधि के राशि स्वामी के नक्षत्र में ग्रह।",
+    "For each house, from the strongest to the weakest: planets in the star of an occupant, the occupants, planets in the star of the lord of the cusp's sign, and that lord.": "हर भाव के लिए, सबसे बलवान से सबसे निर्बल तक: स्थित ग्रह के नक्षत्र में ग्रह, स्थित ग्रह, भाव संधि की राशि के स्वामी के नक्षत्र में ग्रह, और वह स्वामी।",
+    "The houses each planet signifies. A house counts twice when the planet's star lord occupies it and twice when the planet itself occupies it, once when the star lord owns its cusp sign and once when the planet owns it: four and over very strong, three strong, two normal, one weak.": "हर ग्रह जिन भावों का कारक है। भाव दो बार गिना जाता है जब ग्रह का नक्षत्र स्वामी उसमें स्थित हो, और दो बार जब ग्रह स्वयं उसमें स्थित हो; एक बार जब नक्षत्र स्वामी उसकी भाव संधि की राशि का स्वामी हो, और एक बार जब ग्रह स्वयं हो: चार और अधिक अति बलवान, तीन बलवान, दो सामान्य, एक निर्बल।",
+})
+# Sanskrit graha names used in the Hora and Vara labels
+LABELS.update({"Surya": "सूर्य", "Chandra": "चंद्र", "Mangala": "मंगल", "Budha": "बुध", "Guru": "गुरु", "Shukra": "शुक्र", "Shani": "शनि",
+               "UL": "उल", "combust": "अस्त"})
+
+# KP aspects as the desktop KP Star One (18 Dec 2026)
+PHRASES.update({
+    "Quintile": "क्विंटाइल", "Bi-quintile": "बाई-क्विंटाइल", "Semi-square": "सेमी-स्क्वेयर", "Quin-decile": "क्विन-डेसाइल",
+    "Vigintile": "विजिंटाइल",
+    "Each figure is the planet on the left less the planet above, from 0 to 360°, read as KP Star One reads it: one way round, except the Conjunction, Opposition, Trine and Square. Orbs: Opposition 8°, Trine, Square and Sextile 6°, Bi-quintile, Quincunx and Sesquiquadrate 3°, Quintile, Tredecile, Degrees 54, Semi-square, Semi-quintile, Semi-sextile, Quin-decile, Vigintile and Degree 162 2°, Degrees 126 0.5°. Conjunction: Sun 8° applying and 12° separating, Moon 6° and 8°, the others 1° and 2°.":
+        "हर अंक बाईं ओर के ग्रह में से ऊपर के ग्रह को घटाकर है, 0 से 360° तक, और केपी स्टार वन की तरह पढ़ा गया है: एक ही दिशा में, युति, प्रतियुति, त्रिकोण और केंद्र को छोड़कर। दीप्तांश: प्रतियुति 8°, त्रिकोण, केंद्र और सेक्सटाइल 6°, बाई-क्विंटाइल, क्विंकंक्स और सेस्क्विक्वाड्रेट 3°, क्विंटाइल, ट्रेडेसाइल, 54 अंश, सेमी-स्क्वेयर, सेमी-क्विंटाइल, सेमी-सेक्सटाइल, क्विन-डेसाइल, विजिंटाइल और 162 अंश 2°, 126 अंश 0.5°। युति: सूर्य 8° निकट आते हुए और 12° दूर जाते हुए, चंद्र 6° और 8°, अन्य 1° और 2°।",
+})

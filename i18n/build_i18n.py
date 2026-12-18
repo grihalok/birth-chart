@@ -23,6 +23,7 @@ abbr = {}
 for d in (T.PLANET_ABBR, T.SIGN_ABBR, T.NAK_ABBR, T.KARAKA_ABBR):
     abbr.update(d)
 abbr.update(R.ABBR)
+abbr.update(U.ASPECT_ABBR)
 abbr.update({f"A{i}": f"आ{i}" for i in range(1, 13)})
 abbr.update({"(R)": "(व)", "R": "व", "SR": "स्त.व.", "SD": "स्त.मा.", "AL": "आल", "UL": "उल", "A2": "आ2", "Ti": "ति", "Nk": "न",
              "Yo": "यो", "Ka": "क", "Va": "वा"})

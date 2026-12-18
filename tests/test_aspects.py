@@ -1,4 +1,5 @@
-"""Western aspects (KP pages): the rules matched to KP Star One. Invented sample births only."""
+"""Western aspects (KP pages): the rules matched to KP Star One (planet table: the desktop version, 18 Dec 2026).
+Invented sample births only; the figures in the desktop cases are separations, not anyone's chart."""
 from datetime import datetime, timezone
 
 import pytest
@@ -31,28 +32,70 @@ def test_cusp_only_aspects_are_not_read_between_planets():
 
 def test_natal_tables():
     N = A.natal(JD, LAT, LON)
-    assert N["node"] == "true" and len(N["cusps"]) == 12
+    assert N["node"] == "true" and N["version"] == 2 and len(N["cusps"]) == 12
     assert [r["planet"] for r in N["to_cusps"]] == A.ORDER
-    assert [r["planet"] for r in N["to_planets"]] == A.PLANETS          # no nodes between planets
-    pos = A.positions(JD)
+    assert [r["planet"] for r in N["to_planets"]] == A.ORDER            # Rahu and Ketu in the planet table too
+    assert len(N["lagna"]) == 12
+    sp = {}
+    pos = A.positions(JD, "true", sp)
     for r in N["to_cusps"]:
         assert len(r["cusps"]) == 12
         for c, cell in zip(N["cusps"], r["cusps"]):
             a = (c - pos[r["planet"]]) % 360
             assert cell["angle"] == round(a, 2) and cell["aspect"] == A.aspect(min(a, 360 - a))
     grid = {r["planet"]: r["planets"] for r in N["to_planets"]}
-    for i, p in enumerate(A.PLANETS):
+    for i, p in enumerate(A.ORDER):
         assert grid[p][i] == {"angle": 0, "aspect": "Conjunction"}
-        for j, q in enumerate(A.PLANETS):
-            assert grid[p][j] == grid[q][i] and 0 <= grid[p][j]["angle"] <= 180
-    rahu = next(r for r in N["to_cusps"] if r["planet"] == "Rahu")["cusps"]
-    ketu = next(r for r in N["to_cusps"] if r["planet"] == "Ketu")["cusps"]
-    assert all(abs((a["angle"] - b["angle"]) % 360 - 180) < 0.02 for a, b in zip(rahu, ketu))
+        for j, q in enumerate(A.ORDER):
+            if i != j:   # one way round: the two figures add up to 360
+                assert abs((grid[p][j]["angle"] + grid[q][i]["angle"]) % 360) < 0.02 or abs(grid[p][j]["angle"] + grid[q][i]["angle"] - 360) < 0.02
+    assert grid["Rahu"][A.ORDER.index("Ketu")]["aspect"] == "Opposition"
+    asc = N["cusps"][0]
+    for q, c in zip(A.ORDER, N["lagna"]):
+        assert c["angle"] == round((asc - pos[q]) % 360, 2)
+
+
+@pytest.mark.parametrize("d,name", [
+    # read one way round on the 0-360 figure
+    (141.63, "Bi-quintile"), (218.37, ""), (57.68, "Sextile"), (302.32, ""), (152.97, "Quincunx"), (207.03, ""),
+    (135.77, "Sesquiquadrate"), (224.23, ""), (36.51, "Semi-quintile"), (323.49, ""), (17.9, "Vigintile"),
+    (342.1, ""), (106.95, "Tredecile"), (253.05, ""), (161.36, "Degree 162"), (198.64, ""), (45.67, "Semi-square"),
+    (314.33, ""), (70.48, "Quintile"), (287.34, ""), (30.82, "Semi-sextile"), (24, "Quin-decile"), (53.04, "Degrees 54"),
+    (306.96, ""), (126.3, "Degrees 126"),
+    # these count both ways
+    (120.55, "Trine"), (239.45, "Trine"), (94.54, "Square"), (265.46, "Square"), (174.04, "Opposition"), (185.96, "Opposition"),
+    # the higher in the Set Orbs list wins
+    (54.41, "Sextile"), (125.9, "Trine"), (147, "Bi-quintile"),
+    (3.09, ""), (1.9, "Conjunction"), (358.1, "Conjunction"),
+])
+def test_desktop_planet_table_reading(d, name):
+    assert A.desk_aspect(d, 2) == name
+
+
+def test_conjunction_orbs_by_body_and_motion():
+    assert A.conj_orb("Sun", True) == 8 and A.conj_orb("Sun", False) == 12
+    assert A.conj_orb("Moon", True) == 6 and A.conj_orb("Moon", False) == 8
+    assert all(A.conj_orb(p, True) == 1 and A.conj_orb(p, False) == 2 for p in A.ORDER if p not in ("Sun", "Moon"))
+    # Sun 10 degrees behind a slower Mars: closing, so the Sun's applying orb of 8 decides: no conjunction
+    pos, sp = {p: 0.0 for p in A.ORDER}, {p: 0.0 for p in A.ORDER}
+    pos["Sun"], pos["Mars"], sp["Sun"], sp["Mars"] = 100.0, 110.0, 1.0, 0.5
+    g = {r["planet"]: r["planets"] for r in A.to_planets(pos, sp)}
+    assert g["Sun"][A.ORDER.index("Mars")]["aspect"] == ""
+    pos["Sun"] = 120.0                                    # now 10 past Mars and pulling away: separating orb of 12
+    g = {r["planet"]: r["planets"] for r in A.to_planets(pos, sp)}
+    assert g["Sun"][A.ORDER.index("Mars")]["aspect"] == "Conjunction" == g["Mars"][A.ORDER.index("Sun")]["aspect"]
+    mars = A.ORDER.index("Mars")                          # Lagna 1.5 ahead of Mars, Mars moving towards it: orb 1
+    assert A.lagna_row(111.5, pos, sp)[mars]["aspect"] == "" and A.lagna_row(108.5, pos, sp)[mars]["aspect"] == "Conjunction"
 
 
 def test_mean_node_only_moves_the_nodes():
     t, m = A.natal(JD, LAT, LON), A.natal(JD, LAT, LON, "mean")
-    assert m["node"] == "mean" and m["cusps"] == t["cusps"] and m["to_planets"] == t["to_planets"]
+    assert m["node"] == "mean" and m["cusps"] == t["cusps"]
+    grid = lambda x: {r["planet"]: r["planets"] for r in x["to_planets"]}
+    others = [i for i, q in enumerate(A.ORDER) if q not in ("Rahu", "Ketu")]
+    for p in A.ORDER:
+        if p not in ("Rahu", "Ketu"):
+            assert [grid(t)[p][i] for i in others] == [grid(m)[p][i] for i in others]
     rows = lambda x: {r["planet"]: r["cusps"] for r in x["to_cusps"]}
     for p in A.ORDER:
         assert (rows(t)[p] == rows(m)[p]) == (p not in ("Rahu", "Ketu"))
