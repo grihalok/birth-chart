@@ -1,9 +1,9 @@
-# Builds the Griha Lok iPhone app from app/ (Capacitor) and the website front end in static/, on a GitHub Mac.
-# Every run makes an unsigned simulator build, to check that the iPhone project compiles.
-# When the App Store Connect secrets are set, it also signs a release build and uploads it to App Store Connect (TestFlight).
-# Secrets (Settings > Secrets and variables > Actions): APPSTORE_API_KEY_ID, APPSTORE_API_ISSUER_ID,
-# APPSTORE_API_KEY_P8 (the whole text of the .p8 file) and APPLE_TEAM_ID. Signing is automatic (cloud-managed
-# certificates), so the API key needs the Admin role. The app record must exist in App Store Connect before the first upload.
+# Builds the Griha Lok iPhone and iPad app from app/ (Capacitor) and the website front end in static/.
+# From 1.3.5 (Arcchit, 18 Dec 2026) every App Store build is made with Xcode 27 on Arcchit's MacBook Air (Xcode 27.3,
+# iOS 27 SDK, iPhone Duo). GitHub's Xcode 27 Macs get no machine, so this run: runs the unit tests and UAT, prepares the
+# complete Xcode project, checks it with a simulator build and launch test (Xcode 26 on Intel), and zips it with the
+# Capacitor packages it needs (artifact "navgraha-xcode-project"). The Mac script build-release.sh (Documents/11 NavGraha
+# App) archives, signs and uploads it. Nothing is signed or uploaded here.
 name: iPhone app
 
 # Builds run only when started by hand (Actions > workflow > Run workflow, choosing the branch);
@@ -22,14 +22,10 @@ jobs:
 
   build:
     needs: tests
-    # macos-26-intel (Xcode 26) for now: GitHub's xcode-27 image (Apple chip only) could not get a machine on 8 Dec 2026
-    # (iPhone #69 dropped three times, "not acquired by Runner"). The app already has the UIScene lifecycle that iOS 27
-    # needs (Capacitor 8.6.3; Xcode 27 build #67 stopped at launch on 8.3.7), so moving back to xcode-27 before April
-    # 2027 (ITMS-90725) is a change to this line only. The launch test below opens the simulator build and stops the
-    # upload if the app is not still running 15 s later.
+    # macos-26-intel prepares and checks the project only; the App Store build is made with Xcode 27.3 on the Mac.
+    # The launch test below stops the run if the app is not still running 15 s after it opens.
     runs-on: macos-26-intel
-    env:
-      HAS_ASC: ${{ secrets.APPSTORE_API_KEY_P8 != '' }}
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: app
@@ -147,39 +143,21 @@ jobs:
           fi
           xcrun simctl shutdown "$UDID" || true
 
-      - name: Signed build, uploaded to App Store Connect
-        if: env.HAS_ASC == 'true'
-        working-directory: app/ios/App
-        env:
-          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
-          ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
-          KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Zip the Xcode project with the Capacitor packages it points to
         run: |
-          set -o pipefail
-          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
-          printf '%s\n' "$KEY_P8" > "$KEY"
-          trap 'rm -f "$KEY"' EXIT
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
-          # The archive is built unsigned: automatic signing at this stage wants a development profile,
-          # which needs a registered device. The export below signs it for the App Store (distribution).
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive > build-archive.log 2>&1 \
-            || { grep -E "error|warning: .*sign" build-archive.log | head -n 40; tail -n 20 build-archive.log; exit 1; }
-          tail -n 5 build-archive.log
-          cat > build/ExportOptions.plist <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>$TEAM</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>uploadSymbols</key><true/>
-          </dict></plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/ExportOptions.plist \
-            -exportPath build/export "${AUTH[@]}" > build-export.log 2>&1 \
-            || { grep -iE "error" build-export.log | head -n 40; tail -n 30 build-export.log; exit 1; }
-          tail -n 15 build-export.log
+          set -e
+          grep -h -o 'path: *"[^"]*"' ios/App/CapApp-SPM/Package.swift | sed 's/path: *"//; s/"$//' | while read p; do
+            ( cd ios/App/CapApp-SPM && cd "$p" && pwd ); done > /tmp/pkgs.txt
+          cat /tmp/pkgs.txt
+          ROOT=$(pwd)
+          LIST="ios"; while read d; do LIST="$LIST ${d#$ROOT/}"; done < /tmp/pkgs.txt
+          echo "Packing: $LIST"
+          rm -rf ios/App/build
+          mkdir -p $GITHUB_WORKSPACE/out
+          zip -qry $GITHUB_WORKSPACE/out/NavGraha-xcode-project.zip $LIST -x '*/.build/*' '*/DerivedData/*'
+          ls -la $GITHUB_WORKSPACE/out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: navgraha-xcode-project
+          path: out/NavGraha-xcode-project.zip
