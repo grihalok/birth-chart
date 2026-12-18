@@ -131,13 +131,13 @@
         <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
         : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>
       <div class="card sv-io"><h2>Back Up and Import</h2>
-      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring in charts saved as .xml files by other astrology software.</p>
+      <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring in charts from other astrology software: .jhd files from Jagannatha Hora and .xml chart files.</p>
       <div class="sv-btns"><button type="button" class="btn" id="sv-backup">Back Up All Charts</button>
         <button type="button" class="btn ghost" id="sv-restore">Restore a Backup</button>
         <button type="button" class="btn ghost" id="sv-pl9">Import Chart Files</button></div>
-      <p class="note sv-how">In your astrology software, export each chart as an .xml file and send it to this phone. You can choose several files at once.</p>
+      <p class="note sv-how">Send the chart files to this phone: the .jhd files from Jagannatha Hora, or each chart exported from your astrology software as an .xml file. You can choose several files at once.</p>
       <div class="sv-msg" id="sv-msg" role="status">${svMsg}</div>
-      <input type="file" id="sv-file" multiple accept=".json,.xml,application/json,text/xml,application/xml" hidden></div>`;
+      <input type="file" id="sv-file" multiple accept=".json,.xml,.jhd,application/json,text/xml,application/xml,text/plain,application/octet-stream" hidden></div>`;
     const qi = document.getElementById("sv-q");
     if (qi) { qi.oninput = () => { const v = qi.value, pos = qi.selectionStart; drawSaved(v); const n = document.getElementById("sv-q"); n.focus(); n.setSelectionRange(pos, pos); }; }
   }
@@ -182,6 +182,26 @@
     }
     return out;
   }
+  /* ---- Jagannatha Hora .jhd: one value a line: month, day, year, time (h.mmss), time zone (h.mm, west and behind
+     UTC positive, so India is -5.30), longitude (d.mm, west positive: Delhi -77.13), latitude (d.mm, north positive),
+     altitude, ..., line 13 the city and line 14 the country. The chart's name is the file's name. (Arcchit, 18 Dec 2026) */
+  const sexa = v => { const a = Math.abs(v), d = Math.trunc(a), m = Math.floor((a - d) * 100 + 1e-6), s = ((a - d) * 100 - m) * 100;
+    return Math.sign(v) * (d + m / 60 + Math.max(0, Math.round(s * 1000) / 1000) / 3600); };
+  function fromJHD(text, fname) {
+    const L = text.split(/\r?\n/).map(x => x.trim());
+    const n = i => parseFloat(L[i]);
+    const mo = n(0), dy = n(1), yr = n(2);
+    if (![mo, dy, yr, n(3), n(4), n(5), n(6)].every(isFinite) || mo < 1 || mo > 12 || dy < 1 || dy > 31) return null;
+    const t = sexa(n(3)), lon = -sexa(n(5)), lat = sexa(n(6)), off = -sexa(n(4));
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || t < 0 || t >= 24 || Math.abs(off) > 15) return null;
+    const p2 = x => String(x).padStart(2, "0"), secs = Math.round(t * 3600);
+    const hh = Math.floor(secs / 3600), mi = Math.floor(secs % 3600 / 60), ss = secs % 60;
+    const name = String(fname || "").replace(/\.jhd$/i, "").replace(/[_]+/g, " ").trim();
+    return [{ name, date: `${String(yr).padStart(4, "0")}-${p2(mo)}-${p2(dy)}`, time: ss ? `${p2(hh)}:${p2(mi)}:${p2(ss)}` : `${p2(hh)}:${p2(mi)}`,
+      place: [L[12], L[13]].filter(Boolean).join(", ") || `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+      lat: +lat.toFixed(7), lon: +lon.toFixed(7), timezone: null, utc_offset: Math.round(off * 3600) / 3600,
+      lagna: "", moon: "", source: "jhora" }];
+  }
   function fromBackup(text) {
     let j; try { j = JSON.parse(text); } catch { return null; }
     const list = Array.isArray(j) ? j : j && j.app === "NavGraha" && Array.isArray(j.charts) ? j.charts : null;
@@ -197,7 +217,8 @@
     let dup = 0, bad = 0;
     for (const f of files) {
       let text = ""; try { text = await f.text(); } catch { bad++; continue; }
-      const recs = /^\s*[\[{]/.test(text) ? fromBackup(text) : /<BirthData|<BirthInfo/i.test(text) ? fromPL9(text) : null;
+      const recs = /^\s*[\[{]/.test(text) ? fromBackup(text) : /<BirthData|<BirthInfo/i.test(text) ? fromPL9(text)
+        : /\.jhd$/i.test(f.name) || /^\s*\d{1,2}\s*\r?\n\s*\d{1,2}\s*\r?\n\s*-?\d{1,4}\s*\r?\n/.test(text) ? fromJHD(text, f.name) : null;
       if (!recs || !recs.length) { bad++; continue; }
       for (const r of recs) {
         const k = keyOf(r); if (have.has(k)) { dup++; continue; }
