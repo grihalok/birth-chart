@@ -495,7 +495,10 @@
     document.body.appendChild(pr); const sar = parseFloat(getComputedStyle(pr).paddingRight) || 0; pr.remove();
     document.body.classList.toggle("sar-wide", sar >= 40 && innerHeight > innerWidth);
   };
+  // iOS reports the safe-area insets only after the first layout, so look again once the page has settled
   setSideStrip(); addEventListener("resize", setSideStrip); addEventListener("orientationchange", () => setTimeout(setSideStrip, 300));
+  addEventListener("load", setSideStrip); [150, 600, 1500].forEach(t => setTimeout(setSideStrip, t));
+  if (window.visualViewport) visualViewport.addEventListener("resize", setSideStrip);
   /* slim chart header: round icon buttons */
   const ico = { edit: '<path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
     another: '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
