@@ -78,6 +78,10 @@ jobs:
           # Cast Current Transit Chart asks for the location while the app is open (1.2)
           /usr/libexec/PlistBuddy -c "Delete :NSLocationWhenInUseUsageDescription" $PL || true
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string NavGraha uses your location to show the Panchang for the town you are in and to cast the chart of the current moment. Only the town is kept, on this phone." $PL
+          # The Capacitor Geolocation plugin also contains the "Always" request, so Apple asks for this key too (ITMS-90683,
+          # build 128, 18 Dec 2026). NavGraha never asks for Always; the text says what the location is used for.
+          /usr/libexec/PlistBuddy -c "Delete :NSLocationAlwaysAndWhenInUseUsageDescription" $PL || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string NavGraha uses your location only while the app is open, to show the Panchang for the town you are in and to cast the chart of the current moment. Only the town is kept, on this phone." $PL
           # approximate location by default (18 Dec 2026): iOS offers "Precise: Off"; the app needs only the town
           /usr/libexec/PlistBuddy -c "Delete :NSLocationDefaultAccuracyReduced" $PL || true
           /usr/libexec/PlistBuddy -c "Add :NSLocationDefaultAccuracyReduced bool true" $PL
