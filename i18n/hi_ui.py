@@ -263,5 +263,6 @@ PHRASES.update({
     "Degree 162": "162 अंश", "Degrees 54": "54 अंश", "Degrees 126": "126 अंश",
 })
 # the three-letter planet codes and ASC of the aspect tables
+LABELS.update({"mahadasha": "महादशा", "mahadashas": "महादशाएँ"})
 ASPECT_ABBR = {"SUN": "सू", "MON": "चं", "MAR": "मं", "MER": "बु", "JUP": "गु", "VEN": "शु", "SAT": "श", "RAH": "रा",
                "KET": "के", "URA": "हर्ष", "NEP": "नेप", "PLU": "प्लू", "ASC": "लग्न"}
