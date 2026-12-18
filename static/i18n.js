@@ -39,6 +39,10 @@
     [/^running$/, () => "चालू"],
     [/^(\d+)(?:st|nd|rd|th)$/, m => `${m[1]}वाँ`],
     [/^(\d+)y$/, m => `${m[1]} वर्ष`],
+    [/^Jaimini Chara dasha\. Runs (forward|backward) from the Lagna; years and lord shown\.$/,
+      m => `जैमिनी चर दशा। लग्न से ${m[1] === "forward" ? "आगे की ओर (सव्य)" : "पीछे की ओर (अपसव्य)"} चलती है; वर्ष और स्वामी दिखाए गए हैं।`],
+    [/^(\d+) reminders? set for (.+)\.$/, m => `${core(m[2])} के लिए ${m[1]} स्मरण सूचनाएँ लगी हैं।`],
+    [/^Version (\S+) \((\d+)\)$/, m => `संस्करण ${m[1]} (${m[2]})`],
     [/^(?:until|till) (.+)$/, m => `${core(m[1])} तक`],
     [/^Runs on past the next sunrise, until (.+?)\.?$/, m => `अगले सूर्योदय के बाद भी, ${core(m[1])} तक चलती है।`],
     [/^to (\d.*)$/, m => `${m[1]} तक`],
@@ -80,6 +84,8 @@
     for (const [re, fn] of RULES) { const m = t.match(re); if (m) return fn(m); }
     if (t.includes(" · ")) return t.split(" · ").map(core).join(" · ");
     if (t.includes(" / ")) return t.split(" / ").map(core).join(" / ");
+    // lists of codes: "AL, A3, A9"
+    if (t.includes(", ") && t.split(", ").every(x => abbr[x])) return t.split(", ").map(x => abbr[x]).join(", ");
     // short runs of abbreviations: "Ju Sa", "SR SD", "Ar (2)", "Su*"
     const toks = t.split(" ");
     if (toks.length <= 4 && toks.every(x => abbr[x.replace(/\*$/, "")] || /^\(\d+\)$/.test(x)))

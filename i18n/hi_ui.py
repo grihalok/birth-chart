@@ -266,3 +266,22 @@ PHRASES.update({
 LABELS.update({"mahadasha": "महादशा", "mahadashas": "महादशाएँ"})
 ASPECT_ABBR = {"SUN": "सू", "MON": "चं", "MAR": "मं", "MER": "बु", "JUP": "गु", "VEN": "शु", "SAT": "श", "RAH": "रा",
                "KET": "के", "URA": "हर्ष", "NEP": "नेप", "PLU": "प्लू", "ASC": "लग्न"}
+
+# found by the Hindi screen scan (UAT), 18 Dec 2026
+PHRASES.update({
+    "Marriage Matching": "कुंडली मिलान", "Yes": "हाँ", "‹ swipe ›": "‹ स्वाइप ›", "No": "नहीं",
+    "Show later periods (after age 100) ›": "बाद की अवधियाँ दिखाएँ (100 वर्ष की आयु के बाद) ›",
+    "Used for every chart. You can also change it above any chart.": "हर कुंडली के लिए। आप इसे किसी भी कुंडली के ऊपर भी बदल सकते हैं।",
+    "Cuspal": "भाव संधि", "Nak": "नक्ष.", "Pd": "पाद", "RL": "रा.स्वा.", "NL": "न.स्वा.", "SL": "उ.स्वा.", "SS": "उ.उ.स्वा.",
+    "Star Occ.": "स्थित के नक्ष.", "Occ.": "स्थित",
+    "R retrograde, C combust.": "व वक्री, अ अस्त।",
+    "RL sign lord, NL star lord, SL sub lord, SS sub-sub lord.": "रा.स्वा. राशि स्वामी, न.स्वा. नक्षत्र स्वामी, उ.स्वा. उप स्वामी, उ.उ.स्वा. उप-उप स्वामी।",
+    "Lords: Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu.": "स्वामी: सू सूर्य, चं चंद्र, मं मंगल, बु बुध, गु गुरु, शु शुक्र, श शनि, रा राहु, के केतु।",
+    "Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord. ": "स्थित के नक्ष.: किसी स्थित ग्रह के नक्षत्र में ग्रह; स्थित: भाव में स्थित ग्रह; नक्षत्र स्वामी: भाव संधि के राशि स्वामी के नक्षत्र में ग्रह। ",
+    "Star Occ.: planets in the star of an occupant; Occ.: occupants; Star Lord: planets in the star of the cusp sign lord.": "स्थित के नक्ष.: किसी स्थित ग्रह के नक्षत्र में ग्रह; स्थित: भाव में स्थित ग्रह; नक्षत्र स्वामी: भाव संधि के राशि स्वामी के नक्षत्र में ग्रह।",
+    "For each house, from the strongest to the weakest: planets in the star of an occupant, the occupants, planets in the star of the lord of the cusp's sign, and that lord.": "हर भाव के लिए, सबसे बलवान से सबसे निर्बल तक: स्थित ग्रह के नक्षत्र में ग्रह, स्थित ग्रह, भाव संधि की राशि के स्वामी के नक्षत्र में ग्रह, और वह स्वामी।",
+    "The houses each planet signifies. A house counts twice when the planet's star lord occupies it and twice when the planet itself occupies it, once when the star lord owns its cusp sign and once when the planet owns it: four and over very strong, three strong, two normal, one weak.": "हर ग्रह जिन भावों का कारक है। भाव दो बार गिना जाता है जब ग्रह का नक्षत्र स्वामी उसमें स्थित हो, और दो बार जब ग्रह स्वयं उसमें स्थित हो; एक बार जब नक्षत्र स्वामी उसकी भाव संधि की राशि का स्वामी हो, और एक बार जब ग्रह स्वयं हो: चार और अधिक अति बलवान, तीन बलवान, दो सामान्य, एक निर्बल।",
+})
+# Sanskrit graha names used in the Hora and Vara labels
+LABELS.update({"Surya": "सूर्य", "Chandra": "चंद्र", "Mangala": "मंगल", "Budha": "बुध", "Guru": "गुरु", "Shukra": "शुक्र", "Shani": "शनि",
+               "UL": "उल", "combust": "अस्त"})
