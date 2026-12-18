@@ -47,7 +47,7 @@ def every_tab(page, each=None):
 # Every visible word on every screen is read in Hindi mode. A word in Latin letters fails the test unless it is a
 # name that stays as it is: the brand, outside products and standards, the test chart's place, and KP's cusp numbers.
 HINDI_OK = {
-    "NavGraha", "Griha", "Lok", "GrihaLok", "YouTube", "Instagram", "iCloud", "Google", "Drive", "Files", "xml", "PDF",
+    "NavGraha", "Griha", "Lok", "GrihaLok", "YouTube", "Instagram", "iCloud", "Google", "Drive", "Files", "xml", "jhd", "PDF",
     "UTC", "IST", "GMT", "BPHS", "Astrodienst", "AG", "GNU", "AGPL", "JHora", "Edit", "Add", "Widget",  # iPhone's own buttons
     "New", "Delhi", "NCT", "India",                                                                      # the test chart's place
     "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII",                                          # KP cusp numbers
@@ -91,6 +91,9 @@ SAMPLES = [  # public sample charts, never a client's
 ] + [{"id": f"2000-01-0{i} 12:00 28.614 77.209", "name": f"Sample {i}", "date": f"2000-01-0{i}", "time": "12:00", "place": "New Delhi, Delhi, India",
       "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "saved": "2026-12-01T10:00:00Z", "lagna": "", "moon": "", "source": "pl9"}
      for i in range(1, 7)]
+
+# Jagannatha Hora .jhd: month, day, year, h.mm time, h.mm zone (east negative), d.mm longitude (east negative), d.mm latitude
+JHD = "8\n15\n1994\n6.450000\n-5.300000\n-77.130000\n28.400000\n0.000000\n-5.500000\n-5.500000\n0\n105\nDelhi\nIndia\n1\n1013.250000\n20.000000\n1\n"
 
 PL9 = """<?xml version="1.0"?><!DOCTYPE x><BirthData><BirthInfo><FirstName>Public</FirstName><LastName>Sample</LastName>
 <BirthDate>2451545.0</BirthDate><TimeZone>-5.5</TimeZone><DST>0</DST><Latitude>28.6139</Latitude><Longitude>-77.209</Longitude>
@@ -155,9 +158,15 @@ def test_app_chart_saved_backup_and_import(browser, coverage, app_url, tmp_path)
     backup.write_text(json.dumps({"app": "NavGraha", "charts": SAMPLES[:2] + [{"date": "bad"}, {**SAMPLES[0], "id": "x", "date": "1991-01-01", "timezone": None, "utc_offset": 0}]}))
     (tmp_path / "pl9.xml").write_text(PL9)
     (tmp_path / "junk.txt").write_text("not a chart")
+    (tmp_path / "JHora_Sample.jhd").write_text(JHD)
+    (tmp_path / "bad.jhd").write_text("13\n40\n2000\n")
     (tmp_path / "list.json").write_text(json.dumps([SAMPLES[1]]))
-    page.set_input_files("#sv-file", [str(backup), str(tmp_path / "pl9.xml"), str(tmp_path / "junk.txt"), str(tmp_path / "list.json")])
+    page.set_input_files("#sv-file", [str(backup), str(tmp_path / "pl9.xml"), str(tmp_path / "junk.txt"), str(tmp_path / "list.json"),
+                                     str(tmp_path / "JHora_Sample.jhd"), str(tmp_path / "bad.jhd")])
     page.wait_for_selector("text=Charts added")
+    jh = page.evaluate("JSON.parse(localStorage.getItem('gl-saved')).find(x => x.name === 'JHora Sample')")
+    assert jh and jh["date"] == "1994-08-15" and jh["time"] == "06:45" and jh["utc_offset"] == 5.5 and jh["source"] == "jhora"
+    assert abs(jh["lat"] - 28.6667) < 1e-3 and abs(jh["lon"] - 77.2167) < 1e-3 and jh["place"] == "Delhi, India"
     assert "could not be read" in page.inner_text("#sv-msg")
     page.click(".svlist li:has-text('London Sample') .sv-del")       # removed at once, with Undo
     page.click("#gl-toast button"); page.wait_for_selector(".svlist li:has-text('London Sample')")
