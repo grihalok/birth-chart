@@ -359,7 +359,9 @@ def test_western_aspects_on_the_kp_page(browser, coverage, engine, viewport):
     page.wait_for_selector(".asp-tr table.asp-t", state="attached", timeout=30000)
     tables = page.query_selector_all("[data-itp=wa] table.asp-t")
     assert len(tables) == 3
-    assert page.locator("[data-itp=wa] table.asp-t").nth(0).locator("tbody tr").count() == 10     # no nodes between planets
+    # desktop KP Star One (18 Dec 2026): the Lagna row and all twelve bodies, Rahu and Ketu included
+    assert page.locator("[data-itp=wa] table.asp-t").nth(0).locator("tbody tr").count() == 13
+    assert page.locator("[data-itp=wa] table.asp-t").nth(0).locator("tbody tr").nth(0).inner_text().lower().startswith("lagna")
     assert page.locator("[data-itp=wa] table.asp-t").nth(1).locator("tbody tr").count() == 12
     assert "Conjunction" in page.inner_text("[data-itp=wa]")
     for k in ("pc", "tr", "pp", "tr"):
