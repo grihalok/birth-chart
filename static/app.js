@@ -296,7 +296,7 @@ function labelFor(b, deg, retro, showDeg, nk, kar) {
   const c = PCOL[b] || "#2F2B26", dm = showDeg && deg ? degDM(deg) : "", d2 = dm ? dm.replace(":", "°") + "′" : "";
   const nw = TW(PAB[b], F_PN, 11), rw = retro ? TW("(R)", F_RT, 7) : 0, dw = d2 ? TW(d2, F_DGL, 6.5) : 0;
   const l1 = nw + rw + (d2 ? 4 + dw : 0);
-  const nkw = nk ? TW(nk, F_CZ, 7.5) + nk.length * 0.5 + 3 : 0, kw = kar ? TW((nk ? "\u00a0·\u00a0" : "") + kar, F_KT, 7) : 0, l2 = nkw + kw;
+  const nkw = nk ? TW(nk, F_CZ, 7.5) + nk.length * 0.5 + 3 : 0, kw = kar ? TW((nk ? "·\u00a0" : "") + kar, F_KT, 7) + (nk ? 2 : 0) : 0, l2 = nkw + kw;
   const w = Math.max(l1, l2), two = l2 > 0;
   const at = (x, y) => {
     const cx = x + w / 2, x1 = cx - l1 / 2, y1 = two ? y - 6 : y;
@@ -304,7 +304,7 @@ function labelFor(b, deg, retro, showDeg, nk, kar) {
     if (d2) o += `<text x="${(x1 + nw + rw + 4).toFixed(1)}" y="${(y1 + 1).toFixed(1)}" class="dg" dominant-baseline="middle">${d2}</text>`;
     if (two) { const x2 = cx - l2 / 2;
       if (nk) o += `<text x="${x2.toFixed(1)}" y="${(y + 11).toFixed(1)}" class="nkc" dominant-baseline="middle">${nk}</text>`;
-      if (kar) o += `<text x="${(x2 + nkw).toFixed(1)}" y="${(y + 11).toFixed(1)}" class="kk kt" dominant-baseline="middle">${nk ? "\u00a0·\u00a0" : ""}${kar}</text>`; }
+      if (kar) o += `<text x="${(x2 + nkw + (nk ? 2 : 0)).toFixed(1)}" y="${(y + 11).toFixed(1)}" class="kk kt" dominant-baseline="middle">${nk ? "·\u00a0" : ""}${kar}</text>`; }
     return o;
   };
   return { w, h: two ? 38 : 26, at };

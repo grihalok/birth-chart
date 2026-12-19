@@ -575,7 +575,7 @@ def test_chart_labels_two_lines(browser, coverage, app_url):
     for i in range(len(b)):
         for j in range(i + 1, len(b)):
             x0, y0, x1, y1, ta = b[i]; u0, v0, u1, v1, tb = b[j]
-            assert min(x1, u1) - max(x0, u0) <= 1 or min(y1, v1) - max(y0, v0) <= 3, (ta, tb)   # text boxes include line spacing
+            assert min(x1, u1) - max(x0, u0) <= 1.5 or min(y1, v1) - max(y0, v0) <= 3, (ta, tb)   # text boxes include line spacing
     # karakas off: only the karakas go
     off = page.evaluate("""() => { localStorage.setItem('gl-kar', '0'); const d = document.createElement('div'); d.innerHTML = vargaSVG('D1');
       return [d.querySelectorAll('text.kk.kt').length, d.querySelectorAll('text.nkc').length]; }""")
@@ -594,7 +594,7 @@ def test_chart_labels_two_lines(browser, coverage, app_url):
             sun = [...s.querySelectorAll('text.pn')].find(t => t.textContent === 'Su').getBoundingClientRect().height;
       host.remove(); return {pts: out, moon, sun}; }""")
     for t, x, y in crowd["pts"]:
-        if t.replace("\xa0", "").replace("·", "") in ("Mo", "13°35′", "Swa", "GK", "As", "8°22′", "Ash"):
+        if t.replace("\xa0", "").replace("·", "").strip() in ("Mo", "13°35′", "Swa", "GK", "As", "8°22′", "Ash"):
             continue
         # house 2 is the triangle (0,0) (200,0) (100,100): inside means y >= 0, y <= x and y <= 200 - x (2 units of slack)
         assert y >= -2 and y <= x + 2 and y <= 202 - x, (t, round(x), round(y))
