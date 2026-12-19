@@ -549,3 +549,54 @@ def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
     page.evaluate("window.GL_I18N.set('en')")
     page.wait_for_function("document.querySelector('#jread .card.jr h2').textContent === 'Karakamsha'")
     done(page, coverage)
+
+
+def test_chart_labels_two_lines(browser, coverage, app_url):
+    """Graha labels (Arcchit, 20 Dec 2026): name and degree with minutes on one line, the nakshatra in Cinzel capitals
+    beneath with the chara karaka (7-karaka scheme) after it; one size for every graha; karakas off removes only the
+    karaka; a crowded North Indian house keeps every graha inside the house and only that house is drawn smaller."""
+    page = open_app(browser, coverage, app_url)
+    cast(page, name="Aarav", date="14/08/1994", time="06:45", ap="am", place="delhi")
+    svg = page.locator('#result svg[viewBox="-2 -2 404 404"]').first
+    svg.scroll_into_view_if_needed()
+    info = svg.evaluate("""s => ({
+      deg: [...s.querySelectorAll('text.dg')].map(t => t.textContent),
+      nk: [...s.querySelectorAll('text.nkc')].map(t => [t.textContent, getComputedStyle(t).fontFamily]),
+      kar: [...s.querySelectorAll('text.kk.kt')].map(t => t.textContent.replace(/[\\u00a0·]/g, '')),
+      size: [...s.querySelectorAll('text.pn')].map(t => Math.round(t.getBoundingClientRect().height)),
+      boxes: [...s.querySelectorAll('text.pn, text.dg, text.nkc, text.kk.kt')].map(t => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, t.textContent]; })
+    })""")
+    import re as _re
+    assert info["deg"] and all(_re.fullmatch(r"\d{1,2}°\d\d′", d) for d in info["deg"]), info["deg"]
+    assert len(info["nk"]) >= 9 and all("Cinzel" in f for _, f in info["nk"]), info["nk"]
+    assert sorted(info["kar"]) == sorted(["AK", "AmK", "BK", "MK", "PK", "GK", "DK"]), info["kar"]   # 7 chara karakas
+    assert max(info["size"]) - min(info["size"]) <= 1, info["size"]                                 # one size throughout
+    b = info["boxes"]
+    for i in range(len(b)):
+        for j in range(i + 1, len(b)):
+            x0, y0, x1, y1, ta = b[i]; u0, v0, u1, v1, tb = b[j]
+            assert min(x1, u1) - max(x0, u0) <= 1 or min(y1, v1) - max(y0, v0) <= 3, (ta, tb)   # text boxes include line spacing
+    # karakas off: only the karakas go
+    off = page.evaluate("""() => { localStorage.setItem('gl-kar', '0'); const d = document.createElement('div'); d.innerHTML = vargaSVG('D1');
+      return [d.querySelectorAll('text.kk.kt').length, d.querySelectorAll('text.nkc').length]; }""")
+    assert off[0] == 0 and off[1] == len(info["nk"]), off
+    # five grahas in the 2nd: every label inside the house's triangle, the other houses at full size
+    crowd = page.evaluate("""() => {
+      const b = [{b:"Lagna",sign:0,deg:"8°22'",nk:"Ash"},{b:"Moon",sign:6,deg:"13°35'",nk:"Swa"}];
+      [["Sun","4°12'","Kri"],["Mercury","11°48'","Roh"],["Venus","17°05'","Roh"],["Mars","24°36'","Mri"],["Saturn","28°51'","Mri"]].forEach(([p,d,n]) => b.push({b:p,sign:1,deg:d,nk:n}));
+      const kar = {Sun:"AK",Mercury:"AmK",Venus:"BK",Mars:"MK",Saturn:"PK",Moon:"GK"}, old = STYLE; STYLE = "north";
+      const host = document.createElement('div'); host.style.cssText = "position:absolute;left:0;top:0;width:400px"; document.body.appendChild(host);
+      host.innerHTML = chartSVG(0, b, "Test", true, null, null, {kar, pads: Array.from({length:12}, () => [])}); STYLE = old;
+      const s = host.querySelector('svg'), m = s.getScreenCTM().inverse(), pt = s.createSVGPoint(), out = [];
+      s.querySelectorAll('text.pn, text.dg, text.nkc, text.kk.kt').forEach(t => { const r = t.getBoundingClientRect();
+        for (const [x, y] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) { pt.x = x; pt.y = y; const q = pt.matrixTransform(m); out.push([t.textContent, q.x, q.y]); } });
+      const moon = [...s.querySelectorAll('text.pn')].find(t => t.textContent === 'Mo').getBoundingClientRect().height,
+            sun = [...s.querySelectorAll('text.pn')].find(t => t.textContent === 'Su').getBoundingClientRect().height;
+      host.remove(); return {pts: out, moon, sun}; }""")
+    for t, x, y in crowd["pts"]:
+        if t.replace("\xa0", "").replace("·", "") in ("Mo", "13°35′", "Swa", "GK", "As", "8°22′", "Ash"):
+            continue
+        # house 2 is the triangle (0,0) (200,0) (100,100): inside means y >= 0, y <= x and y <= 200 - x (2 units of slack)
+        assert y >= -2 and y <= x + 2 and y <= 202 - x, (t, round(x), round(y))
+    assert crowd["sun"] < crowd["moon"] - 1, crowd       # only the crowded house is smaller
+    done(page, coverage)
