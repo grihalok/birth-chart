@@ -128,6 +128,9 @@ def test_coordinates_by_hand_and_form_errors(browser, coverage, engine, viewport
     page.fill("#f-off", "0")
     page.click("#go")
     page.wait_for_selector("#result:not([hidden])")
+    # the town is not needed once the coordinates are typed in (19 Dec 2026): the coordinates stand for the place
+    assert page.get_attribute("#f-place", "required") is None
+    assert "51.5074" in page.inner_text("#r-meta")
     # a place that is not in the list
     page.click(".another")
     page.fill("#f-place", "zzqqxx")

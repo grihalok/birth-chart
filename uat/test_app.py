@@ -501,7 +501,13 @@ def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_
     page.select_option("#tx-filter", "Saturn")
     tab(page, "chart"); cast(page)
     page.click('[data-jt="trn"]'); page.wait_for_selector(".ov-main .trkey b")
-    assert page.locator(".ov-main text.nt.tr").count() > 0
+    # North: the transits in the outer ring around the birth chart, none inside the houses (19 Dec 2026)
+    page.wait_for_selector(".ov-main svg.trring")
+    assert page.locator(".ov-main svg.trring text.rg").count() > 0 and page.locator(".ov-main text.nt.tr").count() == 0
+    page.select_option(".ov-main ~ * [data-style-sel], [data-style-sel]", "south")
+    page.wait_for_function("document.querySelectorAll('.ov-main text.nt.tr').length > 0")   # South: inside the houses
+    assert page.locator(".ov-main svg.trring").count() == 0
+    page.select_option("[data-style-sel]", "north"); page.wait_for_selector(".ov-main svg.trring")
     page.click('[data-jt="trn"]'); page.wait_for_function("!document.querySelector('.ov-main .trkey')")
     page.click('#gnav [data-g="timing"]'); assert "Transits" not in page.inner_text("#gnav .g-sub")
     page.click('#gnav [data-g="chart"]'); assert "Pancha Pakshi" in page.inner_text("#gnav .g-sub")
