@@ -58,6 +58,12 @@ jobs:
           python3 assets/night_icons.py
           # launch screen: plain system splash, NavGraha launch image shown by the app page
           python3 assets/android_splash.py
+          # notification icon: the NavGraha shankh in a hexagon, one colour, as Android requires (Arcchit, 19 Dec 2026);
+          # without it Android shows its own yellow "i". Colour is set in capacitor.config.json (saffron #C8641A).
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p android/app/src/main/res/drawable-$d
+            cp assets/notification-icon/ic_stat_navgraha_$d.png android/app/src/main/res/drawable-$d/ic_stat_navgraha.png
+          done
           npx cap sync android
           # Location while the app is open: approximate only (Arcchit, 18 Dec 2026, for Google Play). The Panchang town
           # (rounded to about 1 km) and Cast Current Transit Chart need no more. Capacitor's web location bridge accepts

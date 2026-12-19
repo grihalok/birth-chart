@@ -7,7 +7,19 @@
     "backgroundColor": "#FFFEF9"
   },
   "plugins": {
-    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
-    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#FFFEF9", "showSpinner": false }
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFFEF9",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_navgraha",
+      "iconColor": "#C8641A"
+    }
   }
 }
