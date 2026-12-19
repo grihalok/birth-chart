@@ -123,7 +123,7 @@ window.GLEphemeris = (function () {
     if (!S.data) return;                            // a view or column tapped before the month has loaded
     const d = S.data, today = todayIn(S.place.timezone);
     const bodies = d.bodies;
-    const head = `<tr><th class="eph-corner">${S.view === "nak" ? "Nakshatra" : S.view === "spd" ? "Per day" : "Longitude"}</th>${bodies.map((b, i) =>
+    const head = `<tr><th class="eph-corner">Date</th>${bodies.map((b, i) =>
       `<th data-col="${i}" class="${S.col === i ? "on" : ""}" style="--pc:${COL[b]}">${b}</th>`).join("")}</tr>`;
     const rows = d.rows.slice(1).map((r, k) => {
       const prev = d.rows[k];

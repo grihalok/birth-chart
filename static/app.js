@@ -501,8 +501,33 @@ function rasiBodies() {
   return out.sort((a, b) => degNum(a.deg) - degNum(b.deg));
 }
 function vargaSVG(n, showDeg = true) {
-  const vc = C.varga_charts[n];
-  return chartSVG(si(vc.lagna), n === "D1" && showDeg ? rasiBodies() : vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg, null, n === "D1" && showDeg ? trOverlay() : null, n === "D1" ? jaiShown() : null);
+  const vc = C.varga_charts[n], L = si(vc.lagna), tr = n === "D1" && showDeg ? trOverlay() : null, ring = !!(tr && STYLE === "north");
+  const svg = chartSVG(L, n === "D1" && showDeg ? rasiBodies() : vargaBodies(n), `${VARGA_NAMES[n]} · ${n}`, showDeg, null, ring ? null : tr, n === "D1" ? jaiShown() : null);
+  return ring ? trRingSVG(svg, L, tr) : svg;
+}
+/* North Indian Rashi chart with the transits in an outer ring (Arcchit, 19 Dec 2026, from a senior astrologer's sketch):
+   the birth chart inside, a band around it divided by its diagonals carried outwards, and each transiting graha in the
+   band beside the house it occupies, in saffron with a small T. South and East charts keep the transits in the houses. */
+function trRingSVG(inner, L, tr) {
+  const B = 58, W = 400 + 2 * B, m = 100 + B / 2, by = Array.from({ length: 13 }, () => []);
+  tr.forEach(x => by[(x.sign - L + 12) % 12 + 1].push(`<tspan class="tt" dy="-6">T</tspan><tspan dy="6">${PAB[x.b]}${x.retro ? "(R)" : ""}</tspan>`));
+  // [x, y, "r" row | "c" column] at the middle of each house's part of the band
+  const P = { 1: [B + 200, B * .42, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .42, B + 200, "c"], 5: [B / 2, W - m, "c"],
+    6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .42, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .42, B + 200, "c"], 11: [W - B / 2, m, "c"] };
+  let t = "";
+  for (let h = 1; h <= 12; h++) {
+    const [x, y, k] = P[h], a = by[h]; if (!a.length) continue;
+    if (k === "r") t += `<text x="${x}" y="${y + 3}" class="rg"${(h === 1 || h === 7) && a.length > 2 ? ' style="font-size:14px"' : ""} text-anchor="middle" dominant-baseline="middle">${a.join(" ")}</text>`;
+    else { const y0 = y - (a.length - 1) * 10; a.forEach((g, i) => { t += `<text x="${x}" y="${y0 + i * 20 + 3}" class="rg" text-anchor="middle" dominant-baseline="middle">${g}</text>`; }); }
+  }
+  const ln = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="rl"/>`;
+  const lines = ln(0, 0, B, B) + ln(W, 0, W - B, B) + ln(0, W, B, W - B) + ln(W, W, W - B, W - B)
+    + ln(B + 200, B, 200, 0) + ln(B + 200, B, 2 * B + 200, 0) + ln(B + 200, W - B, 200, W) + ln(B + 200, W - B, 2 * B + 200, W)
+    + ln(B, B + 200, 0, 200) + ln(B, B + 200, 0, 2 * B + 200) + ln(W - B, B + 200, W, 200) + ln(W - B, B + 200, W, 2 * B + 200);
+  return `<svg viewBox="-2 -2 ${W + 4} ${W + 4}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rashi chart with today's transits in the outer ring" class="trring">
+  <style>.rl{stroke:#a97c2f;stroke-width:1.1}.rg{font:700 17px 'EB Garamond',serif;fill:#c8641a}.rg .tt{font-size:11px;font-weight:800}</style>
+  <rect x="0" y="0" width="${W}" height="${W}" fill="#fbf6ea" stroke="#2E3A56" stroke-width="2"/>${lines}
+  <svg x="${B}" y="${B}" width="400" height="400" viewBox="-2 -2 404 404">${inner.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "")}</svg>${t}</svg>`;
 }
 // Rasi tulya Navamsa: navamsa signs of the grahas, read from the Rasi (D1) Lagna
 function rtnSVG() {

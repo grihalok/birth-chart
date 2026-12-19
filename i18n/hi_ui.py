@@ -248,7 +248,7 @@ PHRASES = {
 # Short labels: plain word replacements inside any text (after the Jyotish names). Kept to words that do not
 # also occur inside longer English sentences that already have their own translation above.
 LABELS = {
-    "Ends": "समाप्ति", "Time": "समय", "Date": "तिथि", "Year": "वर्ष", "Years": "वर्ष", "Month": "माह", "Lords": "स्वामी",
+    "Ends": "समाप्ति", "Time": "समय", "Date": "दिनांक", "Year": "वर्ष", "Years": "वर्ष", "Month": "माह", "Lords": "स्वामी",
     "Rule": "नियम", "Points": "बिंदु", "Signs": "राशियाँ", "Natal": "जन्म", "natal": "जन्म", "Annual": "वार्षिक",
     "Current": "वर्तमान", "Next": "अगला", "Previous": "पिछला", "Major": "मुख्य", "Sub": "उप", "lord": "स्वामी",
     "Required": "आवश्यक", "Neutral": "सम", "Mean": "माध्य", "True": "स्पष्ट", "Body": "पिंड",
