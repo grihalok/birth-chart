@@ -282,7 +282,7 @@ const MTXT = () => { if (MSVG && MSVG.isConnected) return MSVG; try { const ns =
   sv.setAttribute("style", "position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"); sv.setAttribute("aria-hidden", "true");
   MSVG = document.createElementNS(ns, "text"); sv.appendChild(MSVG); document.body.appendChild(sv); return MSVG; } catch { return null; } };
 const MCTX = (() => { try { return document.createElement("canvas").getContext("2d"); } catch { return null; } })();
-const F_PN = "700 21px 'EB Garamond', serif", F_RT = "700 15px 'EB Garamond', serif", F_SM = "600 10.5px Inter, sans-serif",
+const F_PN = "700 26px 'EB Garamond', serif", F_RT = "700 15px 'EB Garamond', serif", F_SM = "600 10.5px Inter, sans-serif",
   F_DG = "600 11.5px Inter, sans-serif", F_DGL = "600 13px 'EB Garamond', serif", F_KT = "700 11.5px Inter, sans-serif", F_NK = "600 12.5px 'EB Garamond', serif";
 const TW = (t, font, per) => { const s = window.GL_I18N && GL_I18N.lang !== "en" ? GL_I18N.t(t) : t;
   const t2 = MTXT(); if (t2) { t2.setAttribute("style", `font:${font}`); t2.textContent = s; const w = t2.getComputedTextLength(); if (w > 0) return w; }
@@ -299,15 +299,15 @@ function labelFor(b, deg, retro, showDeg, nk, kar) {
   const nkw = nk ? TW(nk, F_CZ, 7.5) + nk.length * 0.5 + 3 : 0, kw = kar ? TW((nk ? "·\u00a0" : "") + kar, F_KT, 7) + (nk ? 2 : 0) : 0, l2 = nkw + kw;
   const w = Math.max(l1, l2), two = l2 > 0;
   const at = (x, y) => {
-    const cx = x + w / 2, x1 = cx - l1 / 2, y1 = two ? y - 6 : y;
+    const cx = x + w / 2, x1 = cx - l1 / 2, y1 = two ? y - 7 : y;
     let o = `<text x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" class="pn" fill="${c}" dominant-baseline="middle">${PAB[b]}${retro ? `<tspan class="rt">(R)</tspan>` : ""}</text>`;
     if (d2) o += `<text x="${(x1 + nw + rw + 4).toFixed(1)}" y="${(y1 + 1).toFixed(1)}" class="dg" dominant-baseline="middle">${d2}</text>`;
     if (two) { const x2 = cx - l2 / 2;
-      if (nk) o += `<text x="${x2.toFixed(1)}" y="${(y + 11).toFixed(1)}" class="nkc" dominant-baseline="middle">${nk}</text>`;
-      if (kar) o += `<text x="${(x2 + nkw + (nk ? 2 : 0)).toFixed(1)}" y="${(y + 11).toFixed(1)}" class="kk kt" dominant-baseline="middle">${nk ? "·\u00a0" : ""}${kar}</text>`; }
+      if (nk) o += `<text x="${x2.toFixed(1)}" y="${(y + 13).toFixed(1)}" class="nkc" dominant-baseline="middle">${nk}</text>`;
+      if (kar) o += `<text x="${(x2 + nkw + (nk ? 2 : 0)).toFixed(1)}" y="${(y + 13).toFixed(1)}" class="kk kt" dominant-baseline="middle">${nk ? "·\u00a0" : ""}${kar}</text>`; }
     return o;
   };
-  return { w, h: two ? 38 : 26, at };
+  return { w, h: two ? 44 : 30, at };
 }
 function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null, jai = null) {
   // jai (Rashi D1 only): {kar: {graha: "AK"…}, pads: [[{t, key}] per sign]}: karakas beside the grahas, Arudha padas in each house
@@ -419,7 +419,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   drawAll(); UNI.k = Math.max(UNI.need, 0.72); const g = drawAll();
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
   <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}text.num{font:700 16px 'EB Garamond',serif;fill:#7a5418}
-  .pn{font:700 21px 'EB Garamond',serif}.rt{font:700 15px 'EB Garamond',serif}.kk{font:700 10.5px Inter,'EB Garamond',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'EB Garamond',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'EB Garamond',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
+  .pn{font:700 26px 'EB Garamond',serif}.rt{font:700 15px 'EB Garamond',serif}.kk{font:700 10.5px Inter,'EB Garamond',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'EB Garamond',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'EB Garamond',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
   .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.kk.kt{font-size:11.5px}.nkc{font:600 11.5px Cinzel,'EB Garamond',serif;letter-spacing:.04em;fill:#2F2B26}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
   .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.nt.tr{font:700 15px 'EB Garamond',serif;fill:#c8641a}.nt .tt{font-size:9.5px;font-weight:800}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
