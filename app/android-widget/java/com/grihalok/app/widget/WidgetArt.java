@@ -95,6 +95,7 @@ final class WidgetArt {
                 View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
         root.layout(0, 0, w, h);
         clipped = overflows(root, root, w, h);
+        squashed(root);                                          // a line with no room is left out, never drawn as dots
         // where each tappable view sits, in dp, for the picture's tap zones
         for (int i = 0; ids != null && i < ids.length; i++) {
             View t = root.findViewById(ids[i]);
@@ -110,6 +111,20 @@ final class WidgetArt {
         root.draw(cv);
         for (AnalogClock k : clocks) hands(cc, cv, root, k);
         return b;
+    }
+
+    /** Hides text squeezed below the height of one of its lines (its space stays, so nothing else moves). */
+    private static void squashed(View x) {
+        if (x.getVisibility() != View.VISIBLE) return;
+        if (x instanceof TextView) {
+            TextView t = (TextView) x;
+            if (t.getText().length() > 0 && t.getHeight() > 0 && t.getHeight() < t.getLineHeight() * 0.8f) t.setVisibility(View.INVISIBLE);
+            if (t.getText().length() > 0 && t.getHeight() == 0) t.setVisibility(View.INVISIBLE);
+        }
+        if (x instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) x;
+            for (int i = 0; i < g.getChildCount(); i++) squashed(g.getChildAt(i));
+        }
     }
 
     /** Any visible text cut off: taller than its box, or its box outside the widget. */

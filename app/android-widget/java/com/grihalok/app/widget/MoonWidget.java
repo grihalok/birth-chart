@@ -110,7 +110,7 @@ public abstract class MoonWidget extends BaseWidget {
         Facts f = facts(n, page, hi);
         if (f == null) { v.setViewVisibility(R.id.w_body, View.GONE); v.setViewVisibility(R.id.w_wait, View.VISIBLE); return; }
         float dp = c.getResources().getDisplayMetrics().density;
-        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 66 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
+        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 60 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
         String tname = f.tithi.optString("name"), shortName = last(tname), lit = f.lit() + "% " + (hi ? "प्रकाशित" : "lit");
         String nakName = f.nak == null ? "" : f.nak.optString("name");
         v.setTextViewText(R.id.w_m_tithi, shortName);

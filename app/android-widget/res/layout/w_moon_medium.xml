@@ -14,8 +14,8 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
 <TextView android:id="@+id/w_m_cap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="9sp" android:textColor="@color/w_label" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:letterSpacing="0.12"/>
-<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<TextView android:id="@+id/w_m_tithi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="21sp" android:textColor="@color/w_title" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/w_m_tithi" android:layout_width="wrap_content" android:layout_weight="1" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="21sp" android:textColor="@color/w_title" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
 <TextView android:id="@+id/w_m_group" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="8.5sp" android:textColor="@color/w_label" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:background="@drawable/w_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:layout_marginStart="8dp" android:letterSpacing="0.08"/>
 </LinearLayout>
 <TextView android:id="@+id/w_m_until" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="11sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" />
