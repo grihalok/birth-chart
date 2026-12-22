@@ -325,7 +325,12 @@ def compact(r, next_sunrise=None):
             "headline": r["headline"], "headline_hi": r["headline_hi"], "brief": brief, "brief_hi": brief_hi,
             "moon_house": ch["house"], "tara": t["tara"], "tara_hi": i18n.tr(t["tara"], "hi"),
             "best": {"start": r["best"]["start"], "end": r["best"]["end"]} if r["best"] else None,
-            "chandrashtama": r["chandrashtama"], "bird": r["natal"]["bird"]}
+            "chandrashtama": r["chandrashtama"], "bird": r["natal"]["bird"],
+            # the four tiles of the Your Day widgets (Arcchit's Option A, 22 Dec 2026): the parts through the day
+            "taras": [{"tara": x["tara"], "tara_hi": i18n.tr(x["tara"], "hi"), "nature": x["nature"], "start": x["start"], "end": x["end"]}
+                      for x in r["tara"]],
+            "moons": [{"house": m["house"], "nature": m["nature"], "start": m["start"], "end": m["end"]} for m in r["chandra"]],
+            "dasha": {"maha": r["dasha"]["mahadasha"], "antar": r["dasha"]["antardasha"]} if r["dasha"] else None}
 
 
 def natal_bird(birth):

@@ -182,6 +182,8 @@ def test_compact_and_widget_feed(client):
     c = yourday.compact(r, "2026-12-23T07:14")
     assert c["brief"] == "Chandrashtama to 6:26 pm tomorrow" and c["brief_hi"] == "चंद्राष्टम कल 6:26 अपराह्न तक"
     assert c["best"] == {"start": "2026-12-22T13:35", "end": "2026-12-22T14:24"} and c["bird"] == "Crow"
+    assert [(x["tara"], x["nature"]) for x in c["taras"]] == [("Naidhana", "unfavourable"), ("Mitra", "favourable")]
+    assert c["taras"][1]["tara_hi"] == "मित्र" and c["moons"][0]["house"] == 8 and c["dasha"] == {"maha": "Saturn", "antar": "Ketu"}
     c2 = yourday.compact(yourday.your_day(SAMPLE, "2026-12-25", *DELHI))
     assert c2["brief"] == "9th Moon · Sampat Tara" and c2["brief_hi"] == "9वाँ चंद्र · सम्पत तारा"
     me = "2000-01-01|12:00|5.5|28.6139|77.209"
