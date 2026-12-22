@@ -73,7 +73,7 @@ public final class WidgetCore {
         {"Auspicious", "शुभ"}, {"Good for travel", "यात्रा के लिए अच्छा"}, {"Better to wait", "प्रतीक्षा करें"},
         {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
         {"YOUR DAY", "आपका दिन"}, {"FOR YOU", "आपके लिए"}, {"Your Best Hour", "आपका सर्वोत्तम समय"}, {"None today", "आज कोई नहीं"},
-        {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"},
+        {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"}, {"Reading your day…", "आपका दिन पढ़ा जा रहा है…"},
         {"Choose your chart in the app: tap the star beside it in Saved", "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ"},
     };
     static String L(String en) {
@@ -123,7 +123,7 @@ public final class WidgetCore {
                     + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird)
                     + (me.isEmpty() ? "" : "&me=" + URLEncoder.encode(me, "UTF-8"));
             HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
-            h.setConnectTimeout(8000); h.setReadTimeout(8000);
+            h.setConnectTimeout(8000); h.setReadTimeout(me.isEmpty() ? 8000 : 20000);   // Your Day takes the server a few seconds more
             if (h.getResponseCode() == 200) {
                 InputStream in = h.getInputStream();
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -136,6 +136,12 @@ public final class WidgetCore {
                 return d;
             }
         } catch (Exception ignored) {}
+        if (saved == null) {                     // no copy for this chart yet: the last copy for the same place still shows the Panchang
+            try {
+                String s = sp.getString("feed", null), k = sp.getString("feedPlace", "");
+                if (s != null && k.endsWith("|" + placeKey(p))) saved = new JSONObject(s);
+            } catch (Exception ignored) {}
+        }
         return saved;
     }
 

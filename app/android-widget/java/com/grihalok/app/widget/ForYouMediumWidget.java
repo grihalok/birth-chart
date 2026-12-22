@@ -21,11 +21,12 @@ public class ForYouMediumWidget extends BaseWidget {
         v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
         v.setTextColor(R.id.w_chog, qualityColour(c, q));
         v.setTextViewText(R.id.w_chog_sub, ch[0] == null ? "" : n.until(ch[0]));
-        JSONObject y = WidgetCore.me(c).isEmpty() ? null : n.yourDay();
+        boolean mine = !WidgetCore.me(c).isEmpty();
+        JSONObject y = mine ? n.yourDay() : null;
         if (y == null) {
             v.setViewVisibility(R.id.w_yd_box, View.GONE);
             v.setViewVisibility(R.id.w_yd_none, View.VISIBLE);
-            v.setTextViewText(R.id.w_yd_none, WidgetCore.L("Choose your chart in the app: tap the star beside it in Saved"));
+            v.setTextViewText(R.id.w_yd_none, WidgetCore.L(mine ? "Reading your day…" : "Choose your chart in the app: tap the star beside it in Saved"));
             return;
         }
         v.setViewVisibility(R.id.w_yd_box, View.VISIBLE);
