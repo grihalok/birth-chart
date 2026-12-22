@@ -15,25 +15,70 @@ extension Now {
 }
 
 private func ydQuality(_ v: String) -> String? { v == "good" ? "good" : (v == "gently" || v == "quiet") ? "bad" : nil }
+private let GOOD = Color(hex: 0x3F9A5E), BAD = Color(hex: 0xC25A42), MIXED = Color(hex: 0xC8902D), NAVY = Color(hex: 0x7D8BB0), MUTE = Color(hex: 0x9A948A)
+private func natureColour(_ n: String?) -> Color { n == "favourable" ? GOOD : n == "unfavourable" ? BAD : MIXED }
+private func birdColour(_ a: String) -> Color { a == "Ruling" || a == "Eating" ? GOOD : a == "Dying" ? BAD : a == "Walking" ? MIXED : MUTE }
+private let SHORT: [String: (String, String)] = ["Sun": ("Su", "सू"), "Moon": ("Mo", "चं"), "Mars": ("Ma", "मं"), "Mercury": ("Me", "बु"),
+    "Jupiter": ("Ju", "गु"), "Venus": ("Ve", "शु"), "Saturn": ("Sa", "श"), "Rahu": ("Ra", "रा"), "Ketu": ("Ke", "के")]
+private func nth(_ n: Int, _ hi: Bool) -> String {
+    if hi { return "\(n)वाँ" }
+    let s = (11...13).contains(n % 100) ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th"
+    return "\(n)\(s)"
+}
 
-/// The Your Day lines: name, headline, the short reason and the best hour.
+/// One of the four glass tiles: a small label, a coloured dot and the value.
+struct YDChip: View {
+    let label: String
+    let value: String
+    let colour: Color
+    let t: Theme
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+            HStack(spacing: 4) {
+                Circle().fill(colour).frame(width: 6, height: 6)
+                Text(value).font(serif(13, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.75)
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 7, v: 4, r: 11)
+    }
+}
+
+/// Option A (Arcchit, 22 Dec 2026): the headline, the four tiles (Moon, Tara, Dasha, bird) and the best hour.
 struct YourDayBlock: View {
     let y: YDay
     let name: String
     let title: String
     let n: Now
     let t: Theme
+    func part(_ a: [YDay.Part]?) -> YDay.Part? {
+        guard let a = a, !a.isEmpty else { return nil }
+        return a.first { p in (n.clock.d(p.start) ?? .distantFuture) <= n.at && n.at < (n.clock.d(p.end) ?? .distantPast) } ?? a.first
+    }
     var body: some View {
         let lg = n.lang, hi = lg == .hi
+        let m = part(y.moons), ta = part(y.taras), act = n.pakshi?.0 ?? ""
         VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: L(title, lg) + " · " + (name.isEmpty ? L("My Chart", lg) : name), t: t)
-            Text(hi ? y.headline_hi : y.headline).font(serif(17, .bold)).foregroundStyle(t.quality(ydQuality(y.verdict)))
-                .lineLimit(2).minimumScaleFactor(0.75).padding(.top, 4)
-            Text(hi ? y.brief_hi : y.brief).font(serif(11.5)).foregroundStyle(t.text).lineLimit(2).padding(.top, 2)
-            Spacer(minLength: 4)
-            Text(L("Your Best Hour", lg)).font(serif(10)).foregroundStyle(t.muted)
-            Text(y.best.map { n.clock.span($0.start, $0.end) } ?? L("None today", lg))
-                .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
+            Text(hi ? y.headline_hi : y.headline).font(serif(16, .bold)).foregroundStyle(t.quality(ydQuality(y.verdict)))
+                .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 3)
+            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
+                GridRow {
+                    YDChip(label: L("Moon", lg), value: nth(m?.house ?? y.moon_house ?? 0, hi), colour: natureColour(m?.nature), t: t)
+                    YDChip(label: L("Tara", lg), value: (hi ? ta?.tara_hi : ta?.tara) ?? "–", colour: natureColour(ta?.nature), t: t)
+                }
+                GridRow {
+                    YDChip(label: L("Dasha", lg), value: y.dasha.map { "\(hi ? SHORT[$0.maha]?.1 ?? $0.maha : SHORT[$0.maha]?.0 ?? $0.maha) · \(hi ? SHORT[$0.antar]?.1 ?? $0.antar : SHORT[$0.antar]?.0 ?? $0.antar)" } ?? "–",
+                           colour: NAVY, t: t)
+                    YDChip(label: L(y.bird ?? "", lg), value: act.isEmpty ? "–" : L(act, lg), colour: birdColour(act), t: t)
+                }
+            }.padding(.top, 6)
+            Spacer(minLength: 3)
+            HStack(alignment: .firstTextBaseline) {
+                Text(L("Best", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                Spacer(minLength: 4)
+                Text(y.best.map { n.clock.span($0.start, $0.end) } ?? L("None today", lg))
+                    .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
+            }
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
@@ -73,20 +118,22 @@ struct ForYouView: View {
 
     func content(_ n: Now, _ t: Theme) -> some View {
         let h = n.hora.0, c = n.chog.0, lg = n.lang
-        return HStack(alignment: .top, spacing: 11) {
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: L("Right Now", lg), t: t)
-                Spacer(minLength: 4)
-                Text(L("Hora", lg)).font(serif(10)).foregroundStyle(t.muted)
-                Text(h?.lord ?? "–").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1)
-                Text(h.map { until(n.clock, $0.end, lg) } ?? "").font(serif(10.5)).foregroundStyle(t.muted).lineLimit(1)
-                Spacer(minLength: 4)
-                Text(L("Choghadiya", lg)).font(serif(10)).foregroundStyle(t.muted)
-                Text(c?.name ?? "–").font(serif(16, .bold)).foregroundStyle(t.quality(c?.quality)).lineLimit(1)
-                Text(c.map { until(n.clock, $0.end, lg) } ?? "").font(serif(10.5)).foregroundStyle(t.muted).lineLimit(1)
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 5) {
+                Eyebrow(text: L("Right Now", lg) + " · " + n.clock.hm(n.at), t: t)
+                Spacer(minLength: 2)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L("Hora", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                    Text(h?.lord ?? "–").font(serif(16, .bold)).foregroundStyle(t.title).lineLimit(1)
+                    Text(h.map { until(n.clock, $0.end, lg) } ?? "").font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1)
+                }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L("Choghadiya", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                    Text(c?.name ?? "–").font(serif(15, .bold)).foregroundStyle(t.quality(c?.quality)).lineLimit(1)
+                    Text(c.map { until(n.clock, $0.end, lg) } ?? "").font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1)
+                }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            Rectangle().fill(t.rule).frame(width: 1)
-            mine(n, t).frame(maxWidth: .infinity).layoutPriority(1)
+            mine(n, t).frame(maxWidth: .infinity).layoutPriority(1.45)
         }
     }
 

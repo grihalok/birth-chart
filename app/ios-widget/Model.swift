@@ -72,6 +72,14 @@ struct YDay: Codable {
     let brief: String
     let brief_hi: String
     let best: Win?
+    // the four tiles (Option A, 22 Dec 2026); optional so an older cached feed still reads
+    struct Part: Codable { let start: String; let end: String; let nature: String; var house: Int? = nil; var tara: String? = nil; var tara_hi: String? = nil }
+    struct Dasha: Codable { let maha: String; let antar: String }
+    var moon_house: Int? = nil
+    var taras: [Part]? = nil
+    var moons: [Part]? = nil
+    var dasha: Dasha? = nil
+    var bird: String? = nil
 }
 
 struct WData: Codable {
@@ -459,7 +467,7 @@ let HINDI: [String: String] = [
     "Cock": "मुर्गा", "Peacock": "मोर", "Ruling": "शासन", "Eating": "भोजन", "Walking": "गमन", "Sleeping": "शयन",
     "Dying": "मरण", "Choose your birth bird in Edit Widget": "विजेट संपादित करें में अपना जन्म पक्षी चुनें",
     "Your Day": "आपका दिन", "For You": "आपके लिए", "Your Best Hour": "आपका सर्वोत्तम समय", "None today": "आज कोई नहीं",
-    "My Chart": "मेरी कुंडली", "Right Now": "अभी",
+    "My Chart": "मेरी कुंडली", "Right Now": "अभी", "Moon": "चंद्र", "Tara": "तारा", "Dasha": "दशा", "Best": "सर्वोत्तम",
     "Choose your chart in the app: tap the star beside it in Saved": "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ",
 ]
 func L(_ s: String, _ lang: WLang) -> String { lang == .hi ? (HINDI[s] ?? s) : s }

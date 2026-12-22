@@ -13,7 +13,7 @@ public class ForYouMediumWidget extends BaseWidget {
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
         label(v, R.id.w_k_hora, "Hora");
         label(v, R.id.w_k_chog, "Choghadiya");
-        v.setTextViewText(R.id.w_place, WidgetCore.L("RIGHT NOW"));
+        v.setTextViewText(R.id.w_place, (WidgetCore.L("RIGHT NOW") + " · " + n.hm(n.at)).toUpperCase());
         JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
         v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
         v.setTextViewText(R.id.w_hora_sub, h[0] == null ? "" : n.until(h[0]));
@@ -31,6 +31,6 @@ public class ForYouMediumWidget extends BaseWidget {
         }
         v.setViewVisibility(R.id.w_yd_box, View.VISIBLE);
         v.setViewVisibility(R.id.w_yd_none, View.GONE);
-        YourDayParts.fill(c, v, y, WidgetCore.meName(c), R.id.w_head, R.id.w_yd_head, R.id.w_yd_brief, R.id.w_k_best, R.id.w_yd_best, "FOR YOU");
+        YourDayParts.fill(c, v, n, y, WidgetCore.meName(c), "FOR YOU");
     }
 }

@@ -74,6 +74,7 @@ public final class WidgetCore {
         {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
         {"YOUR DAY", "आपका दिन"}, {"FOR YOU", "आपके लिए"}, {"Your Best Hour", "आपका सर्वोत्तम समय"}, {"None today", "आज कोई नहीं"},
         {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"}, {"Reading your day…", "आपका दिन पढ़ा जा रहा है…"},
+        {"Moon", "चंद्र"}, {"Tara", "तारा"}, {"Dasha", "दशा"}, {"Best", "सर्वोत्तम"},
         {"Choose your chart in the app: tap the star beside it in Saved", "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ"},
     };
     static String L(String en) {

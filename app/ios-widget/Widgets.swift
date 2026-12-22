@@ -28,7 +28,7 @@ struct Theme {
     var bad: Color { dark ? Color(hex: 0xFFB09F) : Color(hex: 0x9A3A2C) }
     var pill: Color { dark ? Color(hex: 0xEDC26C, 0.18) : Color(hex: 0xA97C2F, 0.12) }
     // glass panes (7 Dec 2026)
-    var pane: Color { dark ? Color.white.opacity(0.055) : Color.white.opacity(0.65) }
+    var pane: Color { dark ? Color.white.opacity(0.07) : Color.white.opacity(0.55) }
     var paneEdge: Color { dark ? Color.white.opacity(0.10) : Color(hex: 0xA08246, 0.16) }
     var track: Color { dark ? Color.white.opacity(0.16) : Color(hex: 0x2F2B26, 0.10) }
     var gold: Color { dark ? Color(hex: 0xEDC26C) : Color(hex: 0x9A6F1E) }
@@ -47,10 +47,11 @@ struct CardBackground: View {
             // glass card (7 Dec 2026; dark mode deepened, "A · Deep navy", 9 Dec 2026): a tinted panel, a soft shine from the top left and a fine light edge
             let dark = scheme == .dark
             ZStack {
-                LinearGradient(colors: dark ? [Color(hex: 0x1F2944), Color(hex: 0x0B0F1D)] : [Color(hex: 0xFFFEF9), Color(hex: 0xF6EEDC)],
+                // glass for every widget (Arcchit, 22 Dec 2026): a more see-through tint, a brighter sheen and edge
+                LinearGradient(colors: dark ? [Color(hex: 0x1F2944, 0.80), Color(hex: 0x0B0F1D, 0.72)] : [Color(hex: 0xFFFEF9, 0.78), Color(hex: 0xF6EEDE, 0.66)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                LinearGradient(colors: [Color.white.opacity(dark ? 0.05 : 0.55), .clear], startPoint: .topLeading, endPoint: .center)
-                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.12 : 0.8), lineWidth: 1)
+                LinearGradient(colors: [Color.white.opacity(dark ? 0.10 : 0.75), .clear], startPoint: .topLeading, endPoint: .center)
+                ContainerRelativeShape().strokeBorder(Color.white.opacity(dark ? 0.16 : 0.95), lineWidth: 1)
             }
         }
     }

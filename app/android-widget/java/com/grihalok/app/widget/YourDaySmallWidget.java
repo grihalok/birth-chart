@@ -19,6 +19,6 @@ public class YourDaySmallWidget extends BaseWidget {
             v.setTextViewText(R.id.w_wait, WidgetCore.L(mine ? "Reading your day…" : "Choose your chart in the app: tap the star beside it in Saved"));
             return;
         }
-        YourDayParts.fill(c, v, y, WidgetCore.meName(c), R.id.w_head, R.id.w_yd_head, R.id.w_yd_brief, R.id.w_k_best, R.id.w_yd_best, "YOUR DAY");
+        YourDayParts.fill(c, v, n, y, WidgetCore.meName(c), "YOUR DAY");
     }
 }
