@@ -142,16 +142,16 @@ struct ForYouView: View {
 
     func content(_ n: Now, _ t: Theme) -> some View {
         let h = n.hora.0, c = n.chog.0, lg = n.lang
-        return HStack(alignment: .top, spacing: 12) {
+        return GeometryReader { g in HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
                 Eyebrow(text: L("Right Now", lg) + " · " + n.clock.hm(n.at), t: t)
                 livePane(L("Hora", lg), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end,
                          n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 16)
                 livePane(L("Choghadiya", lg), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
                          n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 15)
-            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            mine(n, t).frame(maxWidth: .infinity).layoutPriority(1.45)
-        }
+            }.frame(width: max(0, (g.size.width - 12) * 0.41), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
+            mine(n, t).frame(maxWidth: .infinity, maxHeight: .infinity)   // the Right Now half keeps its width, chart or no chart
+        } }
     }
 
     /// A glass pane with the name, a live bar, the time left (it counts down by itself) and one more line.
