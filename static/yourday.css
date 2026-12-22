@@ -1,25 +1,25 @@
 /* NavGraha: Your Day (22 Dec 2026). App only. */
 .yd { background: linear-gradient(165deg, #fffdf7 0%, #f8efdc 100%); border: 1px solid #dcc79c; border-radius: 24px;
   padding: 18px 16px 16px; box-shadow: 0 14px 34px rgba(35,45,69,.16); }
-.yd-k { font: 600 13px/1 "EB Garamond", serif; letter-spacing: .14em; text-transform: uppercase; color: #9a7330;
+.yd-k { font: 700 11.5px/1 "EB Garamond", serif; letter-spacing: .16em; text-transform: uppercase; color: #9a7330;
   display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
-.yd-who { font: 600 14.5px "EB Garamond", serif; color: #232d45; letter-spacing: .02em; border: 1px solid #dcc79c;
-  border-radius: 20px; padding: 5px 10px; background: #fff; cursor: pointer; text-transform: none; }
-.yd-h { font: 600 27px/1.15 "EB Garamond", serif; color: #232d45; margin: 10px 0 4px; }
-.yd-why { font: italic 16.5px/1.4 "EB Garamond", serif; color: #4a4f5c; margin: 0 0 14px; }
+.yd-who { font: 600 13px "EB Garamond", serif; color: #232d45; letter-spacing: .02em; border: 1px solid #dcc79c;
+  border-radius: 20px; padding: 4px 10px; background: #fff; cursor: pointer; text-transform: none; }
+.yd-h { font: 700 20px/1.2 "EB Garamond", serif; color: #232d45; margin: 9px 0 3px; }
+.yd-why { font: italic 14.5px/1.4 "EB Garamond", serif; color: #4a4f5c; margin: 0 0 14px; }
 .yd-g { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .yd-t { background: #fff; border: 1px solid #eadcbf; border-radius: 16px; padding: 10px 11px 11px; position: relative; }
 .yd-t > i { position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; }
-.yd-l { font: 600 12px/1.2 "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #8a8f9c; }
-.yd-v { font: 600 18px/1.15 "EB Garamond", serif; color: #232d45; margin: 6px 0 3px; }
-.yd-s { font: 13.5px/1.3 "EB Garamond", serif; color: #5b6070; }
+.yd-l { font: 600 9.6px/1.2 "EB Garamond", serif; letter-spacing: .14em; text-transform: uppercase; color: #8a8f9c; }
+.yd-v { font: 600 16px/1.2 "EB Garamond", serif; color: #232d45; margin: 4px 0 2px; }
+.yd-s { font: 12px/1.3 "EB Garamond", serif; color: #5b6070; }
 .yd-best { margin-top: 11px; background: #232d45; color: #f7f1e4; border-radius: 16px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
 .yd-best .yd-l { color: #e3bc68; }
 .yd-best.none { background: #eee6d6; color: #4a4f5c; } .yd-best.none .yd-l { color: #9a7330; }
-.yd-bv { font: 600 19px/1.2 "EB Garamond", serif; margin-top: 4px; }
-.yd-bs { font: 13.5px/1.3 "EB Garamond", serif; color: #cfd3dc; margin-top: 2px; }
+.yd-bv { font: 600 17px/1.2 "EB Garamond", serif; margin-top: 3px; }
+.yd-bs { font: 12px/1.3 "EB Garamond", serif; color: #cfd3dc; margin-top: 2px; }
 .yd-best.none .yd-bs { color: #5b6070; }
-.yd-more { display: block; width: 100%; text-align: center; font: 600 15px "EB Garamond", serif; color: #9a7330; margin-top: 11px; background: none; border: 0; cursor: pointer; }
+.yd-more { display: block; width: 100%; text-align: center; font: 600 14px "EB Garamond", serif; color: #9a7330; margin-top: 11px; background: none; border: 0; cursor: pointer; }
 .yd-t .red, .yd-dot.red, .yd-bar .red { background: #b4472f; } .amb { background: #c8902d; } .grn { background: #3f7a4a; }
 .grn2 { background: #5d9a62; } .nav { background: #55627f; } .gry { background: #a9a399; }
 .yd-t > i.amb, .yd-t > i.grn, .yd-t > i.grn2, .yd-t > i.nav, .yd-t > i.gry { }
