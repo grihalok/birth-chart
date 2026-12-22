@@ -15,7 +15,7 @@ Dashkoota (44 points), checked against professional astrology software on sample
 counted where that software's printed totals leave it out. Nothing a visitor enters is stored.
 Your Day (`engine/yourday.py`, `POST /api/yourday`, 22 Dec 2026) reads a day for one person's own chart: Chandra Bala
 (the Moon counted from the natal Moon; Chandrashtama, the 8th, always decides the headline while it runs; other
-houses 1, 3, 6, 7, 10, 11 favourable, 4 and 12 unfavourable, 2, 5, 9 mixed, to confirm), Tara Bala (classical split:
+houses (Arcchit, 22 Dec): 2, 5, 9, 11 favourable; 1, 3, 4, 10, 12 mixed; 6 unfavourable; the 7th mixed until he names it), Tara Bala (classical split:
 Sampat, Kshema, Sadhana, Mitra, Parama Mitra favourable; Vipat, Pratyak, Naidhana unfavourable; Janma mixed), the
 running Vimshottari periods and the next changes, and the Pancha Pakshi bird's day. Its best hour is a daylight
 stretch with a favourable Tara, the bird anything but Dying or Sleeping, and none of the day's keep-clear periods,
