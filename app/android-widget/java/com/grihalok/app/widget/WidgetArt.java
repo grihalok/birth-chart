@@ -142,6 +142,17 @@ final class WidgetArt {
             t.getDrawingRect(r);
             if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
             if (r.bottom > h + 1 || r.right > w + 1 || r.top < -1) return true;
+            // cut off by a box it sits in (22 Dec 2026): the text must lie inside every parent's own bounds
+            for (android.view.ViewParent p = t.getParent(); p instanceof ViewGroup && p != root; p = p.getParent()) {
+                ViewGroup g = (ViewGroup) p;
+                Rect pr = new Rect(0, 0, g.getWidth(), g.getHeight());
+                if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(g, pr);
+                if (r.bottom > pr.bottom + 1 || r.top < pr.top - 1 || r.right > pr.right + 1) return true;
+            }
+            if (root instanceof ViewGroup) {                       // and inside the root's padding
+                int pb = h - root.getPaddingBottom(), pt = root.getPaddingTop();
+                if (r.bottom > pb + 1 || r.top < pt - 1) return true;
+            }
         }
         if (x instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) x;
