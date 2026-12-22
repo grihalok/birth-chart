@@ -27,6 +27,9 @@ class MainViewController: CAPBridgeViewController {
         guard let group = UserDefaults(suiteName: "group.com.grihalok.app") else { return }
         let now = UserDefaults.standard.string(forKey: "CapacitorStorage.widget-me") ?? ""
         let was = group.string(forKey: "widget-me") ?? ""
+        let f = DateFormatter(); f.dateFormat = "h:mm a"
+        let diag = "app checked at \(f.string(from: Date())), chart \(now.isEmpty ? "not in the app's settings" : "found")"
+        if group.string(forKey: "widget-diag") != diag { group.set(diag, forKey: "widget-diag") }   // only on a change: no loop
         guard now != was else { return }
         if now.isEmpty { group.removeObject(forKey: "widget-me") } else { group.set(now, forKey: "widget-me") }
         WidgetCenter.shared.reloadAllTimelines()

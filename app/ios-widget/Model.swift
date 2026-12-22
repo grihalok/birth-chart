@@ -101,6 +101,13 @@ enum MyChart {
               let me = o["me"] as? String, me.split(separator: "|").count == 5 else { return nil }
         return (me, (o["name"] as? String) ?? "")
     }
+    /// Why no chart was read, in a few words, for the "choose your chart" message (22 Dec 2026).
+    static func why() -> String {
+        guard let g = UserDefaults(suiteName: APP_GROUP) else { return "Link: no shared space" }
+        let s = g.string(forKey: "widget-me") ?? "", d = g.string(forKey: "widget-diag") ?? ""
+        if s.isEmpty { return d.isEmpty ? "Link: the app has not reached the widgets" : "Link: " + d }
+        return "Link: chart received but unreadable (\(s.split(separator: "|").count) parts)"
+    }
 }
 
 // ---------------------------------------------------------------- the place, chosen in the widget's settings

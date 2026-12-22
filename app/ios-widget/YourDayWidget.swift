@@ -111,9 +111,11 @@ struct NoChart: View {
     let lang: WLang
     let t: Theme
     var body: some View {
-        Text(L("Choose your chart in the app: tap the star beside it in Saved", lang))
-            .font(serif(12.5)).foregroundStyle(t.muted).multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 6) {
+            Text(L("Choose your chart in the app: tap the star beside it in Saved", lang))
+                .font(serif(12.5)).foregroundStyle(t.muted).multilineTextAlignment(.center)
+            Text(MyChart.why()).font(serif(8.5)).foregroundStyle(t.muted.opacity(0.7)).multilineTextAlignment(.center)   // which step failed (22 Dec 2026)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -149,9 +151,9 @@ struct ForYouView: View {
                          n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 16)
                 livePane(L("Choghadiya", lg), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
                          n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 15)
-            }.frame(width: max(0, (g.size.width - 12) * 0.41), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
+            }.frame(width: max(0, (g.size.width - 12) * 0.44), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
             mine(n, t).frame(maxWidth: .infinity, maxHeight: .infinity)   // the Right Now half keeps its width, chart or no chart
-        } }
+        }.frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
     }
 
     /// A glass pane with the name, a live bar, the time left (it counts down by itself) and one more line.
@@ -159,12 +161,12 @@ struct ForYouView: View {
                   _ n: Now, _ t: Theme, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(k).font(serif(9.5)).foregroundStyle(t.muted)
-                Spacer(minLength: 2)
-                if let b = n.clock.d(end) {
+                Text(k).font(serif(9.5)).foregroundStyle(t.muted).lineLimit(1).layoutPriority(1)
+                if let b = n.clock.d(end) {          // a live timer takes all the width it is given: keep it to the right
                     (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
                         .font(serif(9.5, .semibold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
-                }
+                        .multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                } else { Spacer(minLength: 2) }
             }
             Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
             if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
