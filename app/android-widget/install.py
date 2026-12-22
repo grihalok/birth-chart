@@ -37,7 +37,9 @@ WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
            ("HoraLargeWidget", "Horas Ahead, Large", "w_info_hora_large"),
            ("MoonSmallWidget", "Moon, Tithi and Nakshatra", "w_info_moon_small"),
            ("MoonMediumWidget", "Moon, Tithi and Nakshatra, Wide", "w_info_moon_medium"),
-           ("MoonLargeWidget", "Moon, Tithi and Nakshatra, Large", "w_info_moon_large")]
+           ("MoonLargeWidget", "Moon, Tithi and Nakshatra, Large", "w_info_moon_large"),
+           ("YourDaySmallWidget", "Your Day", "w_info_yourday_small"),
+           ("ForYouMediumWidget", "Right Now and For You", "w_info_foryou_medium")]
 recv = "".join(f"""
         <receiver android:name=".widget.{cls}" android:label="{label}" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

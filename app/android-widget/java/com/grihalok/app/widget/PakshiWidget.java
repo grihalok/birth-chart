@@ -12,6 +12,7 @@ public class PakshiWidget extends BaseWidget {
     private static String q(String activity) { return "Ruling".equals(activity) ? "good" : "Dying".equals(activity) ? "bad" : null; }
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
         String bird = WidgetCore.bird(c);
+        if (bird.isEmpty() && n.data.optJSONObject("pakshi") != null) bird = n.data.optJSONObject("pakshi").optString("bird", "");   // My Chart's bird (22 Dec 2026)
         JSONObject[] p = bird.isEmpty() ? null : n.pakshi();
         if (p == null) {
             v.setViewVisibility(R.id.w_body, View.GONE);

@@ -408,12 +408,13 @@ func pakshiColour(_ a: String, _ t: Theme) -> Color {
 
 struct PakshiView: View {
     let entry: Entry
+    var birdName: String { entry.bird != .unset ? entry.bird.rawValue : (entry.data?.pakshi?.bird ?? "") }   // else My Chart's bird
     @Environment(\.colorScheme) var scheme
     @Environment(\.widgetFamily) var family
     var body: some View {
         let t = Theme(scheme, entry.style), lg = entry.lang
         Group {
-            if entry.bird == .unset {
+            if entry.bird == .unset && entry.data?.pakshi == nil {
                 VStack(alignment: .leading, spacing: 6) {
                     Eyebrow(text: L("Pancha Pakshi", lg), t: t)
                     Text(L("Choose your birth bird in Edit Widget", lg)).font(serif(14)).foregroundStyle(t.muted)
@@ -421,13 +422,13 @@ struct PakshiView: View {
             } else if let n = entry.now, let p = n.pakshi {
                 if family == .accessoryRectangular {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(L(entry.bird.rawValue, lg)) · \(L(p.0, lg))").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Text("\(L(birdName, lg)) · \(L(p.0, lg))").font(.system(size: 15, weight: .semibold)).lineLimit(1)
                         Text(until(n.clock, p.1, lg)).lineLimit(1)
                         Text("\(L(p.2, lg)) · \(L(p.3, lg))").lineLimit(1)
                     }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        Eyebrow(text: L(entry.bird.rawValue, lg), t: t)   // the bird alone: "Pancha Pakshi · Peacock" was cut off on the iPad's small widget
+                        Eyebrow(text: L(birdName, lg), t: t)   // the bird alone: "Pancha Pakshi · Peacock" was cut off on the iPad's small widget
                         Spacer(minLength: 4)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L(p.0, lg)).font(serif(21, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
@@ -523,6 +524,8 @@ struct NavGrahaWidgets: WidgetBundle {
         LockWidget()
         LockHoraWidget()
         PakshiWidget()
+        YourDayWidget()
+        ForYouWidget()
         DayClockWidget()
         HoraTilesWidget()
         MoonWidget()

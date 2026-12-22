@@ -61,12 +61,38 @@ struct PHalf: Codable { let yamas: [PYama] }
 struct PDay: Codable { let day: PHalf; let night: PHalf }
 struct PFeed: Codable { let bird: String; let days: [PDay] }
 
+/// Your Day for the user's own chart (22 Dec 2026), in the feed when the app has shared My Chart.
+struct YDay: Codable {
+    let date: String
+    let sunrise: String
+    let next_sunrise: String?
+    let verdict: String
+    let headline: String
+    let headline_hi: String
+    let brief: String
+    let brief_hi: String
+    let best: Win?
+}
+
 struct WData: Codable {
     let timezone: String
     let days: [WDay]
     let upcoming: [UpDay]
     let pakshi: PFeed?
     var lunar: [LunarDay]? = nil
+    var yourday: [YDay]? = nil
+}
+
+// ---------------------------------------------------------------- My Chart, shared by the app through the App Group (22 Dec 2026)
+let APP_GROUP = "group.com.grihalok.app"
+enum MyChart {
+    /// ("date|time|zone|lat|lon", name), or nil when no chart is chosen in the app.
+    static func read() -> (me: String, name: String)? {
+        guard let s = UserDefaults(suiteName: APP_GROUP)?.string(forKey: "widget-me"), !s.isEmpty,
+              let d = s.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let me = o["me"] as? String, me.split(separator: "|").count == 5 else { return nil }
+        return (me, (o["name"] as? String) ?? "")
+    }
 }
 
 // ---------------------------------------------------------------- the place, chosen in the widget's settings
@@ -152,12 +178,13 @@ struct PlaceIntent: WidgetConfigurationIntent {
 
 // ---------------------------------------------------------------- fetching, with a saved copy for when the phone is offline
 enum Feed {
-    static func load(_ p: PlaceEntity, _ lang: WLang = .en, bird: WBird = .unset) async -> WData? {
-        let key = "feed.\(lang.rawValue).\(bird.rawValue).\(p.id)"
+    static func load(_ p: PlaceEntity, _ lang: WLang = .en, bird: WBird = .unset, me: String = "") async -> WData? {
+        let key = "feed.\(lang.rawValue).\(bird.rawValue).\(me).\(p.id)"
         var c = URLComponents(string: "\(API)/api/widget")!
         c.queryItems = [URLQueryItem(name: "lat", value: String(p.lat)), URLQueryItem(name: "lon", value: String(p.lon)),
                         URLQueryItem(name: "timezone", value: p.timezone), URLQueryItem(name: "lang", value: lang.rawValue)]
         if bird != .unset { c.queryItems?.append(URLQueryItem(name: "bird", value: bird.rawValue)) }
+        if !me.isEmpty { c.queryItems?.append(URLQueryItem(name: "me", value: me)) }
         if let url = c.url {
             do {
                 let (data, resp) = try await URLSession.shared.data(from: url)
@@ -320,6 +347,7 @@ struct Entry: TimelineEntry {
     var bird: WBird = .unset
     var page = 0                  // Moon widget: 0 today, 1 tomorrow, 2 the next Purnima or Amavasya (1.3.2)
     var canNotify = true          // Horas Ahead: may NavGraha send notifications (hora alerts, 1.3.2)
+    var meName: String? = nil     // Your Day widgets: the name of My Chart, nil when none is chosen in the app
     var now: Now? { data.map { Now($0, date, lang) } }
 }
 
@@ -357,12 +385,43 @@ struct Provider: AppIntentTimelineProvider {
     }
 }
 
+/// Your Day and For You (22 Dec 2026): the Panchang feed with the user's own chart, read from the App Group.
+struct MeProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> Entry { Entry(date: Date(), data: nil, place: .newDelhi) }
+
+    func snapshot(for configuration: PlaceIntent, in context: Context) async -> Entry {
+        let p = configuration.place ?? .newDelhi, m = MyChart.read()
+        return Entry(date: Date(), data: await Feed.load(p, configuration.language, me: m?.me ?? ""), place: p,
+                     style: configuration.background, lang: configuration.language, meName: m?.name)
+    }
+
+    func timeline(for configuration: PlaceIntent, in context: Context) async -> Timeline<Entry> {
+        let p = configuration.place ?? .newDelhi, m = MyChart.read(), now = Date()
+        let mk = { (d: Date, w: WData?) in Entry(date: d, data: w, place: p, style: configuration.background,
+                                                lang: configuration.language, meName: m?.name) }
+        guard let data = await Feed.load(p, configuration.language, me: m?.me ?? "") else {
+            return Timeline(entries: [mk(now, nil)], policy: .after(now.addingTimeInterval(1800)))
+        }
+        let c = Clock(data.timezone)
+        var marks = Set<Date>()
+        for d in data.days {
+            for s in [d.sunrise, d.next_sunrise] { if let x = c.d(s) { marks.insert(x) } }
+            for h in d.horas.day + d.horas.night { if let x = c.d(h.start) { marks.insert(x) } }
+            for h in d.choghadiya.day + d.choghadiya.night { if let x = c.d(h.start) { marks.insert(x) } }
+        }
+        let horizon = now.addingTimeInterval(12 * 3600)
+        let times = [now] + marks.filter { $0 > now && $0 <= horizon }.sorted()
+        return Timeline(entries: times.prefix(80).map { mk($0, data) }, policy: .after(min(horizon, now.addingTimeInterval(6 * 3600))))
+    }
+}
+
 struct PakshiProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date: Date(), data: nil, place: .newDelhi) }
 
     func snapshot(for configuration: PakshiIntent, in context: Context) async -> Entry {
         let p = configuration.place ?? .newDelhi
-        return Entry(date: Date(), data: await Feed.load(p, configuration.language, bird: configuration.bird), place: p,
+        let me = configuration.bird == .unset ? (MyChart.read()?.me ?? "") : ""
+        return Entry(date: Date(), data: await Feed.load(p, configuration.language, bird: configuration.bird, me: me), place: p,
                      style: configuration.background, lang: configuration.language, bird: configuration.bird)
     }
 
@@ -371,7 +430,8 @@ struct PakshiProvider: AppIntentTimelineProvider {
         let now = Date()
         let mk = { (d: Date, w: WData?) in Entry(date: d, data: w, place: p, style: configuration.background,
                                                 lang: configuration.language, bird: configuration.bird) }
-        guard configuration.bird != .unset, let data = await Feed.load(p, configuration.language, bird: configuration.bird) else {
+        let me = configuration.bird == .unset ? (MyChart.read()?.me ?? "") : ""     // no bird chosen: My Chart's own bird
+        guard configuration.bird != .unset || !me.isEmpty, let data = await Feed.load(p, configuration.language, bird: configuration.bird, me: me) else {
             return Timeline(entries: [mk(now, nil)], policy: .after(now.addingTimeInterval(1800)))
         }
         let c = Clock(data.timezone)
@@ -398,5 +458,8 @@ let HINDI: [String: String] = [
     "Pancha Pakshi": "पंच पक्षी", "Sub-period": "उप-काल", "Vulture": "गिद्ध", "Owl": "उल्लू", "Crow": "कौआ",
     "Cock": "मुर्गा", "Peacock": "मोर", "Ruling": "शासन", "Eating": "भोजन", "Walking": "गमन", "Sleeping": "शयन",
     "Dying": "मरण", "Choose your birth bird in Edit Widget": "विजेट संपादित करें में अपना जन्म पक्षी चुनें",
+    "Your Day": "आपका दिन", "For You": "आपके लिए", "Your Best Hour": "आपका सर्वोत्तम समय", "None today": "आज कोई नहीं",
+    "My Chart": "मेरी कुंडली", "Right Now": "अभी",
+    "Choose your chart in the app: tap the star beside it in Saved": "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ",
 ]
 func L(_ s: String, _ lang: WLang) -> String { lang == .hi ? (HINDI[s] ?? s) : s }

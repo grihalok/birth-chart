@@ -114,7 +114,7 @@
     rest.unshift(Object.assign({ id }, rec));
     saveAll(rest.slice(0, MAX_SAVED));
     try { const m = localStorage.getItem("gl-me");                  // the user's own chart follows an edit of it
-      if (m && m !== id && (m === from || (prev && m === prev.id))) localStorage.setItem("gl-me", id); } catch {}
+      if (m && m !== id && (m === from || (prev && m === prev.id))) { localStorage.setItem("gl-me", id); setTimeout(() => window.GL_SHARE_ME && window.GL_SHARE_ME(), 0); } } catch {}
   };
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]} ${y}`; };
   const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -276,8 +276,23 @@
   const meRec = () => { const id = meId(); return id ? loadAll().find(x => x.id === id) || null : null; };
   function setMe(id) {
     try { if (id) { localStorage.setItem(ME_KEY, id); localStorage.removeItem(ME_OFF); } else localStorage.removeItem(ME_KEY); } catch {}
-    YD.data = null; if (PJ.loaded) yourDay();
+    YD.data = null; if (PJ.loaded) yourDay(); shareMe();
   }
+  /* the widgets read the user's chart: Android from Capacitor Preferences ("widget-me"), iPhone from the App Group
+     group.com.grihalok.app through the app's own NavGrahaWidgets plugin. Only date, time, zone and place go there. */
+  function shareMe() {
+    const r = meRec();
+    const val = r ? JSON.stringify({ me: [r.date, r.time, r.timezone || r.utc_offset, (+r.lat).toFixed(4), (+r.lon).toFixed(4)].join("|"), name: r.name || "" }) : "";
+    try { if (CP.Preferences) (val ? CP.Preferences.set({ key: "widget-me", value: val }) : CP.Preferences.remove({ key: "widget-me" })).catch(() => {}); } catch {}
+    try {                                                         // iPhone only: the app's own plugin writes to the App Group
+      const C = window.Capacitor;
+      if (C && C.getPlatform && C.getPlatform() === "ios") {
+        const W = CP.NavGrahaWidgets || (C.registerPlugin ? C.registerPlugin("NavGrahaWidgets") : null);
+        if (W) W.set({ key: "widget-me", value: val }).catch(() => {});
+      }
+    } catch {}
+  }
+  setTimeout(shareMe, 0); window.GL_SHARE_ME = shareMe;
   const YD = { data: null, key: "" };
   const ydHI = () => !!(window.GL_I18N && window.GL_I18N.lang === "hi");
   const ydNow = () => (window.GLPanchang && window.GLPanchang.nowAt ? window.GLPanchang.nowAt(PJ.place.timezone) : "");

@@ -15,4 +15,6 @@
     <string name="w_info_moon_small_desc">Moon, Tithi and Nakshatra: the Moon as it is lit, the tithi and the nakshatra</string>
     <string name="w_info_moon_medium_desc">Moon, Tithi and Nakshatra, with arrows to see tomorrow and the next Purnima or Amavasya</string>
     <string name="w_info_moon_large_desc">Moon, Tithi and Nakshatra, with the nakshatra\'s lord, deity and what it favours</string>
+    <string name="w_info_yourday_small_desc">Your Day: the day read for your own chart, and your best hour</string>
+    <string name="w_info_foryou_medium_desc">Right Now and For You: the running Hora and Choghadiya beside your own day</string>
 </resources>

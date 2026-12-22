@@ -62,6 +62,14 @@ jobs:
           gem install xcodeproj --no-document --user-install || sudo gem install xcodeproj --no-document
           ruby NavGrahaWidget/add_widget.rb
 
+      - name: App Group and the app's own widget plugin (My Chart for the Your Day widgets, 22 Dec 2026)
+        working-directory: app/ios/App
+        run: |
+          cp ../../ios-app/MainViewController.swift ../../ios-app/NavGrahaWidgetsPlugin.swift ../../ios-app/App.entitlements App/
+          ruby ../../ios-app/add_app_group.rb
+          grep -c "MainViewController" App/Base.lproj/Main.storyboard
+          grep -c "CODE_SIGN_ENTITLEMENTS" App.xcodeproj/project.pbxproj
+
       - name: Version number and settings
         working-directory: app/ios/App
         run: |

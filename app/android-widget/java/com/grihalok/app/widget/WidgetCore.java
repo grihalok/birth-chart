@@ -28,7 +28,7 @@ public final class WidgetCore {
     static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
             NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class, ClockSmallWidget.class,
             ClockMediumWidget.class, HoraSmallWidget.class, HoraMediumWidget.class, HoraLargeWidget.class,
-            MoonSmallWidget.class, MoonMediumWidget.class, MoonLargeWidget.class };
+            MoonSmallWidget.class, MoonMediumWidget.class, MoonLargeWidget.class, YourDaySmallWidget.class, ForYouMediumWidget.class };
 
     private WidgetCore() {}
 
@@ -42,6 +42,19 @@ public final class WidgetCore {
     static String bird(Context c) {
         String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-bird", "");
         return s == null || !s.matches("Vulture|Owl|Crow|Cock|Peacock") ? "" : s;
+    }
+    /** The user's own chart (My Chart in the app, 22 Dec 2026): "date|time|zone|lat|lon", or "" when none is chosen. */
+    static String me(Context c) {
+        try {
+            String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-me", "");
+            if (s == null || s.isEmpty()) return "";
+            String m = new JSONObject(s).optString("me", "");
+            return m.split("\\|").length == 5 ? m : "";
+        } catch (Exception e) { return ""; }
+    }
+    static String meName(Context c) {
+        try { return new JSONObject(c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-me", "{}")).optString("name", ""); }
+        catch (Exception e) { return ""; }
     }
     static Locale locale() { return "hi".equals(lang) ? new Locale("hi", "IN") : Locale.UK; }
     private static final String[][] HINDI = {
@@ -59,6 +72,9 @@ public final class WidgetCore {
         {"min", "मिनट"}, {"left", "शेष"}, {"Abhijit", "अभिजित"}, {"Rahu Kaal", "राहुकाल"}, {"Good for everything", "सभी कार्यों के लिए शुभ"},
         {"Auspicious", "शुभ"}, {"Good for travel", "यात्रा के लिए अच्छा"}, {"Better to wait", "प्रतीक्षा करें"},
         {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
+        {"YOUR DAY", "आपका दिन"}, {"FOR YOU", "आपके लिए"}, {"Your Best Hour", "आपका सर्वोत्तम समय"}, {"None today", "आज कोई नहीं"},
+        {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"},
+        {"Choose your chart in the app: tap the star beside it in Saved", "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ"},
     };
     static String L(String en) {
         if (!"hi".equals(lang)) return en;
@@ -93,8 +109,8 @@ public final class WidgetCore {
         SharedPreferences sp = c.getSharedPreferences("navgraha-widget", Context.MODE_PRIVATE);
         JSONObject p = place(c);
         lang = lang(c);
-        String bird = bird(c);
-        String key = lang + "|" + bird + "|" + placeKey(p);
+        String bird = bird(c), me = me(c);
+        String key = lang + "|" + bird + "|" + me + "|" + placeKey(p);
         JSONObject saved = null;
         try {
             String s = sp.getString("feed", null);
@@ -104,7 +120,8 @@ public final class WidgetCore {
         if (saved != null && age < 6 * 3600_000L && hasToday(saved) && hasKarana(saved)) return saved;
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
-                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird);
+                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird)
+                    + (me.isEmpty() ? "" : "&me=" + URLEncoder.encode(me, "UTF-8"));
             HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
             h.setConnectTimeout(8000); h.setReadTimeout(8000);
             if (h.getResponseCode() == 200) {
@@ -272,6 +289,17 @@ public final class WidgetCore {
                 }
             }
             return null;
+        }
+
+        /** Your Day for the Vedic day running now (from the feed's "yourday"), or null. */
+        JSONObject yourDay() {
+            JSONArray a = data.optJSONArray("yourday");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject y = a.optJSONObject(i);
+                Date s = d(y.optString("sunrise")), e = d(y.optString("next_sunrise"));
+                if (s != null && e != null && !at.before(s) && at.before(e)) return y;
+            }
+            return a != null && a.length() > 0 && dayIndex() <= 0 ? a.optJSONObject(0) : null;
         }
 
         String todayCivil() { return fmt(at, "yyyy-MM-dd"); }
