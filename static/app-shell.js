@@ -41,12 +41,12 @@
   nav.className = "appnav";
   nav.innerHTML = TABS.map(([k, l]) => `<button type="button" data-scr="${k}" class="${k === "chart" ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></button>`).join("");
   document.body.appendChild(nav);
-  const SUB = { chart: "Vedic Birth Chart", milan: "Marriage Matching", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", transit: "Transits", more: "More from Griha Lok" };
+  const SUB = { yourday: "Your Day", chart: "Vedic Birth Chart", milan: "Marriage Matching", ephemeris: "Ephemeris", saved: "Saved Charts", panchang: "Daily Panchang", transit: "Transits", more: "More from Griha Lok" };
   let current = "chart", chartSub = "chart";            // the Chart tab remembers Birth Chart or Kundli Milan
   function go(k) {
     current = k; if (k === "chart" || k === "milan") chartSub = k;
     document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === `scr-${k}`));
-    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.scr === (k === "milan" ? "chart" : k)));
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.scr === (k === "milan" ? "chart" : k === "yourday" ? "panchang" : k)));
     document.getElementById("ah-sub").textContent = SUB[k];
     if (k === "saved") drawSaved();
     if (k === "panchang" && !PJ.loaded) loadPanchang();
@@ -113,6 +113,8 @@
     const rest = all.filter(x => x.id !== id && keyOf(x) !== k && x.id !== from && !(prev && x.id === prev.id));
     rest.unshift(Object.assign({ id }, rec));
     saveAll(rest.slice(0, MAX_SAVED));
+    try { const m = localStorage.getItem("gl-me");                  // the user's own chart follows an edit of it
+      if (m && m !== id && (m === from || (prev && m === prev.id))) localStorage.setItem("gl-me", id); } catch {}
   };
   const nice = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]} ${y}`; };
   const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -125,10 +127,10 @@
     saved.innerHTML = `<div class="card"><h2>Saved Charts</h2>
       <p class="note" style="margin-top:-.4rem">Every chart you cast is kept here, on this phone only. Nothing is sent to Griha Lok.</p>
       ${all.length > 5 ? `<input id="sv-q" type="search" placeholder="Search by name or place" value="${escH(filter)}" style="margin-bottom:.8rem">` : ""}
-      ${list.length ? `<ul class="svlist">${list.map(x => `<li data-id="${escH(x.id)}"><button type="button" class="sv-open"><b>${escH(x.name || "Unnamed chart")}</b>
+      ${list.length ? `<ul class="svlist">${list.map(x => `<li data-id="${escH(x.id)}"><button type="button" class="sv-open"><b>${escH(x.name || "Unnamed chart")}${x.id === meId() ? '<span class="sv-mine">My Chart</span>' : ""}</b>
         <span>${nice(x.date)} · ${escH(window.GL_T12(x.time.slice(0, 5)))} · ${escH(x.place.split(",")[0])}</span>
         ${x.lagna || SRC[x.source] ? `<span class="sv-k">${x.lagna ? `Lagna ${escH(x.lagna)} · Moon ${escH(x.moon)}` : ""}${x.lagna && SRC[x.source] ? " · " : ""}${SRC[x.source] ? `<i>${SRC[x.source]}</i>` : ""}</span>` : ""}</button>
-        <button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
+        <button type="button" class="sv-me${x.id === meId() ? " on" : ""}" aria-label="My chart" title="My chart">${x.id === meId() ? "★" : "☆"}</button><button type="button" class="sv-del" aria-label="Delete">✕</button></li>`).join("")}</ul>`
         : `<p class="muted" style="text-align:center;padding:1.4rem 0">${all.length ? "No chart matches that search." : "Charts you cast will appear here."}</p>`}</div>
       <div class="card sv-io"><h2>Back Up and Import</h2>
       <p class="note" style="margin-top:-.4rem">Keep a copy of your charts in Files, iCloud, Google Drive or email, and bring in charts from other astrology software: .jhd files from Jagannatha Hora and .xml chart files.</p>
@@ -241,6 +243,7 @@
     if (e.target.closest("#sv-restore, #sv-pl9")) { document.getElementById("sv-file").click(); return; }
     const li = e.target.closest("li[data-id]"); if (!li) return;
     const all = loadAll(), rec = all.find(x => x.id === li.dataset.id); if (!rec) return;
+    if (e.target.closest(".sv-me")) { setMe(rec.id === meId() ? null : rec.id); drawSaved(); return; }
     if (e.target.closest(".sv-del")) {
       // removed at once, with Undo for a few seconds (16 Dec 2026)
       const at = all.indexOf(rec); saveAll(all.filter(x => x.id !== rec.id)); drawSaved();
@@ -266,6 +269,91 @@
     go("chart");
     document.getElementById("birth").requestSubmit();
   }
+
+  /* ------------------------------------------------------------ Your Day (22 Dec 2026): the day read for the user's own chart */
+  const ME_KEY = "gl-me", ME_OFF = "gl-me-off";
+  const meId = () => { try { return localStorage.getItem(ME_KEY) || null; } catch { return null; } };
+  const meRec = () => { const id = meId(); return id ? loadAll().find(x => x.id === id) || null : null; };
+  function setMe(id) {
+    try { if (id) { localStorage.setItem(ME_KEY, id); localStorage.removeItem(ME_OFF); } else localStorage.removeItem(ME_KEY); } catch {}
+    YD.data = null; if (PJ.loaded) yourDay();
+  }
+  const YD = { data: null, key: "" };
+  const ydHI = () => !!(window.GL_I18N && window.GL_I18N.lang === "hi");
+  const ydNow = () => (window.GLPanchang && window.GLPanchang.nowAt ? window.GLPanchang.nowAt(PJ.place.timezone) : "");
+  const ydName = r => r.name || (ydHI() ? "मेरी कुंडली" : "My Chart");
+  const ydScr = mk("yourday", ""); ydScr.setAttribute("data-noi18n", "");
+  function ydSlot() {
+    let slot = document.getElementById("yd-slot");
+    const out = document.getElementById("pj-out"); if (!out) return null;
+    if (!slot) {
+      slot = document.createElement("div"); slot.id = "yd-slot"; slot.setAttribute("data-noi18n", "");
+      const panc = out.querySelector(".pj-panc");
+      if (panc) panc.before(slot); else out.prepend(slot);
+    }
+    return slot;
+  }
+  async function yourDay() {
+    const slot = ydSlot(); if (!slot || !window.GLYourDay) return;
+    const r = meRec(), HI = ydHI();
+    if (!r) {
+      let off = false; try { off = localStorage.getItem(ME_OFF) === "1"; } catch {}
+      slot.innerHTML = off ? "" : `<div class="yd card yd-invite" data-yd="who"><span class="yd-av">✦</span><div>
+        <b>${HI ? "नवग्रह को अपना बनाएँ" : "Make NavGraha Yours"}</b><span>${HI ? "अपनी कुंडली चुनें, और पंचांग हर दिन आपके लिए पढ़ा जाएगा।" : "Choose your own chart, and the Panchang reads every day for you."}</span></div></div>`;
+      return;
+    }
+    const key = `${r.id}|${PJ.date}|${PJ.place.lat}|${PJ.place.lon}|${PJ.place.timezone}`;
+    if (YD.key !== key || !YD.data) {
+      slot.innerHTML = `<div class="yd card"><p class="yd-wait">${HI ? "आपका दिन पढ़ा जा रहा है…" : "Reading your day…"}</p></div>`;
+      try {
+        const body = { date: r.date, time: r.time, lat: r.lat, lon: r.lon, day: PJ.date,
+          place_lat: PJ.place.lat, place_lon: PJ.place.lon, timezone: PJ.place.timezone };
+        if (r.timezone) body.birth_timezone = r.timezone; else body.utc_offset = r.utc_offset;
+        const res = await fetch(`${API}/api/yourday`, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, GL_OWNER ? { "x-gl-test": "1" } : {}), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const now = meRec();                                      // the chart or the day may have changed while waiting
+        if (!now || `${now.id}|${PJ.date}|${PJ.place.lat}|${PJ.place.lon}|${PJ.place.timezone}` !== key) return;
+        YD.data = data; YD.key = key;
+      } catch { const now = meRec(); if (now && now.id === r.id) slot.innerHTML = ""; return; }
+    }
+    const today = PJ.date === todayAt(PJ.place.timezone);
+    slot.innerHTML = window.GLYourDay.card(YD.data, ydName(r), HI, today ? ydNow() : "");
+  }
+  function ydOpen() {
+    const r = meRec(); if (!r || !YD.data) return;
+    const today = PJ.date === todayAt(PJ.place.timezone);
+    ydScr.innerHTML = window.GLYourDay.screen(YD.data, ydName(r), PJ.place.label.split(",")[0], ydHI(), today ? ydNow() : "");
+    go("yourday");
+  }
+  function ydSheet() {
+    const all = loadAll(); let pick = meId() || (all[0] && all[0].id) || null;
+    const shade = document.createElement("div"); shade.className = "yd-shade"; shade.setAttribute("data-noi18n", "");
+    shade.innerHTML = window.GLYourDay.sheet(all, pick, ydHI(), !!meId());
+    shade.querySelectorAll(".yd-pick").forEach(b => b.classList.toggle("on", b.dataset.me === pick));
+    document.body.appendChild(shade);
+    const close = () => shade.remove();
+    shade.addEventListener("click", e => {
+      if (e.target === shade) { close(); return; }
+      const p = e.target.closest("[data-me]");
+      if (p) { pick = p.dataset.me; shade.querySelectorAll(".yd-pick").forEach(b => b.classList.toggle("on", b === p)); return; }
+      const a = e.target.closest("[data-yd]"); if (!a) return;
+      if (a.dataset.yd === "ok" && pick) { close(); setMe(pick); if (current === "yourday") go("panchang"); }
+      else if (a.dataset.yd === "cast") { close(); go("chart"); }
+      else if (a.dataset.yd === "not") {
+        close();
+        if (meId()) { setMe(null); if (current === "yourday") go("panchang"); }
+        else { try { localStorage.setItem(ME_OFF, "1"); } catch {} yourDay(); }
+      }
+    });
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-yd]"); if (!a || a.closest(".yd-shade")) return;
+    if (a.dataset.yd === "open") ydOpen();
+    else if (a.dataset.yd === "back") go("panchang");
+    else if (a.dataset.yd === "who") ydSheet();
+  });
+  window.addEventListener("gl-lang", () => { if (PJ.loaded) yourDay(); if (current === "yourday") ydOpen(); });
 
   /* ------------------------------------------------------------ daily panchang */
   const PJ = { loaded: false, place: null, date: null };
@@ -298,6 +386,7 @@
   }
   function drawPanchang(d) {
     document.getElementById("pj-out").innerHTML = window.GLPanchang.html(d, PJ.place);   // shared with the website (panchang-view.js)
+    yourDay();
   }
   const shift = n => { const d = new Date(PJ.date + "T12:00:00"); d.setDate(d.getDate() + n); loadPanchang(d.toISOString().slice(0, 10)); };
   pj.addEventListener("click", e => {
