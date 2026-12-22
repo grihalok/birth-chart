@@ -119,6 +119,7 @@ final class WidgetArt {
         if (x instanceof TextView) {
             TextView t = (TextView) x;
             if (t.getText().length() > 0 && t.getHeight() > 0 && t.getHeight() < t.getLineHeight() * 0.8f) t.setVisibility(View.INVISIBLE);
+            if (t.getText().length() > 0 && t.getHeight() > 0 && cutByParent(t)) t.setVisibility(View.INVISIBLE);
             if (t.getText().length() > 0 && t.getHeight() == 0) t.setVisibility(View.INVISIBLE);
         }
         if (x instanceof ViewGroup) {
@@ -128,6 +129,14 @@ final class WidgetArt {
     }
 
     /** Any visible text cut off: taller than its box, or its box outside the widget. */
+    /** True when less than 80% of the text's height lies inside its parent box (it would show half cut). */
+    private static boolean cutByParent(TextView t) {
+        if (!(t.getParent() instanceof ViewGroup)) return false;
+        ViewGroup g = (ViewGroup) t.getParent();
+        int inside = Math.min(t.getBottom(), g.getHeight() - g.getPaddingBottom()) - Math.max(t.getTop(), g.getPaddingTop());
+        return inside < t.getHeight() * 0.8f;
+    }
+
     private static boolean overflows(View root, View x, int w, int h) {
         if (x.getVisibility() != View.VISIBLE) return false;
         if (x instanceof TextView && x.getWidth() > 0) {
@@ -142,14 +151,7 @@ final class WidgetArt {
             t.getDrawingRect(r);
             if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
             if (r.bottom > h + 1 || r.right > w + 1 || r.top < -1) return true;
-            // cut off by a box it sits in (22 Dec 2026): the text must lie inside every parent's own bounds
-            for (android.view.ViewParent p = t.getParent(); p instanceof ViewGroup && p != root; p = p.getParent()) {
-                ViewGroup g = (ViewGroup) p;
-                Rect pr = new Rect(0, 0, g.getWidth(), g.getHeight());
-                if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(g, pr);
-                if (r.bottom > pr.bottom + 1 || r.top < pr.top - 1 || r.right > pr.right + 1) return true;
-            }
-            if (root instanceof ViewGroup) {                       // and inside the root's padding
+            if (root instanceof ViewGroup) {                       // cut off at the widget's inner edge (its padding), 22 Dec 2026
                 int pb = h - root.getPaddingBottom(), pt = root.getPaddingTop();
                 if (r.bottom > pb + 1 || r.top < pt - 1) return true;
             }
