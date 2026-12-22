@@ -86,7 +86,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
             R.id.w_pp_until, R.id.w_k_sub, R.id.w_pp_sub_until, R.id.w_k_best, R.id.w_yd_none };
     private static final int[] TEXT = { R.id.w_nak, R.id.w_yoga, R.id.w_rise, R.id.w_set, R.id.w_sunrise, R.id.w_sunset,
             R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub,
-            R.id.w_hora_next, R.id.w_chog_next, R.id.w_hora_subh, R.id.w_yd_brief };
+            R.id.w_hora_next, R.id.w_chog_next, R.id.w_hora_subh };
 
     static String style(Context c) {
         String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-style", "card");
