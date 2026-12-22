@@ -13,6 +13,14 @@ The Rashi chart, on screen and in the PDF report, carries each graha's chara kar
 Gana, Bhakoot and Nadi doshas), Mangal dosha for both charts with its cancellations, and the South Indian
 Dashkoota (44 points), checked against professional astrology software on sample pairs; the caste point is
 counted where that software's printed totals leave it out. Nothing a visitor enters is stored.
+Your Day (`engine/yourday.py`, `POST /api/yourday`, 22 Dec 2026) reads a day for one person's own chart: Chandra Bala
+(the Moon counted from the natal Moon; Chandrashtama, the 8th, always decides the headline while it runs; other
+houses 1, 3, 6, 7, 10, 11 favourable, 4 and 12 unfavourable, 2, 5, 9 mixed, to confirm), Tara Bala (classical split:
+Sampat, Kshema, Sadhana, Mitra, Parama Mitra favourable; Vipat, Pratyak, Naidhana unfavourable; Janma mixed), the
+running Vimshottari periods and the next changes, and the Pancha Pakshi bird's day. Its best hour is a daylight
+stretch with a favourable Tara, the bird anything but Dying or Sleeping, and none of the day's keep-clear periods,
+ranked by the day's clean windows, its strongest part, the bird ruling or eating, then length (at least 20 minutes).
+Every reading carries its reason, in English and Hindi.
 
 The KP page adds Western aspects (`engine/aspects.py`), matched figure for figure to KP Star One's three tables:
 Planetary Aspects to Planets, Planetary Aspects to Cusps, and Aspects - Transit Planets to Natal Cusps (the last through
