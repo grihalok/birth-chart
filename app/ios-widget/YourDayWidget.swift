@@ -34,7 +34,7 @@ struct YDChip: View {
     let t: Theme
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+            Text(label.uppercased()).font(serif(8.5, .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
             HStack(spacing: 4) {
                 Circle().fill(colour).frame(width: 6, height: 6)
                 Text(value).font(serif(15, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
@@ -59,7 +59,7 @@ struct YourDayBlock: View {
         let s = y.best.flatMap { n.clock.d($0.start) }, e = y.best.flatMap { n.clock.d($0.end) }
         if let b = y.best, let s, let e, n.at >= s, n.at < e {
             HStack(alignment: .firstTextBaseline) {
-                Text(L("BEST HOUR · NOW", lg)).font(.system(size: 9, weight: .bold)).tracking(0.5).foregroundStyle(t.gold).lineLimit(1)
+                Text(L("BEST HOUR · NOW", lg)).font(serif(9, .bold)).tracking(0.5).foregroundStyle(t.gold).lineLimit(1)
                 Spacer(minLength: 4)
                 Text(until(n.clock, b.end, lg)).font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
             }.padding(.horizontal, 8).padding(.vertical, 4)
@@ -71,7 +71,7 @@ struct YourDayBlock: View {
             let wide = title == "For You"
             HStack(alignment: .firstTextBaseline) {
                 Text((passed && next != nil ? (wide ? L("Best", lg) + " · " + L("Tomorrow", lg) : L("Tomorrow", lg)) : L("Best", lg)).uppercased())
-                    .font(.system(size: 8.5, weight: .bold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+                    .font(serif(8.5, .bold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
                 Spacer(minLength: 4)
                 Text(y.best == nil ? L("None today", lg) : passed ? (next.map { n.clock.span($0.start, $0.end) } ?? L("Passed", lg))
                      : n.clock.span(y.best!.start, y.best!.end))
@@ -159,11 +159,11 @@ struct ForYouView: View {
                   _ n: Now, _ t: Theme, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(k).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                Text(k).font(serif(9.5)).foregroundStyle(t.muted)
                 Spacer(minLength: 2)
                 if let b = n.clock.d(end) {
                     (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
-                        .font(.system(size: 9.5, weight: .semibold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
+                        .font(serif(9.5, .semibold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
                 }
             }
             Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
@@ -171,7 +171,7 @@ struct ForYouView: View {
                 ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                     .progressViewStyle(.linear).tint(bar).padding(.vertical, 2)
             }
-            Text(foot).font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
+            Text(foot).font(serif(9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 4, r: 11)
     }
 

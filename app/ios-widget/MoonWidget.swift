@@ -231,7 +231,7 @@ struct MoonView: View {
             HStack(spacing: 6) {
                 Text("✦").font(.system(size: 11)).foregroundStyle(t.gold)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(n.when(u.date).uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.5).foregroundStyle(t.muted).lineLimit(1)
+                    Text(n.when(u.date).uppercased()).font(serif(8.5, .semibold)).tracking(0.5).foregroundStyle(t.muted).lineLimit(1)
                     Text(f.name + (more > 0 ? w(" +\(more) more", " +\(more) और") : "")).font(serif(12, .bold)).foregroundStyle(t.title)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
@@ -365,9 +365,9 @@ struct MoonView: View {
         HStack(spacing: 8) {
             MoonDisc(elongation: m.elongation, plain: true).frame(width: 38, height: 38)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(m.paksha) \(m.shortName)").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(m.nakshatra?.name ?? "").font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.7)
-                Text("\(m.lit)% " + w("lit", "प्रकाशित")).font(.system(size: 11)).opacity(0.8)
+                Text("\(m.paksha) \(m.shortName)").font(serif(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(m.nakshatra?.name ?? "").font(serif(13)).lineLimit(1).minimumScaleFactor(0.7)
+                Text("\(m.lit)% " + w("lit", "प्रकाशित")).font(serif(11)).opacity(0.8)
             }
             Spacer(minLength: 0)
         }

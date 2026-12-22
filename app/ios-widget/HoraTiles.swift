@@ -231,7 +231,7 @@ struct HoraTilesView: View {
                         Text(Planet.glyph(h.lord)).font(.system(size: 50))
                         VStack(alignment: .leading, spacing: 0) {
                             Text(hi ? h.lord + " होरा" : h.lord + " Hora").font(serif(26, .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                            if let l = hindiLine(h.lord) { Text(l).font(.system(size: 15)).opacity(0.88) }
+                            if let l = hindiLine(h.lord) { Text(l).font(serif(15)).opacity(0.88) }
                         }
                     }.padding(.top, 6)
                     Spacer(minLength: 4)
@@ -240,7 +240,7 @@ struct HoraTilesView: View {
                     Text(Planet.glyph(h.lord)).font(.system(size: 42)).padding(.top, 2)
                     Spacer(minLength: 2)
                     Text(h.lord).font(serif(24, .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    if let l = hindiLine(h.lord) { Text(l).font(.system(size: 12.5)).opacity(0.88) }
+                    if let l = hindiLine(h.lord) { Text(l).font(serif(12.5)).opacity(0.88) }
                     Text(until(n.clock, h.end, n.lang)).font(serif(11.5)).opacity(0.9).lineLimit(1).padding(.top, 4)
                 }
             }.foregroundStyle(.white).padding(.horizontal, big ? 15 : 11).padding(.vertical, big ? 13 : 10)
@@ -288,7 +288,7 @@ struct HoraTilesView: View {
         VStack(spacing: 2) {
             GlyphDisc(lord: h.lord, size: glyph * 1.9, dark: t.dark).padding(.bottom, 2)
             Text(h.lord).font(serif(name, .bold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.7)
-            if hindi, !self.hi, let x = Planet.toHindi[Planet.key(h.lord)] { Text(x).font(.system(size: 10.5)).foregroundStyle(t.muted) }
+            if hindi, !self.hi, let x = Planet.toHindi[Planet.key(h.lord)] { Text(x).font(serif(10.5)).foregroundStyle(t.muted) }
             Text(n.clock.dayTag(h.start) + n.clock.hm(h.start)).font(serif(10.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.7)
         }.padding(.horizontal, 2)
     }
@@ -367,7 +367,7 @@ struct HoraTilesView: View {
                 Text(Planet.glyph(cur.lord)).font(.system(size: 20))
                 if let b = n.clock.d(cur.end) {
                     Text(timerInterval: entry.date...max(entry.date, b), countsDown: true, showsHours: false)
-                        .font(.system(size: 11, weight: .semibold)).monospacedDigit().multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)
+                        .font(serif(11, .semibold)).monospacedDigit().multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)
                 }
             }.frame(width: 52).frame(maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 11).fill(.white.opacity(0.28)))
@@ -375,7 +375,7 @@ struct HoraTilesView: View {
                 VStack(spacing: 1) {
                     Text(Planet.glyph(h.lord)).font(.system(size: 14))
                     Text(n.clock.hm(h.start).replacingOccurrences(of: " am", with: "a").replacingOccurrences(of: " pm", with: "p"))
-                        .font(.system(size: 10)).lineLimit(1).minimumScaleFactor(0.6)
+                        .font(serif(10)).lineLimit(1).minimumScaleFactor(0.6)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 9).fill(.white.opacity(0.12)))
             }

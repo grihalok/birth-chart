@@ -124,7 +124,7 @@ struct TodayView: View {
 
     func limbTile(_ k: String, _ v: String, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(k.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+            Text(k.uppercased()).font(serif(8.5, .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
             Text(v).font(serif(14, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 4, r: 11)
     }
@@ -395,15 +395,15 @@ struct LockView: View {
                     Text("\(n.tithiShort) · \(n.nakshatra?.name ?? "")")
                 case .accessoryCircular:
                     VStack(spacing: -1) {
-                        Text(n.pakshaLetter).font(.system(size: 11, weight: .semibold))
-                        Text(n.tithiNumber.map { String($0) } ?? "–").font(.system(size: 22, weight: .semibold))
+                        Text(n.pakshaLetter).font(serif(11, .semibold))
+                        Text(n.tithiNumber.map { String($0) } ?? "–").font(serif(22, .semibold))
                     }
                 default:
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(n.tithi?.name ?? "").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(n.tithi?.name ?? "").font(serif(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         Text("\(n.nakshatra?.name ?? "") \(until(n.clock, n.nakshatra?.end, n.lang))").lineLimit(1)
                         if let r = n.day.rahu_kaal { Text("\(L("Rahu Kaal", n.lang)) \(n.clock.hm(r.start))").lineLimit(1) }
-                    }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
+                    }.font(serif(13)).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 Text("NavGraha")
@@ -420,8 +420,8 @@ struct LockHoraView: View {
         Group {
             if let n = entry.now {
                 VStack(spacing: 0) {
-                    Text(L("HORA", n.lang)).font(.system(size: 9, weight: .semibold))
-                    Text(n.hora.0?.lord ?? "–").font(.system(size: 14, weight: .semibold)).minimumScaleFactor(0.6).lineLimit(1)
+                    Text(L("HORA", n.lang)).font(serif(9, .semibold))
+                    Text(n.hora.0?.lord ?? "–").font(serif(14, .semibold)).minimumScaleFactor(0.6).lineLimit(1)
                 }
             } else { Text("–") }
         }.containerBackground(for: .widget) { AccessoryWidgetBackground() }
@@ -456,10 +456,10 @@ struct PakshiView: View {
             } else if let n = entry.now, let p = n.pakshi {
                 if family == .accessoryRectangular {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(L(birdName, lg)) · \(L(p.0, lg))").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                        Text("\(L(birdName, lg)) · \(L(p.0, lg))").font(serif(15, .semibold)).lineLimit(1)
                         Text(until(n.clock, p.1, lg)).lineLimit(1)
                         Text("\(L(p.2, lg)) · \(L(p.3, lg))").lineLimit(1)
-                    }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
+                    }.font(serif(13)).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline) {
