@@ -679,4 +679,16 @@ def test_app_your_day_edge_cases(browser, coverage, app_url):
           out.push(Y.sheet([{ id: 'a', name: '', date: '2000-01-01', place: '' }], 'a', HI, true)); }
         document.getElementById('scr-yourday').innerHTML = out.join(''); return out.length; }""")
     assert "No hour today" in page.inner_text("#scr-yourday")
+    # the widgets get My Chart: Android through Preferences, iPhone through the app's own plugin (App Group)
+    page.evaluate("window.GL_SHARE_ME()"); page.wait_for_timeout(100)
+    prefs = page.evaluate("window.__gl.prefs['widget-me']")
+    assert json.loads(prefs)["me"] == "2000-01-01|12:00|5.5|28.6139|77.2090"
+    done(page, coverage)
+    page = open_app(browser, coverage, app_url, platform="ios", saved=SAMPLES)
+    page.evaluate("""() => { window.__gl.groupSets = []; window.Capacitor.registerPlugin = () => ({ set: async o => { window.__gl.groupSets.push(o); } }); }""")
+    page.evaluate(f"localStorage.setItem('gl-me', {json.dumps(SAMPLES[1]['id'])})")
+    tab(page, "saved"); page.click(f'li[data-id="{SAMPLES[2]["id"]}"] .sv-me'); page.click(f'li[data-id="{SAMPLES[2]["id"]}"] .sv-me')
+    sets = page.evaluate("window.__gl.groupSets")
+    assert sets[0]["key"] == "widget-me" and "Asia/Kolkata" in sets[0]["value"] and sets[-1]["value"] == ""
+    assert "widget-me" not in page.evaluate("Object.keys(window.__gl.prefs)")
     done(page, coverage)
