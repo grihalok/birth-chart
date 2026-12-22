@@ -102,10 +102,10 @@ def test_verdict_table():
 
 
 def test_chandra_houses():
-    """Arcchit, 22 Dec 2026: 2, 5, 9, 11 good; 1, 3, 4, 10, 12 mixed; 6 and 8 bad (the 7th mixed until he says)."""
+    """Arcchit, 22 Dec 2026: 2, 5, 9, 11 good; 1, 3, 4, 10, 12 mixed; 6, 7 and 8 bad."""
     assert [yourday.chandra_nature(h) for h in range(1, 13)] == [
         "mixed", "favourable", "mixed", "mixed", "favourable", "unfavourable",
-        "mixed", "unfavourable", "favourable", "mixed", "favourable", "mixed"]
+        "unfavourable", "unfavourable", "favourable", "mixed", "favourable", "mixed"]
     assert yourday.house(6, 1) == 8 and yourday.house(0, 0) == 1 and yourday.house(11, 0) == 2
 
 

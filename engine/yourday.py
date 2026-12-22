@@ -3,8 +3,7 @@
 Four factors, each shown with its reason:
   Chandra Bala   today's Moon counted from the natal Moon sign. Rule (Arcchit, 22 Dec): Chandrashtama, the 8th,
                  always decides the headline ("go gently") while it runs.
-                 Other houses (Arcchit, 22 Dec): 2, 5, 9, 11 favourable; 1, 3, 4, 10, 12 mixed; 6 and 8 unfavourable.
-                 The 7th was not named; it is mixed until Arcchit says otherwise.
+                 Other houses (Arcchit, 22 Dec): 2, 5, 9, 11 favourable; 1, 3, 4, 10, 12 mixed; 6, 7 and 8 unfavourable.
   Tara Bala      today's nakshatra counted from the natal Moon's nakshatra; the classical split (Arcchit, 22 Dec):
                  Sampat, Kshema, Sadhana, Mitra, Parama Mitra favourable; Vipat, Pratyak, Naidhana unfavourable;
                  Janma mixed (chart.TARAS).
@@ -25,7 +24,7 @@ import panchang as P
 from chart import swe
 
 FAV_HOUSES = {2, 5, 9, 11}
-BAD_HOUSES = {6, 8}                              # every other house is mixed (1, 3, 4, 7, 10, 12)
+BAD_HOUSES = {6, 7, 8}                           # every other house is mixed (1, 3, 4, 10, 12)
 GOOD_BIRD = {"Ruling", "Eating", "Walking"}
 MIN_BEST = 20                                  # minutes
 FMT = "%Y-%m-%dT%H:%M"
