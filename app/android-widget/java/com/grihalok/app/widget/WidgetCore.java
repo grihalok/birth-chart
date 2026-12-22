@@ -118,7 +118,7 @@ public final class WidgetCore {
             if (s != null && key.equals(sp.getString("feedPlace", ""))) saved = new JSONObject(s);
         } catch (Exception ignored) {}
         long age = System.currentTimeMillis() - sp.getLong("feedAt", 0);
-        if (saved != null && age < 6 * 3600_000L && hasToday(saved) && hasKarana(saved)) return saved;
+        if (saved != null && age < 6 * 3600_000L && hasToday(saved) && hasKarana(saved) && (me.isEmpty() || hasYourDay(saved))) return saved;
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
                     + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird)
@@ -144,6 +144,14 @@ public final class WidgetCore {
             } catch (Exception ignored) {}
         }
         return saved;
+    }
+
+    /** A copy saved before the feed carried Your Day in full (Dasha, Taras, the Moon's houses; 22 Dec 2026): fetch it again. */
+    private static boolean hasYourDay(JSONObject d) {
+        JSONArray a = d.optJSONArray("yourday");
+        if (a == null || a.length() == 0) return false;
+        JSONObject y = a.optJSONObject(0);
+        return y != null && y.has("dasha") && y.has("taras") && y.has("moons");
     }
 
     /** Feeds saved before 8 Dec 2026 have no karana; fetch those again. */
