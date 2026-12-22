@@ -5,3 +5,7 @@ preview/
 charts/
 .DS_Store
 engine/places.json.gz
+
+# local test leftovers
+app/.uat-serve/
+app/node_modules
