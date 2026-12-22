@@ -289,7 +289,8 @@ class TransitIn(BaseModel):
 class YourDayIn(BaseModel):
     date: str                                     # birth date YYYY-MM-DD
     time: str                                     # birth time HH:MM[:SS]
-    utc_offset: float = Field(..., ge=-14, le=14) # at birth
+    utc_offset: Optional[float] = Field(None, ge=-14, le=14)  # at birth; or birth_timezone
+    birth_timezone: Optional[str] = None
     lat: float = Field(..., ge=-66.5, le=66.5)    # birth place
     lon: float = Field(..., ge=-180, le=180)
     day: Optional[str] = None                     # the day to read, YYYY-MM-DD; today at the place if missing
@@ -327,7 +328,14 @@ def your_day(b: YourDayIn):
         hl = highlight.highlight(ds, b.place_lat, b.place_lon, tz, d=d)
     except Exception:
         hl = None
-    birth = {"date": b.date, "time": b.time, "utc_offset": b.utc_offset, "lat": b.lat, "lon": b.lon}
+    off = b.utc_offset
+    if off is None:
+        try:
+            bt = datetime.strptime(f"{b.date} {b.time[:5]}", "%Y-%m-%d %H:%M")
+            off = ZoneInfo(b.birth_timezone).utcoffset(bt).total_seconds() / 3600
+        except Exception:
+            raise HTTPException(422, "The birth time zone is needed.")
+    birth = {"date": b.date, "time": b.time, "utc_offset": off, "lat": b.lat, "lon": b.lon}
     return yourday.your_day(birth, ds, b.place_lat, b.place_lon, tz, d=d, highlight=hl)
 
 

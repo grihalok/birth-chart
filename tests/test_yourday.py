@@ -164,6 +164,9 @@ def test_api_yourday(client):
     b2 = {**body, "timezone": None, "place_utc_offset": 5.5}
     assert client.post("/api/yourday", json=b2).status_code == 200
     assert client.post("/api/yourday", json={**body, "day": None}).status_code == 200
+    b3 = {**body, "utc_offset": None, "birth_timezone": "Asia/Kolkata"}
+    assert client.post("/api/yourday", json=b3).json()["verdict"] == "gently"
+    assert client.post("/api/yourday", json={**b3, "birth_timezone": "Bad/Zone"}).status_code == 422
 
 
 @pytest.mark.parametrize("bad", [{"timezone": "Nowhere/City"}, {"timezone": None}, {"day": "2026-13-40"},
