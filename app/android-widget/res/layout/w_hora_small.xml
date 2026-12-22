@@ -3,22 +3,22 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:clipToOutline="true" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/w_glass" android:padding="9dp">
     <TextView android:id="@+id/w_wait" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:fontFamily="serif" android:textSize="14sp" android:textColor="@color/w_muted" android:gravity="center"
+        android:fontFamily="@font/w_garamond" android:textSize="14sp" android:textColor="@color/w_muted" android:gravity="center"
         android:text="Connecting to the Panchang…" android:visibility="gone"/>
 <LinearLayout android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><ImageView android:id="@+id/w_hero_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_tile_hero" android:scaleType="fitXY"/>
 <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_hero_sheen" android:scaleType="fitXY"/><LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="11dp">
-<TextView android:id="@+id/w_hero_cap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="9sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:letterSpacing="0.14" android:alpha="0.85"/>
+<TextView android:id="@+id/w_hero_cap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="9sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:letterSpacing="0.14" android:alpha="0.85"/>
 <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <TextView android:id="@+id/w_hero_glyph" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="26sp"/>
-<TextView android:id="@+id/w_hero_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="20sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="6dp"/>
+<TextView android:id="@+id/w_hero_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="20sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="6dp"/>
 </LinearLayout>
 <TextView android:id="@+id/w_hero_hi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"/>
-<TextView android:id="@+id/w_hero_until" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="11.5sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:alpha="0.92"/>
+<TextView android:id="@+id/w_hero_until" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="11.5sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:alpha="0.92"/>
 </LinearLayout><FrameLayout android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="top|end" android:layout_margin="9dp">
 <ProgressBar android:id="@+id/w_hero_ring" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000" android:progress="1000" android:indeterminate="false" android:progressDrawable="@drawable/w_ring"/>
-<Chronometer android:id="@+id/w_hero_left" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="6dp" android:fontFamily="serif" android:textStyle="bold" android:textColor="#FFFFFF" android:textSize="9sp" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="5sp" android:autoSizeMaxTextSize="9sp"/>
+<Chronometer android:id="@+id/w_hero_left" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="6dp" android:fontFamily="@font/w_garamond" android:textStyle="bold" android:textColor="#FFFFFF" android:textSize="9sp" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="5sp" android:autoSizeMaxTextSize="9sp"/>
 </FrameLayout></FrameLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:orientation="horizontal" android:layout_marginTop="6dp">
 <FrameLayout android:id="@+id/w_t0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="0dp" android:background="@drawable/w_gtile" android:clipToOutline="true">
@@ -30,9 +30,9 @@
   <TextView android:id="@+id/w_t0_g" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="14sp"/>
 </FrameLayout>
   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="3dp">
-    <TextView android:id="@+id/w_t0_n" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13.5sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13.5sp" android:layout_width="match_parent"/>
+    <TextView android:id="@+id/w_t0_n" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="13.5sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13.5sp" android:layout_width="match_parent"/>
     <TextView android:id="@+id/w_t0_h" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"/>
-    <TextView android:id="@+id/w_t0_t" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="11.5sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11.5sp" android:layout_width="match_parent"/>
+    <TextView android:id="@+id/w_t0_t" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="11.5sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11.5sp" android:layout_width="match_parent"/>
   </LinearLayout>
 </LinearLayout>
 <ImageView android:id="@+id/w_t0_bar" android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="bottom" android:src="@drawable/w_barline" android:scaleType="fitXY"/>
@@ -46,9 +46,9 @@
   <TextView android:id="@+id/w_t1_g" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="14sp"/>
 </FrameLayout>
   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="3dp">
-    <TextView android:id="@+id/w_t1_n" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13.5sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13.5sp" android:layout_width="match_parent"/>
+    <TextView android:id="@+id/w_t1_n" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="13.5sp" android:textColor="@color/w_text" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13.5sp" android:layout_width="match_parent"/>
     <TextView android:id="@+id/w_t1_h" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"/>
-    <TextView android:id="@+id/w_t1_t" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="11.5sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11.5sp" android:layout_width="match_parent"/>
+    <TextView android:id="@+id/w_t1_t" android:layout_height="wrap_content" android:fontFamily="@font/w_garamond" android:textSize="11.5sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11.5sp" android:layout_width="match_parent"/>
   </LinearLayout>
 </LinearLayout>
 <ImageView android:id="@+id/w_t1_bar" android:layout_width="match_parent" android:layout_height="3dp" android:layout_gravity="bottom" android:src="@drawable/w_barline" android:scaleType="fitXY"/>

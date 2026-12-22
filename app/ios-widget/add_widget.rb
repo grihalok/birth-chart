@@ -12,6 +12,10 @@ grp = proj.main_group.new_group('NavGrahaWidget', 'NavGrahaWidget')
 refs = Dir['NavGrahaWidget/*.swift'].sort.map { |f| grp.new_reference(File.basename(f)) }
 w.add_file_references(refs)
 grp.new_reference('Info.plist')
+# EB Garamond, the app's typeface, bundled with the widgets (Arcchit, 22 Dec 2026)
+fonts = Dir['NavGrahaWidget/*.ttf'].sort.map { |f| grp.new_reference(File.basename(f)) }
+w.add_resources(fonts)
+abort 'EB Garamond fonts missing' if fonts.size < 4
 w.add_system_framework(%w[WidgetKit SwiftUI AppIntents])
 
 w.build_configurations.each do |c|

@@ -35,7 +35,17 @@ struct Theme {
     func quality(_ q: String?) -> Color { q == "good" ? good : q == "bad" ? bad : title }
 }
 
-func serif(_ size: CGFloat, _ w: Font.Weight = .regular) -> Font { .system(size: size, weight: w, design: .serif) }
+/// EB Garamond, the app's typeface (bundled with the widgets, Arcchit 22 Dec 2026). Bold uses the SemiBold cut, as the app's headings do.
+func serif(_ size: CGFloat, _ w: Font.Weight = .regular) -> Font {
+    let name: String
+    switch w {
+    case .medium: name = "EBGaramond-Medium"
+    case .semibold, .bold: name = "EBGaramond-SemiBold"
+    case .heavy, .black: name = "EBGaramond-Bold"
+    default: name = "EBGaramond-Regular"
+    }
+    return .custom(name, size: size)
+}
 
 struct CardBackground: View {
     var style: BgStyle = .card
