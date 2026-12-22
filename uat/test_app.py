@@ -600,3 +600,83 @@ def test_chart_labels_two_lines(browser, coverage, app_url):
         assert y >= -2 and y <= x + 2 and y <= 202 - x, (t, round(x), round(y))
     assert crowd["sun"] < crowd["moon"] - 1, crowd       # only the crowded house is smaller
     done(page, coverage)
+
+
+def test_app_your_day(browser, coverage, app_url):
+    """Your Day (22 Dec 2026): choose your chart, the card and its screen, other days, Hindi, Saved's star, no chart yet."""
+    me = SAMPLES[1]["id"]                                # Sample 1: 1 Jan 2000, 12:00, New Delhi
+    page = open_app(browser, coverage, app_url, saved=SAMPLES)
+    page.evaluate("document.getElementById('pj-day').value = '2026-12-22'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
+    page.wait_for_selector("#yd-slot .yd-invite")
+    page.click("#yd-slot .yd-invite"); page.wait_for_selector(".yd-sheet")
+    assert "Not now" in page.inner_text(".yd-sheet")
+    page.click(f'.yd-pick[data-me="{me}"]'); page.click(".yd-sheet [data-yd=ok]")
+    page.wait_for_selector("#yd-card", timeout=30000)
+    card = page.inner_text("#yd-card")
+    assert "A day to go gently" in card and "Chandrashtama" in card and "1:35 – 2:24 pm" in card and "Sample 1" in card
+    page.click("#yd-card [data-yd=open]"); page.wait_for_selector("#scr-yourday.on")
+    scr = page.inner_text("#scr-yourday")
+    assert "Naidhana until 10:45 am, then Mitra" in scr and "Saturn Mahadasha" in scr and "Antardasha: Venus begins" in scr
+    assert page.locator(".yd-bx").count() == 1
+    page.click("#scr-yourday [data-yd=back]"); page.wait_for_selector("#scr-panchang.on")
+    # another day: the Moon leaves the 8th, Tara Mitra then Parama Mitra
+    page.evaluate("document.getElementById('pj-next').click()")
+    page.wait_for_function("document.querySelector('#yd-card') && document.querySelector('#yd-card').innerText.includes('Parama Mitra')", timeout=30000)
+    for d in ("2026-12-27", "2027-01-15"):
+        page.evaluate(f"document.getElementById('pj-day').value = '{d}'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
+        page.wait_for_function(f"document.querySelector('#yd-card') && !document.querySelector('.yd-wait')", timeout=30000)
+        page.click("#yd-card [data-yd=open]"); page.wait_for_selector("#scr-yourday.on"); page.click("#scr-yourday [data-yd=back]")
+    # Hindi
+    page.evaluate("window.GL_I18N.set('hi')"); page.wait_for_function("document.querySelector('#yd-card .yd-k').innerText.includes('आपके लिए')")
+    page.click("#yd-card [data-yd=open]"); page.wait_for_function("document.querySelector('#scr-yourday').innerText.includes('आपका दिन')")
+    page.evaluate("window.GL_I18N.set('en')"); page.wait_for_function("document.querySelector('#scr-yourday').innerText.includes('Your Day')")
+    page.click("#scr-yourday [data-yd=back]")
+    # Saved: the star shows the chart, another star moves it, the same star clears it
+    tab(page, "saved"); assert "MY CHART" in page.inner_text(f'li[data-id="{me}"]')
+    other = SAMPLES[2]["id"]
+    page.click(f'li[data-id="{other}"] .sv-me'); assert "MY CHART" in page.inner_text(f'li[data-id="{other}"]')
+    page.click(f'li[data-id="{other}"] .sv-me'); assert page.locator(".sv-mine").count() == 0
+    tab(page, "panchang"); page.wait_for_selector("#yd-slot .yd-invite")
+    # choose again, then stop from the sheet; "Not now" hides the invitation
+    page.click("#yd-slot .yd-invite"); page.click(".yd-sheet [data-yd=ok]"); page.wait_for_selector("#yd-card", timeout=30000)
+    page.click("#yd-card [data-yd=who]"); assert "Stop reading" in page.inner_text(".yd-sheet")
+    page.click(".yd-shade", position={"x": 5, "y": 5}); page.wait_for_selector(".yd-sheet", state="detached")
+    page.click("#yd-card [data-yd=open]"); page.click("#scr-yourday [data-yd=who]"); page.click(".yd-sheet [data-yd=not]")
+    page.wait_for_selector("#scr-panchang.on"); page.wait_for_selector("#yd-slot .yd-invite")
+    page.click("#yd-slot .yd-invite"); page.click(".yd-sheet [data-yd=not]")
+    page.wait_for_function("document.getElementById('yd-slot').innerHTML === ''")
+    done(page, coverage)
+
+
+def test_app_your_day_edge_cases(browser, coverage, app_url):
+    """No saved chart yet, a chart typed with an offset, a server failure, a day with no best hour; and editing your chart keeps it yours."""
+    page = open_app(browser, coverage, app_url, saved=[])
+    page.click("#yd-slot .yd-invite"); assert "Cast your own chart first" in page.inner_text(".yd-sheet")
+    page.click(".yd-sheet [data-yd=cast]"); page.wait_for_selector("#scr-chart.on")
+    page.close()
+    typed = [{**SAMPLES[1], "timezone": None, "utc_offset": 5.5, "name": ""}]
+    page = open_app(browser, coverage, app_url, saved=typed)
+    page.evaluate(f"localStorage.setItem('gl-me', {json.dumps(typed[0]['id'])})")
+    page.route("**/api/yourday", lambda r: r.abort())
+    page.evaluate("document.getElementById('pj-day').value = '2026-12-22'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
+    page.wait_for_timeout(1500); assert page.locator("#yd-card").count() == 0
+    page.unroute("**/api/yourday")
+    page.evaluate("document.getElementById('pj-day').value = '2026-12-23'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
+    page.wait_for_selector("#yd-card", timeout=30000); assert "My Chart" in page.inner_text("#yd-card")
+    # draw the card and the screen for a day with no best hour, a single Tara and a mixed Moon, in both languages
+    page.evaluate("""() => { const Y = window.GLYourDay;
+        const base = { date: '2027-01-05', sunrise: '2027-01-05T07:15', sunset: '2027-01-05T17:40',
+          natal: { moon_sign: 'Libra', nakshatra: 'Swati', lagna: 'Pisces', bird: 'Crow' }, verdict: 'ordinary',
+          headline: 'An ordinary day for you', headline_hi: 'आज आपके लिए सामान्य दिन', why: 'Janma Tara and the Moon 2nd from yours.', why_hi: 'जन्म तारा।',
+          chandra: [{ sign: 'Scorpio', house: 2, nature: 'mixed', start: '2027-01-05T07:15', end: '2027-01-05T17:40' }], chandrashtama: null,
+          tara: [{ tara: 'Janma', tara_no: 1, count: 1, meaning: 'Birth', nature: 'mixed', nakshatra: 'Swati', start: '2027-01-04T20:00', end: '2027-01-05T22:00' }],
+          dasha: null, bird: { name: 'Crow', yamas: [{ activity: 'Dying', start: '2027-01-05T07:15', end: '2027-01-05T17:40' }] },
+          best: null, keep_clear: [], coming: [] };
+        const out = [];
+        for (const HI of [false, true]) { out.push(Y.card(base, 'X', HI, '')); out.push(Y.screen(base, 'X', 'Delhi', HI, '2027-01-05T09:00'));
+          const fav = JSON.parse(JSON.stringify(base)); fav.chandra[0].nature = 'favourable'; fav.chandra[0].house = 3; out.push(Y.screen(fav, 'X', 'Delhi', HI, ''));
+          const bad = JSON.parse(JSON.stringify(base)); bad.chandra[0].nature = 'unfavourable'; bad.chandra[0].house = 4; out.push(Y.screen(bad, 'X', 'Delhi', HI, ''));
+          out.push(Y.sheet([{ id: 'a', name: '', date: '2000-01-01', place: '' }], 'a', HI, true)); }
+        document.getElementById('scr-yourday').innerHTML = out.join(''); return out.length; }""")
+    assert "No hour today" in page.inner_text("#scr-yourday")
+    done(page, coverage)

@@ -21,7 +21,7 @@ VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390,
 WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js", "web-milan.js")}
 APP_SCRIPTS = {f"app/{n}": rf"/(?:__app__|__site__)/static/{re.escape(n)}" for n in
                ("app.js", "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js",
-                "milan-view.js", "share-cards.js")}
+                "milan-view.js", "share-cards.js", "yourday-view.js")}
 
 
 def free_port():
