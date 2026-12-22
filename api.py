@@ -285,6 +285,52 @@ class TransitIn(BaseModel):
     node: Optional[str] = None                    # "true" or "mean", as the natal chart
 
 
+# ---------------------------------------------------------------- Your Day (the day read for the user's own chart)
+class YourDayIn(BaseModel):
+    date: str                                     # birth date YYYY-MM-DD
+    time: str                                     # birth time HH:MM[:SS]
+    utc_offset: float = Field(..., ge=-14, le=14) # at birth
+    lat: float = Field(..., ge=-66.5, le=66.5)    # birth place
+    lon: float = Field(..., ge=-180, le=180)
+    day: Optional[str] = None                     # the day to read, YYYY-MM-DD; today at the place if missing
+    place_lat: float = Field(..., ge=-66.5, le=66.5)
+    place_lon: float = Field(..., ge=-180, le=180)
+    timezone: Optional[str] = None
+    place_utc_offset: Optional[float] = Field(None, ge=-14, le=14)
+
+
+@app.post("/api/yourday")
+def your_day(b: YourDayIn):
+    import daily, yourday
+    if b.timezone:
+        try:
+            tzinfo = ZoneInfo(b.timezone)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+    elif b.place_utc_offset is not None:
+        tzinfo = timezone(timedelta(hours=b.place_utc_offset))
+    else:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    try:
+        day = datetime.strptime(b.day, "%Y-%m-%d") if b.day else datetime.now(tzinfo).replace(tzinfo=None)
+        datetime.strptime(b.date, "%Y-%m-%d")
+        datetime.strptime(b.time[:5], "%H:%M")
+    except ValueError:
+        raise HTTPException(422, "Please check the dates and time.")
+    if not 1800 <= day.year <= 2397 or not 1800 <= int(b.date[:4]) <= 2397:
+        raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
+    tz = tzinfo.utcoffset(day.replace(hour=12)).total_seconds() / 3600
+    ds = day.strftime("%Y-%m-%d")
+    d = daily.daily(ds, b.place_lat, b.place_lon, tz)
+    try:
+        import highlight
+        hl = highlight.highlight(ds, b.place_lat, b.place_lon, tz, d=d)
+    except Exception:
+        hl = None
+    birth = {"date": b.date, "time": b.time, "utc_offset": b.utc_offset, "lat": b.lat, "lon": b.lon}
+    return yourday.your_day(birth, ds, b.place_lat, b.place_lon, tz, d=d, highlight=hl)
+
+
 @app.post("/api/transit")
 def transits(b: TransitIn):
     import transit
