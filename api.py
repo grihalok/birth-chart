@@ -11,7 +11,7 @@ import gzip, json, os, sys, unicodedata
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Optional
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -601,10 +601,14 @@ def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., g
         try:
             d_, t_, o_, la_, lo_ = me.split("|")
             datetime.strptime(d_, "%Y-%m-%d"); datetime.strptime(t_[:5], "%H:%M")
-            birth = {"date": d_, "time": t_, "utc_offset": float(o_), "lat": float(la_), "lon": float(lo_)}
+            try:
+                off = float(o_)
+            except ValueError:                       # a time zone name: the offset at the moment of birth
+                off = ZoneInfo(o_).utcoffset(datetime.strptime(f"{d_} {t_[:5]}", "%Y-%m-%d %H:%M")).total_seconds() / 3600
+            birth = {"date": d_, "time": t_, "utc_offset": off, "lat": float(la_), "lon": float(lo_)}
             if not (1800 <= int(d_[:4]) <= 2396 and -14 <= birth["utc_offset"] <= 14 and abs(birth["lat"]) <= 66.5 and abs(birth["lon"]) <= 180):
                 raise ValueError
-        except ValueError:
+        except (ValueError, KeyError, ZoneInfoNotFoundError):
             raise HTTPException(422, "Please check the chart details.")
         if not bird:
             import yourday

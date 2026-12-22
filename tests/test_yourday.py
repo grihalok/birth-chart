@@ -192,6 +192,8 @@ def test_compact_and_widget_feed(client):
     w2 = client.get("/api/widget", params={**q, "me": me, "bird": "Owl", "lang": "hi"}).json()
     assert w2["pakshi"]["bird"] == "उल्लू" or w2["pakshi"]["bird"] == "Owl"
     assert "yourday" not in client.get("/api/widget", params=q).json()
+    w3 = client.get("/api/widget", params={**q, "me": "2000-01-01|12:00|Asia/Kolkata|28.6139|77.209"}).json()
+    assert w3["yourday"][0]["verdict"] == "gently"
     for bad in ("2000-01-01|12:00|5.5|28.6", "2000-13-01|12:00|5.5|28.6|77.2", "1700-01-01|12:00|5.5|28.6|77.2",
-                "2000-01-01|12:00|20|28.6|77.2", "2000-01-01|25:00|5.5|28.6|77.2"):
+                "2000-01-01|12:00|20|28.6|77.2", "2000-01-01|25:00|5.5|28.6|77.2", "2000-01-01|12:00|Nowhere/Zone|28.6|77.2"):
         assert client.get("/api/widget", params={**q, "me": bad}).status_code == 422
