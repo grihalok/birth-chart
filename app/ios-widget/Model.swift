@@ -417,6 +417,10 @@ struct MeProvider: AppIntentTimelineProvider {
             for h in d.horas.day + d.horas.night { if let x = c.d(h.start) { marks.insert(x) } }
             for h in d.choghadiya.day + d.choghadiya.night { if let x = c.d(h.start) { marks.insert(x) } }
         }
+        for y in data.yourday ?? [] {          // the best hour starting and ending, and the Tara and Moon changing
+            for s in [y.best?.start, y.best?.end] { if let x = c.d(s) { marks.insert(x) } }
+            for p in (y.taras ?? []) + (y.moons ?? []) { if let x = c.d(p.start) { marks.insert(x) } }
+        }
         let horizon = now.addingTimeInterval(12 * 3600)
         let times = [now] + marks.filter { $0 > now && $0 <= horizon }.sorted()
         return Timeline(entries: times.prefix(80).map { mk($0, data) }, policy: .after(min(horizon, now.addingTimeInterval(6 * 3600))))
@@ -467,7 +471,7 @@ let HINDI: [String: String] = [
     "Cock": "मुर्गा", "Peacock": "मोर", "Ruling": "शासन", "Eating": "भोजन", "Walking": "गमन", "Sleeping": "शयन",
     "Dying": "मरण", "Choose your birth bird in Edit Widget": "विजेट संपादित करें में अपना जन्म पक्षी चुनें",
     "Your Day": "आपका दिन", "For You": "आपके लिए", "Your Best Hour": "आपका सर्वोत्तम समय", "None today": "आज कोई नहीं",
-    "My Chart": "मेरी कुंडली", "Right Now": "अभी", "Moon": "चंद्र", "Tara": "तारा", "Dasha": "दशा", "Best": "सर्वोत्तम",
+    "My Chart": "मेरी कुंडली", "Right Now": "अभी", "Moon": "चंद्र", "Tara": "तारा", "Dasha": "दशा", "Best": "सर्वोत्तम", "BEST HOUR · NOW": "सर्वोत्तम समय · अभी", "Passed": "बीत गया",
     "Choose your chart in the app: tap the star beside it in Saved": "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ",
 ]
 func L(_ s: String, _ lang: WLang) -> String { lang == .hi ? (HINDI[s] ?? s) : s }

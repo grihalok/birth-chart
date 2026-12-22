@@ -75,6 +75,7 @@ public final class WidgetCore {
         {"YOUR DAY", "आपका दिन"}, {"FOR YOU", "आपके लिए"}, {"Your Best Hour", "आपका सर्वोत्तम समय"}, {"None today", "आज कोई नहीं"},
         {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"}, {"Reading your day…", "आपका दिन पढ़ा जा रहा है…"},
         {"Moon", "चंद्र"}, {"Tara", "तारा"}, {"Dasha", "दशा"}, {"Best", "सर्वोत्तम"},
+        {"BEST HOUR · NOW", "सर्वोत्तम समय · अभी"}, {"Passed", "बीत गया"},
         {"Choose your chart in the app: tap the star beside it in Saved", "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ"},
     };
     static String L(String en) {
@@ -355,6 +356,11 @@ public final class WidgetCore {
                         }
                     }
                 }
+            }
+            JSONArray yd = data.optJSONArray("yourday");          // the best hour starting and ending (22 Dec 2026)
+            for (int i = 0; yd != null && i < yd.length(); i++) {
+                JSONObject b = yd.optJSONObject(i).optJSONObject("best");
+                if (b != null) { best = earlier(best, d(b.optString("start"))); best = earlier(best, d(b.optString("end"))); }
             }
             JSONObject pk = data.optJSONObject("pakshi");
             JSONArray pd = pk == null ? null : pk.optJSONArray("days");

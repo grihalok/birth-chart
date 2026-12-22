@@ -66,8 +66,36 @@ final class YourDayParts {
         JSONObject[] p = n.pakshi();
         String bird = y.optString("bird"), act = p == null ? "" : p[0].optString("activity");
         chip(v, R.id.w_c4_k, R.id.w_c4_dot, R.id.w_c4_v, WidgetCore.L(bird), act.isEmpty() ? "–" : WidgetCore.L(act), birdColour(act));
-        v.setTextViewText(R.id.w_k_best, WidgetCore.L("Best"));
+        best(v, n, y);
+    }
+
+    /** The best hour as the day goes on (22 Dec 2026): coming ("Best"), running (gold, "Best hour · now", "to 2:24 pm"),
+     *  or passed (tomorrow's best hour, or "Passed" when tomorrow has none). */
+    static void best(RemoteViews v, WidgetCore.Now n, JSONObject y) {
         JSONObject b = y.optJSONObject("best");
-        v.setTextViewText(R.id.w_yd_best, b == null ? WidgetCore.L("None today") : WidgetCore.Now.span(b.optString("start"), b.optString("end")));
+        Date s = b == null ? null : n.d(b.optString("start")), e = b == null ? null : n.d(b.optString("end"));
+        v.setInt(R.id.w_best_row, "setBackgroundResource", 0);
+        if (b == null) {
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("Best"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.L("None today"));
+        } else if (s != null && e != null && !n.at.before(s) && n.at.before(e)) {
+            v.setInt(R.id.w_best_row, "setBackgroundResource", R.drawable.w_pane_gold);
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("BEST HOUR · NOW"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.to(WidgetCore.Now.hm(b.optString("end"))));
+        } else if (e != null && !n.at.before(e)) {
+            JSONObject t = next(n, y), tb = t == null ? null : t.optJSONObject("best");
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L(tb == null ? "Best" : "Tomorrow"));
+            v.setTextViewText(R.id.w_yd_best, tb == null ? WidgetCore.L("Passed") : WidgetCore.Now.span(tb.optString("start"), tb.optString("end")));
+        } else {
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("Best"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.Now.span(b.optString("start"), b.optString("end")));
+        }
+    }
+    /** The day after y in the feed's Your Day list. */
+    static JSONObject next(WidgetCore.Now n, JSONObject y) {
+        JSONArray a = n.data.optJSONArray("yourday");
+        for (int i = 0; a != null && i + 1 < a.length(); i++)
+            if (a.optJSONObject(i).optString("date").equals(y.optString("date"))) return a.optJSONObject(i + 1);
+        return null;
     }
 }

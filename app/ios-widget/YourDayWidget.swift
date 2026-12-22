@@ -54,6 +54,34 @@ struct YourDayBlock: View {
         guard let a = a, !a.isEmpty else { return nil }
         return a.first { p in (n.clock.d(p.start) ?? .distantFuture) <= n.at && n.at < (n.clock.d(p.end) ?? .distantPast) } ?? a.first
     }
+    /// The best hour as the day goes on (22 Dec 2026): coming, running (gold, "Best hour · now") or passed (tomorrow's).
+    @ViewBuilder func bestLine(_ lg: WLang, _ hi: Bool) -> some View {
+        let s = y.best.flatMap { n.clock.d($0.start) }, e = y.best.flatMap { n.clock.d($0.end) }
+        if let b = y.best, let s, let e, n.at >= s, n.at < e {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L("BEST HOUR · NOW", lg)).font(.system(size: 9, weight: .bold)).tracking(0.5).foregroundStyle(t.gold).lineLimit(1)
+                Spacer(minLength: 4)
+                Text(until(n.clock, b.end, lg)).font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
+            }.padding(.horizontal, 8).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 11).fill(Color(hex: 0xE3BC68, 0.16)))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(Color(hex: 0xEDC26C, 0.6), lineWidth: 1))
+        } else {
+            let passed = e.map { n.at >= $0 } ?? false
+            let next = passed ? tomorrow?.best : nil
+            HStack(alignment: .firstTextBaseline) {
+                Text(L(passed && next != nil ? "Tomorrow" : "Best", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                Spacer(minLength: 4)
+                Text(y.best == nil ? L("None today", lg) : passed ? (next.map { n.clock.span($0.start, $0.end) } ?? L("Passed", lg))
+                     : n.clock.span(y.best!.start, y.best!.end))
+                    .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+    }
+    var tomorrow: YDay? {
+        guard let a = n.data.yourday, let i = a.firstIndex(where: { $0.date == y.date }), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
+
     var body: some View {
         let lg = n.lang, hi = lg == .hi
         let m = part(y.moons), ta = part(y.taras), act = n.pakshi?.0 ?? ""
@@ -73,12 +101,7 @@ struct YourDayBlock: View {
                 }
             }.padding(.top, 6)
             Spacer(minLength: 3)
-            HStack(alignment: .firstTextBaseline) {
-                Text(L("Best", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
-                Spacer(minLength: 4)
-                Text(y.best.map { n.clock.span($0.start, $0.end) } ?? L("None today", lg))
-                    .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
-            }
+            bestLine(lg, hi)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
@@ -121,20 +144,34 @@ struct ForYouView: View {
         return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
                 Eyebrow(text: L("Right Now", lg) + " · " + n.clock.hm(n.at), t: t)
-                Spacer(minLength: 2)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(L("Hora", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
-                    Text(h?.lord ?? "–").font(serif(16, .bold)).foregroundStyle(t.title).lineLimit(1)
-                    Text(h.map { until(n.clock, $0.end, lg) } ?? "").font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1)
-                }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(L("Choghadiya", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
-                    Text(c?.name ?? "–").font(serif(15, .bold)).foregroundStyle(t.quality(c?.quality)).lineLimit(1)
-                    Text(c.map { until(n.clock, $0.end, lg) } ?? "").font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1)
-                }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
+                livePane(L("Hora", lg), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end,
+                         n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 16)
+                livePane(L("Choghadiya", lg), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
+                         n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 15)
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             mine(n, t).frame(maxWidth: .infinity).layoutPriority(1.45)
         }
+    }
+
+    /// A glass pane with the name, a live bar, the time left (it counts down by itself) and one more line.
+    func livePane(_ k: String, _ name: String, _ col: Color, _ bar: Color, _ start: String?, _ end: String?, _ foot: String,
+                  _ n: Now, _ t: Theme, size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(k).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                Spacer(minLength: 2)
+                if let b = n.clock.d(end) {
+                    (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
+                        .font(.system(size: 9.5, weight: .semibold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
+                }
+            }
+            Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
+            if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
+                ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.linear).tint(bar).padding(.vertical, 2)
+            }
+            Text(foot).font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
     }
 
     @ViewBuilder func mine(_ n: Now, _ t: Theme) -> some View {

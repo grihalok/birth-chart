@@ -9,18 +9,22 @@ import org.json.JSONObject;
 /** Right Now and For You, wide (22 Dec 2026): the running Hora and Choghadiya beside the user's own day and best hour. */
 public class ForYouMediumWidget extends BaseWidget {
     @Override protected int layout() { return R.layout.w_foryou_medium; }
-    @Override protected int refreshMinutes() { return 5; }
+    @Override protected int refreshMinutes() { return 5; }   // the bars; the countdowns tick by themselves
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
         label(v, R.id.w_k_hora, "Hora");
         label(v, R.id.w_k_chog, "Choghadiya");
         v.setTextViewText(R.id.w_place, (WidgetCore.L("RIGHT NOW") + " · " + n.hm(n.at)).toUpperCase());
         JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
         v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
-        v.setTextViewText(R.id.w_hora_sub, h[0] == null ? "" : n.until(h[0]));
+        timeLeft(v, n, h[0], R.id.w_hora_bar, R.id.w_hora_left, R.id.w_hora_sub);
+        CharSequence sh = subHora(n, h[0]);
+        v.setTextViewText(R.id.w_hora_subh, sh.length() > 0 ? sh : (h[1] == null ? "" : next(h[1], h[1].optString("lord"), null)));
         String q = ch[0] == null ? null : ch[0].optString("quality");
         v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
         v.setTextColor(R.id.w_chog, qualityColour(c, q));
-        v.setTextViewText(R.id.w_chog_sub, ch[0] == null ? "" : n.until(ch[0]));
+        v.setTextColor(R.id.w_chog_left, qualityColour(c, q));
+        chogBar(v, q, ch[0], n, R.id.w_chog_left, R.id.w_chog_sub);
+        v.setTextViewText(R.id.w_chog_next, ch[1] == null ? "" : next(ch[1], ch[1].optString("name"), qualityColour(c, ch[1].optString("quality"))));
         boolean mine = !WidgetCore.me(c).isEmpty();
         JSONObject y = mine ? n.yourDay() : null;
         if (y == null) {

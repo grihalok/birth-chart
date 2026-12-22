@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vedic Birth Chart Calculator: Kundli Online | Griha Lok</title>
+<meta name="robots" content="noindex, indexifembedded">
+<meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. No sign-up needed.">
+<meta name="theme-color" content="#2E3A56">
+<link rel="stylesheet" href="static/styles.css?v=20261216x">
+<link rel="icon" href="static/favicon.png">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <div class="social">
+      <a href="https://www.instagram.com/griha.lok" aria-label="Instagram"><img src="https://static.wixstatic.com/media/7a5db7_5c08add47afc447da14c222539cb6b9e~mv2.png" alt="Instagram"></a>
+      <a href="https://x.com/GrihaLok" aria-label="X"><img src="https://static.wixstatic.com/media/7a5db7_70d6591c533c4c0cba32a1c1be7e7f29~mv2.png" alt=""></a>
+      <a href="https://www.youtube.com/@GrihaLok" aria-label="YouTube"><img src="https://static.wixstatic.com/media/7a5db7_12659a32fd1a42c6b54976865604ff4e~mv2.png" alt="YouTube"></a>
+    </div>
+    <div class="cta">
+      <a class="o" href="https://www.grihalok.com/courses">Courses</a>
+      <a class="w" href="https://www.grihalok.com/book-online">Book a Consultation</a>
+    </div>
+  </div>
+</div>
+<header class="sitehead">
+  <div class="wrap">
+    <a class="logo" href="https://www.grihalok.com/"><img src="https://static.wixstatic.com/media/7a5db7_c9dd8d5e8c5f4e5e94169cbacfc0779b~mv2.png/v1/crop/x_0,y_426,w_1400,h_548/fill/w_622,h_242,al_c,q_85/Griha%20Lok%201.png" alt="Griha Lok"></a>
+    <button class="menu-btn" type="button" aria-label="Menu">Menu ☰</button>
+    <nav>
+      <a href="https://www.grihalok.com/">Home</a>
+      <a href="https://www.grihalok.com/about-us">About Us</a>
+      <a href="https://www.grihalok.com/our-services">Our Services</a>
+      <a href="https://www.grihalok.com/courses">Courses</a>
+      <a href="https://www.grihalok.com/daily-panchang">Daily Panchang</a>
+      <a href="https://www.grihalok.com/birth-chart" class="on">Birth Chart</a>
+      <a href="https://www.grihalok.com/blog">Blog</a>
+      <a href="https://www.grihalok.com/faq">FAQs</a>
+      <a href="https://www.grihalok.com/contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Your Vedic Birth Chart</h1>
+    <hr class="rule">
+    <p>Enter the date, time and place of birth. Every figure is calculated afresh and nothing you enter is stored.</p>
+  </section>
+
+  <section class="card" id="birth-card">
+    <h2 class="edit-head">Edit Birth Details</h2>
+    <form class="birth" id="birth" autocomplete="off">
+      <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
+      <div class="dt"><label for="f-dd">Date of birth</label>
+        <div class="seg-in"><input id="f-dd" inputmode="numeric" data-len="2" placeholder="DD" aria-label="Day"><span>/</span><input id="f-mm" inputmode="numeric" data-len="2" placeholder="MM" aria-label="Month"><span>/</span><input id="f-yy" class="yr" inputmode="numeric" data-len="4" placeholder="YYYY" aria-label="Year"></div>
+        <input id="f-date" type="hidden"></div>
+      <div class="dt"><label for="f-hh">Time of birth</label>
+        <div class="seg-in"><input id="f-hh" inputmode="numeric" data-len="2" placeholder="HH" aria-label="Hours"><span>:</span><input id="f-mi" inputmode="numeric" data-len="2" placeholder="MM" aria-label="Minutes"><span>:</span><input id="f-ss" inputmode="numeric" data-len="2" placeholder="SS" aria-label="Seconds, optional"><span class="ampm" role="group" aria-label="am or pm"><button type="button" data-ap="am" class="on">am</button><button type="button" data-ap="pm">pm</button></span></div>
+        <input id="f-time" type="hidden"></div>
+      <div class="place">
+        <label for="f-place">Place of birth</label>
+        <input id="f-place" placeholder="Start typing a town or city">
+        <div class="suggest" id="suggest" role="listbox"></div>
+        <div class="placeinfo" id="placeinfo"></div>
+      </div>
+      <details class="manual">
+        <summary>Enter coordinates by hand</summary>
+        <div class="grid3">
+          <div><label for="f-lat">Latitude (N +, S −)</label><input id="f-lat" type="number" step="any" min="-66.5" max="66.5"></div>
+          <div><label for="f-lon">Longitude (E +, W −)</label><input id="f-lon" type="number" step="any" min="-180" max="180"></div>
+          <div><label for="f-off">UTC offset, hours</label><input id="f-off" type="number" step="any" min="-14" max="14" placeholder="e.g. 5.5"></div>
+        </div>
+        <p class="note">Use this for a village not in the list, or when the clock at birth followed a different time (war time, local time).</p>
+      </details>
+      <div class="actions">
+        <button class="btn" id="go" type="submit">Cast the chart</button>
+        <button class="btn ghost" id="edit-cancel" type="button">Back to the Chart</button>
+        <span class="err" id="formerr"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="transit-card" id="transit-card">
+    <button class="btn" id="tc-go" type="button">Cast Current Transit Chart</button>
+    <p class="note">The chart of this very moment with your current location.</p>
+    <p class="err" id="tc-err"></p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="print-head print-only">
+      <img src="https://static.wixstatic.com/media/7a5db7_c9dd8d5e8c5f4e5e94169cbacfc0779b~mv2.png/v1/crop/x_0,y_426,w_1400,h_548/fill/w_622,h_242,al_c,q_85/Griha%20Lok%201.png" alt="Griha Lok">
+      <div class="ph-r"><div class="ph-t">Vedic Birth Chart</div><div class="ph-s">www.grihalok.com/birth-chart</div></div>
+    </div>
+    <div class="who">
+      <div><h1 id="r-name"></h1><div class="meta" id="r-meta"></div></div>
+      <div class="no-print">
+        <button class="btn ghost edit" type="button">Edit Details</button>
+        <a class="btn ghost another" href="https://www.grihalok.com/birth-chart">Cast a New Chart</a>
+        <button class="btn" id="dl-pdf" type="button">PDF report</button>
+        <button class="btn ghost" id="dl-json" type="button">Download data</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-p="overview" class="on">Overview</button>
+      <button data-p="vargas">Divisional Charts</button>
+      <button data-p="dashas">Dashas</button>
+      <button data-p="transit">Transits</button>
+      <button data-p="pakshi">Pancha Pakshi</button>
+      <button data-p="nadi">Nadi Progression</button>
+      <button data-p="varsha">Varshaphala</button>
+      <button data-p="strength">Strengths</button>
+      <button data-p="ashtaka">Ashtakavarga</button>
+      <button data-p="jaimini">Jaimini &amp; Special Points</button>
+      <button data-p="kp">KP</button>
+    </nav>
+    <div id="panes"></div>
+  </section>
+</main>
+
+<div class="calcnote">
+  <div class="dev">शुभं भवतु</div>
+  <div>Sidereal zodiac, Lahiri (Chitrapaksha) ayanamsa, true nodes, whole-sign houses. Calculated with the Swiss Ephemeris (© Astrodienst AG).</div>
+  <div><a id="src-link" href="https://github.com/grihalok/birth-chart">Source code</a> · GNU AGPL v3</div>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="follow"><span>Follow Us</span>
+      <a href="https://www.youtube.com/@GrihaLok" aria-label="YouTube"><img src="https://static.wixstatic.com/media/7a5db7_12659a32fd1a42c6b54976865604ff4e~mv2.png" alt=""></a>
+      <a href="https://www.instagram.com/griha.lok" aria-label="Instagram"><img src="https://static.wixstatic.com/media/7a5db7_5c08add47afc447da14c222539cb6b9e~mv2.png" alt=""></a>
+      <a href="https://x.com/GrihaLok" aria-label="X"><svg class="xicon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#D4B96D" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg></a>
+    </div>
+    <div class="legal">
+      <a href="https://www.grihalok.com/privacy">Privacy Policy</a>
+      <a href="https://www.grihalok.com/terms">Terms of Use</a>
+      <a href="https://www.grihalok.com/cancellation">Refund &amp; Cancellation Policy</a>
+    </div>
+    <div class="copy">© 2026 by Arcchit Agarwal</div>
+  </div>
+</footer>
+<script src="static/app.js?v=20261216x"></script>
+</body>
+</html>
