@@ -32,14 +32,15 @@ struct YDChip: View {
     let value: String
     let colour: Color
     let t: Theme
+    var compact = false          // For You (medium), 22 Dec 2026: smaller, so the four tiles fit beside Right Now
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(serif(8.5, .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+        VStack(alignment: .leading, spacing: compact ? 0 : 1) {
+            Text(label.uppercased()).font(serif(compact ? 7.5 : 8.5, .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
             HStack(spacing: 4) {
-                Circle().fill(colour).frame(width: 6, height: 6)
-                Text(value).font(serif(15, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+                Circle().fill(colour).frame(width: compact ? 5 : 6, height: compact ? 5 : 6)
+                Text(value).font(serif(compact ? 13 : 15, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
             }
-        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 8, v: compact ? 2 : 4, r: compact ? 10 : 11)
     }
 }
 
@@ -75,8 +76,8 @@ struct YourDayBlock: View {
                 Spacer(minLength: 4)
                 Text(y.best == nil ? L("None today", lg) : passed ? (next.map { n.clock.span($0.start, $0.end) } ?? L("Passed", lg))
                      : n.clock.span(y.best!.start, y.best!.end))
-                    .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
-            }.glassPane(t, h: 8, v: 5, r: 11)
+                    .font(serif(wide ? 13 : 14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
+            }.glassPane(t, h: 8, v: wide ? 3 : 5, r: wide ? 10 : 11)
         }
     }
     var tomorrow: YDay? {
@@ -87,21 +88,22 @@ struct YourDayBlock: View {
     var body: some View {
         let lg = n.lang, hi = lg == .hi
         let m = part(y.moons), ta = part(y.taras), act = n.pakshi?.0 ?? ""
+        let c = title == "For You"
         VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: L(title, lg) + " · " + (name.isEmpty ? L("My Chart", lg) : name), t: t)
-            Text(hi ? y.headline_hi : y.headline).font(serif(16, .bold)).foregroundStyle(t.quality(ydQuality(y.verdict)))
-                .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 3)
+            Text(hi ? y.headline_hi : y.headline).font(serif(c ? 15 : 16, .bold)).foregroundStyle(t.quality(ydQuality(y.verdict)))
+                .lineLimit(1).minimumScaleFactor(0.75).padding(.top, c ? 2 : 3)
             VStack(spacing: 5) {      // spacing fix (22 Dec 2026): the tiles share the full height
                 HStack(spacing: 5) {
-                    YDChip(label: L("Moon", lg), value: nth(m?.house ?? y.moon_house ?? 0, hi), colour: natureColour(m?.nature), t: t)
-                    YDChip(label: L("Tara", lg), value: (hi ? ta?.tara_hi : ta?.tara) ?? "–", colour: natureColour(ta?.nature), t: t)
+                    YDChip(label: L("Moon", lg), value: nth(m?.house ?? y.moon_house ?? 0, hi), colour: natureColour(m?.nature), t: t, compact: c)
+                    YDChip(label: L("Tara", lg), value: (hi ? ta?.tara_hi : ta?.tara) ?? "–", colour: natureColour(ta?.nature), t: t, compact: c)
                 }
                 HStack(spacing: 5) {
                     YDChip(label: L("Dasha", lg), value: y.dasha.map { "\(hi ? SHORT[$0.maha]?.1 ?? $0.maha : SHORT[$0.maha]?.0 ?? $0.maha) · \(hi ? SHORT[$0.antar]?.1 ?? $0.antar : SHORT[$0.antar]?.0 ?? $0.antar)" } ?? "–",
-                           colour: NAVY, t: t)
-                    YDChip(label: L(y.bird ?? "", lg), value: act.isEmpty ? "–" : L(act, lg), colour: birdColour(act), t: t)
+                           colour: NAVY, t: t, compact: c)
+                    YDChip(label: L(y.bird ?? "", lg), value: act.isEmpty ? "–" : L(act, lg), colour: birdColour(act), t: t, compact: c)
                 }
-            }.padding(.top, 6).frame(maxHeight: .infinity)
+            }.padding(.top, c ? 5 : 6).frame(maxHeight: .infinity)
             bestLine(lg, hi).padding(.top, 5)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -143,14 +145,14 @@ struct ForYouView: View {
 
     func content(_ n: Now, _ t: Theme) -> some View {
         let h = n.hora.0, c = n.chog.0, lg = n.lang
-        return GeometryReader { g in HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        return GeometryReader { g in HStack(alignment: .top, spacing: 11) {     // both eyebrows on one line, both halves end together
+            VStack(alignment: .leading, spacing: 5) {
                 Eyebrow(text: L("Right Now", lg) + " · " + n.clock.hm(n.at), t: t)
                 livePane(L("Hora", lg), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end,
                          n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 14.5)
                 livePane(L("Choghadiya", lg), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
                          n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 14)
-            }.frame(width: max(0, (g.size.width - 12) * 0.44), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
+            }.frame(width: max(0, (g.size.width - 11) * 0.42), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
             mine(n, t).frame(maxWidth: .infinity, maxHeight: .infinity)   // the Right Now half keeps its width, chart or no chart
         }.frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
     }
