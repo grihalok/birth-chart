@@ -22,5 +22,6 @@ public class NowSmallWidget extends BaseWidget {
         v.setTextColor(R.id.w_chog, qualityColour(c, q));
         v.setTextColor(R.id.w_chog_left, qualityColour(c, q));
         chogBar(v, q, ch[0], n, R.id.w_chog_left, R.id.w_chog_sub);
+        v.setTextViewText(R.id.w_chog_next, ch[1] == null ? "" : next(ch[1], ch[1].optString("name"), qualityColour(c, ch[1].optString("quality"))));   // spacing fix, 22 Dec 2026
     }
 }

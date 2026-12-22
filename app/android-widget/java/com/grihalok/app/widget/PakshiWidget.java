@@ -21,6 +21,8 @@ public class PakshiWidget extends BaseWidget {
             return;
         }
         label(v, R.id.w_k_sub, "Sub-period");
+        label(v, R.id.w_k_pp, "Pancha Pakshi");
+        label(v, R.id.w_k_now, "Now");
         String main = p[0].optString("activity"), sub = p[1].optString("activity");
         v.setTextViewText(R.id.w_head, WidgetCore.L(bird).toUpperCase());
         v.setTextViewText(R.id.w_pp_main, WidgetCore.L(main));

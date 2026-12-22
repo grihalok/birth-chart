@@ -64,7 +64,7 @@ public final class WidgetCore {
         {"Connecting to the Panchang…", "पंचांग से जुड़ रहे हैं…"},
         {"No major festival in the next six weeks", "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं"},
         {"None in the next weeks", "आने वाले सप्ताहों में कोई नहीं"},
-        {"PANCHA PAKSHI", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
+        {"PANCHA PAKSHI", "पंच पक्षी"}, {"Pancha Pakshi", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
         {"Cock", "मुर्गा"}, {"Peacock", "मोर"}, {"Ruling", "शासन"}, {"Eating", "भोजन"}, {"Walking", "गमन"},
         {"Sleeping", "शयन"}, {"Dying", "मरण"},
         {"Nakshatra", "नक्षत्र"}, {"Yoga", "योग"}, {"Karana", "करण"}, {"Next", "अगला"}, {"Next Hora", "अगली होरा"}, {"Sub-hora", "उप-होरा"},

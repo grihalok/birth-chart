@@ -37,9 +37,9 @@ struct YDChip: View {
             Text(label.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
             HStack(spacing: 4) {
                 Circle().fill(colour).frame(width: 6, height: 6)
-                Text(value).font(serif(13, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.75)
+                Text(value).font(serif(15, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
             }
-        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 7, v: 4, r: 11)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
     }
 }
 
@@ -68,13 +68,15 @@ struct YourDayBlock: View {
         } else {
             let passed = e.map { n.at >= $0 } ?? false
             let next = passed ? tomorrow?.best : nil
+            let wide = title == "For You"
             HStack(alignment: .firstTextBaseline) {
-                Text(L(passed && next != nil ? "Tomorrow" : "Best", lg)).font(.system(size: 9.5)).foregroundStyle(t.muted)
+                Text((passed && next != nil ? (wide ? L("Best", lg) + " · " + L("Tomorrow", lg) : L("Tomorrow", lg)) : L("Best", lg)).uppercased())
+                    .font(.system(size: 8.5, weight: .bold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
                 Spacer(minLength: 4)
                 Text(y.best == nil ? L("None today", lg) : passed ? (next.map { n.clock.span($0.start, $0.end) } ?? L("Passed", lg))
                      : n.clock.span(y.best!.start, y.best!.end))
                     .font(serif(14, .bold)).foregroundStyle(t.gold).lineLimit(1).minimumScaleFactor(0.8)
-            }
+            }.glassPane(t, h: 8, v: 5, r: 11)
         }
     }
     var tomorrow: YDay? {
@@ -89,19 +91,18 @@ struct YourDayBlock: View {
             Eyebrow(text: L(title, lg) + " · " + (name.isEmpty ? L("My Chart", lg) : name), t: t)
             Text(hi ? y.headline_hi : y.headline).font(serif(16, .bold)).foregroundStyle(t.quality(ydQuality(y.verdict)))
                 .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 3)
-            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
-                GridRow {
+            VStack(spacing: 5) {      // spacing fix (22 Dec 2026): the tiles share the full height
+                HStack(spacing: 5) {
                     YDChip(label: L("Moon", lg), value: nth(m?.house ?? y.moon_house ?? 0, hi), colour: natureColour(m?.nature), t: t)
                     YDChip(label: L("Tara", lg), value: (hi ? ta?.tara_hi : ta?.tara) ?? "–", colour: natureColour(ta?.nature), t: t)
                 }
-                GridRow {
+                HStack(spacing: 5) {
                     YDChip(label: L("Dasha", lg), value: y.dasha.map { "\(hi ? SHORT[$0.maha]?.1 ?? $0.maha : SHORT[$0.maha]?.0 ?? $0.maha) · \(hi ? SHORT[$0.antar]?.1 ?? $0.antar : SHORT[$0.antar]?.0 ?? $0.antar)" } ?? "–",
                            colour: NAVY, t: t)
                     YDChip(label: L(y.bird ?? "", lg), value: act.isEmpty ? "–" : L(act, lg), colour: birdColour(act), t: t)
                 }
-            }.padding(.top, 6)
-            Spacer(minLength: 3)
-            bestLine(lg, hi)
+            }.padding(.top, 6).frame(maxHeight: .infinity)
+            bestLine(lg, hi).padding(.top, 5)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
@@ -171,7 +172,7 @@ struct ForYouView: View {
                     .progressViewStyle(.linear).tint(bar).padding(.vertical, 2)
             }
             Text(foot).font(.system(size: 9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 4, r: 11)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 4, r: 11)
     }
 
     @ViewBuilder func mine(_ n: Now, _ t: Theme) -> some View {

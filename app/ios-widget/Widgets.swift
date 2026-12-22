@@ -105,20 +105,28 @@ struct TodayView: View {
     func small(_ n: Now, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: n.dateLine, t: t)
-            Spacer(minLength: 2)
-            Text(n.tithi?.name.components(separatedBy: " ").first ?? "").font(serif(12)).foregroundStyle(t.muted)
+            Text(n.tithi?.name.components(separatedBy: " ").first ?? "").font(serif(12)).foregroundStyle(t.muted).padding(.top, 4)
             Text(n.tithiShort).font(serif(21, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
             (Text("\(n.nakshatra?.name ?? "") ").font(serif(13)).foregroundStyle(t.text)
                 + Text(until(n.clock, n.nakshatra?.end, n.lang)).font(serif(12)).foregroundStyle(t.muted)).lineLimit(1).minimumScaleFactor(0.8)
-            row(L("Yoga", n.lang), n.yoga?.name ?? "", t, 12)
-            row(L("Karana", n.lang), n.karana?.name ?? "", t, 12)
-            Spacer(minLength: 3)
+            // spacing fix (22 Dec 2026): Yoga and Karana as two tiles that fill the middle, sunrise and sunset in a pane below
+            HStack(spacing: 6) {
+                limbTile(L("Yoga", n.lang), n.yoga?.name ?? "–", t)
+                limbTile(L("Karana", n.lang), n.karana?.name ?? "–", t)
+            }.frame(maxHeight: .infinity).padding(.top, 7)
             HStack {
-                Text("↑ " + n.clock.hm(n.day.sunrise))
+                Text("↑ " + n.clock.hm(n.day.sunrise)).foregroundStyle(t.gold)
                 Spacer()
-                Text("↓ " + n.clock.hm(n.day.sunset))
-            }.font(serif(13, .semibold)).foregroundStyle(t.text).lineLimit(1).minimumScaleFactor(0.8).glassPane(t, h: 8, v: 5, r: 11)
+                Text("↓ " + n.clock.hm(n.day.sunset)).foregroundStyle(t.muted)
+            }.font(serif(12.5, .semibold)).lineLimit(1).minimumScaleFactor(0.8).glassPane(t, h: 9, v: 5, r: 11).padding(.top, 6)
         }
+    }
+
+    func limbTile(_ k: String, _ v: String, _ t: Theme) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(k.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.6).foregroundStyle(t.muted).lineLimit(1)
+            Text(v).font(serif(14, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 4, r: 11)
     }
 
     func medium(_ n: Now, _ t: Theme) -> some View {
@@ -190,12 +198,16 @@ struct RightNowView: View {
         let (h, _) = n.hora, (c, _) = n.chog
         return VStack(alignment: .leading, spacing: 0) {
             Eyebrow(text: L("Now", n.lang) + " · " + n.clock.hm(entry.date), t: t)
-            Spacer(minLength: 4)
-            live(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end, n, t, size: 18)
-            subLine(n, t)
-            Spacer(minLength: 6)
-            live(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end, n, t, size: 16)
-        }.frame(maxWidth: .infinity, alignment: .leading)
+            // spacing fix (22 Dec 2026): two panes that share the height; the countdown on the label line, as on Android
+            compact(L("Hora", n.lang), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end,
+                    n.subHora.map { Text(L("Sub-hora", n.lang) + " ").foregroundStyle(t.muted) + Text($0.lord).bold().foregroundStyle(t.title)
+                        + Text(" · " + (n.lang == .hi ? n.clock.hm(h?.end) + " तक" : "ends " + n.clock.hm(h?.end))).foregroundStyle(t.muted) }
+                    ?? Text(n.lang == .hi ? n.clock.hm(h?.end) + " तक" : "ends " + n.clock.hm(h?.end)).foregroundStyle(t.muted), n, t).padding(.top, 6)
+            compact(L("Choghadiya", n.lang), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
+                    n.chog.1.map { Text(n.lang == .hi ? "अगला " : "Next ").foregroundStyle(t.muted) + Text($0.name).bold().foregroundStyle(t.quality($0.quality))
+                        + Text(" · " + n.clock.hm($0.start)).foregroundStyle(t.muted) }
+                    ?? Text(n.lang == .hi ? n.clock.hm(c?.end) + " तक" : "ends " + n.clock.hm(c?.end)).foregroundStyle(t.muted), n, t).padding(.top, 5)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     func medium(_ n: Now, _ t: Theme) -> some View {
@@ -246,6 +258,27 @@ struct RightNowView: View {
                     .lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
             }.padding(.top, 3)
         }
+    }
+
+    /// The small widget's pane (spacing fix, 22 Dec 2026): label and live countdown, the name, the bar, one more line.
+    func compact(_ k: String, _ name: String, _ col: Color, _ bar: Color, _ start: String?, _ end: String?, _ foot: Text,
+                 _ n: Now, _ t: Theme) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(k).font(serif(9.5)).foregroundStyle(t.muted).lineLimit(1)
+                Spacer(minLength: 2)
+                if let b = n.clock.d(end) {
+                    (Text(timerInterval: entry.date...max(entry.date, b), countsDown: true) + Text(n.lang == .hi ? " शेष" : " left"))
+                        .font(serif(9.5, .bold)).foregroundStyle(bar).monospacedDigit().lineLimit(1)
+                }
+            }
+            Text(name).font(serif(17, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
+            if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
+                ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.linear).tint(bar).padding(.vertical, 2)
+            }
+            foot.font(serif(9.5)).lineLimit(1).minimumScaleFactor(0.75)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 3, r: 12)
     }
 
     /// "Sub-hora Moon to 9:57 am": the sub-hora running inside the hora (Arcchit, 15 Dec 2026)
@@ -429,20 +462,25 @@ struct PakshiView: View {
                     }.font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        Eyebrow(text: L(birdName, lg), t: t)   // the bird alone: "Pancha Pakshi · Peacock" was cut off on the iPad's small widget
-                        Spacer(minLength: 4)
+                        HStack(alignment: .firstTextBaseline) {
+                            Eyebrow(text: L(birdName, lg), t: t)   // the bird alone: "Pancha Pakshi · Peacock" was cut off on the iPad's small widget
+                            Spacer(minLength: 4)
+                            Text(L("Pancha Pakshi", lg)).font(serif(9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        // spacing fix (22 Dec 2026): the main activity's pane fills the middle
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(L(p.0, lg)).font(serif(21, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(L("Now", lg)).font(serif(10)).foregroundStyle(t.muted)
+                            Text(L(p.0, lg)).font(serif(26, .bold)).foregroundStyle(pakshiColour(p.0, t)).lineLimit(1).minimumScaleFactor(0.6)
                             Text(until(n.clock, p.1, lg)).font(serif(11)).foregroundStyle(t.muted)
-                        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 6, r: 12)
-                        Spacer(minLength: 6)
+                        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 6, r: 12).padding(.top, 6)
+                        Color.clear.frame(height: 6)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(L("Sub-period", lg)).font(serif(10)).foregroundStyle(t.muted)
                             (Text(L(p.2, lg)).font(serif(14, .bold)).foregroundStyle(t.title)
                                 + Text(" · " + L(p.3, lg)).font(serif(13)).foregroundStyle(pakshiColour(p.3, t))).lineLimit(1).minimumScaleFactor(0.8)
                             Text(until(n.clock, p.4, lg)).font(serif(11)).foregroundStyle(t.muted)
-                        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 8, v: 6, r: 12)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.frame(maxWidth: .infinity, alignment: .leading).glassPane(t, h: 9, v: 6, r: 12)
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
             } else { Waiting(t: t, lang: lg) }
         }.containerBackground(for: .widget) {

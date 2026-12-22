@@ -110,7 +110,7 @@ public abstract class MoonWidget extends BaseWidget {
         Facts f = facts(n, page, hi);
         if (f == null) { v.setViewVisibility(R.id.w_body, View.GONE); v.setViewVisibility(R.id.w_wait, View.VISIBLE); return; }
         float dp = c.getResources().getDisplayMetrics().density;
-        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 58 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
+        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 66 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
         String tname = f.tithi.optString("name"), shortName = last(tname), lit = f.lit() + "% " + (hi ? "प्रकाशित" : "lit");
         String nakName = f.nak == null ? "" : f.nak.optString("name");
         v.setTextViewText(R.id.w_m_tithi, shortName);
@@ -119,6 +119,10 @@ public abstract class MoonWidget extends BaseWidget {
         if (size() == 0) {
             v.setTextViewText(R.id.w_m_cap, hi ? "तिथि" : "TITHI");
             v.setTextViewText(R.id.w_m_sub, f.paksha + " · " + lit);
+            // when the Tithi and Nakshatra end (spacing fix, 22 Dec 2026)
+            v.setTextViewText(R.id.w_m_tend, n.until(f.tithi));
+            String lord0 = f.nak == null ? "" : f.nak.optString("lord", "");
+            v.setTextViewText(R.id.w_m_nend, (lord0.isEmpty() ? "" : (hi ? "स्वामी " : "Lord ") + lord0 + " · ") + n.until(f.nak));
             festival(v, n, hi);
             return;
         }

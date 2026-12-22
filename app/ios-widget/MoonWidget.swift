@@ -200,20 +200,27 @@ struct MoonView: View {
     func isHarsh(_ g: String?) -> Bool { ["Fierce", "Sharp", "उग्र", "तीक्ष्ण"].contains(g ?? "") }
 
     func small(_ n: Now, _ m: MoonFacts, _ t: Theme) -> some View {
+        // spacing fix (22 Dec 2026): a bigger Moon, when the Tithi and Nakshatra end, the festival strip right below
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                Eyebrow(text: w("Tithi", "तिथि"), t: t)
-                Spacer()
-                MoonDisc(elongation: m.elongation, dark: t.dark).frame(width: 52, height: 52)
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Eyebrow(text: w("Tithi", "तिथि"), t: t)
+                    Text(m.shortName).font(serif(17, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
+                    Text("\(m.paksha) · \(m.lit)% " + w("lit", "प्रकाशित")).font(serif(10)).foregroundStyle(t.muted).lineLimit(1)
+                    Text(until(n.clock, m.tithi.end, n.lang)).font(serif(10)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 4)
+                MoonDisc(elongation: m.elongation, dark: t.dark).frame(width: 56, height: 56)
             }
-            Spacer(minLength: 0)
-            Text(m.shortName).font(serif(20, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
-            Text("\(m.paksha) · \(m.lit)% " + w("lit", "प्रकाशित")).font(serif(11.5)).foregroundStyle(t.muted).lineLimit(1)
-            Rectangle().fill(t.rule).frame(height: 1).padding(.vertical, 6)
-            Text(w("NAKSHATRA", "नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
-            Text(m.nakshatra?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
-            festivalStrip(n, t).padding(.top, 6)
-        }.padding(14)
+            Rectangle().fill(t.rule).frame(height: 1).padding(.vertical, 4)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(w("NAKSHATRA", "नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
+                Text(m.nakshatra?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+                Text(((m.nakshatra?.lord).map { w("Lord ", "स्वामी ") + $0 + " · " } ?? "") + until(n.clock, m.nakshatra?.end, n.lang))
+                    .font(serif(10)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.75)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            festivalStrip(n, t).padding(.top, 4)
+        }.padding(12)
     }
 
     /// The next festival or vrat, today's first (merged from the Festivals widget, Arcchit 22 Dec 2026).
