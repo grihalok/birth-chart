@@ -12,6 +12,15 @@ name: Android app
 # saving website or engine changes no longer builds the app (Arcchit, 11 Dec 2026).
 on:
   workflow_dispatch:
+    inputs:
+      send_to_testers:
+        description: "Send the build to the testers' phones (Firebase App Distribution)"
+        type: boolean
+        default: true
+      widget_photos:
+        description: "Photograph every widget on an Android emulator (Sample chart), for approval"
+        type: boolean
+        default: false
 
 jobs:
   # The release standard (Arcchit, 14 Dec 2026): unit tests and UAT, each with at least 90% coverage, must pass
@@ -147,16 +156,58 @@ jobs:
           path: app/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Sign in to Google (no key; Workload Identity Federation)
-        if: env.HAS_KEYS == 'true'
+        if: env.HAS_KEYS == 'true' && inputs.send_to_testers
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/1078570570381/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-distribution@navgraha-a5d45.iam.gserviceaccount.com
 
       - name: Send to testers (Firebase App Distribution)
-        if: env.HAS_KEYS == 'true'
+        if: env.HAS_KEYS == 'true' && inputs.send_to_testers
         run: |
           VNAME=$(node -p "require('./package.json').version")
           NOTES="$VNAME ($GITHUB_REF_NAME) build ${{ github.run_number }}: $(git log -1 --pretty=%s)"
           npx --yes firebase-tools appdistribution:distribute android/app/build/outputs/apk/release/app-release.apk \
             --app "1:1078570570381:android:05cdd7d3923f12fa2f88c4" --groups "griha-lok" --release-notes "$NOTES"
+
+  # Real photographs of every widget (22 Dec 2026): the debug app on an Android emulator draws each widget, light and
+  # dark, roomy (as on a Samsung) and short (as on an Oppo), with the public Sample chart. Shown to Arcchit for approval
+  # before a build goes to phones.
+  widget-photos:
+    needs: build
+    if: inputs.widget_photos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: griha-lok-test-apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Photo script
+        run: |
+          cat > shots.sh <<'SH'
+          set -x
+          adb install -r app-debug.apk
+          adb shell am broadcast -n com.grihalok.app/.widget.WidgetShots
+          for i in $(seq 1 60); do adb shell ls /sdcard/Android/data/com.grihalok.app/files/shots/done >/dev/null 2>&1 && break; sleep 5; done
+          mkdir -p shots
+          adb pull /sdcard/Android/data/com.grihalok.app/files/shots shots/ || true
+          adb logcat -d -s WidgetShots:E AndroidRuntime:E | tail -60 || true
+          ls -R shots
+          SH
+      - name: Photograph the widgets
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash shots.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: widget-photos
+          path: shots/

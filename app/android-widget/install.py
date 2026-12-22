@@ -47,7 +47,9 @@ assert "TodaySmallWidget" not in s, "widgets already in the manifest"
 # hora alerts set from the Horas Ahead widget (1.3.2): the receiver, and the permissions it needs
 recv += """
         <receiver android:name=".widget.HoraAlertReceiver" android:exported="false" />
-        <receiver android:name=".widget.MoonPageReceiver" android:exported="false" />"""
+        <receiver android:name=".widget.MoonPageReceiver" android:exported="false" />
+        <!-- real-widget photographs for approval (22 Dec 2026): only adb can start it (the shell alone holds DUMP) -->
+        <receiver android:name=".widget.WidgetShots" android:exported="true" android:permission="android.permission.DUMP" />"""
 s = s.replace("    </application>", recv + "\n    </application>", 1)
 for perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM"):
     if perm not in s:

@@ -68,7 +68,7 @@
   function card(y, name, HI, now) {
     const L = (e, h) => HI ? h : e;
     const p = parts(y, HI, now);
-    return `<div class="yd card" id="yd-card">
+    return `<div class="yd card" id="yd-card" data-day="${esc(y.verdict || "ordinary")}">
       <div class="yd-k">${L("For You", "आपके लिए")}<button type="button" class="yd-who" data-yd="who">${esc(name)} ▾</button></div>
       <h3 class="yd-h">${esc(HI ? y.headline_hi : y.headline)}</h3>
       <p class="yd-why">${esc(HI ? y.why_hi : y.why)}</p>

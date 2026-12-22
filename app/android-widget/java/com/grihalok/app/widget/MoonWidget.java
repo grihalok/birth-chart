@@ -143,8 +143,8 @@ public abstract class MoonWidget extends BaseWidget {
             }
             v.setTextViewText(R.id.w_m_nsub, (lord.isEmpty() ? "" : (hi ? "स्वामी " : "Lord ") + lord + " · ") + n.until(f.nak));
             note(v, f, hi, dk);
-            v.setOnClickPendingIntent(R.id.w_m_prev, go(c, (page + 2) % 3));
-            v.setOnClickPendingIntent(R.id.w_m_next, go(c, (page + 1) % 3));
+            click(v, R.id.w_m_prev, go(c, (page + 2) % 3));
+            click(v, R.id.w_m_next, go(c, (page + 1) % 3));
             return;
         }
         // large
@@ -177,7 +177,7 @@ public abstract class MoonWidget extends BaseWidget {
             boolean on = i == page;
             v.setInt(ids[i], "setBackgroundResource", on ? R.drawable.w_btn_on : R.drawable.w_gbtn);
             v.setTextColor(ids[i], on ? (dk ? 0xFF1F2944 : 0xFFFFFFFF) : (dk ? 0xFFF7F2E9 : 0xFF2F2B26));
-            v.setOnClickPendingIntent(ids[i], go(c, i));
+            click(v, ids[i], go(c, i));
         }
     }
 

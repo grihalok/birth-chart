@@ -32,6 +32,7 @@ public abstract class HoraTilesWidget extends BaseWidget {
     protected boolean bigHero() { return false; }
     protected boolean heroHindi() { return true; }
     @Override protected int refreshMinutes() { return 10; }
+    @Override protected boolean ticks() { return true; }   // the hora now and its countdown
 
     // root, glyph disc, alert edge, glyph, name, Hindi name, time, bell, glow, colour bar (glass look, 17 Dec 2026)
     static final int[][] T = {
@@ -156,7 +157,7 @@ public abstract class HoraTilesWidget extends BaseWidget {
             else v.setViewVisibility(t[5], View.GONE);
             v.setTextViewText(t[6], dayTag(n, st) + WidgetCore.Now.hm(st));
             v.setTextColor(t[6], muted);
-            v.setOnClickPendingIntent(t[0], can ? toggle(c, h, n, place) : allow(c));
+            click(v, t[0], can ? toggle(c, h, n, place) : allow(c));
         }
 
         // the line above the cards

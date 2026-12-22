@@ -9,6 +9,8 @@ import org.json.JSONObject;
 /** Right Now and For You, wide (22 Dec 2026): the running Hora and Choghadiya beside the user's own day and best hour. */
 public class ForYouMediumWidget extends BaseWidget {
     @Override protected int layout() { return R.layout.w_foryou_medium; }
+    @Override protected int compactLayout() { return R.layout.w_foryou_medium_compact; }
+    @Override protected int compactBelowDp() { return 160; }   // phone-drawn (Android 11 and earlier): short widgets
     @Override protected int refreshMinutes() { return 5; }   // the bars; the countdowns tick by themselves
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
         label(v, R.id.w_k_hora, "Hora");

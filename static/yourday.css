@@ -1,21 +1,39 @@
 /* NavGraha: Your Day (22 Dec 2026). App only. */
-.yd { background: linear-gradient(165deg, #fffdf7 0%, #f8efdc 100%); border: 1px solid #dcc79c; border-radius: 24px;
-  padding: 18px 16px 16px; box-shadow: 0 14px 34px rgba(35,45,69,.16); }
+/* Option C, tinted by the day (Arcchit, 22 Dec 2026): a gold-cream glass card whose glow and headline take the day's
+   colour; frosted tiles; the best hour in navy glass with a gold sheen. */
+body.app .yd.card, .yd { --yd-tint: rgba(227,188,104,.20); --yd-head: #232d45;
+  background: radial-gradient(120% 75% at 0% 0%, var(--yd-tint), transparent 64%),
+              radial-gradient(80% 50% at 100% 100%, rgba(227,188,104,.18), transparent 60%),
+              linear-gradient(175deg, #fffaf3 0%, #f8eedc 100%);
+  border: 1px solid rgba(220,199,156,.95); border-radius: 24px; padding: 18px 16px 16px;
+  box-shadow: 0 18px 40px rgba(35,45,69,.18), inset 0 1px 0 #fff; }
+body.app .yd.card[data-day="gently"], .yd[data-day="gently"] { --yd-tint: rgba(196,98,74,.20); --yd-head: #9c3f2b; }
+body.app .yd.card[data-day="good"], .yd[data-day="good"] { --yd-tint: rgba(63,122,74,.20); --yd-head: #2f6b3c; }
+body.app .yd.card[data-day="mixed"], .yd[data-day="mixed"] { --yd-tint: rgba(200,144,45,.24); --yd-head: #8a5a14; }
+body.app .yd.card[data-day="quiet"], .yd[data-day="quiet"] { --yd-tint: rgba(85,98,127,.18); --yd-head: #3b4766; }
 .yd-k { font: 700 11.5px/1 "EB Garamond", serif; letter-spacing: .16em; text-transform: uppercase; color: #9a7330;
   display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
 .yd-who { font: 600 13px "EB Garamond", serif; color: #232d45; letter-spacing: .02em; border: 1px solid #dcc79c;
   border-radius: 20px; padding: 4px 10px; background: #fff; cursor: pointer; text-transform: none; }
-.yd-h { font: 700 20px/1.2 "EB Garamond", serif; color: #232d45; margin: 9px 0 3px; }
+.yd-h { font: 700 20px/1.2 "EB Garamond", serif; color: var(--yd-head, #232d45); margin: 9px 0 3px; }
 .yd-why { font: italic 14.5px/1.4 "EB Garamond", serif; color: #4a4f5c; margin: 0 0 14px; }
 .yd-g { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.yd-t { background: #fff; border: 1px solid #eadcbf; border-radius: 16px; padding: 10px 11px 11px; position: relative; }
-.yd-t > i { position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; }
+.yd-t { background: linear-gradient(160deg, rgba(255,255,255,.88), rgba(255,255,255,.52)); border: 1px solid rgba(255,255,255,.95);
+  border-radius: 18px; padding: 10px 11px 11px; position: relative;
+  box-shadow: 0 8px 20px rgba(120,90,40,.10), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(169,124,47,.08);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.yd-t > i { position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; }
 .yd-l { font: 600 9.6px/1.2 "EB Garamond", serif; letter-spacing: .14em; text-transform: uppercase; color: #8a8f9c; }
 .yd-v { font: 600 16px/1.2 "EB Garamond", serif; color: #232d45; margin: 4px 0 2px; }
 .yd-s { font: 12px/1.3 "EB Garamond", serif; color: #5b6070; }
-.yd-best { margin-top: 11px; background: #232d45; color: #f7f1e4; border-radius: 16px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+.yd-best { margin-top: 11px; color: #f7f1e4; border-radius: 16px; padding: 11px 13px; display: flex; align-items: center; gap: 11px;
+  position: relative; overflow: hidden; background: linear-gradient(135deg, #34406a 0%, #232d45 55%, #1a2036 100%);
+  box-shadow: 0 12px 26px rgba(35,45,69,.30), inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(227,188,104,.22); }
+.yd-best::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 120% at 100% 0%, rgba(227,188,104,.22), transparent 60%), linear-gradient(160deg, rgba(255,255,255,.10), transparent 40%); }
+.yd-best.none::after { display: none; }
 .yd-best .yd-l { color: #e3bc68; }
-.yd-best.none { background: #eee6d6; color: #4a4f5c; } .yd-best.none .yd-l { color: #9a7330; }
+.yd-best.none { background: #eee6d6; color: #4a4f5c; box-shadow: inset 0 0 0 1px #e3d3b0; } .yd-best.none .yd-l { color: #9a7330; }
 .yd-bv { font: 600 17px/1.2 "EB Garamond", serif; margin-top: 3px; }
 .yd-bs { font: 12px/1.3 "EB Garamond", serif; color: #cfd3dc; margin-top: 2px; }
 .yd-best.none .yd-bs { color: #5b6070; }

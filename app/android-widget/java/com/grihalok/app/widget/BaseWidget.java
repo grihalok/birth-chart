@@ -22,6 +22,14 @@ import java.util.Date;
 public abstract class BaseWidget extends AppWidgetProvider {
     protected abstract int layout();
     protected abstract void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place);
+    /** Taps set while drawing (view id, what it opens), so the EB Garamond picture can carry them as tap zones. */
+    private static final ThreadLocal<java.util.List<Object[]>> CLICKS = ThreadLocal.withInitial(java.util.ArrayList::new);
+    /** setOnClickPendingIntent, remembered for the picture's tap zones. */
+    protected static void click(RemoteViews v, int id, PendingIntent pi) {
+        v.setOnClickPendingIntent(id, pi);
+        if (id != R.id.w_root) CLICKS.get().add(new Object[]{ id, pi });
+    }
+
     /** The widget's width in dp as the launcher reports it (portrait); 0 when unknown. Set before each bind. */
     protected int widthDp = 0;
 
@@ -29,6 +37,9 @@ public abstract class BaseWidget extends AppWidgetProvider {
     public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
         onUpdate(c, m, new int[]{ id });      // resized: fit the text again
     }
+
+    /** The widget shows a countdown or the clock's hands: as a picture it redraws each minute. */
+    protected boolean ticks() { return refreshMinutes() > 0 && refreshMinutes() <= 5; }
 
     /** Widgets with a time-left bar redraw this often (the countdown text itself ticks live). 0 = only at the next change. */
     protected int refreshMinutes() { return 0; }
@@ -42,13 +53,27 @@ public abstract class BaseWidget extends AppWidgetProvider {
                 JSONObject data = WidgetCore.data(app);
                 JSONObject place = WidgetCore.place(app);
                 WidgetCore.Now n = data == null ? null : new WidgetCore.Now(data, new Date());
+                boolean pictured = false;
                 for (int id : ids) {
                     android.os.Bundle o = m.getAppWidgetOptions(id);
                     widthDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-                    m.updateAppWidget(id, draw(app, n, place));
+                    float[] size = sizeDp(app, o);
+                    heightDp = (int) size[1];
+                    // Android 11 and earlier: the phone draws the widget; a short one gets the compact version
+                    compact = size[1] > 0 && compactBelowDp() > 0 && size[1] < compactBelowDp() && compactLayout() != 0;
+                    CLICKS.get().clear();
+                    RemoteViews plain = draw(app, n, place);
+                    RemoteViews shown = plain;
+                    if (android.os.Build.VERSION.SDK_INT >= 31 && size[0] > 0 && size[1] > 0) {
+                        RemoteViews art = fitted(app, n, place, size[0], size[1]);
+                        if (art != null) { shown = art; pictured = true; }
+                    }
+                    m.updateAppWidget(id, shown);
                 }
                 long next = n == null ? System.currentTimeMillis() + 30 * 60_000L : n.nextChange() + 5_000L;
-                if (n != null && refreshMinutes() > 0) next = Math.min(next, System.currentTimeMillis() + refreshMinutes() * 60_000L);
+                // pictures do not tick: widgets with a countdown or the clock's hands redraw each minute
+                int every = pictured && ticks() ? 1 : refreshMinutes();
+                if (n != null && every > 0) next = Math.min(next, System.currentTimeMillis() + every * 60_000L);
                 schedule(app, next);
             } catch (Exception ignored) {
             } finally {
@@ -57,8 +82,99 @@ public abstract class BaseWidget extends AppWidgetProvider {
         }).start();
     }
 
+    /** The widget's height in dp as drawn now (portrait); 0 when unknown. Set before each bind (compact versions). */
+    protected int heightDp = 0;
+
+    /** The widget's size in dp as the home screen shows it now: exact sizes on Android 12+, else min width x max height. */
+    static float[] sizeDp(Context c, android.os.Bundle o) {
+        if (o == null) return new float[]{ 0, 0 };
+        boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            java.util.ArrayList<android.util.SizeF> all = o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+            if (all != null && !all.isEmpty()) {
+                android.util.SizeF pick = all.get(0);
+                for (android.util.SizeF s : all)
+                    if (land ? s.getWidth() > pick.getWidth() : s.getWidth() < pick.getWidth()) pick = s;
+                return new float[]{ pick.getWidth(), pick.getHeight() };
+            }
+        }
+        int w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        int h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        return new float[]{ w, h };
+    }
+
+    /** The compact version's layout, for short widgets (labels and values on one line); 0 when the widget has none. */
+    protected int compactLayout() { return 0; }
+    /** Below this height (dp) the phone-drawn widget (Android 11 and earlier) uses the compact version. */
+    protected int compactBelowDp() { return 0; }
+    /** The last picture drawn (for the real-widget photographs, WidgetShots). */
+    android.graphics.Bitmap lastArt;
+
+    /** The widget's picture at w x h dp, as the home screen would show it (WidgetShots). */
+    android.graphics.Bitmap shot(Context c, WidgetCore.Now n, JSONObject place, float w, float h) {
+        widthDp = Math.round(w); heightDp = Math.round(h); lastArt = null;
+        return fitted(c, n, place, w, h) == null ? null : lastArt;
+    }
+
+    /** Set while drawing: the compact version is being drawn. */
+    protected boolean compact = false;
+
+    /** The picture that fits (22 Dec 2026): the full version; if any text would be cut off, the compact version;
+     *  if still cut off, the text a step smaller, until everything fits. */
+    private RemoteViews fitted(Context c, WidgetCore.Now n, JSONObject place, float wDp, float hDp) {
+        compact = false;
+        RemoteViews best = null;
+        float[] steps = { 1f, 0.92f, 0.85f, 0.78f };
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 1) {
+                if (compactLayout() == 0) break;
+                compact = true;
+            }
+            for (float k : steps) {
+                CLICKS.get().clear();
+                RemoteViews plain = draw(c, n, place);
+                RemoteViews art = picture(c, plain, wDp, hDp, k);
+                if (art == null) return best;
+                best = art;
+                if (!WidgetArt.clipped) return art;
+                if (pass == 0 && compactLayout() != 0 && k == 1f) break;   // try the compact version before shrinking
+            }
+        }
+        return best;
+    }
+
+    /** The widget as an EB Garamond picture with invisible tap zones over its arrows and tiles (Android 12+, 22 Dec 2026). */
+    private RemoteViews picture(Context c, RemoteViews plain, float wDp, float hDp, float textScale) {
+        java.util.List<Object[]> taps = new java.util.ArrayList<>(CLICKS.get());
+        int[] ids = new int[taps.size()];
+        for (int i = 0; i < ids.length; i++) ids[i] = (int) taps.get(i)[0];
+        android.graphics.RectF[] at = new android.graphics.RectF[ids.length];
+        android.graphics.Bitmap b = WidgetArt.render(c, plain, Math.round(wDp), Math.round(hDp), ids, at, textScale);
+        if (b == null) return null;
+        lastArt = b;
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_art_host);
+        v.setImageViewBitmap(R.id.w_art, b);
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        int[] zones = { R.id.w_z0, R.id.w_z1, R.id.w_z2, R.id.w_z3, R.id.w_z4, R.id.w_z5,
+                R.id.w_z6, R.id.w_z7, R.id.w_z8, R.id.w_z9, R.id.w_z10, R.id.w_z11 };
+        for (int i = 0, z = 0; i < ids.length && z < zones.length; i++) {
+            android.graphics.RectF r = at[i];
+            if (r == null || r.width() <= 0 || r.height() <= 0) continue;
+            int zone = zones[z++];
+            v.setViewLayoutMargin(zone, RemoteViews.MARGIN_LEFT, r.left, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutMargin(zone, RemoteViews.MARGIN_TOP, r.top, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(zone, r.width(), android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(zone, r.height(), android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewVisibility(zone, View.VISIBLE);
+            v.setOnClickPendingIntent(zone, (PendingIntent) taps.get(i)[1]);
+        }
+        return v;
+    }
+
     private RemoteViews draw(Context c, WidgetCore.Now n, JSONObject place) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), layout());
+        RemoteViews v = new RemoteViews(c.getPackageName(), compact && compactLayout() != 0 ? compactLayout() : layout());
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));

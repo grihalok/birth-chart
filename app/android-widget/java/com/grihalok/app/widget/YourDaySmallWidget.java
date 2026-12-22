@@ -9,6 +9,8 @@ import org.json.JSONObject;
 /** Your Day, small (22 Dec 2026): the day read for the user's own chart, the short reason and the best hour. */
 public class YourDaySmallWidget extends BaseWidget {
     @Override protected int layout() { return R.layout.w_yourday_small; }
+    @Override protected int compactLayout() { return R.layout.w_yourday_small_compact; }
+    @Override protected int compactBelowDp() { return 160; }   // phone-drawn (Android 11 and earlier): short widgets
     @Override protected int refreshMinutes() { return 15; }
     @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
         boolean mine = !WidgetCore.me(c).isEmpty();
