@@ -308,3 +308,26 @@ def your_day(birth, date, lat, lon, tz, d=None, highlight=None):
 
 def _ord(n):
     return "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+
+
+def compact(r, next_sunrise=None):
+    """The few words a home screen widget shows: the headline, a short reason and the best hour (22 Dec 2026)."""
+    sr, ss = _dt(r["sunrise"]), _dt(r["sunset"])
+    ch = max(r["chandra"], key=lambda m: _overlap(sr, ss, _dt(m["start"]), _dt(m["end"])))
+    t = max(r["tara"], key=lambda x: _overlap(sr, ss, _dt(x["start"]), _dt(x["end"])))
+    if r["chandrashtama"]:
+        e, e_hi = _when(_dt(r["chandrashtama"]["end"]), sr.date())
+        brief, brief_hi = f"Chandrashtama to {e}", f"चंद्राष्टम {e_hi} तक"
+    else:
+        brief = f"{ch['house']}{_ord(ch['house'])} Moon · {t['tara']} Tara"
+        brief_hi = f"{ch['house']}वाँ चंद्र · {i18n.tr(t['tara'], 'hi')} तारा"
+    return {"date": r["date"], "sunrise": r["sunrise"], "next_sunrise": next_sunrise, "verdict": r["verdict"],
+            "headline": r["headline"], "headline_hi": r["headline_hi"], "brief": brief, "brief_hi": brief_hi,
+            "moon_house": ch["house"], "tara": t["tara"], "tara_hi": i18n.tr(t["tara"], "hi"),
+            "best": {"start": r["best"]["start"], "end": r["best"]["end"]} if r["best"] else None,
+            "chandrashtama": r["chandrashtama"], "bird": r["natal"]["bird"]}
+
+
+def natal_bird(birth):
+    c = chart.compute("Me", birth["date"], birth["time"], birth["utc_offset"], birth["lat"], birth["lon"])
+    return c["pancha_pakshi"]["bird"]

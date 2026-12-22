@@ -583,9 +583,12 @@ def _moon_notes_hi(d):
 def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
            timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
            lang: str = Query("en", pattern=r"^(en|hi)$"),
-           bird: Optional[str] = Query(None, pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$")):
+           bird: Optional[str] = Query(None, pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$"),
+           me: Optional[str] = Query(None, max_length=80)):
     """Everything the home screen widgets show, for yesterday, today and tomorrow at one place, plus the festivals
-    of the next 45 days. Rounded to about 100 m so nearby requests share the cache."""
+    of the next 45 days. Rounded to about 100 m so nearby requests share the cache.
+    me = "YYYY-MM-DD|HH:MM[:SS]|utc offset|lat|lon": the user's own chart (22 Dec 2026). Adds Your Day for today and
+    tomorrow, and, when no bird is chosen, that chart's bird for the Pancha Pakshi widget."""
     try:
         tzinfo = ZoneInfo(timezone_name)
     except Exception:
@@ -593,7 +596,37 @@ def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., g
     day = date or datetime.now(tzinfo).strftime("%Y-%m-%d")
     if not 1800 <= int(day[:4]) <= 2396:
         raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
-    return _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang, bird)
+    birth = None
+    if me:
+        try:
+            d_, t_, o_, la_, lo_ = me.split("|")
+            datetime.strptime(d_, "%Y-%m-%d"); datetime.strptime(t_[:5], "%H:%M")
+            birth = {"date": d_, "time": t_, "utc_offset": float(o_), "lat": float(la_), "lon": float(lo_)}
+            if not (1800 <= int(d_[:4]) <= 2396 and -14 <= birth["utc_offset"] <= 14 and abs(birth["lat"]) <= 66.5 and abs(birth["lon"]) <= 180):
+                raise ValueError
+        except ValueError:
+            raise HTTPException(422, "Please check the chart details.")
+        if not bird:
+            import yourday
+            bird = yourday.natal_bird(birth)
+    out = _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang, bird)
+    if birth:
+        out = {**out, "yourday": _yourday_days(birth, out["days"], round(lat, 3), round(lon, 3))}
+    return out
+
+
+@lru_cache(maxsize=256)
+def _yourday_one(bkey, ds, lat, lon, tz, next_sunrise):
+    import yourday
+    d_, t_, o_, la_, lo_ = bkey
+    birth = {"date": d_, "time": t_, "utc_offset": o_, "lat": la_, "lon": lo_}
+    return yourday.compact(yourday.your_day(birth, ds, lat, lon, tz), next_sunrise)
+
+
+def _yourday_days(birth, days, lat, lon):
+    """Your Day for each widget day from today (the feed's second day) on."""
+    bkey = (birth["date"], birth["time"], birth["utc_offset"], birth["lat"], birth["lon"])
+    return [_yourday_one(bkey, d["date"], lat, lon, d["utc_offset"], d["next_sunrise"]) for d in days[1:]]
 
 
 # ---------------------------------------------------------------- usage counter

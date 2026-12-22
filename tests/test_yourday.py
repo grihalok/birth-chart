@@ -175,3 +175,23 @@ def test_api_yourday(client):
 def test_api_yourday_errors(client, bad):
     body = {**SAMPLE, "day": "2026-12-22", "place_lat": 28.6139, "place_lon": 77.209, "timezone": "Asia/Kolkata", **bad}
     assert client.post("/api/yourday", json=body).status_code == 422
+
+
+def test_compact_and_widget_feed(client):
+    r = yourday.your_day(SAMPLE, "2026-12-22", *DELHI)
+    c = yourday.compact(r, "2026-12-23T07:14")
+    assert c["brief"] == "Chandrashtama to 6:26 pm tomorrow" and c["brief_hi"] == "चंद्राष्टम कल 6:26 अपराह्न तक"
+    assert c["best"] == {"start": "2026-12-22T13:35", "end": "2026-12-22T14:24"} and c["bird"] == "Crow"
+    c2 = yourday.compact(yourday.your_day(SAMPLE, "2026-12-25", *DELHI))
+    assert c2["brief"] == "9th Moon · Sampat Tara" and c2["brief_hi"] == "9वाँ चंद्र · सम्पत तारा"
+    me = "2000-01-01|12:00|5.5|28.6139|77.209"
+    q = {"lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "date": "2026-12-22"}
+    w = client.get("/api/widget", params={**q, "me": me}).json()
+    assert [y["date"] for y in w["yourday"]] == ["2026-12-22", "2026-12-23"]
+    assert w["yourday"][0]["verdict"] == "gently" and w["pakshi"]["bird"] == "Crow"
+    w2 = client.get("/api/widget", params={**q, "me": me, "bird": "Owl", "lang": "hi"}).json()
+    assert w2["pakshi"]["bird"] == "उल्लू" or w2["pakshi"]["bird"] == "Owl"
+    assert "yourday" not in client.get("/api/widget", params=q).json()
+    for bad in ("2000-01-01|12:00|5.5|28.6", "2000-13-01|12:00|5.5|28.6|77.2", "1700-01-01|12:00|5.5|28.6|77.2",
+                "2000-01-01|12:00|20|28.6|77.2", "2000-01-01|25:00|5.5|28.6|77.2"):
+        assert client.get("/api/widget", params={**q, "me": bad}).status_code == 422
