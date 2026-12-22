@@ -151,10 +151,6 @@ final class WidgetArt {
             t.getDrawingRect(r);
             if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
             if (r.bottom > h + 1 || r.right > w + 1 || r.top < -1) return true;
-            if (root instanceof ViewGroup) {                       // cut off at the widget's inner edge (its padding), 22 Dec 2026
-                int pb = h - root.getPaddingBottom() / 2, pt = root.getPaddingTop() / 2;   // half the padding may hold a descender
-                if (r.bottom > pb + 1 || r.top < pt - 1) return true;
-            }
         }
         if (x instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) x;

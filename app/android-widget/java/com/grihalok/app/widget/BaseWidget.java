@@ -125,7 +125,9 @@ public abstract class BaseWidget extends AppWidgetProvider {
         compact = false;
         RemoteViews best = null;
         float[] steps = { 1f, 0.92f, 0.85f, 0.78f };
-        for (int pass = 0; pass < 2; pass++) {
+        // a short widget goes straight to its compact version; a roomy one never does (22 Dec 2026)
+        boolean shortOne = compactLayout() != 0 && compactBelowDp() > 0 && hDp > 0 && hDp < compactBelowDp();
+        for (int pass = shortOne ? 1 : 0; pass < (compactBelowDp() > 0 ? (shortOne ? 2 : 1) : 2); pass++) {
             if (pass == 1) {
                 if (compactLayout() == 0) break;
                 compact = true;
@@ -137,7 +139,7 @@ public abstract class BaseWidget extends AppWidgetProvider {
                 if (art == null) return best;
                 best = art;
                 if (!WidgetArt.clipped) return art;
-                if (pass == 0 && compactLayout() != 0 && k == 1f) break;   // try the compact version before shrinking
+                if (pass == 0 && compactLayout() != 0 && compactBelowDp() == 0 && k == 1f) break;   // try the compact version before shrinking
             }
         }
         return best;
