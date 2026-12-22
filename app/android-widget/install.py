@@ -23,21 +23,17 @@ public class MainActivity extends BridgeActivity {
 }
 """)
 
+# Removed 22 Dec 2026 (Arcchit): Coming Up, Festivals (merged into the small Moon widget), Horas Ahead small and large,
+# Today's Panchang wide, Moon large.
 WIDGETS = [("TodaySmallWidget", "Today&#39;s Panchang", "w_info_today_small"),
-           ("TodayMediumWidget", "Today&#39;s Panchang, Wide", "w_info_today_medium"),
            ("NowSmallWidget", "Right Now", "w_info_now_small"),
            ("NowMediumWidget", "Right Now, Wide", "w_info_now_medium"),
-           ("FestivalsWidget", "Festivals", "w_info_festivals"),
-           ("CountdownWidget", "Coming Up", "w_info_countdown"),
            ("PakshiWidget", "Pancha Pakshi", "w_info_pakshi"),
            ("ClockSmallWidget", "Day Clock", "w_info_clock_small"),
            ("ClockMediumWidget", "Day Clock, Wide", "w_info_clock_medium"),
-           ("HoraSmallWidget", "Horas Ahead", "w_info_hora_small"),
            ("HoraMediumWidget", "Horas Ahead, Wide", "w_info_hora_medium"),
-           ("HoraLargeWidget", "Horas Ahead, Large", "w_info_hora_large"),
            ("MoonSmallWidget", "Moon, Tithi and Nakshatra", "w_info_moon_small"),
            ("MoonMediumWidget", "Moon, Tithi and Nakshatra, Wide", "w_info_moon_medium"),
-           ("MoonLargeWidget", "Moon, Tithi and Nakshatra, Large", "w_info_moon_large"),
            ("YourDaySmallWidget", "Your Day", "w_info_yourday_small"),
            ("ForYouMediumWidget", "Right Now and For You", "w_info_foryou_medium")]
 recv = "".join(f"""

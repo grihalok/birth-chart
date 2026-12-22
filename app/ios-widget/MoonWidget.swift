@@ -211,8 +211,26 @@ struct MoonView: View {
             Text("\(m.paksha) · \(m.lit)% " + w("lit", "प्रकाशित")).font(serif(11.5)).foregroundStyle(t.muted).lineLimit(1)
             Rectangle().fill(t.rule).frame(height: 1).padding(.vertical, 6)
             Text(w("NAKSHATRA", "नक्षत्र")).font(serif(9, .semibold)).tracking(0.9).foregroundStyle(t.label)
-            Text(m.nakshatra?.name ?? "").font(serif(20, .bold)).foregroundStyle(t.title).lineLimit(2).minimumScaleFactor(0.7)
+            Text(m.nakshatra?.name ?? "").font(serif(18, .bold)).foregroundStyle(t.title).lineLimit(1).minimumScaleFactor(0.7)
+            festivalStrip(n, t).padding(.top, 6)
         }.padding(14)
+    }
+
+    /// The next festival or vrat, today's first (merged from the Festivals widget, Arcchit 22 Dec 2026).
+    @ViewBuilder func festivalStrip(_ n: Now, _ t: Theme) -> some View {
+        if let u = n.upcoming.first, !u.festivals.isEmpty {
+            let f = u.festivals.first { $0.major ?? false } ?? u.festivals[0]
+            let more = u.festivals.count - 1
+            HStack(spacing: 6) {
+                Text("✦").font(.system(size: 11)).foregroundStyle(t.gold)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(n.when(u.date).uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(0.5).foregroundStyle(t.muted).lineLimit(1)
+                    Text(f.name + (more > 0 ? w(" +\(more) more", " +\(more) और") : "")).font(serif(12, .bold)).foregroundStyle(t.title)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+            }.glassPane(t, h: 8, v: 3, r: 11)
+        }
     }
 
     func stepper(_ n: Now) -> some View {
@@ -359,6 +377,6 @@ struct MoonWidget: Widget {
             .configurationDisplayName("Moon, Tithi and Nakshatra")
             .description("The Moon as it is lit, the tithi and the nakshatra, with what the nakshatra favours. Step to tomorrow or the next Purnima or Amavasya.")
             // no inline line above the clock: "Tithi and Nakshatra" already shows it (Arcchit, 17 Dec 2026)
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])   // large removed (Arcchit, 22 Dec 2026)
     }
 }

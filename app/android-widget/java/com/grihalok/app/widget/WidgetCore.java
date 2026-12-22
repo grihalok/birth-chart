@@ -25,10 +25,9 @@ import java.util.TimeZone;
 
 public final class WidgetCore {
     static final String API = "https://navgraha.grihalok.com";
-    static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, TodayMediumWidget.class, NowSmallWidget.class,
-            NowMediumWidget.class, FestivalsWidget.class, CountdownWidget.class, PakshiWidget.class, ClockSmallWidget.class,
-            ClockMediumWidget.class, HoraSmallWidget.class, HoraMediumWidget.class, HoraLargeWidget.class,
-            MoonSmallWidget.class, MoonMediumWidget.class, MoonLargeWidget.class, YourDaySmallWidget.class, ForYouMediumWidget.class };
+    static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, NowSmallWidget.class, NowMediumWidget.class, PakshiWidget.class,
+            ClockSmallWidget.class, ClockMediumWidget.class, HoraMediumWidget.class, MoonSmallWidget.class, MoonMediumWidget.class,
+            YourDaySmallWidget.class, ForYouMediumWidget.class };
 
     private WidgetCore() {}
 

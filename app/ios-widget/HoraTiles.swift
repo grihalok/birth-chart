@@ -403,7 +403,7 @@ struct HoraTilesWidget: Widget {
         AppIntentConfiguration(kind: "HorasAhead", intent: PlaceIntent.self, provider: HoraProvider()) { HoraTilesView(entry: $0) }
             .configurationDisplayName("Horas Ahead")
             .description("The hora now and the ones after it. Tap a hora to be alerted when it begins.")
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline])
+            .supportedFamilies([.systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])   // small and large removed (Arcchit, 22 Dec 2026)
             .contentMarginsDisabled()
     }
 }

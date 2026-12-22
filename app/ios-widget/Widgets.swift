@@ -466,7 +466,7 @@ struct TodayWidget: Widget {
         AppIntentConfiguration(kind: "TodayPanchang", intent: PlaceIntent.self, provider: Provider()) { TodayView(entry: $0) }
             .configurationDisplayName("Today's Panchang")
             .description("Tithi, nakshatra, yoga, karana, sunrise and sunset.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies([.systemSmall])          // the wide size removed (Arcchit, 22 Dec 2026)
     }
 }
 
@@ -520,8 +520,7 @@ struct NavGrahaWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         RightNowWidget()
-        FestivalListWidget()
-        CountdownWidget()
+        // Festivals (merged into the small Moon widget) and Coming Up removed (Arcchit, 22 Dec 2026)
         LockWidget()
         LockHoraWidget()
         PakshiWidget()

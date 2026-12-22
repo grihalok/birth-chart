@@ -40,6 +40,20 @@ public abstract class MoonWidget extends BaseWidget {
         for (int i = 0; i < 14; i++) if (name.endsWith(EN_T[i]) || name.endsWith(HI_T[i])) n = i;
         return (k ? 15 : 0) + n;
     }
+    /** The next festival or vrat, today's first (merged from the Festivals widget, Arcchit 22 Dec 2026). */
+    static void festival(RemoteViews v, WidgetCore.Now n, boolean hi) {
+        JSONArray up = n.upcoming();
+        JSONObject u = up.length() > 0 ? up.optJSONObject(0) : null;
+        JSONArray fs = u == null ? null : u.optJSONArray("festivals");
+        if (fs == null || fs.length() == 0) { v.setViewVisibility(R.id.w_f_box, View.GONE); return; }
+        v.setViewVisibility(R.id.w_f_box, View.VISIBLE);
+        JSONObject first = fs.optJSONObject(0);
+        for (int i = 0; i < fs.length(); i++) if (fs.optJSONObject(i).optBoolean("major")) { first = fs.optJSONObject(i); break; }
+        String name = first.optString("name");
+        if (fs.length() > 1) name += hi ? " +" + (fs.length() - 1) + " और" : " +" + (fs.length() - 1) + " more";
+        v.setTextViewText(R.id.w_f_when, n.when(u.optString("date")).toUpperCase());
+        v.setTextViewText(R.id.w_f_name, name);
+    }
     static String last(String s) { int i = s.lastIndexOf(' '); return i >= 0 ? s.substring(i + 1) : s; }
 
     /** What one page shows. */
@@ -105,6 +119,7 @@ public abstract class MoonWidget extends BaseWidget {
         if (size() == 0) {
             v.setTextViewText(R.id.w_m_cap, hi ? "तिथि" : "TITHI");
             v.setTextViewText(R.id.w_m_sub, f.paksha + " · " + lit);
+            festival(v, n, hi);
             return;
         }
         v.setTextViewText(R.id.w_m_cap, hi ? "तिथि · " + f.paksha + " पक्ष" : "TITHI · " + f.paksha.toUpperCase() + " PAKSHA");
