@@ -114,7 +114,6 @@ struct NoChart: View {
         VStack(spacing: 6) {
             Text(L("Choose your chart in the app: tap the star beside it in Saved", lang))
                 .font(serif(12.5)).foregroundStyle(t.muted).multilineTextAlignment(.center)
-            Text(MyChart.why()).font(serif(8.5)).foregroundStyle(t.muted.opacity(0.7)).multilineTextAlignment(.center)   // which step failed (22 Dec 2026)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -145,12 +144,12 @@ struct ForYouView: View {
     func content(_ n: Now, _ t: Theme) -> some View {
         let h = n.hora.0, c = n.chog.0, lg = n.lang
         return GeometryReader { g in HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 4) {
                 Eyebrow(text: L("Right Now", lg) + " · " + n.clock.hm(n.at), t: t)
                 livePane(L("Hora", lg), h?.lord ?? "–", t.title, t.gold, h?.start, h?.end,
-                         n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 16)
+                         n.subHora.map { L("Sub-hora", lg) + " " + $0.lord } ?? (n.hora.1.map { L("Next", lg) + " " + $0.lord } ?? ""), n, t, size: 14.5)
                 livePane(L("Choghadiya", lg), c?.name ?? "–", t.quality(c?.quality), t.quality(c?.quality), c?.start, c?.end,
-                         n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 15)
+                         n.chog.1.map { L("Next", lg) + " " + $0.name } ?? "", n, t, size: 14)
             }.frame(width: max(0, (g.size.width - 12) * 0.44), alignment: .topLeading).frame(maxHeight: .infinity, alignment: .topLeading)
             mine(n, t).frame(maxWidth: .infinity, maxHeight: .infinity)   // the Right Now half keeps its width, chart or no chart
         }.frame(width: g.size.width, height: g.size.height, alignment: .topLeading) }
@@ -171,10 +170,10 @@ struct ForYouView: View {
             Text(name).font(serif(size, .bold)).foregroundStyle(col).lineLimit(1).minimumScaleFactor(0.75)
             if let a = n.clock.d(start), let b = n.clock.d(end), b > a {
                 ProgressView(timerInterval: a...b, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                    .progressViewStyle(.linear).tint(bar).padding(.vertical, 2)
+                    .progressViewStyle(.linear).tint(bar).padding(.vertical, 1)
             }
             Text(foot).font(serif(9.5)).foregroundStyle(t.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 4, r: 11)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).glassPane(t, h: 9, v: 3, r: 11)
     }
 
     @ViewBuilder func mine(_ n: Now, _ t: Theme) -> some View {

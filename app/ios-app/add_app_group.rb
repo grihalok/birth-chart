@@ -25,4 +25,12 @@ n = s.sub!(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
            'customClass="MainViewController" customModule="App" customModuleProvider="target"')
 abort 'Main.storyboard: CAPBridgeViewController not found' unless n
 File.write(sb, s)
+# Capacitor 8's SceneDelegate makes its own CAPBridgeViewController and skips the storyboard (22 Dec 2026):
+# start NavGraha's own screen instead, or My Chart never reaches the widgets.
+sd = 'App/SceneDelegate.swift'
+if File.exist?(sd)
+  t = File.read(sd)
+  t.sub!('window?.rootViewController = CAPBridgeViewController()', 'window?.rootViewController = MainViewController()') or abort 'SceneDelegate: CAPBridgeViewController() not found'
+  File.write(sd, t)
+end
 puts 'App Group set on App and NavGrahaWidget; NavGrahaWidgets plugin added; Main.storyboard uses MainViewController'
