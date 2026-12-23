@@ -3,7 +3,7 @@
 Starts the engine (api.py, which also serves the website front end in static/) and the phone app's web build
 (app/build-www.mjs from the app branch, pointed at the same engine), then drives them like a person would.
 Nothing outside this machine is called: other hosts are blocked. Front-end coverage is collected throughout
-(jscov.py) and must reach 90% for the release to pass.
+(jscov.py) and must reach 95% for the release to pass (90% until 24 Dec 2026).
 """
 import json, os, re, socket, subprocess, sys, time, urllib.request
 
@@ -101,7 +101,7 @@ def coverage():
 
 
 def pytest_sessionfinish(session, exitstatus):
-    """The release gate: every front-end script must be at least 90% covered by the journeys (a missing one counts as 0)."""
+    """The release gate: every front-end script must be at least 95% covered by the journeys (a missing one counts as 0)."""
     if session.config.option.collectonly or getattr(session.config.option, "keyword", ""):
         return                                  # a partial run (-k) is for working on tests, not for the gate
     if APP_DIR:
