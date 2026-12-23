@@ -301,3 +301,16 @@ PHRASES.update({
     "Send the chart files to this phone: the .jhd files from Jagannatha Hora, or each chart exported from your astrology software as an .xml file. You can choose several files at once.":
         "कुंडली फ़ाइलें इस फ़ोन पर भेजें: जगन्नाथ होरा की .jhd फ़ाइलें, या अपने ज्योतिष सॉफ़्टवेयर से हर कुंडली .xml फ़ाइल के रूप में निर्यात करके। आप एक साथ कई फ़ाइलें चुन सकते हैं।",
 })
+
+# Transit tab: On My Natal Chart (23 Dec 2026)
+PHRASES.update({
+    "On My Natal Chart": "मेरी जन्म कुंडली पर",
+    "Whose chart?": "किसकी कुंडली?",
+    "Choose a saved chart. The birth chart stays inside, and today's transits sit around it with their degrees.":
+        "सहेजी हुई कुंडली चुनें। जन्म कुंडली भीतर रहेगी, और आज का गोचर अंशों सहित उसके चारों ओर दिखेगा।",
+    "Show the Transits": "गोचर दिखाएँ",
+    "Not now": "अभी नहीं",
+    "Cast a Chart": "कुंडली बनाएँ",
+    "Cast a chart first; it is kept in Saved, and you can choose it here.": "पहले कुंडली बनाएँ; वह सहेजी में रहेगी और यहाँ चुनी जा सकेगी।",
+    "That chart could not be opened. Please try again.": "वह कुंडली नहीं खुल सकी। कृपया फिर प्रयास करें।",
+})

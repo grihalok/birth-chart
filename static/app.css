@@ -754,3 +754,6 @@ body.app.sar-wide .appnav svg { width: 20px; height: 20px; }
   body.app .pj-calw { display: block !important; }
   body.app:not(.embed) .pj-tools.pj-open { left: 50%; right: auto; width: min(560px, 100%); transform: translateX(-50%); box-sizing: border-box; }
 }
+/* Transit tab: Transit Chart / On My Natal Chart (23 Dec 2026) */
+.tx-mode { display: flex; align-items: center; gap: .6rem; margin: .9rem 0 0; flex-wrap: wrap; }
+.tx-mode .seg { width: 100%; display: flex; } .tx-mode .seg button { flex: 1; }
