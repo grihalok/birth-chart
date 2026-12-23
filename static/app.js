@@ -219,7 +219,10 @@ $("#birth").addEventListener("submit", async e => {
   const err = $("#formerr"); err.textContent = "";
   const date = $("#f-date").value, time = $("#f-time").value;
   const lat = parseFloat($("#f-lat").value), lon = parseFloat($("#f-lon").value), off = $("#f-off").value;
-  if (!date && !$("#f-dd").value && !time && !$("#f-hh").value) { err.textContent = "Please give the date and time of birth."; return; }
+  // the app types the date and time into boxes (#f-dd ... #f-ss); the website uses the browser's own date and time fields
+  const typed = !!$("#f-dd");
+  if (!typed && (!date || !time)) { err.textContent = "Please give the date and time of birth."; return; }
+  if (typed && !date && !$("#f-dd").value && !time && !$("#f-hh").value) { err.textContent = "Please give the date and time of birth."; return; }
   if (!date) { err.textContent = "Please check the date of birth: day, month and a four-digit year."; return; }
   if (!time) { err.textContent = "Please check the time of birth: hours (1 to 12) and minutes, then am or pm."; return; }
   if (isNaN(lat) || isNaN(lon)) { err.textContent = "Please choose the place from the list, or enter coordinates by hand."; return; }
@@ -1466,7 +1469,7 @@ function natalRing(bodies) {
   return `${chartSVG(L, bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Transits from the Natal Lagna · <i style="color:#111">natal grahas in small black italics</i></div>`;
 }
 function paneTransit() {
-  if (APPUI) {   // the website shows the app's Transit screen (16 Dec 2026)
+  if (APPUI && !window.GL_APP) {   // the website shows the app's Transit screen (16 Dec 2026); the app has it in its own tab
     const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
     const place = { lat: +C.lat, lon: +C.lon, timezone: tzn, label: (C.input && C.input.place) || "Place of birth", utc_offset: +C.tz };
     setTimeout(() => { const el = document.getElementById("tx-root"); if (el) window.GL_TRANSIT_SCREEN(el, place); }, 0);

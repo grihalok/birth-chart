@@ -229,7 +229,7 @@ def test_transit_screen_on_the_website(browser, coverage, engine, viewport):
     page.wait_for_selector("#tx-root .tx-card", timeout=30000)
     assert "From My Lagna" not in page.inner_text("#tx-root table")
     assert "place of birth" in page.inner_text("#tx-root .tx-change")
-    page.click('#tx-root [data-tx="n"]')
+    page.click('#tx-root [data-tx="natal"]')
     # North (23 Dec 2026): the birth chart inside, the transits with their degrees in the outer band
     assert page.locator("#tx-root svg.trring text.rg").count() >= 5
     assert page.locator("#tx-root svg.trring text.rd").count() >= 5
@@ -238,7 +238,7 @@ def test_transit_screen_on_the_website(browser, coverage, engine, viewport):
     page.wait_for_selector("#tx-root svg text.nt.tr")
     assert page.locator("#tx-root svg text.nt.tr").count() >= 5                     # South: the transiting grahas small, in saffron, in the houses
     assert "transits in saffron" in page.inner_text("#tx-root .cap")
-    page.click('#tx-root [data-tx="t"]')
+    page.click('#tx-root [data-tx="sky"]')
     page.click('#tx-root [data-tx="change"]'); page.fill("#tx-at", "2027-03-01T10:00"); page.dispatch_event("#tx-at", "change")
     page.wait_for_function("document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
     page.select_option("#tx-filter", "all")

@@ -85,6 +85,20 @@ def cast(page, name="Sample", date="01/01/2000", time="09:30", ap="am", place="d
     page.wait_for_selector("#result:not([hidden])", timeout=30000)
 
 
+
+def test_app_date_and_time_pasted_into_one_box(browser, coverage, app_url):
+    """A whole date or time pasted into one box (14/02/1975, 7:45:10 pm, 12:05 am) fills the boxes; the form resets."""
+    page = open_app(browser, coverage, app_url)
+    tab(page, "chart")
+    page.click("#f-dd"); page.evaluate("() => { const e = document.querySelector('#f-dd'); e.value = '14/02/1975'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert page.input_value("#f-date") == "1975-02-14"
+    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '7:45:10 pm'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert page.input_value("#f-time") == "19:45:10"
+    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '12:05 am'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert page.input_value("#f-time") == "00:05"
+    page.evaluate("document.querySelector('#birth').reset()")
+    done(page, coverage)
+
 SAMPLES = [  # public sample charts, never a client's
     {"id": "1990-03-21 06:10 51.507 -0.128", "name": "London Sample", "date": "1990-03-21", "time": "06:10", "place": "London, England, United Kingdom",
      "lat": 51.5074, "lon": -0.1278, "timezone": "Europe/London", "utc_offset": None, "saved": "2026-12-01T10:00:00Z", "lagna": "Pisces", "moon": "Leo"},
@@ -294,9 +308,12 @@ def site_page(browser, coverage, app_site_url, viewport, path="index.html"):
 
 def site_cast(page, ap="pm", place="delhi"):
     page.fill("#f-name", "Sample")
-    page.click("#f-dd"); page.keyboard.type("21031990")
-    page.click("#f-hh"); page.keyboard.type("0610")
-    page.click(f'.ampm button[data-ap="{ap}"]')
+    if page.query_selector("#f-dd"):          # the app's typed boxes
+        page.click("#f-dd"); page.keyboard.type("21031990")
+        page.click("#f-hh"); page.keyboard.type("0610")
+        page.click(f'.ampm button[data-ap="{ap}"]')
+    else:                                     # the website's own date and time fields (one code base, 23 Dec 2026)
+        page.fill("#f-date", "1990-03-21"); page.fill("#f-time", "18:10" if ap == "pm" else "06:10")
     page.fill("#f-place", place); page.wait_for_selector("#suggest.open button")
     page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter")
     page.click("#go")
@@ -305,13 +322,6 @@ def site_cast(page, ap="pm", place="delhi"):
 @pytest.mark.parametrize("viewport", ["computer", "phone"])
 def test_next_site_chart_every_style_and_download(browser, coverage, app_site_url, viewport):
     page = site_page(browser, coverage, app_site_url, viewport)
-    # a whole date or time pasted into one box
-    page.click("#f-dd"); page.evaluate("() => { const e = document.querySelector('#f-dd'); e.value = '14/02/1975'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
-    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '7:45:10 pm'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
-    page.evaluate("() => { const e = document.querySelector('#f-hh'); e.value = '12:05 am'; e.dispatchEvent(new Event('input', {bubbles: true})); }")
-    page.fill("#f-name", "")
-    page.click("#birth-card .btn.ghost") if False else None
-    page.evaluate("document.querySelector('#birth').reset()")
     site_cast(page)
     page.wait_for_selector("#result:not([hidden])", timeout=30000)
     for style in ("south", "east", "north", "east"):
@@ -333,7 +343,7 @@ def test_next_site_transit_chart_from_here(browser, coverage, app_site_url):
     page = site_page(browser, coverage, app_site_url, "phone")
     if page.query_selector("#tc-go"):
         page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok, bad) => bad({code: 1}); }")
-        page.click("#tc-go"); assert "turned off" in page.text_content("#tc-err")
+        page.click("#tc-go"); assert "blocked in this browser" in page.text_content("#tc-err")
         page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok, bad) => bad({code: 2}); }")
         page.click("#tc-go"); assert "could not be found" in page.text_content("#tc-err")
         page.evaluate("() => { navigator.geolocation.getCurrentPosition = (ok) => ok({coords: {latitude: 28.61, longitude: 77.21}}); }")

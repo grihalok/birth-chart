@@ -15,7 +15,7 @@ jobs:
   # The release standard (Arcchit, 14 Dec 2026): unit tests and UAT, each with at least 90% coverage, must pass
   # before the app is built. A failure stops the build here.
   tests:
-    uses: grihalok/birth-chart/.github/workflows/tests.yml@main
+    uses: ./.github/workflows/tests.yml          # the tests of the same commit
     with:
       app_ref: ${{ github.ref_name }}
     secrets: inherit                      # RESEARCH_TOKEN: the tests read the private research too (16 Dec 2026)

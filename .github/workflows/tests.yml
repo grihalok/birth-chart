@@ -2,18 +2,19 @@ name: Tests (unit and UAT)
 # The release standard (Arcchit, 14 Dec 2026): every release and update must pass the unit tests
 # with at least 90% coverage, and the UAT journeys (a real browser, phone and computer sizes) must pass with at
 # least 90% coverage of every front-end script. A red run here means: do not deploy and do not build the apps.
-# The Android and iPhone builds (branch v1.4 from 22 Dec 2026; v1.2 before) run this first and stop if it fails.
+# The Android and iPhone builds run this first and stop if it fails.
+# One code base (23 Dec 2026): the website, the engine and the app are tested together from the same commit.
 on:
   push:
-    branches: [main, v1.2, v1.4]
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
   workflow_call:
     inputs:
       app_ref:
-        description: The app branch whose screens the UAT checks
+        description: The branch or tag to test (the one being built)
         type: string
-        default: v1.4
+        default: ""
 
 jobs:
   engine:
@@ -21,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ inputs.app_ref || github.ref }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -51,11 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.app_ref || 'v1.4' }}
-          path: app-branch
+          ref: ${{ inputs.app_ref || github.ref }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -80,7 +77,7 @@ jobs:
       - name: UAT journeys, website and app screens (fails under 90% front-end coverage)
         working-directory: uat
         env:
-          GL_APP_DIR: ${{ github.workspace }}/app-branch
+          GL_APP_DIR: ${{ github.workspace }}
         run: python -m pytest . -q --timeout 300
       - uses: actions/upload-artifact@v6
         if: always()
