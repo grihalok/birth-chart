@@ -461,7 +461,7 @@ def test_app_kundli_milan(browser, coverage, app_url):
 
 def test_app_kundli_milan_failures_and_empty_saved(browser, coverage, app_url):
     page = open_app(browser, coverage, app_url, saved=[])
-    page.route("**/api/milan", lambda r: r.fulfill(status=422, content_type="application/json", body='{"detail": "Please check both dates, times and places."}'))
+    page.route("**/api/milan?*", lambda r: r.fulfill(status=422, content_type="application/json", body='{"detail": "Please check both dates, times and places."}'))
     tab(page, "chart"); page.click("#scr-chart [data-km=milan]")
     page.click("[data-pick=boy]"); assert "Charts you cast" in page.inner_text(".km-sheet"); page.click(".km-sheet", position={"x": 5, "y": 5})
     for who, place in (("boy", "delhi"), ("girl", "mumbai")):
@@ -470,7 +470,7 @@ def test_app_kundli_milan_failures_and_empty_saved(browser, coverage, app_url):
             b.querySelector('.km-time').value = '12:00:30'; }}""")
         page.fill(f"{p} .km-place", place); page.wait_for_selector(f"{p} .km-suggest button"); page.click(f"{p} .km-suggest button")
     page.click(".km-go"); page.wait_for_function("document.querySelector('.km-err').textContent.includes('Please check')")
-    page.unroute("**/api/milan"); page.route("**/api/milan", lambda r: r.abort())
+    page.unroute("**/api/milan?*"); page.route("**/api/milan?*", lambda r: r.abort())
     page.click(".km-go"); page.wait_for_function("document.querySelector('.km-err').textContent.includes('could not be calculated')")
     page.route("**/api/places*", lambda r: r.abort())
     page.fill('.km-person[data-who=boy] .km-place', "pune"); page.wait_for_timeout(500)
@@ -569,13 +569,13 @@ def test_app_transits_on_my_natal_chart(browser, coverage, app_url):
     page.select_option("#tx-root [data-style-sel]", "north"); page.wait_for_selector("#tx-root svg.trring")
     page.click('[data-tx="sky"]'); page.wait_for_function("!document.querySelector('#tx-root svg.trring')")
     # a chart that cannot be opened says so, and choosing it again tries again
-    page.route("**/api/chart", lambda r: r.abort())
+    page.route("**/api/chart?*", lambda r: r.abort())
     page.click('[data-tx="who"]') if page.locator('[data-tx="who"]').count() else None
     page.evaluate("localStorage.removeItem('gl-tx-natal')")
     page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp]")
     page.click('.yd-shade [data-txp="2000-01-01 12:00 28.614 77.209"]'); page.click(".yd-shade [data-txp-ok]")
     page.wait_for_function("document.querySelector('#tx-root').textContent.includes('could not be opened')")
-    page.unroute("**/api/chart")
+    page.unroute("**/api/chart?*")
     page.click('[data-tx="who"]'); page.click(".yd-shade [data-txp-ok]"); page.wait_for_selector("#tx-root svg.trring")
     page.click('[data-tx="sky"]'); page.wait_for_function("!document.querySelector('#tx-root svg.trring')")
     page.evaluate("localStorage.setItem('gl-tx-natal', '1994-08-14 06:45 28.614 77.209')")
@@ -732,10 +732,10 @@ def test_app_your_day_edge_cases(browser, coverage, app_url):
     typed = [{**SAMPLES[1], "timezone": None, "utc_offset": 5.5, "name": ""}]
     page = open_app(browser, coverage, app_url, saved=typed)
     page.evaluate(f"localStorage.setItem('gl-me', {json.dumps(typed[0]['id'])})")
-    page.route("**/api/yourday", lambda r: r.abort())
+    page.route("**/api/yourday?*", lambda r: r.abort())
     page.evaluate("document.getElementById('pj-day').value = '2026-12-22'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
     page.wait_for_timeout(1500); assert page.locator("#yd-card").count() == 0
-    page.unroute("**/api/yourday")
+    page.unroute("**/api/yourday?*")
     page.evaluate("document.getElementById('pj-day').value = '2026-12-23'; document.getElementById('pj-day').dispatchEvent(new Event('change'))")
     page.wait_for_selector("#yd-card", timeout=30000); assert "My Chart" in page.inner_text("#yd-card")
     # draw the card and the screen for a day with no best hour, a single Tara and a mixed Moon, in both languages
