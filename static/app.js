@@ -1574,11 +1574,13 @@ function txDraw() {
   if (N && !N.chart) chart = `<p class="loading">${N.error ? "That chart could not be opened. Please try again." : Lx(`Opening the chart of ${esc(N.name)}…`, `${esc(N.name)} की कुंडली खुल रही है…`)}</p>`;
   else if (N) {
     const L = si(N.chart.positions.find(p => p.body === "Ascendant").sign), tr = bodies.map(x => Object.assign({ tr: true }, x));
-    const inner = chartSVG(L, rasiBodies(N.chart), "Transits on Natal", true, null, STYLE === "north" ? null : tr);
+    // the website's South and East charts keep the birth grahas alone inside, as before (16 Dec 2026)
+    const natB = WEB && STYLE !== "north" ? N.chart.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })) : rasiBodies(N.chart);
+    const inner = chartSVG(L, natB, WEB && STYLE !== "north" ? "Transit on Natal" : "Transits on Natal", true, null, STYLE === "north" ? null : tr);
     chart = `${STYLE === "north" ? trRingSVG(inner, L, tr, `The chart of ${esc(N.name)} with the transits in the outer ring`) : inner}
-      <div class="trkey"><b>${Lx("T", "गो")}</b> ${Lx("Transits as on", "गोचर")} ${fmtDate(T.at_local.slice(0, 10))}, ${t12(T.at_local.slice(11, 16))}</div>
+      ${WEB ? `<div class="cap">The chart of ${esc(N.name)} · <span style="color:#c8641a">${STYLE === "north" ? "transits around it, with degrees" : "transits in saffron, marked T"}</span></div>` : `<div class="trkey"><b>${Lx("T", "गो")}</b> ${Lx("Transits as on", "गोचर")} ${fmtDate(T.at_local.slice(0, 10))}, ${t12(T.at_local.slice(11, 16))}</div>
       <div class="cap">${Lx(`Birth chart of ${esc(N.name)} inside · transits ${STYLE === "north" ? "around it" : "in saffron"}, with degrees`,
-        `भीतर ${esc(N.name)} की जन्म कुंडली · ${STYLE === "north" ? "चारों ओर" : "केसरिया में"} अंशों सहित गोचर`)}</div>`;
+        `भीतर ${esc(N.name)} की जन्म कुंडली · ${STYLE === "north" ? "चारों ओर" : "केसरिया में"} अंशों सहित गोचर`)}</div>`}`;
   } else chart = `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
   const modeSw = WEB && !C ? "" : `<div class="tx-mode"><span class="seg"><button type="button" data-tx="sky" class="${N ? "" : "on"}">${WEB ? "Transit" : "Transit Chart"}</button><button type="button" data-tx="natal" class="${N ? "on" : ""}">${WEB ? "Over My Chart" : "On My Natal Chart"}</button></span></div>`;
   const who = N && !WEB ? `<button type="button" class="yd-who" data-tx="who">${esc(N.name)} ▾</button>` : "";
@@ -1594,7 +1596,7 @@ function txDraw() {
       <div class="muted small">${esc(town)} · Lagna ${T.lagna}</div></div><button type="button" class="btn ghost tx-btn" data-tx="change">Change</button></div>
     <div class="tx-change"${TX.open ? "" : " hidden"}><label>Date and time <input type="datetime-local" id="tx-at" value="${T.at_local.slice(0, 16)}"></label>
       <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">${WEB ? "The place is the place of birth." : "The place is the one chosen on the Panchang tab."}</p></div>
-    ${modeSw}<div class="tx-sw">${who}${styleSwitch("tx")}</div>
+    ${WEB ? "" : modeSw}<div class="tx-sw">${WEB ? modeSw.replace(/^<div class="tx-mode">|<\/div>$/g, "") : who}${styleSwitch("tx")}</div>
     <div class="chartbox">${chart}</div></div>
     <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}</div>
     <div class="card" style="margin-top:1rem"><div class="chart-tools"><h2 style="margin:0">Coming Transits</h2>
@@ -1732,7 +1734,7 @@ function fitOv() {
   const m = L.querySelector(".ov-main svg"), ss = [...L.querySelectorAll(".ov-s svg")];
   ss.forEach(x => { x.style.width = ""; });
   // the app on iPad lays the four charts in a row under the Rasi chart (17 Dec 2026), so nothing to line up there
-  if (APPUI || window.innerWidth <= 860 || !L.offsetParent || ss.length < 4) return;
+  if (window.GL_APP || window.innerWidth <= 860 || !L.offsetParent || ss.length < 4) return;
   for (let i = 0; i < 4; i++) {
     const d = m.getBoundingClientRect().bottom - ss[3].getBoundingClientRect().bottom;
     if (Math.abs(d) < 0.5) break;
