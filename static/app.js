@@ -430,7 +430,7 @@ const KAR_AB = { Atmakaraka: "AK", Amatyakaraka: "AmK", Bhratrikaraka: "BK", Mat
 function trOverlay() {
   if (!APPUI || store.get("gl-trn") !== "1") return null;
   if (!C._transit) { if (!C._trLoading) { C._trLoading = true; loadTransit().then(() => { C._trLoading = false; const sec = document.querySelector('.pane[data-pane="overview"]'); if (sec) { sec.innerHTML = paneOverview(); applySub(); requestAnimationFrame(fitOv); } }); } return null; }
-  return C._transit.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), retro: p.retrograde, tr: true }));
+  return C._transit.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, tr: true }));
 }
 /* app: the karaka and Arudha labels can be switched off (remembered) */
 function jaiShown() {
@@ -491,9 +491,9 @@ function vargaBodies(n) {
 }
 const degNum = d => { const m = String(d || "").match(/(\d+)°(\d+)'(\d+)?/); return m ? +m[1] + m[2] / 60 + (m[3] || 0) / 3600 : 0; };
 // Rasi chart (D1) in full: Lagna, grahas and Bhrigu Bindu, each with degree and nakshatra, in degree order within a house
-function rasiBodies() {
-  const bb = C.special_points && C.special_points.bhrigu_bindu;
-  const out = C.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, nk: NAK_AB[p.nakshatra] || "" }));
+function rasiBodies(X = C) {
+  const bb = X.special_points && X.special_points.bhrigu_bindu;
+  const out = X.positions.map(p => ({ b: p.body === "Ascendant" ? "Lagna" : p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, nk: NAK_AB[p.nakshatra] || "" }));
   if (bb && bb.position) { const [sg, dg] = bb.position.split(" "); out.push({ b: "BB", sign: si(sg), deg: dg, nk: NAK_AB[bb.nakshatra] || "" }); }
   return out.sort((a, b) => degNum(a.deg) - degNum(b.deg));
 }
@@ -505,24 +505,30 @@ function vargaSVG(n, showDeg = true) {
 /* North Indian Rashi chart with the transits in an outer ring (Arcchit, 19 Dec 2026, from a senior astrologer's sketch):
    the birth chart inside, a band around it divided by its diagonals carried outwards, and each transiting graha in the
    band beside the house it occupies, in saffron with a small T. South and East charts keep the transits in the houses. */
-function trRingSVG(inner, L, tr) {
-  const B = 58, W = 400 + 2 * B, m = 100 + B / 2, by = Array.from({ length: 13 }, () => []);
-  tr.forEach(x => by[(x.sign - L + 12) % 12 + 1].push(`<tspan class="tt" dy="-6">T</tspan><tspan dy="6">${PAB[x.b]}${x.retro ? "(R)" : ""}</tspan>`));
+function trRingSVG(inner, L, tr, label = "Rashi chart with today's transits in the outer ring") {
+  // with degrees (23 Dec 2026, from users): each transiting graha with its degree and minutes beneath it, in a wider band
+  const B = 68, W = 400 + 2 * B, m = 100 + B / 2, by = Array.from({ length: 13 }, () => []);
+  tr.forEach(x => by[(x.sign - L + 12) % 12 + 1].push(x));
+  const nm = x => `<tspan class="tt" dy="-6">T</tspan><tspan dy="6">${PAB[x.b]}</tspan>${x.retro ? "<tspan>(R)</tspan>" : ""}`;   // (R) on its own, so Hindi shows (व)
+  const dg = x => shortDeg(x.deg || "").replace(/'$/, "′");
   // [x, y, "r" row | "c" column] at the middle of each house's part of the band
-  const P = { 1: [B + 200, B * .42, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .42, B + 200, "c"], 5: [B / 2, W - m, "c"],
-    6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .42, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .42, B + 200, "c"], 11: [W - B / 2, m, "c"] };
+  const P = { 1: [B + 200, B * .3, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .3, B + 200, "c"], 5: [B / 2, W - m, "c"],
+    6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .3, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .3, B + 200, "c"], 11: [W - B / 2, m, "c"] };
   let t = "";
   for (let h = 1; h <= 12; h++) {
     const [x, y, k] = P[h], a = by[h]; if (!a.length) continue;
-    if (k === "r") t += `<text x="${x}" y="${y + 3}" class="rg"${(h === 1 || h === 7) && a.length > 2 ? ' style="font-size:14px"' : ""} text-anchor="middle" dominant-baseline="middle">${a.join(" ")}</text>`;
-    else { const y0 = y - (a.length - 1) * 10; a.forEach((g, i) => { t += `<text x="${x}" y="${y0 + i * 20 + 3}" class="rg" text-anchor="middle" dominant-baseline="middle">${g}</text>`; }); }
+    const tight = (h === 1 || h === 7) ? a.length > 2 : a.length > 3, gap = tight ? 40 : 50, fs = tight ? ' style="font-size:14.5px"' : "";
+    const one = (g, cx, cy) => `<text x="${cx}" y="${cy - 6}" class="rg"${fs} text-anchor="middle" dominant-baseline="middle">${nm(g)}</text>`
+      + `<text x="${cx}" y="${cy + 12}" class="rd" text-anchor="middle" dominant-baseline="middle">${dg(g)}</text>`;
+    if (k === "r") a.forEach((g, i) => { t += one(g, x + (i - (a.length - 1) / 2) * gap, y + 2); });
+    else { const st = a.length > 4 ? 30 : 34, y0 = y - (a.length - 1) * st / 2; a.forEach((g, i) => { t += one(g, x, y0 + i * st); }); }
   }
   const ln = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="rl"/>`;
   const lines = ln(0, 0, B, B) + ln(W, 0, W - B, B) + ln(0, W, B, W - B) + ln(W, W, W - B, W - B)
     + ln(B + 200, B, 200, 0) + ln(B + 200, B, 2 * B + 200, 0) + ln(B + 200, W - B, 200, W) + ln(B + 200, W - B, 2 * B + 200, W)
     + ln(B, B + 200, 0, 200) + ln(B, B + 200, 0, 2 * B + 200) + ln(W - B, B + 200, W, 200) + ln(W - B, B + 200, W, 2 * B + 200);
-  return `<svg viewBox="-2 -2 ${W + 4} ${W + 4}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rashi chart with today's transits in the outer ring" class="trring">
-  <style>.rl{stroke:#a97c2f;stroke-width:1.1}.rg{font:700 17px 'EB Garamond',serif;fill:#c8641a}.rg .tt{font-size:11px;font-weight:800}</style>
+  return `<svg viewBox="-2 -2 ${W + 4} ${W + 4}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" class="trring">
+  <style>.rl{stroke:#a97c2f;stroke-width:1.1}.rg{font:700 17px 'EB Garamond',serif;fill:#c8641a}.rg .tt{font-size:11px;font-weight:800}.rd{font:600 12px 'EB Garamond',serif;fill:#9a5a1c}</style>
   <rect x="0" y="0" width="${W}" height="${W}" fill="#fbf6ea" stroke="#2E3A56" stroke-width="2"/>${lines}
   <svg x="${B}" y="${B}" width="400" height="400" viewBox="-2 -2 404 404">${inner.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "")}</svg>${t}</svg>`;
 }
@@ -1345,8 +1351,11 @@ function txDraw() {
   const over = C && TX.view === "n";
   // Over My Chart (16 Dec 2026): the natal chart as drawn on the Rashi chart, with the transits small in saffron, a raised T on each, as with the Transits toggle there
   const natalB = over ? C.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde })) : [];
-  const trB = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), retro: p.retrograde, tr: true }));
-  const chart = over ? `${chartSVG(si(pos("Ascendant").sign), natalB, "Transit on Natal", true, null, trB)}<div class="cap">The chart of ${esc(C.name)} · <span style="color:#c8641a">transits in saffron, marked T</span></div>`
+  const trB = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde, tr: true }));
+  // North style (23 Dec 2026): the birth chart inside and the transits, with their degrees, in the outer band
+  const NL = over ? si(pos("Ascendant").sign) : 0;
+  const chart = over && STYLE === "north" ? `${trRingSVG(chartSVG(NL, rasiBodies(), "Transits on Natal", true), NL, trB, "The birth chart with the transits in the outer ring")}<div class="cap">The chart of ${esc(C.name)} · <span style="color:#c8641a">transits around it, with degrees</span></div>`
+    : over ? `${chartSVG(NL, natalB, "Transit on Natal", true, null, trB)}<div class="cap">The chart of ${esc(C.name)} · <span style="color:#c8641a">transits in saffron, marked T</span></div>`
     : `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
   const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
   const heads = ["Graha", "Sign", "Degree", "Nakshatra"];
@@ -1431,6 +1440,15 @@ function horaStrip(H) {
   return `<div class="hora"><div class="hora-head"><span><b>${H.vara}</b> · ruled by ${H.vara_lord}</span><span>Sunrise ${hm(H.sunrise)} · Sunset ${hm(H.sunset)}</span></div>
     <div class="hora-row">${cell(H.previous, "prev")}${cell(H.current, "cur")}${cell(H.next, "next")}</div></div>`;
 }
+function natalRing(bodies) {
+  const L = si(pos("Ascendant").sign);
+  if (STYLE === "north") {
+    const tr = bodies.map(x => Object.assign({ tr: true }, x));
+    return `${trRingSVG(chartSVG(L, rasiBodies(), "Transits on Natal", true), L, tr, "The birth chart with the transits in the outer ring")}
+      <div class="cap">Birth chart inside · transits around it, with degrees</div>`;
+  }
+  return `${chartSVG(L, bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Transits from the Natal Lagna · <i style="color:#111">natal grahas in small black italics</i></div>`;
+}
 function paneTransit() {
   if (APPUI) {   // the website shows the app's Transit screen (16 Dec 2026)
     const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
@@ -1451,7 +1469,7 @@ function paneTransit() {
     ${APPUI ? "" : horaStrip(T.hora)}
     <div class="sw-centre">${APPUI ? `<span class="seg"><button type="button" data-trv="t" class="${(window._trView || "t") === "t" ? "on" : ""}">Transit</button><button type="button" data-trv="n" class="${window._trView === "n" ? "on" : ""}">Over Natal</button></span>` : ""}${styleSwitch("tr")}</div>
     <div class="grid2${APPUI ? " tr-one tr-" + (window._trView || "t") : ""}"><div class="chartbox">${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · Lagna ${T.lagna}</div></div>
-    <div class="chartbox">${chartSVG(si(pos("Ascendant").sign), bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Transits from the Natal Lagna · <i style="color:#111">natal grahas in small black italics</i></div></div></div></div>`;
+    <div class="chartbox">${natalRing(bodies)}</div></div></div>`;
   h += `<div class="card" style="margin-top:1.1rem"><h2>Positions</h2>` + table(["Graha", "Sign", "Degree", "Nakshatra", "Pada", ">House", ">From natal Lagna", ">From natal Moon"],
     T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
       <td>${p.sign}</td><td>${p.degree}</td><td>${p.nakshatra}</td><td class="c">${p.pada}</td><td class="num">${p.house}</td>

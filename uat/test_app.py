@@ -521,6 +521,7 @@ def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_
     page.click('[data-tx="now"]')
     page.wait_for_function("!document.querySelector('#tx-root .tx-top h2').textContent.includes('2027')")
     page.select_option("#tx-root [data-style-sel]", "north")
+    done(page, coverage)
 
 
 SAMPLE_SAVED = [{"id": "2000-01-01 12:00 28.614 77.209", "name": "Sample", "date": "2000-01-01", "time": "12:00", "place": "New Delhi, Delhi, India",
@@ -567,6 +568,7 @@ def test_app_transits_on_my_natal_chart(browser, coverage, app_url):
     # the Chart tab: the transits in the outer ring carry their degrees too
     tab(page, "chart"); cast(page)
     page.click('[data-jt="trn"]'); page.wait_for_selector(".ov-main svg.trring text.rd")
+    done(page, coverage)
 
 
 def test_app_transits_on_my_natal_chart_with_no_saved_chart(browser, coverage, app_url):
@@ -575,6 +577,7 @@ def test_app_transits_on_my_natal_chart_with_no_saved_chart(browser, coverage, a
     tab(page, "transit"); page.wait_for_selector("#tx-root .tx-card")
     page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp-cast]")
     page.click(".yd-shade [data-txp-cast]"); page.wait_for_selector("#scr-chart.on")
+    done(page, coverage)
 
 def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
     """Jaimini readings from The Jaimini Code (17 Dec 2026): Karakamsha, Raja Yogas, Argala, Chara Dasha reading,
