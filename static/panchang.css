@@ -364,6 +364,28 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
   .pj-fest { padding-top: .7rem; gap: .35rem; }
 }
 
+/* site look (?look=site, Arcchit, 13 Dec 2026): the Panchang inside the new grihalok.com matches the Birth Chart there:
+   transparent background, soft glass cards with a brass edge and round corners, gold labels, rounded fields, pill buttons */
+body.site-look { background: transparent; }
+body.site-look main.wrap { padding-top: .2rem; }
+body.site-look .pj-tools.pj-webtools, body.site-look .pjv > .card, body.site-look .pjv > .grid2 > .card {
+  background: rgba(255,255,255,.62); border: 1px solid rgba(160,116,42,.24); border-radius: 20px; box-shadow: 0 14px 36px rgba(110,80,30,.08); }
+body.site-look .pj-tools.pj-webtools { padding: 1.4rem 1.75rem; border-color: rgba(160,116,42,.28); box-shadow: 0 14px 36px rgba(110,80,30,.10); }
+body.site-look .pjv > .card.pj-head { background: linear-gradient(160deg, #34416A, #2E3A56 55%, #27324D); border-color: #2E3A56; box-shadow: 0 16px 40px rgba(31,41,68,.22); }
+body.site-look .pj-tools label { color: #A0742A; letter-spacing: .12em; font-size: .78rem; }
+body.site-look .pj-tools input { background: #FFFEF9; border: 1px solid rgba(160,116,42,.30); border-radius: 10px; }
+body.site-look .pj-tools input:focus { outline: 2px solid rgba(160,116,42,.22); border-color: #A0742A; }
+body.site-look .pj-tools .btn.ghost { background: #FFFEF9; border: 1px solid rgba(160,116,42,.35); border-radius: 999px; color: #2E3A56; }
+body.site-look .pj-tools .btn.ghost:hover { border-color: #A0742A; }
+body.site-look .pj-tools #pj-here { background: linear-gradient(180deg, #F1D08A, #D9AE55); border: 0; color: #2E3A56; font-weight: 600;
+  padding: .7rem 1.4rem; box-shadow: 0 6px 16px rgba(160,116,42,.25); }
+body.site-look .pj-tools #pj-here:hover { background: linear-gradient(180deg, #F4D896, #DDB45E); }
+body.site-look .suggest { border-radius: 12px; border-color: rgba(160,116,42,.30); overflow: hidden; }
+@media (max-width: 600px) { body.site-look .pj-tools.pj-webtools { padding: 1.1rem 1rem; border-radius: 16px; }
+  body.site-look .pjv > .card, body.site-look .pjv > .grid2 > .card { border-radius: 16px; } }
+@media (max-width: 600px) { body.site-look .pj-btns button { border-radius: 14px; background: rgba(255,254,249,.85); border-color: rgba(160,116,42,.45); }
+  body.site-look .pj-btns button.on { background: #2E3A56; border-color: #2E3A56; } }
+
 /* sub-horas (Arcchit, 15 Dec 2026): each hora in the lists opens to its 7 sub-horas; the Now tile names the running one */
 .pj-hd > summary { list-style: none; cursor: pointer; grid-template-columns: auto 1fr auto auto; }
 .pj-hd > summary::-webkit-details-marker { display: none; }
@@ -379,6 +401,7 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
 .pj-nowc .nw-sh b { font-weight: 600; }
 @media (max-width: 600px) { .pj-nowc .nw-sh { font-size: .8rem; gap: .3rem; } .pj-nowc .nw-sh .nw-nt { margin-left: 0; width: 100%; font-size: .72rem; }
   .pj-sub { margin-left: 1.2rem; } .pj-sr { font-size: .88rem; } }
+
 /* the Day's Line (16 Dec 2026): the card's body becomes one message, with the gold punchline under it */
 .pj-verdict .dh-punch { grid-column: 1 / -1; margin: .45rem 0 0; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: #E3BC68; font-weight: 700; }
 @media (max-width: 600px) { .pj-verdict .dh-punch { font-size: .64rem; } }
@@ -422,3 +445,31 @@ body.app .sp-range, .sp-range { border: 0 !important; padding: 0 !important; box
   .pj-foot .btn:not(.ghost) { background: #2E3A56; color: #fff; border: 1px solid #2E3A56; }
 }
 @media (min-width: 601px) { .pj-grab, .pj-calw, .pj-foot { display: none !important; } }
+
+/* the five limbs in their own parchment Panchang card, as in the app (16 Dec 2026) */
+body .pj-head.pj-panc { margin-top: 1rem; background: linear-gradient(160deg, #FBF4E4 0%, #F3E6C8 100%) !important; border: 1px solid #dcc79c !important; color: #2F2B26 !important; box-shadow: none; }
+body .pj-panc .pc-h { margin: 0 0 .2rem; font: 700 1.25rem "EB Garamond", serif; color: var(--navy, #2E3A56) !important; grid-column: 1; grid-row: 1; align-self: center; }
+body .pj-panc * { color: inherit; }
+body .pj-panc .pj-fl { color: #8a6420 !important; }
+body .pj-panc .pj-lr, .pj-panc > .pj-sun { background: #fff; border: 1px solid #eadcbd !important; }
+body .pj-panc .pj-limbs { border-top-color: #e2d3b3; }
+body .pj-panc .k, .pj-panc .pj-ap, .pj-panc small, .pj-panc .muted { color: #6f624c !important; }
+body .pj-panc b, .pj-panc strong { color: var(--navy, #2E3A56) !important; }
+body .pj-panc .pj-pc, .pj-panc [class*="pct"] { color: #8a6420 !important; }
+body .pj-panc .pj-lb { background: #efe5cf; }
+body .pj-panc .jchip, .pj-panc .pj-f { background: #fff; border-color: #d9c49a; }
+body .pj-head:not(.pj-panc) { padding-bottom: 1.1rem; }
+body .pj-panc .pj-si[style*="a9c3e6"] { color: #6b86ad !important; }
+body .pj-panc .pj-lt em { color: #8a6420 !important; }
+@media (max-width: 760px) { body .pj-panc .pc-h { grid-row: auto; } }
+body .pj-panc .pj-lr { border-radius: 12px; padding: .55rem .7rem .6rem !important; } body .pj-panc > .pj-sun { border-radius: 14px; padding: .45rem .6rem; } body .pj-panc .pj-limbs { gap: .6rem; border-top: 0; }
+
+/* rounded like the app (16 Dec 2026): the website's tab buttons are pills, and the time boxes, yoga cards and
+   windows have the app's soft 14px corners */
+body.site-look .it-bar { display: inline-flex; gap: .35rem; border: 0; padding: .3rem; background: #f1ebdf; border-radius: 99px; flex-wrap: wrap; }
+body.site-look .it-bar button { border: 0; border-radius: 99px; background: transparent; padding: .45rem 1.2rem; font: 600 .95rem "EB Garamond", Georgia, serif;
+  color: #6b6355; text-transform: none; letter-spacing: .01em; transition: background .18s, color .18s; }
+body.site-look .it-bar button.on { background: #2E3A56; color: #fff; box-shadow: 0 2px 8px rgba(46,58,86,.22); }
+body.site-look .pj-btns button { border-radius: 99px; }
+body.site-look .pj-win, body.site-look .pj-c, body.site-look .pj-yt, body.site-look .pj-sy, body.site-look .pj-cy, body.site-look .pj-sr { border-radius: 14px; }
+body.site-look details.pj-h > summary.pj-c, body.site-look summary.pj-c { border-radius: 14px; }

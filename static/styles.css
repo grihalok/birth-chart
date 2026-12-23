@@ -590,15 +590,6 @@ html[lang="hi"] .nt-en { display: none; }   /* the Hindi tara names already carr
 .seg-in .ampm button.on { background: var(--navy); color: #fff; }
 @media (max-width: 480px) { form.birth .dt { grid-column: 1 / -1; } }
 
-/* Cast Current Transit Chart (8 Dec 2026): one button under the birth form, a line in italics below it; hidden once a
-   chart is showing */
-.transit-card { margin: 1.1rem 0 0; text-align: center; }
-.transit-card .btn { width: 100%; max-width: 420px; }
-.transit-card .note { margin: .55rem 0 0; font-style: italic; }
-.transit-card .err:empty { display: none; }
-.transit-card .err { display: block; margin-top: .5rem; }
-body.chart-on #transit-card, body.editing #transit-card { display: none; }
-
 /* Dasha lists with times (Mudda Dasha): the name keeps its width; the dates take the rest and wrap start / end onto two lines */
 .dasha-t summary { grid-template-columns: 1.6rem max-content minmax(0, 1fr); }
 .dasha-t .row { grid-template-columns: max-content minmax(0, 1fr); }
@@ -638,6 +629,36 @@ body.site-look .handoff { background: rgba(255,254,249,.8); border-color: rgba(1
 /* KP tables: full sign and nakshatra names on wide screens, short ones on phones (11 Dec 2026) */
 .kpn{display:none}
 @media (max-width:600px){.kpw{display:none}.kpn{display:inline}table.kp td,table.kp th{padding-left:.3rem;padding-right:.3rem}table.kp th{letter-spacing:.04em}table.kp{font-size:.92rem}table.kp .kp-rc{display:none}table.kp sup{font-size:.62em;margin-left:1px}}
+
+/* Cast Current Transit Chart (website too, 15 Dec 2026) and the Birth Chart / Kundli Milan switch */
+.transit-card { margin: 1.1rem 0 0; text-align: center; }
+.transit-card .btn { width: 100%; max-width: 420px; }
+.transit-card .note { margin: .55rem 0 0; font-style: italic; }
+.transit-card .err:empty { display: none; }
+.transit-card .err { display: block; margin-top: .5rem; }
+body.chart-on #transit-card, body.editing #transit-card, body.km-on #transit-card, body.km-on #birth-card, body.km-on #result { display: none; }
+body.chart-on #km-sw, body.editing #km-sw, body.handoff-view #km-sw { display: none; }
+#km-sw { max-width: 460px; margin: 0 auto 1.1rem; border-radius: 999px; padding: 4px; background: rgba(255,255,255,.7); border: 1px solid var(--line); }
+#km-sw button { border-radius: 999px; background: transparent; }
+#km-sw button.on { background: var(--navy); color: var(--cream); }
+body.site-look #km-sw { border-color: rgba(160,116,42,.3); }
+body.site-look #transit-card .btn { background: #2E3A56; color: #F4EEE2; border: 0; border-radius: 999px; padding: .75rem 1.4rem; }
+body.site-look #km-sec .card { background: rgba(255,255,255,.62); border: 1px solid rgba(160,116,42,.28); border-radius: 20px; box-shadow: 0 14px 36px rgba(110,80,30,.10); }
+body.site-look .km-go { background: linear-gradient(180deg, #F1D08A, #D9AE55); color: #2E3A56; border: 0; border-radius: 999px; }
+body.site-look .km-person { border-color: rgba(160,116,42,.25); border-radius: 14px; }
+body.site-look .km-fields input { border-radius: 10px; border: 1px solid rgba(160,116,42,.30); background: #FFFEF9; }
+/* Kundli Milan on wide screens (website): Boy and Girl side by side, a larger score, the site's pill buttons */
+@media (min-width: 761px) {
+  body:not(.app) .km-form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  body:not(.app) .km-form > *:not(.km-person) { grid-column: 1 / -1; }
+  body:not(.app) .km-go { max-width: 420px; justify-self: center; }
+  body:not(.app) .km-ring { width: 132px; height: 132px; }
+  body:not(.app) .km-ring b { font-size: 2.1rem; }
+  body:not(.app) .km-vh { font-size: 1.8rem; }
+  body:not(.app) .km-share { max-width: 420px; display: block; margin-left: auto; margin-right: auto; }
+}
+body.site-look .km-book { border-radius: 999px; padding: .55rem 1.1rem; background: linear-gradient(180deg, #F1D08A, #D9AE55); }
+body.site-look .km-share { border-radius: 999px; }
 
 /* Western aspects (KP pages): KP Star One's colours */
 table.asp-t { border-collapse: collapse; font-size: .8rem; min-width: 100%; }

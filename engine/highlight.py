@@ -195,7 +195,7 @@ def blocked(d):
     for k, nm in [("rahu_kaal", "Rahu Kaal"), ("yamaganda", "Yamaganda"), ("gulika", "Gulika")]:
         out.append((T(d[k]["start"]), T(d[k]["end"]), nm))
     for x in d["dur_muhurta"]:
-        out.append((T(x["start"]), T(x["end"]), "Dur Muhurta"))
+        out.append((T(x["start"]), T(x["end"]), "Dur Muhurat"))
     for x in d["varjyam"]:
         out.append((T(x["start"]), T(x["end"]), "Varjyam"))
     sr, ss = T(d["sunrise"]), T(d["sunset"]); noon = sr + (ss - sr) / 2
@@ -224,7 +224,7 @@ def windows(d):
     sr, ss = T(d["sunrise"]), T(d["sunset"])
     cands = [(T(c["start"]), T(c["end"]), c["name"] + " Choghadiya", {"Amrit": 2, "Shubh": 1, "Labh": 1}[c["name"]])
              for c in d["choghadiya"]["day"] if c["name"] in ("Amrit", "Shubh", "Labh")]
-    cands.append((T(d["abhijit"]["start"]), T(d["abhijit"]["end"]), "Abhijit Muhurta", 1))
+    cands.append((T(d["abhijit"]["start"]), T(d["abhijit"]["end"]), "Abhijit Muhurat", 1))
     blk = blocked(d)
     found = []
     for a, b, label, bonus in cands:

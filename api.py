@@ -11,7 +11,7 @@ import gzip, json, os, sys, unicodedata
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Optional
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,6 +42,17 @@ with gzip.open(os.path.join(HERE, "engine", "places.json.gz"), "rt", encoding="u
 COUNTRIES = _P["countries"]
 PLACES = _P["places"]                       # [name, state, cc, lat, lon, tz, population, alt names]
 NAMES = [[_norm(p[0])] + p[7] for p in PLACES]
+# Country search (Arcchit, 15 Dec 2026: "Bahrain" found nothing): typing a country lists its largest towns.
+_CC_ALIAS = {"usa": "US", "us": "US", "america": "US", "uk": "GB", "england": "GB", "britain": "GB", "great britain": "GB",
+             "uae": "AE", "emirates": "AE", "dubai": None}
+CC_BY_NAME = {_norm(n): cc for cc, n in COUNTRIES.items()}
+CC_BY_NAME.update({k: v for k, v in _CC_ALIAS.items() if v})
+_BIG = [i for i, p in enumerate(PLACES) if p[6] >= 100000]       # towns for the spelling fallback
+
+
+def _countries_for(needle):
+    if len(needle) < 3: return []
+    return [cc for name, cc in CC_BY_NAME.items() if name == needle or (len(needle) >= 4 and name.startswith(needle))]
 
 
 @app.get("/api/places")
@@ -61,6 +72,24 @@ def places(q: str = Query(..., min_length=2, max_length=60), limit: int = 10):
         if hint and hint not in _norm(f"{p[1]} {COUNTRIES.get(p[2], '')} {p[2]}"): continue
         if len(buckets[k]) < limit: buckets[k].append(p)       # PLACES is sorted by population
     res = [p for b in buckets for p in b][:limit]
+    if not hint:
+        ccs = _countries_for(needle)
+        if ccs:
+            # the exact name of a country comes before towns that merely start with it ("India" before "Indianapolis")
+            first = buckets[0] if needle in CC_BY_NAME else res
+            seen = {id(p) for p in first}
+            towns = [p for p in PLACES if p[2] in ccs and id(p) not in seen][:limit]
+            res = (first + towns + [p for p in res if id(p) not in seen and p not in towns])[:limit]
+    if not res and not hint and len(needle) >= 4:
+        # a misspelling ("baharain"): the nearest country name, else the nearest name of a town of 100,000 or more
+        import difflib
+        near = difflib.get_close_matches(needle, list(CC_BY_NAME), n=1, cutoff=0.8)
+        if near:
+            res = [p for p in PLACES if p[2] == CC_BY_NAME[near[0]]][:limit]
+        else:
+            big = {n: i for i in reversed(_BIG) for n in NAMES[i]}
+            idx = [big[m] for m in difflib.get_close_matches(needle, list(big), n=limit * 2, cutoff=0.82)]
+            res = [PLACES[i] for i in dict.fromkeys(idx)][:limit]
     return [{"name": p[0], "state": p[1], "country": COUNTRIES.get(p[2], p[2]), "cc": p[2],
              "lat": p[3], "lon": p[4], "timezone": p[5],
              "label": ", ".join(x for x in (p[0], p[1], COUNTRIES.get(p[2], p[2])) if x)} for p in res]
@@ -127,6 +156,39 @@ def make_chart(b: BirthIn):
     c["input"] = {"place": b.place, "timezone": tz_note, "utc_offset": tz,
                   "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     return c
+
+
+# ---------------------------------------------------------------- Kundli Milan (15 Dec 2026)
+class MilanIn(BaseModel):
+    boy: BirthIn
+    girl: BirthIn
+
+
+@app.post("/api/milan")
+def kundli_milan(m: MilanIn):
+    """Ashtakoota with its Dosha column, Dashkoota and Mangal dosha, scored as Parashara's Light 9 does."""
+    import milan
+    charts = []
+    for b in (m.boy, m.girl):
+        b.lang = "en"
+        tz = b.utc_offset
+        if tz is None:
+            try:
+                local = datetime.strptime(f"{b.date} {b.time[:5]}", "%Y-%m-%d %H:%M")
+                tz = ZoneInfo(b.timezone or "").utcoffset(local).total_seconds() / 3600
+            except Exception:
+                raise HTTPException(422, "Please check both dates, times and places.")
+        if not 1800 <= int(b.date[:4]) <= 2399:
+            raise HTTPException(422, "Dates from 1800 to 2399 are supported.")
+        charts.append(chart.compute(b.name.strip() or "Chart", b.date, b.time, tz, b.lat, b.lon, varsha_years=[]))
+    names = (m.boy.name.strip() or "the boy", m.girl.name.strip() or "the girl")
+    out = milan.match(*charts)
+    out["mangal"] = milan.mangal_match(*charts, names=names)
+    out["dashkoota"] = milan.dashkoota(*charts)
+    out["names"] = list(names)
+    out["moon"] = [{"sign": p["sign"], "nakshatra": p["nakshatra"], "pada": p["pada"]}
+                   for c in charts for p in c["positions"] if p["body"] == "Moon"]
+    return out
 
 
 # ---------------------------------------------------------------- branded PDF report
@@ -219,6 +281,62 @@ class TransitIn(BaseModel):
     at: Optional[str] = None                      # ISO time in UTC; now if missing
     natal_lagna: Optional[str] = None             # sign names, to count houses from them
     natal_moon: Optional[str] = None
+    natal_cusps: Optional[list[float]] = Field(None, min_length=12, max_length=12)   # the chart's kp.aspects.cusps
+    node: Optional[str] = None                    # "true" or "mean", as the natal chart
+
+
+# ---------------------------------------------------------------- Your Day (the day read for the user's own chart)
+class YourDayIn(BaseModel):
+    date: str                                     # birth date YYYY-MM-DD
+    time: str                                     # birth time HH:MM[:SS]
+    utc_offset: Optional[float] = Field(None, ge=-14, le=14)  # at birth; or birth_timezone
+    birth_timezone: Optional[str] = None
+    lat: float = Field(..., ge=-66.5, le=66.5)    # birth place
+    lon: float = Field(..., ge=-180, le=180)
+    day: Optional[str] = None                     # the day to read, YYYY-MM-DD; today at the place if missing
+    place_lat: float = Field(..., ge=-66.5, le=66.5)
+    place_lon: float = Field(..., ge=-180, le=180)
+    timezone: Optional[str] = None
+    place_utc_offset: Optional[float] = Field(None, ge=-14, le=14)
+
+
+@app.post("/api/yourday")
+def your_day(b: YourDayIn):
+    import daily, yourday
+    if b.timezone:
+        try:
+            tzinfo = ZoneInfo(b.timezone)
+        except Exception:
+            raise HTTPException(422, "Unknown timezone.")
+    elif b.place_utc_offset is not None:
+        tzinfo = timezone(timedelta(hours=b.place_utc_offset))
+    else:
+        raise HTTPException(422, "A timezone or UTC offset is needed.")
+    try:
+        day = datetime.strptime(b.day, "%Y-%m-%d") if b.day else datetime.now(tzinfo).replace(tzinfo=None)
+        datetime.strptime(b.date, "%Y-%m-%d")
+        datetime.strptime(b.time[:5], "%H:%M")
+    except ValueError:
+        raise HTTPException(422, "Please check the dates and time.")
+    if not 1800 <= day.year <= 2397 or not 1800 <= int(b.date[:4]) <= 2397:
+        raise HTTPException(422, "Dates from 1800 to 2397 are supported.")
+    tz = tzinfo.utcoffset(day.replace(hour=12)).total_seconds() / 3600
+    ds = day.strftime("%Y-%m-%d")
+    d = daily.daily(ds, b.place_lat, b.place_lon, tz)
+    try:
+        import highlight
+        hl = highlight.highlight(ds, b.place_lat, b.place_lon, tz, d=d)
+    except Exception:
+        hl = None
+    off = b.utc_offset
+    if off is None:
+        try:
+            bt = datetime.strptime(f"{b.date} {b.time[:5]}", "%Y-%m-%d %H:%M")
+            off = ZoneInfo(b.birth_timezone).utcoffset(bt).total_seconds() / 3600
+        except Exception:
+            raise HTTPException(422, "The birth time zone is needed.")
+    birth = {"date": b.date, "time": b.time, "utc_offset": off, "lat": b.lat, "lon": b.lon}
+    return yourday.your_day(birth, ds, b.place_lat, b.place_lon, tz, d=d, highlight=hl)
 
 
 @app.post("/api/transit")
@@ -237,7 +355,11 @@ def transits(b: TransitIn):
         except Exception:
             pass
     idx = lambda s: transit.SIGNS.index(s) if s in transit.SIGNS else None
-    return transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
+    out = transit.transit(b.lat, b.lon, when, tz, idx(b.natal_lagna), idx(b.natal_moon))
+    if b.natal_cusps:
+        import aspects
+        out["aspects_to_natal_cusps"] = aspects.transit_to_natal(aspects.jd_of(when), b.natal_cusps, "mean" if b.node == "mean" else "true")
+    return out
 
 
 # ---------------------------------------------------------------- daily panchang (the app's Panchang screen)
@@ -269,6 +391,8 @@ def daily_panchang(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Quer
     try:                                   # Day's Highlight (12 Dec 2026): the day read as guidance, for the app
         import highlight
         out["highlight"] = highlight.highlight(out["date"], lat, lon, tz, d=out)
+        import dayline                     # the Day's Line (16 Dec 2026, draft)
+        out["highlight"].update(dayline.day_line(out, out["highlight"]))
     except Exception:
         out["highlight"] = None
     return out
@@ -374,22 +498,97 @@ def _widget(day, lat, lon, tzname, lang="en", bird=None):
         fs = [{"name": f["name"], "kind": f["kind"], "major": _major(f)} for f in festivals.festivals(d.strftime("%Y-%m-%d"), lat, lon, tz)]
         if fs:
             upcoming.append({"date": d.strftime("%Y-%m-%d"), "festivals": fs})
-    out = {"timezone": tzname, "days": days, "upcoming": upcoming}
+    # the Moon widget (1.3.2): each nakshatra's lord, deity and course group, each tithi's group, and the next
+    # Purnima and Amavasya with their tithi and nakshatra (the widget's third page)
+    nxt = []
+    for kind in ("Purnima", "Amavasya"):
+        u = next((u for u in upcoming if any(kind in f["name"] for f in u["festivals"])), None)
+        if u:
+            d = datetime.strptime(u["date"], "%Y-%m-%d")
+            tz = tzinfo.utcoffset(d.replace(hour=12)).total_seconds() / 3600
+            p = daily.daily(u["date"], lat, lon, tz)
+            ts = p.get("tithi") or []
+            focus = next((i for i, t in enumerate(ts) if kind in (t.get("name") or "")), 0)   # the Purnima/Amavasya span
+            nxt.append({"kind": kind, "date": u["date"], "sunrise": p.get("sunrise"), "focus": focus,
+                        "tithi": ts, "nakshatra": p.get("nakshatra")})
+    nxt.sort(key=lambda x: x["date"])
+    for d in days + nxt:
+        _moon_notes(d)
+    out = {"timezone": tzname, "days": days, "upcoming": upcoming, "lunar": nxt}
     if bird:
         out["pakshi"] = {"bird": bird, "days": _pakshi_days(bird, days, lat, lon, tzinfo)}
     if lang != "en":
         import i18n
         out = i18n.tr_obj(out, lang)          # names of tithis, nakshatras, yogas, horas, Choghadiya, festivals
+        for d in out["days"] + out["lunar"]:
+            _moon_notes_hi(d)
     return out
+
+
+# ---------------------------------------------------------------- notes for the Moon widget (1.3.2)
+_NAK_ORDER = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha",
+              "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula",
+              "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada",
+              "Uttara Bhadrapada", "Revati"]
+_DASHA_LORD = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"]
+_GROUP_HI = {"Fixed": "स्थिर", "Movable": "चर", "Fierce": "उग्र", "Mixed": "मिश्र", "Swift": "क्षिप्र", "Soft": "मृदु", "Sharp": "तीक्ष्ण"}
+_GOOD_HI = {"Fixed": "स्थायी कार्य", "Movable": "यात्रा और बढ़ने वाले कार्य", "Swift": "छोटी यात्राएँ और शीघ्र कार्य",
+            "Soft": "कला और उत्सव", "Mixed": "पूजा और दैनिक खरीदारी", "Fierce": "विरोधियों का सामना और ध्वंस",
+            "Sharp": "दृढ़, निर्णायक और निजी कार्य"}
+_LORD_HI = {"Ketu": "केतु", "Venus": "शुक्र", "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगल", "Rahu": "राहु",
+            "Jupiter": "गुरु", "Saturn": "शनि", "Mercury": "बुध"}
+_DEITY_HI = {"Ashwini Kumaras": "अश्विनी कुमार", "Yama": "यम", "Agni": "अग्नि", "Brahma": "ब्रह्मा", "Chandra": "चंद्र",
+             "Rudra": "रुद्र", "Aditi": "अदिति", "Brihaspati": "बृहस्पति", "Sarpa": "सर्प", "Pitri": "पितृ", "Bhaga": "भग",
+             "Aryaman": "अर्यमा", "Surya": "सूर्य", "Tvashta": "त्वष्टा", "Vayu": "वायु", "Indragni": "इंद्राग्नि",
+             "Mitra": "मित्र", "Indra": "इंद्र", "Nirriti": "निर्ऋति", "Apah": "आपः", "Vishvedeva": "विश्वेदेव",
+             "Vishnu": "विष्णु", "Vasu": "वसु", "Varuna": "वरुण", "Ajaikapada": "अजैकपाद", "Ahirbudhnya": "अहिर्बुध्न्य",
+             "Pushan": "पूषा"}
+_TGROUP_HI = {"Nanda": "नंदा", "Bhadra": "भद्रा", "Jaya": "जया", "Rikta": "रिक्ता", "Purna": "पूर्णा"}
+
+
+def _moon_notes(d):
+    """Adds lord, deity, group and the course group's good-for and avoid lines to each nakshatra span, and the
+    tithi group (Nanda, Bhadra, Jaya, Rikta, Purna) to each tithi span. English; _moon_notes_hi translates."""
+    import highlight, grahainfo
+    for s in d.get("nakshatra") or []:
+        n = s.get("name")
+        if n not in _NAK_ORDER:
+            continue
+        i, g = _NAK_ORDER.index(n), highlight.NAK_GROUP.get(n)
+        s.update({"lord": _DASHA_LORD[i % 9], "deity": grahainfo.NAK_DEITY[i], "group": g,
+                  "good": highlight.GROUP_GOOD.get(g), "avoid": highlight.GROUP_AVOID.get(g)})
+    order = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami",
+             "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"]
+    for s in d.get("tithi") or []:
+        n = s.get("name") or ""
+        k = 15 if ("Purnima" in n or "Amavasya" in n) else next((j + 1 for j, x in enumerate(order) if n.endswith(x)), None)
+        if k:
+            s["group"] = highlight.GROUP_OF.get(k)
+
+
+def _moon_notes_hi(d):
+    import highlight_hi
+    for s in d.get("nakshatra") or []:
+        g = s.get("group")
+        if not g:
+            continue
+        s["good"], s["avoid"] = _GOOD_HI.get(g, s.get("good")), highlight_hi.WHAT.get(s.get("avoid"), s.get("avoid"))
+        s["lord"], s["deity"], s["group"] = _LORD_HI.get(s["lord"], s["lord"]), _DEITY_HI.get(s["deity"], s["deity"]), _GROUP_HI.get(g, g)
+    for s in d.get("tithi") or []:
+        if s.get("group"):
+            s["group"] = _TGROUP_HI.get(s["group"], s["group"])
 
 
 @app.get("/api/widget")
 def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., ge=-180, le=180),
            timezone_name: str = Query(..., alias="timezone"), date: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
            lang: str = Query("en", pattern=r"^(en|hi)$"),
-           bird: Optional[str] = Query(None, pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$")):
+           bird: Optional[str] = Query(None, pattern=r"^(Vulture|Owl|Crow|Cock|Peacock)$"),
+           me: Optional[str] = Query(None, max_length=80)):
     """Everything the home screen widgets show, for yesterday, today and tomorrow at one place, plus the festivals
-    of the next 45 days. Rounded to about 100 m so nearby requests share the cache."""
+    of the next 45 days. Rounded to about 100 m so nearby requests share the cache.
+    me = "YYYY-MM-DD|HH:MM[:SS]|utc offset|lat|lon": the user's own chart (22 Dec 2026). Adds Your Day for today and
+    tomorrow, and, when no bird is chosen, that chart's bird for the Pancha Pakshi widget."""
     try:
         tzinfo = ZoneInfo(timezone_name)
     except Exception:
@@ -397,7 +596,41 @@ def widget(lat: float = Query(..., ge=-66.5, le=66.5), lon: float = Query(..., g
     day = date or datetime.now(tzinfo).strftime("%Y-%m-%d")
     if not 1800 <= int(day[:4]) <= 2396:
         raise HTTPException(422, "Dates from 1800 to 2396 are supported.")
-    return _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang, bird)
+    birth = None
+    if me:
+        try:
+            d_, t_, o_, la_, lo_ = me.split("|")
+            datetime.strptime(d_, "%Y-%m-%d"); datetime.strptime(t_[:5], "%H:%M")
+            try:
+                off = float(o_)
+            except ValueError:                       # a time zone name: the offset at the moment of birth
+                off = ZoneInfo(o_).utcoffset(datetime.strptime(f"{d_} {t_[:5]}", "%Y-%m-%d %H:%M")).total_seconds() / 3600
+            birth = {"date": d_, "time": t_, "utc_offset": off, "lat": float(la_), "lon": float(lo_)}
+            if not (1800 <= int(d_[:4]) <= 2396 and -14 <= birth["utc_offset"] <= 14 and abs(birth["lat"]) <= 66.5 and abs(birth["lon"]) <= 180):
+                raise ValueError
+        except (ValueError, KeyError, ZoneInfoNotFoundError):
+            raise HTTPException(422, "Please check the chart details.")
+        if not bird:
+            import yourday
+            bird = yourday.natal_bird(birth)
+    out = _widget(day, round(lat, 3), round(lon, 3), timezone_name, lang, bird)
+    if birth:
+        out = {**out, "yourday": _yourday_days(birth, out["days"], round(lat, 3), round(lon, 3))}
+    return out
+
+
+@lru_cache(maxsize=256)
+def _yourday_one(bkey, ds, lat, lon, tz, next_sunrise):
+    import yourday
+    d_, t_, o_, la_, lo_ = bkey
+    birth = {"date": d_, "time": t_, "utc_offset": o_, "lat": la_, "lon": lo_}
+    return yourday.compact(yourday.your_day(birth, ds, lat, lon, tz), next_sunrise)
+
+
+def _yourday_days(birth, days, lat, lon):
+    """Your Day for each widget day from today (the feed's second day) on."""
+    bkey = (birth["date"], birth["time"], birth["utc_offset"], birth["lat"], birth["lon"])
+    return [_yourday_one(bkey, d["date"], lat, lon, d["utc_offset"], d["next_sunrise"]) for d in days[1:]]
 
 
 # ---------------------------------------------------------------- usage counter

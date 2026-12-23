@@ -19,7 +19,9 @@ import shadbala
 import grahainfo
 import nadi
 import kp
+import aspects as western
 import varsha
+import jaimini
 import pakshi
 
 SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
@@ -230,11 +232,11 @@ def gulika_mandi(sr, jd, lat, lon, tz, lagna_at):
 
 
 def arudha(sign, lord_sign):
-    """Arudha pada with the 1st/7th exception (take the 10th from it)."""
+    """Arudha pada: count from the house to its lord, then the same count again from the lord.
+    No exceptions (K.N. Rao and The Jaimini Code, Dec 2026): a lord in its own house or 7th from it
+    gives the house itself as the pada, and a lord 4th or 10th from it gives the 7th."""
     d = (lord_sign - sign) % 12
-    p = (lord_sign + d) % 12
-    if p in (sign, (sign + 6) % 12): p = (p + 9) % 12
-    return p
+    return (lord_sign + d) % 12
 
 
 def rashi_drishti(a, b):
@@ -747,7 +749,7 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
         "jaimini_aspects": aspects,
     }
 
-    return {"name": name, "birth_local": f"{date} {time}", "tz": tz,
+    out = {"name": name, "birth_local": f"{date} {time}", "tz": tz,
             "lat": lat, "lon": lon,
             "settings": {"ephemeris": EPHEMERIS, "ayanamsa": "Lahiri (Chitrapaksha)",
                          "ayanamsa_value": dms(ayan),
@@ -777,7 +779,11 @@ def compute(name, date, time, tz, lat, lon, true_node=True, mean_obliquity=True,
             "pancha_pakshi": pakshi.natal(jd, bodies["Moon"][0], lat, lon, tz),
             "nava_tara": nava_tara(rows),
             "chara_dasha": chara_dasha(sign_of, {p: v[0] % 30 for p, v in bodies.items()}, asc_sign, local),
-            "kp": kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7)}
+            "kp": {**kp.compute(jd, lat, lon, local, (int(sr + tz / 24 + 0.5) + 1) % 7),
+                   "aspects": western.natal(jd, lat, lon, "true" if true_node else "mean")}}
+    j = jaimini.analyse(out)
+    if j: out["jaimini"] = j
+    return out
 
 
 def summary(c):

@@ -5,14 +5,47 @@ The Vedic birth chart calculator behind **navgraha.grihalok.com**, published by
 
 Enter a date, time and place of birth and it returns the full sidereal chart: planetary positions with
 nakshatras and Graha Info flags (Pushkara, Mrityu bhaga, gandanta, sandhi, combustion and more),
-24 divisional charts, Rasi / Bhava (Sripati) / Navamsa charts in North and South Indian styles, Vimshottari,
+24 divisional charts, Rasi / Bhava (Sripati) / Navamsa charts in North, South and East Indian styles, Vimshottari,
 Yogini and Jaimini Chara dashas, Nadi progression, Tajaka Varshaphala (Muntha, year lord, Pancha-vargiya
 and Harsha bala, Mudda dasha), Shadbala, Bhava bala, Vimshopaka, Ashtakavarga, Jaimini points and the panchang.
-Nothing a visitor enters is stored.
+The Rashi chart, on screen and in the PDF report, carries each graha's chara karaka and all twelve Arudha padas
+(AL, UL, A2 to A11). Kundli Milan (`engine/milan.py`, `/api/milan`) scores the Ashtakoota (36 gunas, with the
+Gana, Bhakoot and Nadi doshas), Mangal dosha for both charts with its cancellations, and the South Indian
+Dashkoota (44 points), checked against professional astrology software on sample pairs; the caste point is
+counted where that software's printed totals leave it out. Nothing a visitor enters is stored.
+Your Day (`engine/yourday.py`, `POST /api/yourday`, 22 Dec 2026) reads a day for one person's own chart: Chandra Bala
+(the Moon counted from the natal Moon; Chandrashtama, the 8th, always decides the headline while it runs; other
+houses (Arcchit, 22 Dec): 2, 5, 9, 11 favourable; 1, 3, 4, 10, 12 mixed; 6 and 7 unfavourable), Tara Bala (classical split:
+Sampat, Kshema, Sadhana, Mitra, Parama Mitra favourable; Vipat, Pratyak, Naidhana unfavourable; Janma mixed), the
+running Vimshottari periods and the next changes, and the Pancha Pakshi bird's day. Its best hour is a daylight
+stretch with a favourable Tara, the bird anything but Dying or Sleeping, and none of the day's keep-clear periods,
+ranked by the day's clean windows, its strongest part, the bird ruling or eating, then length (at least 20 minutes).
+Every reading carries its reason, in English and Hindi.
+
+The KP page adds Western aspects (`engine/aspects.py`), matched figure for figure to KP Star One's three tables:
+Planetary Aspects to Planets, Planetary Aspects to Cusps, and Aspects - Transit Planets to Natal Cusps (the last through
+`/api/transit` with the chart's `natal_cusps`). Placidus cusps; orbs: Conjunction 11, Opposition 8, Trine, Square and
+Sextile 6, Sesquiquadrate and Quincunx 3, Semi-sextile, Semi-quintile (36), Degrees 54, Tredecile (108) and Degree 162 2,
+Degrees 126 0.5; the first aspect in order of angle wins, and Degrees 54 and 126 are read to cusps only.
+
+The Panchang's Day's Highlight (`engine/highlight.py`) carries the Day's message (`engine/dayline.py`, 16 Dec 2026):
+"Today is [Vara lord]'s day and [Tithi]'s [quality]: [the Tithi's action] and [the strong part of the day]", then the
+card's yoga note and hold-off time for the place asked for, and the punchline "Time has a quality. Choose your moment."
+On phones the place and date box folds into the card's header, with a sheet for the place, Use My Location and a calendar.
+
+In the app (v1.2), the birth chart is laid out for phones (16 Dec 2026): a slim header with round Edit, New and PDF buttons;
+five grouped tabs (Chart, Timing, Strength, Jaimini, KP) with a row of sub-tabs; the Rashi chart first with Karakas and
+Arudhas toggles; one chart at a time on Transits, KP and Nadi; a Running Now dasha card; Coming Transits as cards; the
+Ashtakavarga as a table or as small charts; sticky first columns on wide tables; am or pm chosen, never assumed; the chart
+style in More; and Undo when a saved chart is removed. The website keeps its own layout.
+
+Opened on its own, the page at navgraha.grihalok.com goes to grihalok.com/birth-chart (and `/panchang` to
+grihalok.com/daily-panchang), where it is shown inside the site. The API and the embedded frames stay here.
 
 ## Settings
 Swiss Ephemeris, Lahiri (Chitrapaksha) ayanamsa, true node, whole-sign houses, Parashari vargas,
-7 chara karakas, Vimshottari year of 365.2425 days. Results are checked figure by figure against leading professional software.
+7 chara karakas, Vimshottari year of 365.2425 days. Arudha padas counted with no exceptions
+(a lord in its own house or 7th gives the house itself; K.N. Rao's method, as taught in The Jaimini Code). Results are checked figure by figure against leading professional software.
 
 ## Run it
 ```
@@ -25,10 +58,24 @@ Then open http://localhost:8000 (or http://localhost:8000/?demo for a sample cha
 
 | Path | What it is |
 |---|---|
-| `api.py` | Web server: the page, `/api/places`, `/api/chart`, `/api/varsha`, `/api/docs` |
+| `api.py` | Web server: the page, `/api/places`, `/api/chart`, `/api/varsha`, `/api/milan`, `/api/docs` |
 | `engine/` | The calculator (`chart.py` and its modules), Swiss Ephemeris files in `ephe/`, the town list |
 | `static/` | The page: HTML, JavaScript, CSS, fonts |
 | `Dockerfile` | Container build for hosting |
+
+## Tests (the release standard)
+Every release and update must pass both suites, each with at least 90% coverage; a failure blocks it.
+```
+pip install -r uat/requirements-uat.txt && python -m playwright install chromium
+python -m pytest tests -q --cov              # unit tests: engine and API (90% floor, setup.cfg)
+cd uat && GL_APP_DIR=<checkout of v1.2> python -m pytest .   # UAT: user journeys in a real browser
+```
+The UAT drives the website and the phone app screens at phone and computer sizes (casting charts, every tab
+and chart style, PDF and data downloads, Edit Details, the Panchang and Ephemeris, Saved charts with backup
+and import, reminders, Hindi, links into the app), with the phone's native parts stood in for, and fails if
+any front-end script is under 90% covered. Only sample charts are used. The Render image runs the unit tests
+before it builds; GitHub Actions (`tests.yml`) runs both on every change, and the Android and iPhone builds
+run them first.
 
 ## Licence
 Copyright © 2026 Griha Lok.

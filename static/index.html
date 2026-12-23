@@ -3,11 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-itunes-app" content="app-id=6843372918">
 <title>Vedic Birth Chart Calculator: Kundli Online | Griha Lok</title>
 <meta name="robots" content="noindex, indexifembedded">
+<script id="gl-home-redirect">
+/* Opened on its own at navgraha.grihalok.com (not inside grihalok.com, not the phone app): this page now lives on
+   the new grihalok.com, so go there. A chart handed over in the address (#c=...) opens on grihalok.com/chart.
+   ?embed=1 and ?gl-owner= keep the page here. (Arcchit, 15 Dec 2026) */
+(function () {
+  try {
+    if (window.self !== window.top) return;
+    if (!/(^|\.)navgraha\.grihalok\.com$|\.onrender\.com$/.test(location.hostname)) return;
+    var q = new URLSearchParams(location.search);
+    if (q.get("embed") === "1" || q.has("gl-owner")) return;
+    var to = /^#c=/.test(location.hash) ? "https://www.grihalok.com/chart" + location.hash : "https://www.grihalok.com/birth-chart";
+    location.replace(to);
+  } catch (e) { /* stay on this page */ }
+})();
+</script>
+<link rel="canonical" href="https://www.grihalok.com/birth-chart">
 <meta name="description" content="Swiss Ephemeris precision, Lahiri ayanamsa. Lagna, Navamsa, 24 divisional charts, Vimshottari, Yogini and Chara dashas, Shadbala and Varshaphala. No sign-up needed.">
 <meta name="theme-color" content="#2E3A56">
-<link rel="stylesheet" href="static/styles.css?v=20261216x">
+<link rel="stylesheet" href="static/styles.css?v=20261216v">
+<link rel="stylesheet" href="static/milan.css?v=20261216v">
+<link rel="stylesheet" href="static/chart-new.css?v=20261218d">
 <link rel="icon" href="static/favicon.png">
 </head>
 <body>
@@ -49,16 +68,17 @@
     <p>Enter the date, time and place of birth. Every figure is calculated afresh and nothing you enter is stored.</p>
   </section>
 
+  <div class="km-switch seg" id="km-sw" role="tablist" aria-label="Birth Chart or Kundli Milan">
+    <button type="button" role="tab" data-kmw="chart" class="on" aria-selected="true">Birth Chart</button>
+    <button type="button" role="tab" data-kmw="milan" aria-selected="false">Kundli Milan</button>
+  </div>
+
   <section class="card" id="birth-card">
     <h2 class="edit-head">Edit Birth Details</h2>
     <form class="birth" id="birth" autocomplete="off">
       <div class="name"><label for="f-name">Name</label><input id="f-name" maxlength="80" placeholder="Optional"></div>
-      <div class="dt"><label for="f-dd">Date of birth</label>
-        <div class="seg-in"><input id="f-dd" inputmode="numeric" data-len="2" placeholder="DD" aria-label="Day"><span>/</span><input id="f-mm" inputmode="numeric" data-len="2" placeholder="MM" aria-label="Month"><span>/</span><input id="f-yy" class="yr" inputmode="numeric" data-len="4" placeholder="YYYY" aria-label="Year"></div>
-        <input id="f-date" type="hidden"></div>
-      <div class="dt"><label for="f-hh">Time of birth</label>
-        <div class="seg-in"><input id="f-hh" inputmode="numeric" data-len="2" placeholder="HH" aria-label="Hours"><span>:</span><input id="f-mi" inputmode="numeric" data-len="2" placeholder="MM" aria-label="Minutes"><span>:</span><input id="f-ss" inputmode="numeric" data-len="2" placeholder="SS" aria-label="Seconds, optional"><span class="ampm" role="group" aria-label="am or pm"><button type="button" data-ap="am" class="on">am</button><button type="button" data-ap="pm">pm</button></span></div>
-        <input id="f-time" type="hidden"></div>
+      <div><label for="f-date">Date of birth</label><input id="f-date" type="date" min="1800-01-01" max="2399-12-31" required></div>
+      <div><label for="f-time">Time of birth</label><input id="f-time" type="time" step="1" required></div>
       <div class="place">
         <label for="f-place">Place of birth</label>
         <input id="f-place" placeholder="Start typing a town or city">
@@ -84,9 +104,11 @@
 
   <section class="transit-card" id="transit-card">
     <button class="btn" id="tc-go" type="button">Cast Current Transit Chart</button>
-    <p class="note">The chart of this very moment with your current location.</p>
+    <p class="note">The chart of this very moment, for where you are now.</p>
     <p class="err" id="tc-err"></p>
   </section>
+
+  <section id="km-sec" hidden><div id="km-root"></div></section>
 
   <section id="result" hidden>
     <div class="print-head print-only">
@@ -98,8 +120,8 @@
       <div class="no-print">
         <button class="btn ghost edit" type="button">Edit Details</button>
         <a class="btn ghost another" href="https://www.grihalok.com/birth-chart">Cast a New Chart</a>
-        <button class="btn" id="dl-pdf" type="button">PDF report</button>
-        <button class="btn ghost" id="dl-json" type="button">Download data</button>
+        <button class="btn" id="dl-pdf" type="button">PDF Report</button>
+        <button class="btn ghost" id="dl-json" type="button">Download Data</button>
       </div>
     </div>
     <nav class="tabs" id="tabs">
@@ -139,6 +161,9 @@
     <div class="copy">© 2026 by Arcchit Agarwal</div>
   </div>
 </footer>
-<script src="static/app.js?v=20261216x"></script>
+<script src="static/app.js?v=20261218d"></script>
+<script src="static/share-cards.js?v=20261216v"></script>
+<script src="static/milan-view.js?v=20261216v"></script>
+<script src="static/web-milan.js?v=20261216v"></script>
 </body>
 </html>

@@ -1,0 +1,354 @@
+/* The app's chart layout on the website (16 Dec 2026). Same rules as the app's app.css, under body.newui. */
+/* ================================================================ Chart section redesign (approved by Arcchit, 16 Dec 2026) */
+/* slim header: name, one line of birth details, three round icon buttons */
+body.newui.chart-on #scr-chart > .km-switch { display: none; }
+body.newui .btn.ib { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; }
+body.newui .btn.ib svg { width: 20px; height: 20px; }
+/* buttons in Title Case, as written */
+body.newui .btn, body.newui .seg button, body.newui .it-bar button { text-transform: none; letter-spacing: .01em; }
+
+/* five grouped tabs and a sub-row */
+body.newui #tabs { display: none; }
+.gnav { position: sticky; top: 0; z-index: 30; background: var(--paper, #FBF8F2); margin: 0 -1rem .8rem; padding: .55rem 1rem 0; border-bottom: 1px solid #eee5d4; }
+/* the five tabs as pills on a soft track (Arcchit, 16 Dec 2026) */
+.g-row { display: flex; gap: .25rem; background: #F1EADC; border-radius: 99px; padding: .25rem; margin-bottom: .55rem; }
+.g-row button { flex: 1; border: 0; border-radius: 99px; padding: .5rem .2rem; background: none; font: 600 .95rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
+.g-row button.on { background: var(--navy, #2E3A56); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.g-sub { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .6rem; scrollbar-width: none; }
+.g-sub::-webkit-scrollbar { display: none; }
+.g-sub button { flex: none; border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .32rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; white-space: nowrap; cursor: pointer; }
+.g-sub button.on { background: #F7ECD4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
+
+/* sub-tabs show one section of a pane */
+#panes[data-sub="sb"] .st-bb, #panes[data-sub="sb"] .st-vb,
+#panes[data-sub="bb"] .st-sb, #panes[data-sub="bb"] .st-vb,
+#panes[data-sub="vb"] .st-sb, #panes[data-sub="vb"] .st-bb { display: none; }
+#panes[data-sub="bb"] .pane[data-pane="strength"] > .grid2, #panes[data-sub="vb"] .pane[data-pane="strength"] > .grid2 { margin-top: 0 !important; display: block; }
+#panes[data-sub="ch"] .kp-rp, #panes[data-sub="ch"] .kp-tabs,
+#panes[data-sub="rp"] .kp-ch, #panes[data-sub="rp"] .kp-tabs,
+#panes[data-sub="pl"] .kp-ch, #panes[data-sub="pl"] .kp-rp, #panes[data-sub="cu"] .kp-ch, #panes[data-sub="cu"] .kp-rp,
+#panes[data-sub="sig"] .kp-ch, #panes[data-sub="sig"] .kp-rp, #panes[data-sub="asp"] .kp-ch, #panes[data-sub="asp"] .kp-rp { display: none; }
+#panes[data-sub="pl"] .kp-tabs > .itabs > .it-bar, #panes[data-sub="cu"] .kp-tabs > .itabs > .it-bar, #panes[data-sub="asp"] .kp-tabs > .itabs > .it-bar { display: none; }
+#panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="pl"], #panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="cu"], #panes[data-sub="sig"] .kp-tabs > .itabs > .it-bar [data-itk="wa"] { display: none; }
+body.newui .pane[data-pane="kp"] > .card + .card { margin-top: 1.1rem; }
+
+/* footer only on the Overview */
+body.newui.chart-on:not(.ov-on) .calcnote { display: none; }
+
+/* am or pm is chosen, never assumed */
+
+/* Overview: the Rashi chart first */
+.ov-tools { flex-wrap: wrap; gap: .5rem; }
+.ov-tg { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.tg { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .25rem .7rem; font: 500 .84rem "EB Garamond", Georgia, serif; color: #6b6355; cursor: pointer; }
+.tg.on { background: #f7ecd4; border-color: var(--brass, #a97c2f); color: var(--navy, #2E3A56); }
+.st-sel { width: auto; padding: .25rem 1.8rem .25rem .7rem; font-size: .86rem; border-radius: 99px; min-height: 0; }
+body.newui .ov-card .ov-main svg { width: 100%; max-width: 520px; }
+details.about { margin-top: .6rem; }
+details.about summary { cursor: pointer; color: var(--brass, #a97c2f); font: 600 .9rem "EB Garamond", Georgia, serif; list-style: none; }
+details.about summary::after { content: " ⓘ"; }
+details.about summary::-webkit-details-marker { display: none; }
+.ov-more { margin-top: 1.1rem; }
+.ov-mh { margin: 0 0 .5rem; font-size: 1.05rem; }
+body.newui .ov-more .it-bar { display: flex; flex-wrap: wrap; gap: .4rem; border: 0; }
+body.newui .ov-more .it-bar button { border: 1px solid #ddd2bd; border-radius: 99px; padding: .3rem .75rem; background: #fff; }
+body.newui .ov-more .it-bar button.on { background: var(--navy, #2E3A56); color: #fff; border-color: var(--navy, #2E3A56); }
+
+/* chips and links */
+.chiprow { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .4rem 0 .6rem; }
+.chiprow button, .vg-all { border: 1px solid #ddd2bd; background: #fff; border-radius: 99px; padding: .3rem .8rem; font: 500 .88rem "EB Garamond", Georgia, serif; color: #4a443a; cursor: pointer; }
+.chiprow button.on, .vg-all.on { background: var(--navy, #2E3A56); border-color: var(--navy, #2E3A56); color: #fff; }
+.vg-all { padding: 0 .2rem 0 .5rem; }
+.vg-all select { border: 0; background: transparent; color: inherit; font: inherit; padding: .3rem 1.4rem .3rem .2rem; width: auto; min-height: 0; }
+.vg-all.on select { color: #fff; }
+body.newui .vg-chips + * { margin-top: 0; }
+.swipe-hint { color: #aaa093; font-size: .8em; margin-left: .3rem; }
+.more-link { display: block; margin: .7rem auto 0; background: none; border: 0; color: var(--brass, #a97c2f); font: 600 .95rem "EB Garamond", Georgia, serif; cursor: pointer; }
+
+/* Dashas: running now */
+.run-now { background: var(--navy, #2E3A56); color: #fff; border-radius: 12px; padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.run-now .k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: #e3c48a; }
+.run-now .v { font: 700 1.35rem "EB Garamond", serif; margin: .2rem 0; }
+.run-now .v i { font-style: normal; color: #e3c48a; margin: 0 .35rem; }
+.run-now .d { font-size: .86rem; color: #d6dbe8; line-height: 1.45; }
+body.newui .dasha .it-bar { flex-wrap: nowrap; }
+
+/* Transits: one chart at a time, events as cards */
+.sw-centre { display: flex; gap: .5rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.tr-one.tr-t > .chartbox:last-child, .tr-one.tr-n > .chartbox:first-child { display: none; }
+.tr-one { display: block !important; }
+.ev-list { display: grid; gap: .5rem; }
+.ev { border: 1px solid #ece3d1; border-radius: 10px; padding: .6rem .8rem; background: #fff; }
+.ev.more { display: none; }
+.ev .dt { font-size: .8rem; color: #8a7f6c; }
+.ev .tx { margin: .1rem 0; }
+
+/* Varshaphala: the office under the graha */
+.office { font-size: .78rem; color: #8a7f6c; font-weight: 400; }
+
+/* Ashtakavarga as charts */
+.av-tools { margin: -.2rem 0 .6rem; }
+.av-charts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.av-charts .chartbox { margin: 0; }
+.av-charts .cap { font-size: .8rem; }
+
+/* KP: ruling planets as a short list; even header sizes */
+.rpl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+.rpl dt { color: #6b6355; font-size: .9rem; }
+.rpl dd { margin: 0; text-align: right; }
+table.kp th, table.kp th .kpn, table.kp th .kpw { font-size: .74rem; }
+
+/* Jaimini: compact karaka list */
+.karl { list-style: none; margin: 0; padding: 0; }
+.karl li { display: flex; align-items: center; gap: .7rem; padding: .5rem 0; border-bottom: 1px solid #f0e9dc; }
+.karl li:last-child { border-bottom: 0; }
+.karl .kn { flex: 1; display: flex; flex-direction: column; }
+.karl .kn small { color: #8a7f6c; font-size: .8rem; }
+
+/* wide tables: first column stays put, a fade shows there is more to the right */
+body.newui .tbl-wrap { position: relative; }
+body.newui .tbl-wrap table th:first-child, body.newui .tbl-wrap table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 #eee5d4; }
+body.newui .tbl-wrap.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+
+/* undo toast */
+/* fixes after the first look */
+.gnav { top: var(--ah, 56px); }
+body.newui .st-sel { display: inline-block; width: auto !important; max-width: 9rem; flex: none; }
+body.newui .chart-tools .ov-tg { flex-wrap: nowrap; }
+body.newui .ov-tools h2 { flex: 1 0 100%; }
+body.newui .ov-tools .ov-tg { margin-left: 0; }
+body.newui .sw-centre .st-sel, body.newui .vg-sw .st-sel { margin: 0; }
+body.newui .dasha .it-bar { display: flex; gap: .4rem; }
+body.newui .dasha .it-bar button { flex: 1 1 0; min-width: 0; padding-left: .4rem; padding-right: .4rem; }
+.karl .jbadge { position: static; flex: none; }
+body.newui .kp-ch .chart-tools { flex-wrap: wrap; gap: .5rem; }
+body.newui .kp-ch .chart-tools h2 { flex: 1 0 100%; }
+body.newui .kp-ch .ov-tg { margin-left: 0; }
+
+/* Chart: the chart details are sub-tabs (Option A, 16 Dec 2026) */
+#panes[data-sub="chart"] .ov-more,
+#panes[data-sub="key"] .ov-card, #panes[data-sub="pos"] .ov-card, #panes[data-sub="pan"] .ov-card,
+#panes[data-sub="cal"] .ov-card, #panes[data-sub="ava"] .ov-card, #panes[data-sub="nt"] .ov-card { display: none; }
+body.newui .ov-more { margin-top: 0; }
+body.newui .ov-more > .itabs > .it-bar { display: none; }
+
+/* Panchang: the five limbs in their own parchment card (16 Dec 2026) */
+
+/* transits on the Rashi chart (16 Dec 2026) */
+.trkey { font-size: .82rem; color: #c8641a; text-align: center; margin: .35rem 0 0; }
+.trkey b { font-size: .7em; vertical-align: super; }
+
+/* the website on a computer (16 Dec 2026): the tabs sit in their own card, the same width as the cards above and below,
+   with compact pills and evenly spaced sub-tabs; the page scrolls inside grihalok.com, so nothing is sticky */
+@media (min-width: 761px) {
+  body.newui .gnav { position: static; margin: 1.1rem 0 1.2rem; padding: .9rem 1.4rem 1rem; background: #fffdf8;
+    border: 1px solid #ece3d1; border-radius: 22px; box-shadow: 0 6px 20px rgba(46,58,86,.06); }
+  body.newui .g-row { display: inline-flex; gap: .3rem; margin: 0; padding: .3rem; }
+  body.newui .g-row button { flex: none; padding: .5rem 1.6rem; font-size: 1.02rem; }
+  body.newui .g-sub { flex-wrap: wrap; gap: .55rem; padding: .85rem 0 0; margin-top: .85rem; border-top: 1px solid #f0e8d8; overflow: visible; }
+  body.newui .g-sub button { padding: .36rem 1rem; font-size: .93rem; line-height: 1.25; }
+  body.newui #result .who .btn { letter-spacing: .02em; padding: .55rem 1.15rem; font-size: .95rem; }
+  body.newui #result .who .no-print { gap: .5rem; }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  body.newui .g-sub { gap: .4rem; } body.newui .g-sub button { padding: .32rem .75rem; font-size: .88rem; }
+}
+/* one type scale for every control (16 Dec 2026): buttons and main tabs 600, chips 500, no extra letter spacing */
+body.newui #result .who .btn { font-weight: 600; letter-spacing: 0; text-transform: none; }
+body.newui .g-row button { font-weight: 600; letter-spacing: 0; }
+body.newui .g-sub button, body.newui .chiprow button, body.newui .vg-all { font-weight: 500; letter-spacing: 0; }
+body.newui .g-sub button.on, body.newui .chiprow button.on { font-weight: 600; }
+
+/* drop-downs on the website (16 Dec 2026): one control, drawn like the chips beside it: a pill with a hairline border,
+   the house font and a fine chevron; no box inside a box */
+body.newui #result select {
+  -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.15rem; line-height: 1.2;
+  border: 1px solid #ddd2bd; border-radius: 99px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
+  padding: 0 2.2rem 0 1rem; font: 500 .93rem "EB Garamond", Georgia, serif; color: #2E3A56; cursor: pointer;
+  box-shadow: none; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+body.newui #result select:hover { border-color: #c9b48a; }
+body.newui #result select:focus-visible { border-color: #a97c2f; box-shadow: 0 0 0 3px rgba(169,124,47,.15); }
+body.newui .st-sel { max-width: none; }
+/* the "More Charts" list sits in the chip row as one more chip, and turns navy when it holds the chart on show */
+body.newui .vg-all { border: 0; background: none; padding: 0; border-radius: 0; display: inline-flex; }
+body.newui .vg-all.on select { background-color: #2E3A56; border-color: #2E3A56; color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e3c48a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+body.newui .vg-chips button { height: 2.15rem; padding: 0 1rem; font-size: .93rem; }
+@media (min-width: 761px) {
+  /* Divisional Charts: one toolbar line, the chart style over the chart and the chart choice over the table */
+  body.newui .vg-lay { grid-template-areas: "sw sel" "chart info"; align-items: center; row-gap: 1.1rem; }
+  body.newui .vg-sw { justify-content: flex-start; align-self: center; }
+  body.newui .vg-chips { margin: 0; align-self: center; }
+  body.newui .vg-chart, body.newui .vg-info { align-self: start; }
+}
+@media (min-width: 761px) {
+  body.newui .vg-sel { grid-area: sel; display: flex; justify-content: flex-start; align-items: center; }
+  body.newui .vg-sel select { max-width: 360px; min-width: 260px; }
+}
+/* chips beside a drop-down are the same height as it */
+body.newui .ov-tg .tg { height: 2.15rem; padding: 0 1rem; font-size: .93rem; display: inline-flex; align-items: center; }
+
+/* the Transit screen on the website (Timing › Transits), as in the app (16 Dec 2026) */
+.tx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.tx-top h2 { margin: .1rem 0 0; }
+.tx-k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
+.tx-btn { padding: .35rem .9rem !important; flex: none; }
+.tx-change { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; }
+.tx-change p { flex-basis: 100%; margin: 0; }
+.tx-change[hidden] { display: none; }
+.tx-sw { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin: .8rem 0 .5rem; flex-wrap: wrap; }
+.tx-sw .st-sel { margin-left: auto; }
+body.newui #tx-root select { -webkit-appearance: none; appearance: none; width: auto; min-height: 0; height: 2.15rem; border: 1px solid #ddd2bd; border-radius: 99px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a97c2f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .85rem center / 11px 7px;
+  padding: 0 2.2rem 0 1rem; font: 500 .93rem "EB Garamond", Georgia, serif; color: #2E3A56; }
+@media (min-width: 901px) {
+  /* on a computer: the chart card and the positions side by side, coming transits below in two columns */
+  body.newui #tx-root { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; }
+  body.newui #tx-root > .card { margin-top: 0 !important; }
+  body.newui #tx-root > .card:last-child { grid-column: 1 / -1; }
+  body.newui #tx-root .tx-card .chartbox { max-width: 520px; margin: 0 auto; }
+  body.newui #tx-root .ev-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* rounded like the app (16 Dec 2026) */
+body.newui .jt { border-radius: 14px; }
+
+
+/* The Jaimini Code course card, as on the app's More screen (17 Dec 2026) */
+.mc-hero { position: relative; overflow: hidden; margin-top: 1rem; color: #fff; padding: 1.35rem 1.25rem 1.25rem; border: 0;
+  background: radial-gradient(120% 90% at 100% 0%, #34436a 0%, #2e3a56 45%, #1b233b 100%) !important; }
+.mc-hero::before { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+  border: 1px solid rgba(227,188,104,.28); box-shadow: 0 0 0 22px rgba(227,188,104,.06), 0 0 0 46px rgba(227,188,104,.04); pointer-events: none; }
+.mc-kick { display: block; font: 600 .7rem "EB Garamond", serif; letter-spacing: .18em; text-transform: uppercase; color: #e3bc68; }
+.mc-hero h2 { font: 700 1.75rem/1.08 "EB Garamond", serif; margin: .35rem 0 .3rem; color: #fff; max-width: 85%; }
+.mc-hero p { margin: 0 0 .9rem; color: rgba(255,255,255,.82); font-size: 1rem; line-height: 1.3; max-width: 88%; }
+.mc-btn { display: inline-block; text-decoration: none; background: linear-gradient(180deg, #f1d08a, #c99a45); color: #2a2208 !important;
+  font: 700 1rem "EB Garamond", serif; padding: .7rem 1.25rem; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+/* Jaimini readings (17 Dec 2026), in the app's own pieces: EB Garamond throughout, rounded inner tiles like .jt,
+   pills like the sub-tabs, the Dashas' Running Now box and the More screen's course card */
+.card.jr { margin-top: 1.1rem; }
+.jr .note { margin-top: .2rem; }
+.jr .jlead { font: 400 1rem "EB Garamond", serif; margin: .3rem 0 .7rem; }
+.jr .jlead > span { color: var(--ink-soft, #6b6355); }
+.jr .jlead small { color: var(--ink-soft, #6b6355); font-size: .9rem; }
+.jr h3 { margin: 1rem 0 .5rem; }
+/* lists of tiles */
+.jr .ylist, .jr .plist, .jr .steps, .jr .ags { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .55rem; }
+.jr .ylist li, .jr .plist li, .jr .ag, .jr .steps li {
+  display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .85rem; border-radius: 14px;
+  background: rgba(255,255,255,.88); border: 1px solid rgba(46,58,86,.09); box-shadow: 0 2px 10px rgba(46,58,86,.05);
+  font: 400 1rem/1.3 "EB Garamond", serif; color: var(--ink, #2F2B26); }
+.jr .ag { display: block; }
+.jr .ylist .yt, .jr .steps .sv, .jr .plist .why { display: block; }
+.jr .ylist small, .jr .plist .why { color: var(--ink-soft, #6b6355); font-size: .92rem; margin-top: .15rem; display: block; }
+/* pills, drawn like the sub-tab chips */
+.jr .yk, .jr .gr, .jr .neg { flex: none; display: inline-block; white-space: nowrap; border-radius: 99px; padding: .12rem .6rem;
+  font: 600 .8rem/1.5 "EB Garamond", serif; font-style: normal; border: 1px solid #ddd2bd; background: #fff; color: #6b6355; }
+.jr .yes .yk { background: #eef5ea; border-color: #cfe0c6; color: #3f6b38; }
+.jr .gS { background: #eef5ea; border-color: #cfe0c6; color: #3f6b38; }
+.jr .gA { background: #f7ecd4; border-color: #e6d3a8; color: #8a5a12; }
+.jr .neg { margin-left: .35rem; background: #fbeee9; border-color: #efcfc5; color: #a0402c; padding: 0 .5rem; font-size: .76rem; }
+/* argala: house heading, then a row per argala */
+.jr .ag-h { display: flex; align-items: center; gap: .45rem; margin-bottom: .25rem; }
+.jr .ag-h b { font-size: 1.05rem; color: var(--navy, #2E3A56); }
+.jr .ag-h small { color: var(--ink-soft, #6b6355); }
+.jr .ag-h .gr { margin-left: auto; }
+.jr .ag-r { display: flex; gap: .5rem; align-items: baseline; font-size: .97rem; margin-top: .2rem; }
+.jr .ag-r i { flex: none; min-width: 5.4rem; font: italic 400 .9rem "EB Garamond", serif; color: var(--brass, #a97c2f); }
+/* Chara Dasha: the Running Now box is the Dashas' own (.run-now); numbered steps */
+.jr .run-now .nd-s { font: 400 .92rem "EB Garamond", serif; opacity: .88; }
+.jr .sn { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #f7ecd4; color: #8a5a12;
+  font: 700 .9rem "EB Garamond", serif; display: grid; place-items: center; }
+.jr .steps b { color: var(--navy, #2E3A56); }
+/* periods: dates on the left, the running one in the brass tint */
+.jr .plist .pd { flex: none; width: 5.6rem; font: 600 .95rem "EB Garamond", serif; color: var(--navy, #2E3A56); }
+.jr .plist .pd small { display: block; font-weight: 400; color: var(--ink-soft, #6b6355); font-size: .85rem; }
+.jr .plist small { color: var(--ink-soft, #6b6355); }
+.jr .plist li.now { background: #f7ecd4; border-color: #e6d3a8; }
+/* Upapada tiles */
+.jtiles.k2 { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+/* the course card, as in More */
+a.card.jcourse { display: block; margin-top: 1.1rem; text-decoration: none; }
+a.card.jcourse h2::after { display: none; }
+a.card.jcourse:active { transform: scale(.98); }
+/* iPad and wider: argala and periods in two columns */
+@media (min-width: 700px) {
+  .jr .ags, .jr .plist, .jr .ylist { grid-template-columns: 1fr 1fr; }
+}
+/* Hindi: no letter-spacing or capitals on Devanagari */
+body.lang-hi .jr .yk, body.lang-hi .jr .gr, body.lang-hi .run-now .k, body.lang-hi .jcourse .mc-kick { letter-spacing: 0; text-transform: none; }
+
+/* From the Karakamsha: the graha, then what it gives (only what is present; the sutras are not shown) */
+.jr .kres li { align-items: baseline; }
+.jr .kres li > span { display: flex; gap: .55rem; align-items: baseline; flex-wrap: wrap; }
+.jr .kres .yt { display: inline; }
+
+/* Karakamsha and Swamsha side by side on wide screens, one above the other on phones (Arcchit, 18 Dec 2026) */
+.jr .kk-two { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.jr .kk-two .chartbox svg { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+@media (min-width: 700px) { .jr .kk-two { grid-template-columns: 1fr 1fr; } }
+/* phones: a switch, one chart at a time; wider screens: both, no switch */
+.jr .kk-sw { display: inline-flex; margin: .2rem 0 .8rem; }
+.jr .kk-sw button { border: 0; background: transparent; padding: .4rem 1rem; border-radius: 999px; font: 600 .95rem "EB Garamond", serif; color: #6b6355; cursor: pointer; }
+.jr .kk-sw button.on { background: var(--navy, #2E3A56); color: #fff; }
+@media (max-width: 699px) {
+  .jr .kk-two[data-show="k"] .kk-s, .jr .kk-two[data-show="s"] .kk-k { display: none; }
+}
+@media (min-width: 700px) { .jr .kk-sw { display: none; } }
+.jr .kk-sw { border-radius: 999px; border: 1px solid rgba(46,58,86,.12); background: rgba(255,255,255,.7); padding: 3px; gap: 2px; overflow: visible; }
+
+/* Chara Karakas, option E (Arcchit, 18 Dec 2026): a refined list, two columns on wide screens */
+.ke-list { display: grid; margin-top: .4rem; }
+.ke-r { display: flex; align-items: center; gap: .8rem; padding: .65rem .2rem; border-bottom: 1px solid rgba(46,58,86,.08); font-family: "EB Garamond", serif; }
+.ke-r.ak { padding: .8rem .2rem; }
+.ke-ab { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: #f7ecd4; border: 1px solid #e6d3a8;
+  color: #8a5a12; font: 700 .85rem "EB Garamond", serif; }
+.ke-r.ak .ke-ab { background: var(--navy, #2E3A56); color: #E3BC68; border-color: var(--navy, #2E3A56); }
+.ke-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ke-nm b { font-size: 1.05rem; color: var(--navy, #2E3A56); }
+.ke-nm small { font-size: .88rem; color: #8a7f6a; }
+.ke-g { display: flex; flex-direction: column; align-items: flex-end; font-size: 1.1rem; text-align: right; }
+.ke-g small { font-size: .84rem; color: #6b6355; white-space: nowrap; }
+.ke-r:last-child { border-bottom: 0; }
+@media (min-width: 700px) { .ke-list { grid-template-columns: 1fr 1fr; column-gap: 2.2rem; } .ke-r:nth-last-child(-n+2) { border-bottom: 0; } }
+
+/* Reading the Chara Dasha, option H (Arcchit, 18 Dec 2026): Running Now beside the seven facts on wide screens */
+.jr .cdn { border-radius: 18px; padding: 1rem 1.15rem; margin: .5rem 0 .9rem; color: #F4EEE2; font-family: "EB Garamond", serif;
+  background: radial-gradient(120% 90% at 100% 0%, #34436a 0%, #2e3a56 45%, #1b233b 100%); box-shadow: 0 8px 22px rgba(35,45,69,.22); }
+.jr .cdn-k { font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #E3BC68; margin-bottom: .45rem; }
+.jr .cdn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.jr .cdn-row > div { display: flex; flex-direction: column; gap: .1rem; }
+.jr .cdn-l { font-size: .85rem; color: rgba(244,238,226,.75); }
+.jr .cdn-v { font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #F4EEE2; }
+.jr .cdn-v small { font-size: .9rem; font-weight: 400; color: rgba(244,238,226,.75); }
+.jr .cdn-d { font-size: .85rem; color: rgba(244,238,226,.85); }
+.jr .cdn-bar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.16); margin-top: .45rem; overflow: hidden; }
+.jr .cdn-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f1d08a, #c99a45); border-radius: 5px; }
+.jr .cdf { display: grid; }
+.jr .cdf-r { display: flex; align-items: baseline; gap: .75rem; padding: .62rem .2rem; border-bottom: 1px solid rgba(46,58,86,.08); font-family: "EB Garamond", serif; }
+.jr .cdf-r:last-child { border-bottom: 0; }
+.jr .cdf-n { flex: none; align-self: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: #f7ecd4;
+  border: 1px solid #e6d3a8; color: #8a5a12; font: 700 .82rem "EB Garamond", serif; }
+.jr .cdf-l { flex: none; color: var(--navy, #2E3A56); font-weight: 600; font-size: 1rem; }
+.jr .cdf-v { flex: 1; text-align: right; font-size: 1rem; }
+.jr .cdf-v small { color: #8a7f6a; }
+@media (min-width: 700px) {
+  .jr .cdh { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.4rem; align-items: start; }
+  .jr .cdh .cdn { margin: .5rem 0 0; }
+  .jr .cdh .cdn-row { grid-template-columns: 1fr; gap: 1.1rem; }
+}
+body.lang-hi .jr .cdn-k { letter-spacing: 0; text-transform: none; }
+
+/* Jaimini sub-tabs (Arcchit, 18 Dec 2026): each sub-tab shows its own cards; the course card shows on every one */
+#panes[data-sub="jk"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jk"]) { display: none !important; }
+#panes[data-sub="jm"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jm"]) { display: none !important; }
+#panes[data-sub="jy"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jy"]) { display: none !important; }
+#panes[data-sub="ja"] .pane[data-pane="jaimini"] [data-js]:not([data-js="ja"]) { display: none !important; }
+#panes[data-sub="jd"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jd"]) { display: none !important; }
+#panes[data-sub="jp"] .pane[data-pane="jaimini"] [data-js]:not([data-js="jp"]) { display: none !important; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] { display: flex; flex-direction: column; gap: 1.1rem; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] #jread { display: contents; }
+#panes[data-sub^="j"] .pane[data-pane="jaimini"] [data-js], #panes[data-sub^="j"] .pane[data-pane="jaimini"] .jcourse { margin-top: 0 !important; }

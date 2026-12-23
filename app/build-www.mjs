@@ -7,12 +7,25 @@ mkdirSync("www", { recursive: true });
 cpSync("../static", "www/static", { recursive: true, filter: s => !/og-birth-chart|sample\.json|static\/index\.html$|static\/panchang\.html$|panchang-page\.js$|panchang-card\.html$|home-kundli\.html$|home-courses\.html$|courses-tribute\.html$/.test(s) });
 let html = readFileSync("../static/index.html", "utf8");
 html = html
+  // the website's own page also loads a few files the app adds in its own order, and two that are the website's alone:
+  // take them out first, so each file is loaded once (one code base, 23 Dec 2026)
+  .replace(/<link rel="stylesheet" href="static\/(?:milan|chart-new)\.css[^"]*">\n?/g, "")
+  .replace(/<script src="static\/(?:share-cards|milan-view|web-milan)\.js[^"]*"><\/script>\n?/g, "")
+  // the app types the date and time of birth into boxes (DD / MM / YYYY, HH : MM : SS, am or pm): app/date-fields.html
+  .replace(/ *<div><label for="f-date">[\s\S]*?<input id="f-time"[^>]*><\/div>\n/, readFileSync("date-fields.html", "utf8"))
+  // the website's Birth Chart / Kundli Milan switch (the app has Kundli Milan in its own tab)
+  .replace(/ *<div class="km-switch seg" id="km-sw"[\s\S]*?<\/div>\n\n?/, "")
+  .replace(/ *<section id="km-sec" hidden>.*<\/section>\n\n?/, "")
+  // the website's own head lines: the App Store banner, the move to grihalok.com and its canonical address
+  .replace(/<meta name="apple-itunes-app"[^>]*>\n?/, "")
+  .replace(/<script id="gl-home-redirect">[\s\S]*?<\/script>\n?/, "")
+  .replace(/<link rel="canonical"[^>]*>\n?/, "")
   .replace(/<meta name="robots"[^>]*>\n?/, "")
   .replace(/<title>[^<]*<\/title>/, "<title>Griha Lok</title>")
   .replace(/(<link rel="stylesheet" href="static\/styles\.css[^"]*">)/, '$1\n<link rel="stylesheet" href="static/panchang.css">\n<link rel="stylesheet" href="static/ephemeris.css">\n<link rel="stylesheet" href="static/app.css">\n<link rel="stylesheet" href="static/milan.css">\n<link rel="stylesheet" href="static/yourday.css">')
   .replace(/(<script src="static\/app\.js[^"]*"><\/script>)/,
     `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;</script>\n<script src="static/i18n/hi.js"></script>\n<script src="static/i18n.js"></script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/ephemeris-view.js"></script>\n<script src="static/milan-view.js"></script>\n<script src="static/share-cards.js"></script>\n<script src="static/yourday-view.js"></script>\n<script src="static/app-shell.js"></script>`);
-if (!html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css") || !html.includes("i18n.js") || !html.includes("milan-view.js") || !html.includes("milan.css") || !html.includes("yourday.css") || !html.includes("yourday-view.js")) throw new Error("index.html layout changed: app build markers not found");
+if (!html.includes('id="f-dd"') || html.includes('id="km-sw"') || !html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css") || !html.includes("i18n.js") || !html.includes("milan-view.js") || !html.includes("milan.css") || !html.includes("yourday.css") || !html.includes("yourday-view.js")) throw new Error("index.html layout changed: app build markers not found");
 // Android launch screen: Android 12+ only lets the system splash show the app icon, so the system splash is a
 // plain colour (assets/android_splash.py) and the page shows the same launch image as the iPhone, then fades it.
 cpSync("assets/launch-web.jpg", "www/static/launch.jpg");

@@ -342,8 +342,8 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
     const yogaList = `<div class="pj-ycol"><div class="pj-ycolh">${LY("Tithis", "तिथियाँ")}</div>${[...tt].sort(ord).map(x => x.html).join("") || `<p class="muted pj-none">${LY("No tithi data for this day.", "इस दिन का तिथि विवरण नहीं है।")}</p>`}</div>
       <div class="pj-ycol"><div class="pj-ycolh">${LY("Yogas", "योग")}</div>${ys.map(x => x.html).join("") || `<p class="muted pj-none">${LY("No yoga of note falls on this day.", "इस दिन कोई उल्लेखनीय योग नहीं है।")}</p>`}</div>`;
 
-    // app: the reading has its own navy card and the five limbs a parchment Panchang card (Arcchit, 16 Dec 2026)
-    const SPLIT = document.body.classList.contains("app");
+    // the reading has its own navy card and the five limbs a parchment Panchang card (Arcchit, 16 Dec 2026), in the app and on the website
+    const SPLIT = true;
     const FK = { festival: "Festival", vrat: "Vrat", observance: "" };
     const HL = dayHighlight();
     const fest = (d.festivals || []).length ? `<div class="pj-fest"><span class="pj-fl">Festivals and Vrats</span>${d.festivals.map(f =>

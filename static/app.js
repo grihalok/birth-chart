@@ -8,6 +8,8 @@ const t12 = window.GL_T12;
   const q = new URLSearchParams(location.search);
   if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
   if (q.get("look") === "site") document.body.classList.add("site-look");
+  // ?varga=150 (the site's divisional chart calculator pages, 15 Dec 2026): the chart opens on that divisional chart
+  const vg = q.get("varga"); if (vg && /^\d{1,3}$/.test(vg)) window._openVarga = "D" + vg;
   const mb = document.querySelector(".menu-btn");
   if (mb) mb.addEventListener("click", () => document.querySelector(".sitehead").classList.toggle("open"));
   // tell a host page how tall we are, so it can size the frame
@@ -21,7 +23,10 @@ const t12 = window.GL_T12;
 "use strict";
 const API = (window.GL_API || "").replace(/\/$/, "");
 /* the phone app's Chart section layout (Arcchit, 16 Dec 2026): grouped tabs, slim header, one chart at a time, compact lists */
-const APPUI = !!window.GL_APP;
+// the website (grihalok.com, look=site) takes the same chart layout as the app (Arcchit, 16 Dec 2026)
+const APPUI = !!window.GL_APP || new URLSearchParams(location.search).get("look") === "site";
+if (APPUI) document.addEventListener("DOMContentLoaded", () => document.body.classList.add("newui"));
+if (APPUI && document.body) document.body.classList.add("newui");
 /* Owner's own browser: open the page once with ?gl-owner=1 and its charts and PDFs are left out of the
    usage counter (/stats). ?gl-owner=0 undoes it. Kept only in this browser. */
 const GL_OWNER = (() => {
@@ -184,6 +189,8 @@ $("#tc-go")?.addEventListener("click", () => {
   const btn = $("#tc-go"), err = $("#tc-err"), label = btn.textContent;
   err.textContent = "";
   const getPos = window.GL_GET_POSITION || ((ok, fail, o) => navigator.geolocation ? (navigator.geolocation.getCurrentPosition(ok, fail, o), true) : false);
+  // inside grihalok.com the chart opens in a new tab: open it now, while the click still counts, so it is not blocked
+  if (document.body.classList.contains("embed") && !window.GL_APP && navigator.geolocation) { try { window.GL_PRE_WIN = window.open("", "_blank"); } catch { window.GL_PRE_WIN = null; } }
   btn.disabled = true; btn.textContent = "Finding your location…";
   const asked = getPos(pos => {
     btn.disabled = false; btn.textContent = label;
@@ -199,7 +206,8 @@ $("#tc-go")?.addEventListener("click", () => {
     $("#birth").requestSubmit();
   }, e => {
     btn.disabled = false; btn.textContent = label;
-    err.textContent = e && e.code === 1 ? "Location is turned off for NavGraha. Allow it in the phone's Settings, or cast the chart from the form above."
+    if (window.GL_PRE_WIN) { try { window.GL_PRE_WIN.close(); } catch {} window.GL_PRE_WIN = null; }
+    err.textContent = e && e.code === 1 ? (window.GL_APP ? "Location is turned off for NavGraha. Allow it in the phone's Settings, or cast the chart from the form above." : "Location is blocked in this browser. Allow it for this site, or cast the chart from the form above.")
       : "Your location could not be found. Please try again.";
   }, { timeout: 15000, maximumAge: 300000 });
   if (!asked) { btn.disabled = false; btn.textContent = label; err.textContent = "Location is not available on this device."; }
@@ -223,16 +231,26 @@ $("#birth").addEventListener("submit", async e => {
   // Inside grihalok.com the frame is a fixed box, so each chart opens on its own full page (styled like the site)
   // in a new tab. The form stays put, so another chart can be cast straight away. The details travel after "#",
   // which the browser never sends to the server.
-  if (document.body.classList.contains("embed")) {
-    const url = `${location.origin}${location.pathname}#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}`;
-    // the new grihalok.com offers "Save to My Account": hand it the details, only to Griha Lok's own sites
+  // (A chart opened from the hand-off, #c=, is drawn right here in the frame: that frame is already the chart's own page.)
+  if (document.body.classList.contains("embed") && !document.body.classList.contains("handoff-view")) {
+    const hash = `#c=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(body)))))}${window._openVarga ? "&v=" + window._openVarga.slice(1) : ""}`;
+    let url = `${location.origin}${location.pathname}${hash}`;
+    // On the new grihalok.com the chart opens on the site's own chart page (www.grihalok.com/chart), in the site's look (14 Dec 2026)
     if (document.body.classList.contains("site-look")) {
+      const SITES = ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"];
+      let host = "";
+      try { host = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) { host = ""; }
+      url = `${SITES.includes(host) ? host : "https://www.grihalok.com"}/chart${hash}`;
+    }
+    // the new grihalok.com offers "Save to My Account": hand it the details, only to Griha Lok's own sites
+    if (document.body.classList.contains("site-look") && !window.GL_NO_SAVE) {   // a transit chart is not offered for saving
       for (const o of ["https://grihalok-site.pages.dev", "https://www.grihalok.com", "https://grihalok.com"]) {
         try { parent.postMessage({ type: "gl-chart-cast", chart: body }, o); } catch (e) { /* not that site */ }
       }
     }
-    let w = null;
-    try { w = window.open(url, "_blank"); } catch { w = null; }
+    let w = window.GL_PRE_WIN || null; window.GL_PRE_WIN = null;
+    if (w) { try { w.location.href = url; } catch { w = null; } }
+    if (!w) { try { w = window.open(url, "_blank"); } catch { w = null; } }
     const old = $(".handoff"); if (old) old.remove();
     const note = document.createElement("div"); note.className = "handoff";
     note.innerHTML = w ? `Your chart has opened in a new tab. <a href="${url}" target="_blank" rel="noopener">Open it again</a>`
@@ -306,7 +324,6 @@ const N_NUM = { 1: [200, 182], 2: [100, 86], 3: [84, 104], 4: [182, 204], 5: [84
   9: [316, 304], 10: [218, 204], 11: [316, 104], 12: [300, 86] };
 // South Indian: signs fixed. [col,row] in a 4x4 grid of 100.
 const S_CELL = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1], [0, 0]];
-
 // East Indian: signs fixed, Aries in the top middle box and the signs running anticlockwise; the four corner boxes are
 // split by diagonals from the outer corners. Per sign: polygon, safe box for labels, and the sign name's [x, y, anchor].
 const E_CELL = [
@@ -339,9 +356,6 @@ function signCell(s, lag) {
 // graha colours, chosen to stay readable on the cream chart background
 const PCOL = { Sun: "#c2410c", Moon: "#3f6ea8", Mars: "#b91c1c", Mercury: "#15803d", Jupiter: "#a16207",
   Venus: "#be185d", Saturn: "#1e3a8a", Rahu: "#4b5563", Ketu: "#7c4a1e", Ascendant: "#a97c2f", Lagna: "#a97c2f", BB: "#111111" };
-/* Graha label (Arcchit, 19 Dec 2026, from his sketch): the graha's name at one size everywhere, then a small stacked
-   block beside it: the chara karaka above a short rule and the degree as degrees:minutes below ("Mo DK/5:58").
-   Without a karaka the degree sits alone, level with the name. The nakshatra follows, small. */
 const degDM = d => { const m = String(d || "").match(/(\d+)°\s*(\d+)?/); return m ? `${+m[1]}:${String(m[2] || 0).padStart(2, "0")}` : ""; };
 /* Widths are measured, in the language shown (the Hindi words are measured, not the English), so the pieces of a
    label never overlap; without a canvas (tests outside a browser) they fall back to an estimate. */
@@ -769,7 +783,7 @@ function paneOverview() {
     const open = window._ovOpen || "";
     const sm = [["bhava", "Bhava Chalit", bhavaSVG(), "Bhava Chalit · Sripati"], ["d9", "Navamsa D9", vargaSVG("D9"), "Navamsa · D9"],
       ["rtn", "Rashi Tulya Navamsa", rtnSVG(), "Rashi Tulya Navamsa"], ["d10", "Dasamsa D10", vargaSVG("D10"), "Dasamsa · D10"]];
-    return `<div class="card ov-card"><div class="chart-tools ov-tools"><h2 style="margin:0">Rashi · D1</h2>${window.GLShareCards ? `<button type="button" class="ch-share" data-chshare aria-label="Share the chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share</span></button>` : ""}<span class="ov-tg">${tg("kar", k, "Karakas")}${tg("aru", a, "Arudhas")}${tg("trn", tn, "Transits")}${styleSwitch("ov")}</span></div>
+    return `<div class="card ov-card"><div class="chart-tools ov-tools"><h2 style="margin:0">Rashi · D1</h2>${window.GL_APP && window.GLShareCards ? `<button type="button" class="ch-share" data-chshare aria-label="Share the chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><span>Share</span></button>` : ""}<span class="ov-tg">${tg("kar", k, "Karakas")}${tg("aru", a, "Arudhas")}${tg("trn", tn, "Transits")}${styleSwitch("ov")}</span></div>
       <div class="ovlay"><div class="chartbox ov-main">${vargaSVG("D1")}${tn ? `<div class="trkey">${C._transit ? `<b>T</b> Transits as on ${fmtDate(C._transit.at_local.slice(0, 10))}, ${t12(C._transit.at_local.slice(11, 16))}` : "Working out today's transits…"}</div>` : ""}</div>
       <div class="ov-btns">${sm.map(([k2, l]) => `<button type="button" data-ov="${k2}" class="${open === k2 ? "on" : ""}" aria-expanded="${open === k2}">${l}</button>`).join("")}</div>
       ${sm.map(([k2, , svg, cap]) => `<div class="chartbox ov-s${open === k2 ? " open" : ""}" data-ovc="${k2}">${svg}<div class="cap">${cap}</div></div>`).join("")}</div>
@@ -1280,7 +1294,7 @@ function jaiminiHTML(J) {
       <div class="jt small"><div class="jt-n">${H("Lord of the UL", "उपपद का स्वामी")}</div><div class="jt-g">${gc(U.lord)} · <b>${U.lord_sign}</b></div></div>
       <div class="jt small"><div class="jt-n">${H("Darakaraka", "दारकारक")}</div><div class="jt-g">${gc(U.darakaraka)} · <b>${U.darakaraka_sign}</b></div></div></div></div>`;
 
-  const course = `<a class="card mc-hero jcourse" href="https://www.grihalok.com/courses/jaimini-astrology">
+  const course = `<a class="card mc-hero jcourse" href="https://www.grihalok.com/courses/jaimini-astrology" target="_top">
     <span class="mc-kick" data-noi18n>The Jaimini Code</span><h2>${H("Learn to read all of this with Arcchit", "यह सब पढ़ना सीखें, अर्चित के साथ")}</h2>
     <p>${H("Chara Karakas, Arudhas, Argala, Raja Yogas and Chara Dasha, taught live with real charts.", "चर कारक, आरूढ़, अर्गला, राजयोग और चर दशा, वास्तविक कुंडलियों के साथ लाइव कक्षाओं में।")}</p><span class="mc-btn">${H("See the Course", "पाठ्यक्रम देखें")}</span></a>`;
   return kk + ry + arg + cd + cr + ak + up + course;
@@ -1452,6 +1466,12 @@ function natalRing(bodies) {
   return `${chartSVG(L, bodies, "Transit on Natal", true, null, C.positions.map(p => ({ b: p.body, sign: si(p.sign) })))}<div class="cap">Transits from the Natal Lagna · <i style="color:#111">natal grahas in small black italics</i></div>`;
 }
 function paneTransit() {
+  if (APPUI) {   // the website shows the app's Transit screen (16 Dec 2026)
+    const tzn = C.input && C.input.timezone && C.input.timezone !== "entered by hand" ? C.input.timezone : null;
+    const place = { lat: +C.lat, lon: +C.lon, timezone: tzn, label: (C.input && C.input.place) || "Place of birth", utc_offset: +C.tz };
+    setTimeout(() => { const el = document.getElementById("tx-root"); if (el) window.GL_TRANSIT_SCREEN(el, place); }, 0);
+    return '<div id="tx-root"></div>';
+  }
   const T = C._transit;
   if (!T) { loadTransit(); return `<div class="card"><h2>Current Transits</h2><p class="loading">Working out today's transits…</p></div>`; }
   const P = name => T.positions.find(p => p.body === name);
@@ -1485,8 +1505,9 @@ function paneTransit() {
   return h;
 }
 
-/* ================================================================ the app's Transit tab (16 Dec 2026)
-   The sky now (or at a chosen time) for the Panchang's place; with a chart open, also over that chart. */
+/* ================================================================ the Transit screen (app tab, 16 Dec 2026; website Timing › Transits)
+   The sky now (or at a chosen time) for a place, or over a birth chart. In the app the place is the Panchang tab's and
+   the chart is chosen from Saved; on the website the place is the place of birth and the chart is the one open. */
 const TX = { at: null, view: "t", filter: "slow", all: false, data: null, place: null, el: null, mode: "sky", natal: null };
 /* "On My Natal Chart" (23 Dec 2026, from users): a saved chart inside, the transits in the outer band with degrees.
    The chart is chosen once from Saved (the user's own chart first) and remembered. */
@@ -1541,7 +1562,9 @@ function txDraw() {
   const el = TX.el, T = TX.data; if (!el || !T) return;
   const town = String(TX.place.label || "").split(",")[0];
   const bodies = T.positions.filter(p => p.body !== "Ascendant").map(p => ({ b: p.body, sign: si(p.sign), deg: p.degree, retro: p.retrograde }));
-  // "Transit Chart": the sky for the Panchang's place. "On My Natal Chart": a saved chart inside, the transits around it.
+  // "Transit Chart": the sky for the place. "On My Natal Chart": a birth chart inside, the transits around it.
+  const WEB = !window.GL_APP;
+  if (WEB && TX.mode === "natal") { if (C) TX.natal = { id: "__open", name: C.name || "This chart", chart: C }; else TX.mode = "sky"; }
   const N = TX.mode === "natal" && TX.natal ? TX.natal : null;
   const HI = !!(window.GL_I18N && window.GL_I18N.lang === "hi"), Lx = (e, h) => HI ? h : e;
   let chart;
@@ -1554,8 +1577,8 @@ function txDraw() {
       <div class="cap">${Lx(`Birth chart of ${esc(N.name)} inside · transits ${STYLE === "north" ? "around it" : "in saffron"}, with degrees`,
         `भीतर ${esc(N.name)} की जन्म कुंडली · ${STYLE === "north" ? "चारों ओर" : "केसरिया में"} अंशों सहित गोचर`)}</div>`;
   } else chart = `${chartSVG(si(T.lagna), bodies, "Transit")}<div class="cap">Transit Chart · ${esc(town)}</div>`;
-  const modeSw = `<div class="tx-mode"><span class="seg"><button type="button" data-tx="sky" class="${N ? "" : "on"}">Transit Chart</button><button type="button" data-tx="natal" class="${N ? "on" : ""}">On My Natal Chart</button></span></div>`;
-  const who = N ? `<button type="button" class="yd-who" data-tx="who">${esc(N.name)} ▾</button>` : "";
+  const modeSw = WEB && !C ? "" : `<div class="tx-mode"><span class="seg"><button type="button" data-tx="sky" class="${N ? "" : "on"}">${WEB ? "Transit" : "Transit Chart"}</button><button type="button" data-tx="natal" class="${N ? "on" : ""}">${WEB ? "Over My Chart" : "On My Natal Chart"}</button></span></div>`;
+  const who = N && !WEB ? `<button type="button" class="yd-who" data-tx="who">${esc(N.name)} ▾</button>` : "";
   const dt = x => `${fmtDate(x.slice(0, 10))} · ${t12(x.slice(11, 16))}`;
   const heads = ["Graha", "Sign", "Degree", "Nakshatra"];
   const rows = T.positions.map(p => `<tr><td><b${p.body !== "Ascendant" ? ` style="color:${PCOL[p.body]}"` : ""}>${p.body === "Ascendant" ? "Lagna" : p.body}</b>${p.retrograde ? '<span class="tag r">R</span>' : ""}</td>
@@ -1567,7 +1590,7 @@ function txDraw() {
   el.innerHTML = `<div class="card tx-card"><div class="tx-top"><div><div class="tx-k">${TX.at ? "Transits" : "Transits Now"}</div><h2>${dt(T.at_local)}</h2>
       <div class="muted small">${esc(town)} · Lagna ${T.lagna}</div></div><button type="button" class="btn ghost tx-btn" data-tx="change">Change</button></div>
     <div class="tx-change"${TX.open ? "" : " hidden"}><label>Date and time <input type="datetime-local" id="tx-at" value="${T.at_local.slice(0, 16)}"></label>
-      <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">The place is the one chosen on the Panchang tab.</p></div>
+      <button type="button" class="btn ghost tx-btn" data-tx="now">Now</button><p class="muted small">${WEB ? "The place is the place of birth." : "The place is the one chosen on the Panchang tab."}</p></div>
     ${modeSw}<div class="tx-sw">${who}${styleSwitch("tx")}</div>
     <div class="chartbox">${chart}</div></div>
     <div class="card" style="margin-top:1rem"><h2>Positions</h2>${table(heads, rows)}</div>
@@ -1592,6 +1615,7 @@ if (APPUI) {
     else if (k === "now") { TX.at = null; TX.open = false; txLoad(); }
     else if (k === "all") { TX.all = true; txDraw(); }
     else if (k === "sky") { TX.mode = "sky"; txDraw(); }
+    else if (k === "natal" && !window.GL_APP) { TX.mode = "natal"; txDraw(); }
     else if (k === "natal") { const id = store.get("gl-tx-natal"); if (id && txSaved().some(x => x.id === id)) { TX.mode = "natal"; txNatalLoad(id); } else txPick(); }
     else if (k === "who") txPick();
   });
@@ -1835,7 +1859,9 @@ function show(c) {
   document.body.classList.add("chart-on");   // the form is put away until "Cast a New Chart"
   if (APPUI) { GCUR = ["chart", 0]; Object.keys(GSUB).forEach(k => delete GSUB[k]); window._nadiAll = false; window._trAll = false; drawGnav(); document.body.classList.add("ov-on");
     $("#r-meta").textContent = `${fmtDate(d)} · ${t12(t)} · ${c.input?.place || ""}`; }
-  renderAll("overview");
+  const ov = window._openVarga && c.varga_charts && c.varga_charts[window._openVarga] ? window._openVarga : null;
+  if (ov) window._varga = ov;
+  renderAll(ov ? "vargas" : "overview");
   if (window.GL_ON_CHART) window.GL_ON_CHART(c);   // phone app: keep it in the saved charts
   tabsEl.scrollLeft = 0; tabFade();
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1843,7 +1869,8 @@ function show(c) {
 
 /* a chart opened from the phone hand-off: #c=<details>. Fill the form, cast, then drop the details from the address bar */
 (function () {
-  const m = location.hash.match(/^#c=(.+)$/); if (!m) return;
+  const m = location.hash.match(/^#c=([^&]+)(?:&v=(\d{1,3}))?$/); if (!m) return;
+  if (m[2]) window._openVarga = "D" + m[2];
   let b; try { b = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch { return; }
   history.replaceState(null, "", location.pathname + location.search);
   document.body.classList.add("handoff-view");   // a chart opened from grihalok.com: show the chart only, not the form

@@ -5,6 +5,7 @@
   const $ = s => document.querySelector(s);
   const q = new URLSearchParams(location.search);
   if (q.get("embed") === "1" || window.self !== window.top) document.body.classList.add("embed");
+  if (q.get("look") === "site") document.body.classList.add("site-look");
   const mb = $(".menu-btn"); if (mb) mb.addEventListener("click", () => $(".sitehead").classList.toggle("open"));
   if (window.self !== window.top && "ResizeObserver" in window)
     new ResizeObserver(() => parent.postMessage({ type: "gl-panchang-height", height: document.documentElement.scrollHeight }, "*")).observe(document.body);
@@ -18,6 +19,12 @@
   const PJ = { place: null, date: null, timer: null };
   try { PJ.place = JSON.parse(store.get("gl-pj-place") || "null"); } catch {}
   if (!PJ.place) PJ.place = { label: "New Delhi, Delhi, India", lat: 28.6139, lon: 77.209, timezone: "Asia/Kolkata" };
+  // City pages on grihalok.com (/panchang/<city>, 15 Dec 2026) open the Panchang on that city; it is not remembered,
+  // so the visitor's own place is unchanged elsewhere. Same places as the site's src/data/cities.ts.
+  const CITY = { delhi: ["New Delhi, Delhi, India", 28.6139, 77.209], gurugram: ["Gurugram, Haryana, India", 28.4595, 77.0266],
+    noida: ["Noida, Uttar Pradesh, India", 28.5355, 77.391], faridabad: ["Faridabad, Haryana, India", 28.4089, 77.3178],
+    ghaziabad: ["Ghaziabad, Uttar Pradesh, India", 28.6692, 77.4538] }[q.get("city")];
+  if (CITY) PJ.place = { label: CITY[0], lat: CITY[1], lon: CITY[2], timezone: "Asia/Kolkata" };
   const inPlace = $("#pj-place"), box = $("#pj-suggest"), day = $("#pj-day"), out = $("#pj-out");
   inPlace.value = PJ.place.label;
 
