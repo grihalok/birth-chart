@@ -548,6 +548,17 @@ def test_app_transits_on_my_natal_chart(browser, coverage, app_url):
     page.wait_for_function("document.querySelectorAll('#tx-root text.nt.tr').length > 0 && !document.querySelector('#tx-root svg.trring')")
     page.select_option("#tx-root [data-style-sel]", "north"); page.wait_for_selector("#tx-root svg.trring")
     page.click('[data-tx="sky"]'); page.wait_for_function("!document.querySelector('#tx-root svg.trring')")
+    # a chart that cannot be opened says so, and choosing it again tries again
+    page.route("**/api/chart", lambda r: r.abort())
+    page.click('[data-tx="who"]') if page.locator('[data-tx="who"]').count() else None
+    page.evaluate("localStorage.removeItem('gl-tx-natal')")
+    page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp]")
+    page.click('.yd-shade [data-txp="2000-01-01 12:00 28.614 77.209"]'); page.click(".yd-shade [data-txp-ok]")
+    page.wait_for_function("document.querySelector('#tx-root').textContent.includes('could not be opened')")
+    page.unroute("**/api/chart")
+    page.click('[data-tx="who"]'); page.click(".yd-shade [data-txp-ok]"); page.wait_for_selector("#tx-root svg.trring")
+    page.click('[data-tx="sky"]'); page.wait_for_function("!document.querySelector('#tx-root svg.trring')")
+    page.evaluate("localStorage.setItem('gl-tx-natal', '1994-08-14 06:45 28.614 77.209')")
     page.click('[data-tx="natal"]'); page.wait_for_selector("#tx-root svg.trring")    # remembered: no sheet this time
     assert page.locator(".yd-shade").count() == 0
     page.click('[data-tx="who"]'); page.click('.yd-shade [data-txp="2000-01-01 12:00 28.614 77.209"]'); page.click(".yd-shade [data-txp-ok]")
