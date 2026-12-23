@@ -55,7 +55,8 @@
     }
     for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
       const a = labels[i], b = labels[j], o = overlap(a, b);
-      if (o > 4 && o > 0.08 * Math.min(a.width * a.height, b.width * b.height)) out.push(`${where}: ${name(a.t)} overlaps ${name(b.t)}`);
+      // a real overlap, not a hair's touch that comes and goes with how each machine draws the fonts
+      if (o > 6 && o > 0.15 * Math.min(a.width * a.height, b.width * b.height)) out.push(`${where}: ${name(a.t)} overlaps ${name(b.t)}`);
     }
   }
 

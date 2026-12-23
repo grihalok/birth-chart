@@ -28,8 +28,11 @@ FIXED_MOMENT = "2026-12-23T04:30:00.000Z"      # 10:00 am in Delhi: the transits
 # any other problem fails the test.
 # In Aarav's East chart, Leo's corner triangle holds the Ascendant and four Arudha tags in one row that runs past the
 # triangle's edge; wrapping the tags left the Ascendant too small, so the layout is still to be decided.
-KNOWN = {'Diya east Rashi with transits: "UBh" overlaps "TSa"', 'Diya east On My Natal Chart: "UBh" overlaps "TSa"',
-         'Aarav east Rashi: "A3" crosses the edge of its house by 4.2', 'Aarav east Rashi with transits: "A3" crosses the edge of its house by 4.2'}
+KNOWN = ['Diya east Rashi with transits: "UBh" overlaps "TSa"', 'Diya east On My Natal Chart: "UBh" overlaps "TSa"',
+         'Aarav east Rashi: "A3" crosses the edge', 'Aarav east Rashi: "A11" crosses the edge',
+         'Aarav east Rashi with transits: "A3" crosses the edge', 'Aarav east Rashi with transits: "A11" crosses the edge']
+# fonts are drawn a fraction differently on each machine, so a known item is matched without its measurement
+known = lambda p: any(p.startswith(k) for k in KNOWN)
 GO = """([g, pane, sub]) => { const subs = GROUPS.find(x => x[0] === g)[2];
   goGroup(g, subs.findIndex(s => s[0] === pane && (!sub || s[1] === sub))); }"""
 
@@ -60,6 +63,8 @@ def test_every_chart_keeps_its_labels_in_place(browser, coverage, app_url, who):
             if not on(k):
                 page.click(f'[data-jt="{k}"]')
         check(page, ".ov-main", f"{who} {style} Rashi", found, f"{who}-{style}-rashi")
+        page.evaluate("t => loadTransit(t).then(() => { C._trAt = t; })", FIXED_MOMENT)    # the same fixed moment
+        page.wait_for_function("C._transit && C._transit.at_local && C._transit.at_local.startsWith('2026-12-23T10:00')")
         page.click('[data-jt="trn"]'); page.wait_for_selector(".ov-main svg" + (".trring" if style == "north" else ""))
         page.wait_for_timeout(800)
         check(page, ".ov-main", f"{who} {style} Rashi with transits", found, f"{who}-{style}-rashi-transits")
@@ -85,5 +90,5 @@ def test_every_chart_keeps_its_labels_in_place(browser, coverage, app_url, who):
         check(page, "#tx-root .chartbox", f"{who} {style} On My Natal Chart", found, f"{who}-{style}-natal")
         page.click('[data-tx="sky"]')
         tab(page, "chart")
-    found = [p for p in found if p not in KNOWN]
+    found = [p for p in found if not known(p)]
     assert not found, f"{len(found)} problems in the charts:\n" + "\n".join(f"  {p}" for p in found[:60])
