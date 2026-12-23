@@ -10,3 +10,5 @@ engine/places.json.gz
 app/.uat-serve/
 app/node_modules
 research/
+uat/js-coverage.json
+.coverage
