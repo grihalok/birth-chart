@@ -112,24 +112,7 @@ def drig_on(point, lon, malefics):
     return (ben - mal) / 4 + full
 
 
-def _declination(sayana, eps):
-    return math.degrees(math.asin(math.sin(math.radians(eps)) * math.sin(math.radians(sayana))))
 
-
-def _elong(j):
-    return (swe.calc_ut(j, swe.MOON)[0][0] - swe.calc_ut(j, swe.SUN)[0][0]) % 360
-
-
-def _new_moon_before(j):
-    lo = j - _elong(j) / 12.19 - 1.5
-    while _elong(lo) < 300: lo -= 1
-    hi = lo + 3
-    while _elong(hi) > 60: hi += 0.5
-    for _ in range(60):
-        m = (lo + hi) / 2
-        if _elong(m) > 180: lo = m
-        else: hi = m
-    return hi
 
 
 def compute(jd, lat, lon_geo, tz, lon, asc, mc, ayan, varga, sunrise_before, chesta_method="surya_siddhanta"):

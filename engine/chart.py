@@ -123,7 +123,7 @@ def varga(lon, n):
     if n == 30:
         for upper, sign in (D30_ODD if _odd(s) else D30_EVEN):
             if deg < upper: return sign
-        return (D30_ODD if _odd(s) else D30_EVEN)[-1][1]
+        return (D30_ODD if _odd(s) else D30_EVEN)[-1][1]   # pragma: no cover - a degree under 30 always falls in a band above
     return (_start(n, s) + part) % 12
 
 
@@ -194,24 +194,6 @@ def status(name, lon, sign_of):
     if d: return {"Own sign": "Own"}.get(d, d)
     return relation(name, SIGN_LORD[int(lon // 30)], sign_of)
 
-
-def kp_lords(lon):
-    """Sign lord, nakshatra lord, sub lord, sub-sub lord (KP / Vimshottari proportions)."""
-    span = 360 / 27
-    i = int(lon // span)
-    k = i % 9
-    rem = lon % span
-    out = [SIGN_LORD[int(lon // 30)], DASHA_ORDER[k]]
-    width = span
-    for _ in range(2):
-        for j in range(9):
-            lord = DASHA_ORDER[(k + j) % 9]
-            w = width * DASHA_YEARS[lord] / 120
-            if rem < w:
-                out.append(lord); k = (k + j) % 9; width = w
-                break
-            rem -= w
-    return out
 
 
 # ---------------------------------------------------------------- Jaimini / special points

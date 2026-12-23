@@ -168,14 +168,6 @@ class Day:
         self.weekday = d.weekday()
 
 
-def _span(t, jd):
-    """Start and end of the run of tithi t that contains (or is nearest after) jd."""
-    j = jd
-    for _ in range(3):
-        if _tithi(j) == t:
-            return P.boundary(P.a_tithi, 12, j, forward=False), P.boundary(P.a_tithi, 12, j)
-        j = P.boundary(P.a_tithi, 12, j) + 1e-5
-    return None
 
 
 def _score(day, kala, a, b):
