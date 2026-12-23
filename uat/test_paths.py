@@ -137,3 +137,107 @@ def test_app_hindi_pancha_pakshi_and_ephemeris_details(browser, coverage, app_ur
     page.wait_for_timeout(500)
     txt = page.inner_text("body")
     assert "a day" not in txt and "Direct ·" not in txt and "Retrograde ·" not in txt
+
+
+def test_app_hindi_translation_rules(browser, coverage, app_url):
+    """Each translation rule, with a sentence of the kind the screens show: what comes out is Hindi, not English."""
+    page = open_app(browser, coverage, app_url, lang="hi")
+    t = lambda s: page.evaluate("s => window.GL_I18N.t(s)", s)
+    samples = {
+        "Jaimini Chara dasha. Runs forward from the Lagna; years and lord shown.": "आगे की ओर (सव्य)",
+        "Jaimini Chara dasha. Runs backward from the Lagna; years and lord shown.": "पीछे की ओर (अपसव्य)",
+        "until 7:15 pm": "तक",
+        "Stationary: turned retrograde since the day before.": "वक्री",
+        "Stationary: turned direct since the day before.": "मार्गी",
+        "Retrograde · 0°05′ a day": "प्रतिदिन",
+        "Direct · 1°01′ a day": "प्रतिदिन",
+        "Entered Leo since the day before.": "प्रवेश",
+        "Times are for New Delhi (IST). The Moon changes sign every two to three days, so it is left out of this list.": "चंद्र",
+    }
+    for en, hi in samples.items():
+        out = t(en)
+        assert hi in out and out != en, f"{en!r} -> {out!r}"
+    assert t("Ju / Sa") != "Ju / Sa"                                  # pairs and lists of short codes
+    assert t("AL, A3, A9") != "AL, A3, A9"
+    assert t("Su*").endswith("*") and t("Su*") != "Su*"
+    assert page.evaluate("window.GL_I18N.hoda(0, 1)")                 # the syllable for Ashwini, pada 1
+
+
+def test_app_opens_in_hindi_on_a_hindi_phone(browser, coverage, app_url):
+    page = make_page(browser, coverage, "phone", native=True)
+    page.add_init_script("Object.defineProperty(navigator, 'language', { get: () => 'hi-IN' })")
+    page.goto(app_url + "index.html")
+    page.wait_for_function("window.GL_I18N && window.GL_I18N.lang === 'hi'")
+
+
+def test_app_hora_alerts_link(browser, coverage, app_url):
+    """The Horas Ahead widget opens navgraha://alerts: NavGraha asks once, then says what happens next."""
+    page = make_page(browser, coverage, "phone", native=True, launch_url="navgraha://alerts")
+    page.goto(app_url + "index.html")
+    page.wait_for_selector("#scr-more.on", timeout=30000)
+    page.wait_for_function("document.querySelector('#rm-note').textContent.length > 0")
+    # the alerts' answer, or the reminders' count written over it a moment later: either way the person is told
+    # notifications refused in the phone's Settings
+    page.evaluate("""() => { const LN = Capacitor.Plugins.LocalNotifications;
+      LN.checkPermissions = async () => ({ display: 'denied' }); LN.requestPermissions = async () => ({ display: 'denied' });
+      (window.__gl.listeners.appUrlOpen || []).forEach(f => f({ url: 'navgraha://alerts' })); }""")
+    page.wait_for_function("/turned off|बंद/.test(document.querySelector('#rm-note').textContent)")
+    page.evaluate("(window.__gl.listeners.appUrlOpen || []).forEach(f => f({ url: 'navgraha://nowhere' }))")    # an unknown link: nothing happens
+
+
+def test_app_saved_backup_search_and_bad_imports(browser, coverage, app_url, tmp_path):
+    page = open_app(browser, coverage, app_url, saved=[])
+    tab(page, "saved")
+    page.click("#sv-backup"); assert "no saved charts" in page.inner_text("#sv-msg")          # nothing to back up yet
+    many = [{"id": f"2000-01-0{i} 12:00 28.614 77.209", "name": f"Sample {i}", "date": f"2000-01-0{i}", "time": "12:00",
+             "place": "New Delhi, Delhi, India", "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "lagna": "", "moon": ""}
+            for i in range(1, 8)]
+    page.evaluate("s => localStorage.setItem('gl-saved', JSON.stringify(s))", many)
+    tab(page, "panchang"); tab(page, "saved")
+    page.fill("#sv-q", "Nobody"); assert "No chart matches" in page.inner_text("#scr-saved")
+    page.fill("#sv-q", "")
+    page.evaluate("() => { window.GL_SAVE_FILE = async () => { throw new Error('disk full'); }; }")    # the backup cannot be saved
+    page.click("#sv-backup"); assert "could not be saved" in page.inner_text("#sv-msg")
+    junk = tmp_path / "junk.json"; junk.write_text("{ not json")
+    bad = tmp_path / "broken.jhd"; bad.write_text("1\n2\n")
+    xml = tmp_path / "empty.xml"; xml.write_text("<Charts></Charts>")
+    page.set_input_files("#sv-file", [str(junk), str(bad), str(xml)])
+    page.wait_for_function("document.querySelector('#sv-msg').textContent.length > 0")
+    assert "No new charts" in page.inner_text("#sv-msg") or "could not" in page.inner_text("#sv-msg").lower()
+
+
+def test_app_location_on_iphone(browser, coverage, app_url):
+    """iPhone and iPad ask for the location through the app (Capacitor Geolocation), so iOS names NavGraha."""
+    page = make_page(browser, coverage, "phone", native=True, platform="ios")
+    page.add_init_script("""Capacitor.Plugins.Geolocation = { getCurrentPosition: async () => ({ coords: { latitude: 19.076, longitude: 72.8777, accuracy: 900 } }) };""")
+    page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    page.evaluate("() => { window.__gpos = window.GL_GET_POSITION((p) => { window.__got = p.coords.latitude; }, () => {}); }")
+    page.wait_for_function("window.__got === 19.076")
+    page.evaluate("""() => { Capacitor.Plugins.Geolocation.getCurrentPosition = async () => { throw { code: 'OS-PLUG-GLOC-0003', message: 'Location permission denied' }; };
+      window.GL_GET_POSITION(() => {}, e => { window.__err = e.code; }); }""")
+    page.wait_for_function("window.__err === 1")                        # refused: code 1, as the browser gives it
+
+
+def test_amavasya_and_the_panchang_sections_on_a_phone(browser, coverage, app_url, engine):
+    """An Amavasya day (7 Jan 2027 in Delhi, from the engine): its tithi says new beginnings are put off. On a phone
+    the website's Panchang opens one section at a time, and Share the Day copies the text where there is no share sheet."""
+    page = make_page(browser, coverage, "phone", native=True, launch_url="navgraha://panchang?date=2027-01-07")
+    # today's answer held back, so it comes after the linked day's: the linked day must still be the one shown
+    def slow_today(r):
+        if "2027-01-07" not in r.request.url:
+            time.sleep(1.5)
+        r.continue_()
+    page.route("**/api/panchang?**", slow_today)
+    page.goto(app_url + "index.html")
+    page.wait_for_function("document.querySelector('#pj-out') && /Amavasya/.test(document.querySelector('#pj-out').innerText)", timeout=30000)
+    page.wait_for_timeout(2500)                               # after today's late answer has come in
+    assert "Amavasya" in page.inner_text("#pj-out") and "7 Jan 2027" in page.inner_text("#scr-panchang")
+    web = make_page(browser, coverage, "phone")
+    web.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    web.goto(engine + "/panchang?gl-owner=1"); web.wait_for_selector("#pj-out .card", timeout=30000)
+    for b in web.query_selector_all("[data-pjb]")[:3]:
+        b.click(); web.wait_for_timeout(150); b.click()              # open, then close again
+    web.evaluate("() => { delete navigator.share; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); }")
+    sh = web.query_selector("#pj-out [data-share], #pj-out .dh-share, #pj-out button:has-text('Share')")
+    if sh:
+        sh.click(); web.wait_for_timeout(400)

@@ -23,10 +23,10 @@ PAGE = [f"js/{n}.js" for n in ("core", "charts", "panes", "jaimini", "kp", "tran
 PAGE_LABEL = "chart page (all parts)"
 MIN_FOR = {PAGE_LABEL: 95.0, **{n: 95.0 for n in PAGE}, "app/i18n.js": 95.0}   # each part and Hindi too (Step 3, 24 Dec 2026)
 # one code base (23 Dec 2026): a script the website and the app both load is one file, measured across both
-SHARED = tuple(PAGE) + ("panchang-view.js", "panchang-page.js")
+SHARED = tuple(PAGE) + ("panchang-view.js", "panchang-page.js", "milan-view.js", "share-cards.js")
 
 VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390, "height": 844}}
-WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in (*PAGE, "panchang-view.js", "panchang-page.js", "web-milan.js")}
+WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in (*PAGE, "panchang-view.js", "panchang-page.js", "web-milan.js", "milan-view.js", "share-cards.js")}
 APP_SCRIPTS = {f"app/{n}": rf"/(?:__app__|__site__)/static/{re.escape(n)}" for n in
                (*PAGE, "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js",
                 "milan-view.js", "share-cards.js", "yourday-view.js")}

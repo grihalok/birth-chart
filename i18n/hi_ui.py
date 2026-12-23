@@ -184,7 +184,6 @@ PHRASES = {
     "From the Moon. A 36-year cycle of eight yoginis, with antardashas.": "चंद्र से। आठ योगिनियों का 36 वर्ष का चक्र, अंतर्दशाओं सहित।",
     "From the Moon. Mahadasha, antardasha and pratyantar; today's period is highlighted.":
         "चंद्र से। महादशा, अंतर्दशा और प्रत्यंतर; आज की अवधि चिह्नित है।",
-    "Jaimini Chara dasha. Runs forward from the Lagna; years and lord shown.": "जैमिनी चर दशा। लग्न से आगे चलती है; वर्ष और स्वामी दिए हैं।",
     "Vimshottari compressed into the year; first lord from the natal nakshatra lord moved on by the completed years, balance from the Moon at birth.":
         "वर्ष में संक्षिप्त विंशोत्तरी; प्रथम स्वामी जन्म नक्षत्र स्वामी से पूर्ण वर्षों जितना आगे, शेष जन्म के चंद्र से।",
     "Friendship by position in the annual chart: 3/5/9/11 apart friend, 2/6/8/12 neutral, 1/4/7/10 enemy.":

@@ -387,7 +387,11 @@
     <div id="pj-out" class="pjv"><p class="loading">Working out the Panchang…</p></div>`);
   const todayAt = tz => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch { return todayISO(); } };
   const dayOf = (s, d) => s && s.slice(0, 10) !== d ? ` <span class="muted small">(${nice(s.slice(0, 10)).replace(/ \d{4}$/, "")})</span>` : "";
+  /* Only the latest request draws (24 Dec 2026): a dated link (navgraha://panchang?date=, the App Store events)
+     asks for its day while the app's own start asks for today, and the answer that came back last used to win. */
+  let pjSeq = 0;
   async function loadPanchang(date) {
+    const seq = ++pjSeq;
     PJ.date = date || PJ.date || todayAt(PJ.place.timezone);
     document.getElementById("pj-day").value = PJ.date;
     const out = document.getElementById("pj-out");
@@ -396,8 +400,9 @@
       const q = new URLSearchParams({ lat: PJ.place.lat, lon: PJ.place.lon, timezone: PJ.place.timezone, date: PJ.date });
       const r = await fetch(`${API}/api/panchang?${q}`, { headers: GL_OWNER ? { "x-gl-test": "1" } : {} });
       if (!r.ok) throw new Error();
-      drawPanchang(await r.json()); PJ.loaded = true;
-    } catch { out.innerHTML = `<div class="card"><p class="loading">The Panchang could not be loaded. Please check the internet connection and try again.</p></div>`; }
+      const d = await r.json(); if (seq !== pjSeq) return;
+      drawPanchang(d); PJ.loaded = true;
+    } catch { if (seq !== pjSeq) return; out.innerHTML = `<div class="card"><p class="loading">The Panchang could not be loaded. Please check the internet connection and try again.</p></div>`; }
   }
   function drawPanchang(d) {
     document.getElementById("pj-out").innerHTML = window.GLPanchang.html(d, PJ.place);   // shared with the website (panchang-view.js)
