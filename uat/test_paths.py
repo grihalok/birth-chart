@@ -241,3 +241,30 @@ def test_amavasya_and_the_panchang_sections_on_a_phone(browser, coverage, app_ur
     sh = web.query_selector("#pj-out [data-share], #pj-out .dh-share, #pj-out button:has-text('Share')")
     if sh:
         sh.click(); web.wait_for_timeout(400)
+
+
+def test_share_the_day_on_a_festival_and_share_the_chart_without_the_app(browser, coverage, app_url):
+    """Share the Day on Makar Sankranti (15 Jan 2027 in Delhi, from the engine): the festival goes on the picture.
+    Share the Chart: chart choices, the name left off, then shared and saved through the browser alone."""
+    page = make_page(browser, coverage, "phone", native=True, launch_url="navgraha://panchang?date=2027-01-15")
+    page.goto(app_url + "index.html")
+    page.wait_for_function("/Makar Sankranti/.test(document.querySelector('#pj-out').innerText)", timeout=30000)
+    n = page.evaluate("window.__gl.files.length")
+    page.click("[data-dh-share]"); page.wait_for_function(f"window.__gl.files.length > {n}", timeout=30000)
+    for step in ("#pj-next", "#pj-next"):                    # the days after, with their own windows
+        page.evaluate("s => document.querySelector(s).click()", step); page.wait_for_function("!document.querySelector('#pj-out .loading')", timeout=30000)
+        n = page.evaluate("window.__gl.files.length"); page.click("[data-dh-share]")
+        page.wait_for_function(f"window.__gl.files.length > {n}", timeout=30000)
+    app_cast(page)
+    page.click("[data-chshare]"); page.wait_for_selector(".csh-save")
+    page.evaluate("() => document.querySelectorAll('[data-cp]').forEach(k => k.click())")   # chart choices on and off
+    page.wait_for_timeout(300)
+    page.evaluate("() => { const c = document.querySelector('[data-co]'); if (c) { c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); } }")
+    page.wait_for_timeout(300)
+    page.evaluate("""() => { delete window.GL_SAVE_FILE; window.__webShared = 0;
+      navigator.canShare = () => true; navigator.share = async () => { window.__webShared++; }; }""")
+    page.evaluate("document.querySelector('.csh-share').click()"); page.wait_for_function("window.__webShared === 1")
+    page.evaluate("() => { navigator.canShare = undefined; }")
+    with page.expect_download():
+        page.evaluate("document.querySelector('.csh-save').click()")
+    page.evaluate("document.querySelector('.csh-x').click()")

@@ -15,7 +15,7 @@ from jscov import JSCoverage
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE_DIR = os.environ.get("GL_ENGINE_DIR", os.path.dirname(HERE))
 APP_DIR = os.environ.get("GL_APP_DIR", "")            # checkout of the app branch (v1.2); the app journeys need it
-MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
+MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "95"))   # every front-end script: 95% (Arcchit, 24 Dec 2026; 90% before)
 # the app's main script holds most of the app: it must stay at 95% or above (Arcchit, 23 Dec 2026)
 # The chart page (static/js/, eight parts since 23 Dec 2026; app.js before): all its parts together must reach 95%
 # (Arcchit, 23 Dec 2026); each part is listed, and must reach the general minimum
@@ -125,7 +125,7 @@ def pytest_sessionfinish(session, exitstatus):
             tr.write_line(f"{k:28s} {rep.get(k, 0.0):5.1f}%")
     if low:
         if tr:
-            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (chart page 95%): {low}", red=True)
+            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (each script 95%): {low}", red=True)
         session.exitstatus = 1
 
 
