@@ -195,7 +195,10 @@ body.newui .ov-tg .tg { height: 2.15rem; padding: 0 1rem; font-size: .93rem; dis
 .tx-k { font: 600 .72rem "EB Garamond", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--brass, #a97c2f); }
 .tx-btn { padding: .35rem .9rem !important; flex: none; }
 .tx-change { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
-.tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; }
+.tx-change label { display: flex; flex-direction: column; gap: .2rem; margin: 0; flex: 1 1 12rem; min-width: 0; }
+/* iPhone (WebKit) gives a date-and-time box a fixed width of its own and lets it spill over the Now button
+   beside it (Arcchit, 24 Dec 2026): the box fills its label instead and never runs past it */
+.tx-change input[type="datetime-local"] { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
 .tx-change p { flex-basis: 100%; margin: 0; }
 .tx-change[hidden] { display: none; }
 .tx-sw { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin: .8rem 0 .5rem; flex-wrap: wrap; }
