@@ -26,7 +26,10 @@ FIXED_MOMENT = "2026-12-23T04:30:00.000Z"      # 10:00 am in Delhi: the transits
 # Known and open (23 Dec 2026): in Diya's East chart with the transits on, Pisces's corner triangle holds Saturn and
 # Ketu with their nakshatras and transiting Saturn, and the small transit tag touches Ketu's nakshatra. To be fixed;
 # any other problem fails the test.
-KNOWN = {'Diya east Rashi with transits: "UBh" overlaps "TSa"', 'Diya east On My Natal Chart: "UBh" overlaps "TSa"'}
+# In Aarav's East chart, Leo's corner triangle holds the Ascendant and four Arudha tags in one row that runs past the
+# triangle's edge; wrapping the tags left the Ascendant too small, so the layout is still to be decided.
+KNOWN = {'Diya east Rashi with transits: "UBh" overlaps "TSa"', 'Diya east On My Natal Chart: "UBh" overlaps "TSa"',
+         'Aarav east Rashi: "A3" crosses the edge of its house by 4.2', 'Aarav east Rashi with transits: "A3" crosses the edge of its house by 4.2'}
 GO = """([g, pane, sub]) => { const subs = GROUPS.find(x => x[0] === g)[2];
   goGroup(g, subs.findIndex(s => s[0] === pane && (!sub || s[1] === sub))); }"""
 

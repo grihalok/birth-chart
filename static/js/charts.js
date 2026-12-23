@@ -187,9 +187,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       let bx = cell.box.slice();
       if (STYLE === "east" && cell.tri) { if (nameTop) bx[1] += 6; else bx[3] -= 6; }
       const padTop = cell.tri && !nameTop, hasPads = jai && jai.pads[s].length;
-      // the padas wrap onto more rows when one row would not fit the cell (East triangles, 23 Dec 2026)
-      const padN = hasPads ? padRows(jai.pads[s], cell.box[2] - cell.box[0]).length : 0;
-      if (hasPads) { if (padTop) bx[1] += 16 * padN; else bx[3] -= 16 * padN; }
+      if (hasPads) { if (padTop) bx[1] += 16; else bx[3] -= 16; }
       lab += place(bx, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
       if (hasPads) lab += padTags(jai.pads[s], padTop ? "st" : "s", cell.box);
     }
@@ -245,13 +243,6 @@ function padBox(t, h, box) {
   const span = 17 * t.length;                       // side houses: the column takes the corner, the grahas keep the middle
   return y < 200 ? [x0, Math.max(y0, y + span), x1, y1] : [x0, y0, x1, Math.min(y1, y - span)];
 }
-// the padas of one cell in rows no wider than the cell (South and East): as few rows as needed, in their order
-function padRows(t, maxW) {
-  const rows = [[]]; let w = 0;
-  t.forEach(p => { const add = (rows[rows.length - 1].length ? 4 : 0) + p.w;
-    if (rows[rows.length - 1].length && w + add > maxW) { rows.push([p]); w = p.w; } else { rows[rows.length - 1].push(p); w += add; } });
-  return rows;
-}
 function padTags(t, kind, where) {
   if (!t.length) return "";
   const tag = (p, x, y) => p.key
@@ -259,11 +250,8 @@ function padTags(t, kind, where) {
     : `<text x="${x}" y="${y + .5}" class="pd" dominant-baseline="middle">${p.t}</text>`;
   const row = (x, y, an) => { const tw = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1); let cx = an === "start" ? x : an === "end" ? x - tw : x - tw / 2;
     return t.map(p => { const o = tag(p, cx, y); cx += p.w + 4; return o; }).join(""); };
-  if (kind === "s" || kind === "st") {      // rows away from the cell's edge: upwards from the bottom, downwards from the top
-    const rows = padRows(t, where[2] - where[0]), cx = (where[0] + where[2]) / 2, keep = t;
-    const out = rows.map((r, i) => { t = r; return row(cx, kind === "s" ? where[3] - 6 - 16 * (rows.length - 1 - i) : where[1] + 6 + 16 * i, "middle"); }).join("");
-    t = keep; return out;
-  }
+  if (kind === "s") return row((where[0] + where[2]) / 2, where[3] - 6, "middle");
+  if (kind === "st") return row((where[0] + where[2]) / 2, where[1] + 6, "middle");
   const [k, x, y] = padAt(where, t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1));
   if (k === "row") return row(x, y, "middle");
   if (k === "rowS") return row(x, y, "start");
