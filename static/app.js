@@ -580,8 +580,8 @@ function trRingSVG(inner, L, tr, label = "Rashi chart with today's transits in t
   const nm = x => `<tspan class="tt" dy="-6">T</tspan><tspan dy="6">${PAB[x.b]}</tspan>${x.retro ? "<tspan>(R)</tspan>" : ""}`;   // (R) on its own, so Hindi shows (व)
   const dg = x => shortDeg(x.deg || "").replace(/'$/, "′");
   // [x, y, "r" row | "c" column] at the middle of each house's part of the band
-  const P = { 1: [B + 200, B * .42, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .42, B + 200, "c"], 5: [B / 2, W - m, "c"],
-    6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .42, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .42, B + 200, "c"], 11: [W - B / 2, m, "c"] };
+  const P = { 1: [B + 200, B * .3, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .3, B + 200, "c"], 5: [B / 2, W - m, "c"],
+    6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .3, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .3, B + 200, "c"], 11: [W - B / 2, m, "c"] };
   let t = "";
   for (let h = 1; h <= 12; h++) {
     const [x, y, k] = P[h], a = by[h]; if (!a.length) continue;
