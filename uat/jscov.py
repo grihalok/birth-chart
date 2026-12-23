@@ -60,6 +60,19 @@ class JSCoverage:
             out[label] = round(100 * covered / max(1, len(total)), 1)
         return out
 
+    def merge_same_files(self, pairs):
+        """One code base (23 Dec 2026): the website and the app serve the same file, so a script loaded under both
+        labels is one file, and what counts is what the website and app journeys reach together. pairs:
+        {new label: [labels]}; merged only when every label carries exactly the same source."""
+        for new, labels in pairs.items():
+            srcs = [self.src.get(l) for l in labels]
+            if not all(srcs) or any(x != srcs[0] for x in srcs):
+                continue
+            self.src[new] = srcs[0]
+            self.hit[new] = set().union(*(self.hit[l] for l in labels))
+            for l in labels:
+                self.src.pop(l, None); self.hit.pop(l, None)
+
     def uncovered_lines(self, label, limit=60):
         """Line numbers with no covered character (to see what a test still has to reach)."""
         src, hit = self.src.get(label, ""), self.hit[label]

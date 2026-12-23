@@ -17,7 +17,9 @@ ENGINE_DIR = os.environ.get("GL_ENGINE_DIR", os.path.dirname(HERE))
 APP_DIR = os.environ.get("GL_APP_DIR", "")            # checkout of the app branch (v1.2); the app journeys need it
 MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
 # the app's main script holds most of the app: it must stay at 95% or above (Arcchit, 23 Dec 2026)
-MIN_FOR = {"app/app.js": 95.0}
+MIN_FOR = {"app/app.js": 95.0, "app.js": 95.0}
+# one code base (23 Dec 2026): a script the website and the app both load is one file, measured across both
+SHARED = ("app.js", "panchang-view.js", "panchang-page.js")
 
 VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390, "height": 844}}
 WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js", "web-milan.js")}
@@ -98,10 +100,14 @@ def pytest_sessionfinish(session, exitstatus):
     """The release gate: every front-end script must be at least 90% covered by the journeys (a missing one counts as 0)."""
     if session.config.option.collectonly or getattr(session.config.option, "keyword", ""):
         return                                  # a partial run (-k) is for working on tests, not for the gate
+    if APP_DIR:
+        COV.merge_same_files({n: [f"web/{n}", f"app/{n}"] for n in SHARED})
     rep = COV.report()
     with open(os.path.join(HERE, "js-coverage.json"), "w") as f:
         json.dump({"coverage": rep, "uncovered_lines": {k: COV.uncovered_lines(k, 400) for k in rep}}, f, indent=1)
     want = list(WEB_SCRIPTS) + (list(APP_SCRIPTS) if APP_DIR else [])
+    want = [k for k in want if k in rep or k.split("/", 1)[-1] not in rep]        # merged scripts are listed once
+    want += [n for n in SHARED if n in rep and n not in want]
     low = {k: rep.get(k, 0.0) for k in want if rep.get(k, 0.0) < (max(MIN_COVERAGE, MIN_FOR.get(k, 0)) if MIN_COVERAGE else 0)}
     tr = session.config.pluginmanager.get_plugin("terminalreporter")
     if tr:
@@ -110,7 +116,7 @@ def pytest_sessionfinish(session, exitstatus):
             tr.write_line(f"{k:28s} {rep.get(k, 0.0):5.1f}%")
     if low:
         if tr:
-            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (app/app.js 95%): {low}", red=True)
+            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (app.js 95%): {low}", red=True)
         session.exitstatus = 1
 
 
