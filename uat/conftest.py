@@ -21,7 +21,7 @@ MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
 # (Arcchit, 23 Dec 2026); each part is listed, and must reach the general minimum
 PAGE = [f"js/{n}.js" for n in ("core", "charts", "panes", "jaimini", "kp", "transits", "pakshi", "render")]
 PAGE_LABEL = "chart page (all parts)"
-MIN_FOR = {PAGE_LABEL: 95.0}
+MIN_FOR = {PAGE_LABEL: 95.0, **{n: 95.0 for n in PAGE}, "app/i18n.js": 95.0}   # each part and Hindi too (Step 3, 24 Dec 2026)
 # one code base (23 Dec 2026): a script the website and the app both load is one file, measured across both
 SHARED = tuple(PAGE) + ("panchang-view.js", "panchang-page.js")
 
@@ -111,7 +111,8 @@ def pytest_sessionfinish(session, exitstatus):
     if all(k in rep for k in page):
         rep[PAGE_LABEL] = COV.combined(page)
     with open(os.path.join(HERE, "js-coverage.json"), "w") as f:
-        json.dump({"coverage": rep, "uncovered_lines": {k: COV.uncovered_lines(k, 400) for k in rep}}, f, indent=1)
+        json.dump({"coverage": rep, "uncovered_lines": {k: COV.uncovered_lines(k, 400) for k in rep if k in COV.src},
+                   "uncovered_spans": {k: COV.uncovered_spans(k) for k in rep if k in COV.src}}, f, indent=1)
     want = list(WEB_SCRIPTS) + (list(APP_SCRIPTS) if APP_DIR else [])
     want = [k for k in want if k in rep or k.split("/", 1)[-1] not in rep]        # merged scripts are listed once
     want += [n for n in SHARED if n in rep and n not in want]

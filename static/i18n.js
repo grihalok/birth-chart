@@ -31,9 +31,7 @@
 
   // whole-text patterns (Hindi). Captured parts are translated again with core().
   const RULES = [
-    [/^(Ruling|Dying) bird (\w+)$/, m => (m[1] === "Ruling" ? "शासक पक्षी " : "मरण पक्षी ") + core(m[2])],
     [/^(Sunrise|Sunset|Next sunrise) (\d{1,2}:\d\d(?: [ap]m)?)$/, m => core(m[1]) + " " + m[2]],
-    [/^(\d+)(?:st|nd|rd|th) hora of the day$/, m => `दिन की ${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) hora$/, m => `${m[1]}वीं होरा`],
     [/^(\d+)(?:st|nd|rd|th) year$/, m => `${m[1]}वाँ वर्ष`],
     [/^running$/, () => "चालू"],
@@ -46,7 +44,6 @@
     [/^(?:until|till) (.+)$/, m => `${core(m[1])} तक`],
     [/^Runs on past the next sunrise, until (.+?)\.?$/, m => `अगले सूर्योदय के बाद भी, ${core(m[1])} तक चलती है।`],
     [/^to (\d.*)$/, m => `${m[1]} तक`],
-    [/^(\d+) min left of (\d+)$/, m => `${m[2]} में से ${m[1]} मिनट शेष`],
     [/^([\d.]+)% left$/, m => `${m[1]}% शेष`],
     [/^balance (\w+) (.+)$/, m => `शेष ${core(m[1])} ${core(m[2])}`],
     [/^at ([A-Z].+)$/, m => `${core(m[1])} पर`],
@@ -69,9 +66,7 @@
     [/^Times are for (.+) \((.+)\)\. The Moon changes sign every two to three days, so it is left out of this list\.$/,
       m => `समय ${core(m[1])} (${m[2]}) के हैं। चंद्र हर दो से तीन दिन में राशि बदलता है, इसलिए वह इस सूची में नहीं है।`],
     [/^At (\d{1,2}:\d\d(?: [ap]m)?) (\S+) · Lahiri ayanamsa (.+) · true node\.$/, m => `${m[1]} ${m[2]} पर · लाहिड़ी अयनांश ${m[3]} · स्पष्ट राहु।`],
-    [/^At sunrise · Lahiri ayanamsa (.+) · true node\.$/, m => `सूर्योदय पर · लाहिड़ी अयनांश ${m[1]} · स्पष्ट राहु।`],
     [/^Natal (\w+) ([^.]+)\. (.+)$/, m => `जन्म ${core(m[1])} ${m[2]}। ${core(m[3])}`],
-    [/^Moon in (.+), (\d+)(?:st|nd|rd|th) from the Sun's nakshatra$/, m => `चंद्र ${core(m[1])} में, सूर्य के नक्षत्र से ${m[2]}वाँ`],
     [/^(\w+vara) with (.+)$/, m => `${core(m[1])} और ${core(m[2])}`],
     [/^© (\d+) by Arcchit Agarwal$/, m => `© ${m[1]} अर्चित अग्रवाल`],
   ];

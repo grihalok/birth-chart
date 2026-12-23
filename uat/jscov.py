@@ -82,6 +82,23 @@ class JSCoverage:
             tot += len(idx); cov += sum(1 for i in idx if i in self.hit[label])
         return round(100 * cov / max(1, tot), 1)
 
+    def uncovered_spans(self, label, limit=200, min_len=4):
+        """The untested pieces of a script, as [line, text]: every run of code that never ran, at least min_len
+        characters long. Shows what a test still has to reach, inside lines too."""
+        src, hit, out, i, n = self.src.get(label, ""), self.hit[label], [], 0, len(self.src.get(label, ""))
+        while i < n and len(out) < limit:
+            if src[i].isspace() or i in hit:
+                i += 1; continue
+            j = i
+            while j < n and (j not in hit or src[j].isspace()):
+                if src[j] == "\n" and j > i: break
+                j += 1
+            piece = src[i:j].strip()
+            if len(piece) >= min_len:
+                out.append([src.count("\n", 0, i) + 1, piece[:160]])
+            i = j
+        return out
+
     def uncovered_lines(self, label, limit=60):
         """Line numbers with no covered character (to see what a test still has to reach)."""
         src, hit = self.src.get(label, ""), self.hit[label]
