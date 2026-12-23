@@ -6,6 +6,10 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   const h = +m[1]; return `${h % 12 || 12}:${m[2]}${m[3] !== undefined ? ":" + m[3] : ""} ${h < 12 ? "am" : "pm"}`;
 };
 const t12 = window.GL_T12;
+// the chart fonts, loaded now rather than when the first chart needs them, so labels are measured with their true widths
+window.GL_FONTS = document.fonts && document.fonts.load ? Promise.all(["700 26px 'EB Garamond'", "600 13px 'EB Garamond'", "italic 600 13px 'EB Garamond'",
+  "600 11.5px Cinzel", "700 11.5px Cinzel", "600 11px Inter", "700 11.5px Inter", "800 11.5px Inter"].map(f => document.fonts.load(f).catch(() => null)))
+  .then(() => { window.GL_FONTS_DONE = true; }) : null;
 // embed mode: inside grihalok.com the site's own header and footer are shown, so hide ours
 (function () {
   const q = new URLSearchParams(location.search);

@@ -19,6 +19,7 @@ function showPane(k) {
   fillPane(k);
 }
 function renderAll(tab) {
+  if (window.GL_FONTS && !window.GL_FONTS_DONE) _fontRedraw = true;
   $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}" data-todo></section>`).join("")
     + `<svg class="chart-css" width="0" height="0" aria-hidden="true" style="position:absolute">${CHART_STYLE}</svg>`;   // last, as the KP chart's was
   fillPane(tab);
@@ -51,6 +52,16 @@ window.addEventListener("beforeprint", () => Object.keys(PANES).forEach(fillPane
 window.addEventListener("beforeprint", () => document.querySelectorAll(".ov-s svg, #vchart svg").forEach(x => { x.style.width = ""; x.style.maxWidth = ""; x.style.marginTop = ""; }));
 window.addEventListener("afterprint", () => { fitOv(); fitVarga(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOv);
+/* The chart fonts are loaded as soon as the page opens (core.js, GL_FONTS), so charts are measured with the true
+   widths. Only a chart drawn before they arrived (a chart opened straight from a link) is drawn once more when they
+   have loaded (23 Dec 2026, found by the picture checks on the build server). */
+let _fontRedraw = false;
+if (document.fonts && window.GL_FONTS) window.GL_FONTS.then(() => {
+  if (!_fontRedraw) return; _fontRedraw = false;
+  if (MSVG && MSVG.parentNode) { MSVG.parentNode.remove(); MSVG = null; }      // measure afresh
+  if (C && $("#panes .pane")) renderAll(currentTab());
+  if (typeof TX !== "undefined" && TX.data && TX.el && TX.el.isConnected) txDraw();
+});
 document.addEventListener("change", e => {
   if (e.target.matches && e.target.matches("[data-style-sel]")) { STYLE = e.target.value; store.set("gl-style", STYLE); if (C) renderAll(currentTab()); if (TX.data) txDraw(); return; }
   if (e.target.id === "tr-filter") { window._trFilter = e.target.value; const sec = document.querySelector('.pane[data-pane="transit"]'); if (sec) sec.innerHTML = paneTransit(); return; }
