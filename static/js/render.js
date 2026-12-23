@@ -5,11 +5,24 @@
 const PANES = { overview: paneOverview, vargas: paneVargas, dashas: paneDashas, transit: paneTransit, pakshi: panePakshi, nadi: paneNadi, varsha: paneVarsha,
   strength: paneStrength, ashtaka: paneAshtaka, jaimini: paneJaimini, kp: paneKP };
 const currentTab = () => ($("#tabs button.on") || {}).dataset?.p || "overview";
+/* Only the section on screen is drawn (Step 2, 23 Dec 2026): the others are drawn the first time they are opened, and
+   all of them before printing. Drawing all eleven took about half a second on a mid-range phone at every redraw. */
+const paneTitle = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
+function fillPane(k) {
+  const sec = document.querySelector(`.pane[data-pane="${k}"]`); if (!sec || !sec.hasAttribute("data-todo")) return;
+  sec.removeAttribute("data-todo");
+  sec.innerHTML = `<h2 class="pane-title print-only">${esc(paneTitle(k))}</h2>${PANES[k]()}`;
+  if (k === "vargas") { const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; } }
+}
+function showPane(k) {
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === k));
+  fillPane(k);
+}
 function renderAll(tab) {
-  const title = k => (($(`#tabs button[data-p="${k}"]`) || {}).textContent || "");
-  $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}"><h2 class="pane-title print-only">${esc(title(k))}</h2>${PANES[k]()}</section>`).join("");
+  $("#panes").innerHTML = Object.keys(PANES).map(k => `<section class="pane ${k === tab ? "on" : ""}" data-pane="${k}" data-todo></section>`).join("")
+    + `<svg class="chart-css" width="0" height="0" aria-hidden="true" style="position:absolute">${CHART_STYLE}</svg>`;   // last, as the KP chart's was
+  fillPane(tab);
   $("#tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === tab));
-  const sel = $("#vsel"); if (sel) { sel.value = window._varga || "D9"; drawVarga(sel.value); sel.onchange = () => { window._varga = sel.value; drawVarga(sel.value); }; }
   applySub();
   requestAnimationFrame(fitOv);
   if (APPUI) requestAnimationFrame(markWide);
@@ -34,6 +47,7 @@ function fitOv() {
 }
 let _fitT = null;
 window.addEventListener("resize", () => { clearTimeout(_fitT); _fitT = setTimeout(() => { fitOv(); fitVarga(); }, 80); });
+window.addEventListener("beforeprint", () => Object.keys(PANES).forEach(fillPane));   // printing shows every section
 window.addEventListener("beforeprint", () => document.querySelectorAll(".ov-s svg, #vchart svg").forEach(x => { x.style.width = ""; x.style.maxWidth = ""; x.style.marginTop = ""; }));
 window.addEventListener("afterprint", () => { fitOv(); fitVarga(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOv);
@@ -99,7 +113,7 @@ function goGroup(g, i) {
   GCUR = [g, i]; GSUB[g] = i;
   const pane = GROUPS.find(x => x[0] === g)[2][i][0];
   $("#tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.p === pane));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === pane));
+  showPane(pane);
   document.body.classList.toggle("ov-on", pane === "overview");
   drawGnav(); applySub();
   if (pane === "overview") requestAnimationFrame(fitOv);
@@ -138,7 +152,7 @@ tabsEl.addEventListener("click", e => {
   if (b.dataset.p === "overview") requestAnimationFrame(fitOv);
   if (b.dataset.p === "vargas") requestAnimationFrame(fitVarga);
   tabsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
+  showPane(b.dataset.p);
   // keep the chosen tab in view, and start the new pane from its top
   tabsEl.scrollTo({ left: b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
   const top = $("#panes").getBoundingClientRect().top;

@@ -80,6 +80,13 @@ function labelFor(b, deg, retro, showDeg, nk, kar) {
   };
   return { w, h: two ? 44 : 30, at };
 }
+/* The main chart style. A <style> inside an SVG applies to the whole page, so these rules also reach the Arudha,
+   Ashtakavarga and other charts drawn on the same page; the chart page also adds them once at its end (render.js),
+   so every chart looks the same whichever sections are drawn (23 Dec 2026). */
+const CHART_STYLE = `<style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}text.num{font:700 16px 'EB Garamond',serif;fill:#7a5418}
+  .pn{font:700 26px 'EB Garamond',serif}.rt{font:700 15px 'EB Garamond',serif}.kk{font:700 10.5px Inter,'EB Garamond',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'EB Garamond',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'EB Garamond',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
+  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.kk.kt{font-size:11.5px}.nkc{font:600 11.5px Cinzel,'EB Garamond',serif;letter-spacing:.04em;fill:#2F2B26}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
+  .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.nt.tr{font:700 15px 'EB Garamond',serif;fill:#c8641a}.nt .tt{font-size:9.5px;font-weight:800}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>`;
 function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal = null, jai = null) {
   // jai (Rashi D1 only): {kar: {graha: "AK"…}, pads: [[{t, key}] per sign]}: karakas beside the grahas, Arudha padas in each house
   // bodies: [{b, sign, deg, retro, h?}]. bhava = {sign: [madhya sign of bhava 1..12]}: place by bhava, label by madhya sign
@@ -189,10 +196,7 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   return g; };
   drawAll(); UNI.k = Math.max(UNI.need, 0.72); const g = drawAll();
   return `<svg viewBox="-2 -2 404 404" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(title)}">
-  <style>.hs{fill:#ffffff;stroke:#a97c2f;stroke-width:1.2}.hs.lg{fill:#f7ecd4}text.num{font:700 16px 'EB Garamond',serif;fill:#7a5418}
-  .pn{font:700 26px 'EB Garamond',serif}.rt{font:700 15px 'EB Garamond',serif}.kk{font:700 10.5px Inter,'EB Garamond',sans-serif;fill:#8a6223}.pd{font:600 11px Inter,'EB Garamond',sans-serif;fill:#8f877b}.pd.key{font:800 11.5px Inter,'EB Garamond',sans-serif;fill:#ffffff}.pdbg{fill:#a97c2f}.pdbg.ul{fill:#2E3A56}
-  .dg{font:600 13px 'EB Garamond',serif;fill:#6b645a}.kk.kt{font-size:11.5px}.nkc{font:600 11.5px Cinzel,'EB Garamond',serif;letter-spacing:.04em;fill:#2F2B26}.gap{font-size:14px}.nk{font:600 12.5px 'EB Garamond',serif;fill:#2F2B26}.asc{font:700 13px 'EB Garamond',serif;fill:#a97c2f}
-  .ascl{stroke:#a97c2f;stroke-width:1.2}.nt{font:italic 600 13.5px 'EB Garamond',serif;fill:#111111}.nt.tr{font:700 15px 'EB Garamond',serif;fill:#c8641a}.nt .tt{font-size:9.5px;font-weight:800}.ttl{font:800 16px 'EB Garamond',serif;fill:#2F2B26}.sub{font:italic 14px 'EB Garamond',serif;fill:#6b645a}</style>
+  ${CHART_STYLE}
   <rect x="0" y="0" width="400" height="400" fill="#ffffff" stroke="#2E3A56" stroke-width="2"/>${g}</svg>`;
 }
 // Jaimini marks for the Rashi chart: each graha's chara karaka, and the twelve Arudha padas by sign (AL = A1, UL = A12)
@@ -338,7 +342,7 @@ document.addEventListener("click", e => {
     return;
   }
   if (APPUI && C) {
-    const re = (k, f) => { const sec = document.querySelector(`.pane[data-pane="${k}"]`); if (sec) { sec.innerHTML = f(); applySub(); } };
+    const re = (k, f) => { const sec = document.querySelector(`.pane[data-pane="${k}"]`); if (sec && !sec.hasAttribute("data-todo")) { sec.innerHTML = f(); applySub(); } };
     if (e.target.closest("[data-chshare]") && window.GLShareCards) {   // Share Your Chart: Rashi, Navamsa and Bhava Chalit as a picture
       const asc = pos("Ascendant"), moon = pos("Moon"), hi = window.GL_I18N && window.GL_I18N.lang === "hi", T = x => (hi && window.GL_I18N.t ? window.GL_I18N.t(x) : x);
       const nm = (document.getElementById("r-name") || {}).textContent || "", mt = (document.getElementById("r-meta") || {}).textContent || "";
