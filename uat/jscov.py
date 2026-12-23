@@ -73,6 +73,15 @@ class JSCoverage:
             for l in labels:
                 self.src.pop(l, None); self.hit.pop(l, None)
 
+    def combined(self, labels):
+        """Coverage of several scripts taken together, weighted by their size (the chart page's parts)."""
+        tot = cov = 0
+        for label in labels:
+            src = self.src.get(label, "")
+            idx = [i for i, ch in enumerate(src) if not ch.isspace()]
+            tot += len(idx); cov += sum(1 for i in idx if i in self.hit[label])
+        return round(100 * cov / max(1, tot), 1)
+
     def uncovered_lines(self, label, limit=60):
         """Line numbers with no covered character (to see what a test still has to reach)."""
         src, hit = self.src.get(label, ""), self.hit[label]

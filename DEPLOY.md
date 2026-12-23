@@ -8,7 +8,7 @@ as the desktop (`engine/chart.py`, `panchang.py`, `shadbala.py`) and serves the 
 |---|---|
 | `api.py` | The server: `/` (the page), `/api/places` (town search), `/api/chart` (full chart; Varshaphala for the years around today), `/api/varsha` (any other Varshaphala year), `/api/docs` (API reference) |
 | `engine/` | chart.py, panchang.py, shadbala.py, grahainfo.py, nadi.py, varsha.py (copies of the desktop calculator), `ephe/` Swiss Ephemeris files, `places.json.gz` (170,000 towns with state, country, timezone) |
-| `static/` | index.html, app.js, styles.css, fonts. Put `griha-lok-logo.png` and `favicon.png` here |
+| `static/` | index.html, js/ (the chart page in eight parts), styles.css, fonts. Put `griha-lok-logo.png` and `favicon.png` here |
 | `build_places.py` | Rebuilds `engine/places.json.gz` (needs `requirements-build.txt`); run only to refresh the town list |
 | `Dockerfile` | How the server is built for hosting |
 

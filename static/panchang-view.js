@@ -22,7 +22,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
   const nowAt = tz => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
     return `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`; } catch { return ""; } };
 
-  /* tabs (the chart page has its own copy in app.js; this one is used where app.js is not loaded) */
+  /* tabs (the chart page has its own copy in static/js/; this one is used where the chart page is not loaded) */
   window._it = window._it || {};
   const tabs = (id, list) => {
     const on = list.some(t => t[0] === window._it[id]) ? window._it[id] : list[0][0];

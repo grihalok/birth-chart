@@ -17,14 +17,18 @@ ENGINE_DIR = os.environ.get("GL_ENGINE_DIR", os.path.dirname(HERE))
 APP_DIR = os.environ.get("GL_APP_DIR", "")            # checkout of the app branch (v1.2); the app journeys need it
 MIN_COVERAGE = float(os.environ.get("GL_MIN_JS_COVERAGE", "90"))
 # the app's main script holds most of the app: it must stay at 95% or above (Arcchit, 23 Dec 2026)
-MIN_FOR = {"app/app.js": 95.0, "app.js": 95.0}
+# The chart page (static/js/, eight parts since 23 Dec 2026; app.js before): all its parts together must reach 95%
+# (Arcchit, 23 Dec 2026); each part is listed, and must reach the general minimum
+PAGE = [f"js/{n}.js" for n in ("core", "charts", "panes", "jaimini", "kp", "transits", "pakshi", "render")]
+PAGE_LABEL = "chart page (all parts)"
+MIN_FOR = {PAGE_LABEL: 95.0}
 # one code base (23 Dec 2026): a script the website and the app both load is one file, measured across both
-SHARED = ("app.js", "panchang-view.js", "panchang-page.js")
+SHARED = tuple(PAGE) + ("panchang-view.js", "panchang-page.js")
 
 VIEWPORTS = {"computer": {"width": 1280, "height": 860}, "phone": {"width": 390, "height": 844}}
-WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in ("app.js", "panchang-view.js", "panchang-page.js", "web-milan.js")}
+WEB_SCRIPTS = {f"web/{n}": rf"//127\.0\.0\.1:\d+/static/{re.escape(n)}" for n in (*PAGE, "panchang-view.js", "panchang-page.js", "web-milan.js")}
 APP_SCRIPTS = {f"app/{n}": rf"/(?:__app__|__site__)/static/{re.escape(n)}" for n in
-               ("app.js", "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js",
+               (*PAGE, "app-shell.js", "ephemeris-view.js", "i18n.js", "panchang-view.js", "panchang-page.js",
                 "milan-view.js", "share-cards.js", "yourday-view.js")}
 
 
@@ -103,11 +107,15 @@ def pytest_sessionfinish(session, exitstatus):
     if APP_DIR:
         COV.merge_same_files({n: [f"web/{n}", f"app/{n}"] for n in SHARED})
     rep = COV.report()
+    page = [n if n in rep else f"web/{n}" for n in PAGE]
+    if all(k in rep for k in page):
+        rep[PAGE_LABEL] = COV.combined(page)
     with open(os.path.join(HERE, "js-coverage.json"), "w") as f:
         json.dump({"coverage": rep, "uncovered_lines": {k: COV.uncovered_lines(k, 400) for k in rep}}, f, indent=1)
     want = list(WEB_SCRIPTS) + (list(APP_SCRIPTS) if APP_DIR else [])
     want = [k for k in want if k in rep or k.split("/", 1)[-1] not in rep]        # merged scripts are listed once
     want += [n for n in SHARED if n in rep and n not in want]
+    if PAGE_LABEL in rep: want.append(PAGE_LABEL)
     low = {k: rep.get(k, 0.0) for k in want if rep.get(k, 0.0) < (max(MIN_COVERAGE, MIN_FOR.get(k, 0)) if MIN_COVERAGE else 0)}
     tr = session.config.pluginmanager.get_plugin("terminalreporter")
     if tr:
@@ -116,7 +124,7 @@ def pytest_sessionfinish(session, exitstatus):
             tr.write_line(f"{k:28s} {rep.get(k, 0.0):5.1f}%")
     if low:
         if tr:
-            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (app.js 95%): {low}", red=True)
+            tr.write_line(f"FAILED: below {MIN_COVERAGE:.0f}% (chart page 95%): {low}", red=True)
         session.exitstatus = 1
 
 

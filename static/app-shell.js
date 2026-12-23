@@ -1,5 +1,5 @@
 /* Griha Lok phone app: the screens around the birth chart calculator.
-   Loaded only in the app build (app/build-www.mjs), after app.js. The website never loads this file.
+   Loaded only in the app build (app/build-www.mjs), after the chart page (static/js/). The website never loads this file.
    Native features come from Capacitor plugins through window.Capacitor.Plugins (no build step). */
 "use strict";
 (function () {

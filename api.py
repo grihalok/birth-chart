@@ -638,7 +638,7 @@ def _yourday_days(birth, days, lat, lon):
 # details, names, places or addresses are kept. The tally lives in memory, so it starts again
 # when the server restarts or is updated; each counted request is also written to the log as a
 # "GLSTAT" line, so the full history can be added up from Render's logs.
-# Requests sent with the header "x-gl-test: 1" (the owner's own browser, see app.js) are not counted.
+# Requests sent with the header "x-gl-test: 1" (the owner's own browser, see static/js/core.js) are not counted.
 IST = ZoneInfo("Asia/Kolkata")
 STATS = {"since": datetime.now(IST).strftime("%-d %b %Y, %-I:%M %p"), "days": {}}
 _COUNTED = {("POST", "/api/chart"): "charts", ("POST", "/api/report"): "pdfs", ("GET", "/api/panchang"): "panchang"}
