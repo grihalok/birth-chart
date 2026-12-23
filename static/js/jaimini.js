@@ -15,7 +15,8 @@ function labelSVG(items, title) {
   const lag = si(pos("Ascendant").sign), by = Array.from({ length: 12 }, () => []);
   items.forEach(([lab, sign, cls]) => { const k = si(sign); if (k >= 0) by[k].push([lab, cls]); });
   // nameY: in an East corner triangle the stack keeps 18 units clear of the sign name (14 Dec 2026)
-  const stack = (x, y, arr, nameY) => { const per = arr.length > 4 ? 2 : 1, lines = [];
+  // an East corner triangle narrows quickly, so more than two labels go two to a line (23 Dec 2026, picture checks)
+  const stack = (x, y, arr, nameY) => { const per = arr.length > 4 || (nameY != null && arr.length > 2) ? 2 : 1, lines = [];
     for (let i = 0; i < arr.length; i += per) lines.push(arr.slice(i, i + per));
     const half = (lines.length - 1) * 11;
     if (nameY != null) y = nameY < y ? Math.max(y, nameY + 18 + half) : Math.min(y, nameY - 18 - half);

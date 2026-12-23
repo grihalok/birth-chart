@@ -150,7 +150,8 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
     const k = +Math.min(best.k, UNI.k).toFixed(3), pos = tryFit(best.rows, k) || best.rows.map((r, i) => [(x0 + x1) / 2, (y0 + y1) / 2 + (i - best.rows.length / 2 + 0.5) * r.lh * k]);
     return best.rows.map((r, i) => { const [rx, ry] = pos[i];
       let t; if (r.parts) { let x = rx - r.w / 2; t = r.parts.map(L => { const o = L.at(x, ry); x += L.w + 7; return o; }).join(""); }
-      else t = `<text x="${rx.toFixed(1)}" y="${ry.toFixed(1)}"${r.c ? ` class="${r.c}"` : ""} text-anchor="middle" dominant-baseline="middle">${r.h}</text>`;
+      // a transit row's raised T sits above its letters: the row is centred on the whole, T included (23 Dec 2026)
+      else t = `<text x="${rx.toFixed(1)}" y="${(ry + (r.c === "nt tr" ? 3 * k : 0)).toFixed(1)}"${r.c ? ` class="${r.c}"` : ""} text-anchor="middle" dominant-baseline="middle">${r.h}</text>`;
       return k < 1 ? `<g transform="translate(${rx.toFixed(1)} ${ry.toFixed(1)}) scale(${k}) translate(${(-rx).toFixed(1)} ${(-ry).toFixed(1)})">${t}</g>` : t; }).join("");
   };
   const prefPer = arr => (arr.some(x => x.nk) ? 1 : showDeg ? 2 : 3);
@@ -186,7 +187,9 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       let bx = cell.box.slice();
       if (STYLE === "east" && cell.tri) { if (nameTop) bx[1] += 6; else bx[3] -= 6; }
       const padTop = cell.tri && !nameTop, hasPads = jai && jai.pads[s].length;
-      if (hasPads) { if (padTop) bx[1] += 16; else bx[3] -= 16; }
+      // the padas wrap onto more rows when one row would not fit the cell (East triangles, 23 Dec 2026)
+      const padN = hasPads ? padRows(jai.pads[s], cell.box[2] - cell.box[0]).length : 0;
+      if (hasPads) { if (padTop) bx[1] += 16 * padN; else bx[3] -= 16 * padN; }
       lab += place(bx, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
       if (hasPads) lab += padTags(jai.pads[s], padTop ? "st" : "s", cell.box);
     }
@@ -242,6 +245,13 @@ function padBox(t, h, box) {
   const span = 17 * t.length;                       // side houses: the column takes the corner, the grahas keep the middle
   return y < 200 ? [x0, Math.max(y0, y + span), x1, y1] : [x0, y0, x1, Math.min(y1, y - span)];
 }
+// the padas of one cell in rows no wider than the cell (South and East): as few rows as needed, in their order
+function padRows(t, maxW) {
+  const rows = [[]]; let w = 0;
+  t.forEach(p => { const add = (rows[rows.length - 1].length ? 4 : 0) + p.w;
+    if (rows[rows.length - 1].length && w + add > maxW) { rows.push([p]); w = p.w; } else { rows[rows.length - 1].push(p); w += add; } });
+  return rows;
+}
 function padTags(t, kind, where) {
   if (!t.length) return "";
   const tag = (p, x, y) => p.key
@@ -249,8 +259,11 @@ function padTags(t, kind, where) {
     : `<text x="${x}" y="${y + .5}" class="pd" dominant-baseline="middle">${p.t}</text>`;
   const row = (x, y, an) => { const tw = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1); let cx = an === "start" ? x : an === "end" ? x - tw : x - tw / 2;
     return t.map(p => { const o = tag(p, cx, y); cx += p.w + 4; return o; }).join(""); };
-  if (kind === "s") return row((where[0] + where[2]) / 2, where[3] - 6, "middle");
-  if (kind === "st") return row((where[0] + where[2]) / 2, where[1] + 6, "middle");
+  if (kind === "s" || kind === "st") {      // rows away from the cell's edge: upwards from the bottom, downwards from the top
+    const rows = padRows(t, where[2] - where[0]), cx = (where[0] + where[2]) / 2, keep = t;
+    const out = rows.map((r, i) => { t = r; return row(cx, kind === "s" ? where[3] - 6 - 16 * (rows.length - 1 - i) : where[1] + 6 + 16 * i, "middle"); }).join("");
+    t = keep; return out;
+  }
   const [k, x, y] = padAt(where, t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1));
   if (k === "row") return row(x, y, "middle");
   if (k === "rowS") return row(x, y, "start");
@@ -290,8 +303,43 @@ function trRingSVG(inner, L, tr, label = "Rashi chart with today's transits in t
   const P = { 1: [B + 200, B * .3, "r"], 2: [m, B / 2, "r"], 12: [W - m, B / 2, "r"], 3: [B / 2, m, "c"], 4: [B * .3, B + 200, "c"], 5: [B / 2, W - m, "c"],
     6: [m, W - B / 2, "r"], 7: [B + 200, W - B * .3, "r"], 8: [W - m, W - B / 2, "r"], 9: [W - B / 2, W - m, "c"], 10: [W - B * .3, B + 200, "c"], 11: [W - B / 2, m, "c"] };
   let t = "";
+  /* The four triangles of the band (houses 1, 4, 7, 10) narrow towards the birth chart, so two or more transits there
+     are fitted (23 Dec 2026, found by the picture checks): each one's name and degree are measured, kept towards the
+     wide edge, and the group made only as much smaller as it needs to stay clear of the lines. One transit alone is
+     drawn as before. */
+  const TRI = { 1: [[200, 0], [2 * B + 200, 0], [B + 200, B]], 7: [[200, W], [2 * B + 200, W], [B + 200, W - B]],
+    4: [[0, 200], [0, 2 * B + 200], [B, B + 200]], 10: [[W, 200], [W, 2 * B + 200], [W - B, B + 200]] };
+  const inTri = (T, [px, py], m) => T.every(([ax, ay], i) => { const [bx, by2] = T[(i + 1) % 3], [cx, cy] = T[(i + 2) % 3];
+    const side = (qx, qy) => (bx - ax) * (qy - ay) - (by2 - ay) * (qx - ax), s0 = Math.sign(side(cx, cy)), L = Math.hypot(bx - ax, by2 - ay);
+    return s0 * side(px, py) / L >= m; });
+  const fitTri = (h, a) => {
+    const T = TRI[h], col = h === 4 || h === 10, wn = a.map(g => TW(PAB[g.b] + (g.retro ? "(R)" : ""), "700 17px 'EB Garamond', serif", 9) + 5),
+      wd = a.map(g => TW(dg(g), "600 12px 'EB Garamond', serif", 6.5)), wmax = Math.max(...wn, ...wd);
+    for (let k = 1; k >= 0.55; k -= 0.025) {
+      // item centres before scaling, then scaled towards the wide edge's middle
+      const o = { 1: [B + 200, 0], 7: [B + 200, W], 4: [0, B + 200], 10: [W, B + 200] }[h];
+      // side by side, each pair as far apart as their own widths need; the name's top 4 units in from the frame
+      const wi = a.map((g, i) => Math.max(wn[i], wd[i])), xs = [0];
+      for (let i = 1; i < a.length; i++) xs.push(xs[i - 1] + (wi[i - 1] + wi[i]) / 2 + 4);
+      const mid = (xs[0] + xs[xs.length - 1]) / 2;
+      const pts = a.map((g, i) => col
+        ? [h === 4 ? wmax / 2 + 6 : -(wmax / 2 + 6), (i - (a.length - 1) / 2) * 34]
+        : [xs[i] - mid, h === 1 ? 22 : -21]).map(([dx, dy]) => [o[0] + dx * k, o[1] + dy * k]);
+      const ok = a.every((g, i) => { const [cx, cy] = pts[i];
+        const boxes = [[cx - wn[i] / 2 * k, cy - 18 * k, cx + wn[i] / 2 * k, cy + 2 * k], [cx - wd[i] / 2 * k, cy + 6 * k, cx + wd[i] / 2 * k, cy + 17 * k]];
+        return boxes.every(([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].every(q => inTri(T, q, 2))); });
+      if (ok || k < 0.575) return { k, pts };
+    }
+  };
   for (let h = 1; h <= 12; h++) {
     const [x, y, k] = P[h], a = by[h]; if (!a.length) continue;
+    if (TRI[h] && a.length > 1) {
+      const { k: sc, pts } = fitTri(h, a);
+      a.forEach((g, i) => { const [cx, cy] = pts[i];
+        t += `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${sc.toFixed(3)})"><text x="0" y="-6" class="rg" text-anchor="middle" dominant-baseline="middle">${nm(g)}</text>`
+          + `<text x="0" y="12" class="rd" text-anchor="middle" dominant-baseline="middle">${dg(g)}</text></g>`; });
+      continue;
+    }
     const tight = (h === 1 || h === 7) ? a.length > 2 : a.length > 3, gap = tight ? 40 : 50, fs = tight ? ' style="font-size:14.5px"' : "";
     const one = (g, cx, cy) => `<text x="${cx}" y="${cy - 6}" class="rg"${fs} text-anchor="middle" dominant-baseline="middle">${nm(g)}</text>`
       + `<text x="${cx}" y="${cy + 12}" class="rd" text-anchor="middle" dominant-baseline="middle">${dg(g)}</text>`;

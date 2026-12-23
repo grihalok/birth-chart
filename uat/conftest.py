@@ -186,10 +186,32 @@ def make_page(browser, coverage, viewport, native=False, platform="android", lau
     page.on("pageerror", lambda e: errors.append(str(e)))
     page._gl_errors = errors
     coverage.start(page)
+    OPEN_PAGES.append((page, coverage))
     return page
 
 
-def done(page, coverage):
+# Every page a test opens hands in its coverage and its JavaScript errors when the test ends, whether or not the test
+# calls done() (Step 3, 23 Dec 2026: three Transit tests had run without counting, because done() was left out).
+OPEN_PAGES = []
+
+
+@pytest.fixture(autouse=True)
+def _hand_in_every_page():
+    OPEN_PAGES.clear()
+    yield
+    left = [(p, c) for p, c in OPEN_PAGES if not getattr(p, "_gl_done", False)]
+    OPEN_PAGES.clear()
+    errs = []
+    for page, cov in left:
+        try:
+            errs += _finish(page, cov)
+        except Exception:
+            pass
+    assert not errs, f"JavaScript errors on the page: {errs[:3]}"
+
+
+def _finish(page, coverage):
+    page._gl_done = True
     coverage.collect(page)
     errs = page._gl_errors
     try:
@@ -197,6 +219,12 @@ def done(page, coverage):
     except Exception:
         pass
     page.context.close()
+    return errs
+
+
+def done(page, coverage):
+    """Ends a page now (the same happens by itself when the test ends)."""
+    errs = _finish(page, coverage)
     assert not errs, f"JavaScript errors on the page: {errs[:3]}"
 
 

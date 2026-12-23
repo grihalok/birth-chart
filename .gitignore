@@ -12,3 +12,4 @@ app/node_modules
 research/
 uat/js-coverage.json
 .coverage
+uat/pictures/
