@@ -53,6 +53,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.app_ref || github.ref }}
+          fetch-depth: 0          # the store versions' own commits (uat/test_store_apps.py, Step 4)
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"

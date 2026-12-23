@@ -1,0 +1,20 @@
+[
+  {
+    "version": "1.3.4",
+    "where": "Google Play (live)",
+    "build": 140,
+    "commit": "62b4fa3782bde0e90019560a09e9584557b7e3d1"
+  },
+  {
+    "version": "1.3.8",
+    "where": "App Store (before 1.4.0) and Google Play (in review)",
+    "build": 150,
+    "commit": "efa5211373e34f123cd746372b2b75df999a5aa6"
+  },
+  {
+    "version": "1.4.0",
+    "where": "App Store (live)",
+    "build": 153,
+    "commit": "87874a851e77ccdbce2543158724bef7577040e1"
+  }
+]

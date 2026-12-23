@@ -64,18 +64,31 @@ Then open http://localhost:8000 (or http://localhost:8000/?demo for a sample cha
 | `Dockerfile` | Container build for hosting |
 
 ## Tests (the release standard)
-Every release and update must pass both suites, each with at least 90% coverage; a failure blocks it.
+Every release and update must pass both suites, each with at least 95% coverage (90% until 24 Dec 2026); a failure blocks it.
 ```
 pip install -r uat/requirements-uat.txt && python -m playwright install chromium
-python -m pytest tests -q --cov              # unit tests: engine and API (90% floor, setup.cfg)
-cd uat && GL_APP_DIR=<checkout of v1.2> python -m pytest .   # UAT: user journeys in a real browser
+python -m pytest tests -q --cov              # unit tests: engine and API (95% floor, setup.cfg)
+cd uat && GL_APP_DIR=.. python -m pytest .   # UAT: user journeys in a real browser (needs the full git history)
 ```
 The UAT drives the website and the phone app screens at phone and computer sizes (casting charts, every tab
 and chart style, PDF and data downloads, Edit Details, the Panchang and Ephemeris, Saved charts with backup
-and import, reminders, Hindi, links into the app), with the phone's native parts stood in for, and fails if
-any front-end script is under 90% covered. Only sample charts are used. The Render image runs the unit tests
-before it builds; GitHub Actions (`tests.yml`) runs both on every change, and the Android and iPhone builds
-run them first.
+and import, reminders, Hindi, links into the app), with the phone's native parts stood in for, checks the
+charts' pictures (labels inside their houses, nothing overlapping), and fails if any front-end script is under
+95% covered. Only sample charts are used. The Render image runs the unit tests before it builds; GitHub Actions
+(`tests.yml`) runs both on every change, and the Android and iPhone builds run them first.
+
+## Old app versions (the engine's interface)
+Apps on phones are not all updated at once, so the engine keeps answering the way every version still in use expects.
+- Every call from the app (from 1.4.2) and its widgets carries `?app=<version> <platform>`; `/api/stats` counts the
+  versions seen each day (apps before 1.4.2 show as "older app" and "older widget").
+- A field the apps read is never renamed, removed or given a new meaning while a version that reads it is in use: a new
+  field goes beside it. `ENGINE_API` in `api.py` (sent as the `X-NavGraha-Engine` header and at `/api/version`)
+  goes up by one when an old field finally goes.
+- The versions in the stores are listed in `uat/store-versions.json`. The build server builds each one's app from its
+  own commit and plays it through against the current engine (`uat/test_store_apps.py`), and decodes `/api/widget`
+  with each one's own widget code (`tests/test_store_widgets.py`; iPhone widgets drop the whole feed if one required
+  field is missing). When a version goes live: `python tests/store/add_version.py <version> <build> <commit> "<store>"`;
+  when no phone uses it any more: `python tests/store/add_version.py --drop <version>`.
 
 ## Licence
 Copyright © 2026 Griha Lok.

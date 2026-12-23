@@ -7,7 +7,7 @@ Serves the front end (static/) and two endpoints:
   GET  /api/widget?lat=28.61&lon=77.21&timezone=Asia/Kolkata -> what the phone widgets show (today, tomorrow, festivals ahead)
 Run locally:  uvicorn api:app --reload      (then open http://localhost:8000)
 """
-import gzip, json, os, sys, unicodedata
+import gzip, json, os, re, sys, unicodedata
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Optional
@@ -28,7 +28,8 @@ app = FastAPI(title="Griha Lok Birth Chart", docs_url="/api/docs", openapi_url="
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 # the phone app (Capacitor) calls the API from its own origin
 # www-grihalok-com.filesusr.com serves the Wix "Embed code" blocks (the Daily Panchang uses /api/places)
-app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type", "x-gl-test"],
+app.add_middleware(CORSMiddleware, allow_methods=["GET", "POST"], allow_headers=["content-type", "x-gl-test", "x-navgraha-app"],
+                   expose_headers=["x-navgraha-engine"],
                    allow_origins=os.environ.get("CORS_ORIGINS", "https://localhost,capacitor://localhost,http://localhost,https://grihalok.com,https://www.grihalok.com,https://www-grihalok-com.filesusr.com").split(","))
 
 
@@ -640,7 +641,7 @@ def _yourday_days(birth, days, lat, lon):
 # "GLSTAT" line, so the full history can be added up from Render's logs.
 # Requests sent with the header "x-gl-test: 1" (the owner's own browser, see static/js/core.js) are not counted.
 IST = ZoneInfo("Asia/Kolkata")
-STATS = {"since": datetime.now(IST).strftime("%-d %b %Y, %-I:%M %p"), "days": {}}
+STATS = {"since": datetime.now(IST).strftime("%-d %b %Y, %-I:%M %p"), "days": {}, "apps": {}}
 _COUNTED = {("POST", "/api/chart"): "charts", ("POST", "/api/report"): "pdfs", ("GET", "/api/panchang"): "panchang"}
 
 
@@ -656,11 +657,60 @@ async def count_usage(request, call_next):
     return resp
 
 
+# ---------------------------------------------------------------- the engine's interface version (Step 4, 24 Dec 2026)
+# The apps on people's phones are not updated all at once, so the engine must keep answering the way each version
+# still in use expects. The rules:
+#   - A field the apps read is never renamed, removed or given a new meaning while an app version that reads it is still
+#     in use. A new field is added beside it instead; the old one goes only when /api/stats shows that version has gone.
+#   - ENGINE_API goes up by one whenever such an old field is finally removed or changed, so the change is on record.
+#   - Every call from the apps says which version made it: ?app=1.4.2+ios (the app, from 1.4.2; app/build-www.mjs) or
+#     ?app=1.4.2+android+widget (the home screen widgets). Calls from older apps carry nothing and are counted apart.
+#   - The build server tests the versions in the stores (uat/store-versions.json) against this engine, screen by
+#     screen (uat/test_store_apps.py), and the widgets' own data reader against /api/widget (tests/test_store_widgets.py).
+ENGINE_API = 1
+_APP_TAG = re.compile(r"^(\d{1,2}\.\d{1,2}(?:\.\d{1,3})?) (ios|android|web)( widget)?$")
+
+
+def app_version(request):
+    """Which app made this call: "1.4.2 ios", "1.4.2 android widget"; "older app" or "older widget" for versions
+    before the tag; None for the website and everything else."""
+    tag = (request.query_params.get("app") or request.headers.get("x-navgraha-app") or "").strip()
+    if tag:
+        return tag if _APP_TAG.match(tag) else "other"
+    ua, origin = request.headers.get("user-agent", ""), request.headers.get("origin", "")
+    if origin in ("capacitor://localhost", "https://localhost", "http://localhost"):
+        return "older app"
+    if request.url.path == "/api/widget" and not origin and ("Dalvik/" in ua or "CFNetwork" in ua):
+        return "older widget"
+    return None
+
+
+@app.middleware("http")
+async def engine_version(request, call_next):
+    resp = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        resp.headers["X-NavGraha-Engine"] = str(ENGINE_API)
+        who = app_version(request)
+        if who and resp.status_code == 200 and request.headers.get("x-gl-test") != "1":
+            day = datetime.now(IST).strftime("%Y-%m-%d")
+            apps = STATS["apps"].setdefault(day, {})
+            if who not in apps:
+                print(f"GLAPP {day} {who}", flush=True)       # first call of the day from this version, for Render's logs
+            apps[who] = apps.get(who, 0) + 1
+    return resp
+
+
+@app.get("/api/version")
+def version():
+    return {"engine": ENGINE_API}
+
+
 @app.get("/api/stats")
 def stats():
     days = dict(sorted(STATS["days"].items(), reverse=True))
     return {"counting_since": STATS["since"], "days": days,
-            "total": {k: sum(d.get(k, 0) for d in days.values()) for k in ("charts", "pdfs", "panchang")}}
+            "total": {k: sum(d.get(k, 0) for d in days.values()) for k in ("charts", "pdfs", "panchang")},
+            "apps": dict(sorted(STATS["apps"].items(), reverse=True))}
 
 
 @app.get("/stats")

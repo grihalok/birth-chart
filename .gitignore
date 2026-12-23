@@ -13,3 +13,4 @@ research/
 uat/js-coverage.json
 .coverage
 uat/pictures/
+.store/

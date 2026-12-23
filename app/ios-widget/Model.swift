@@ -200,6 +200,9 @@ enum Feed {
                         URLQueryItem(name: "timezone", value: p.timezone), URLQueryItem(name: "lang", value: lang.rawValue)]
         if bird != .unset { c.queryItems?.append(URLQueryItem(name: "bird", value: bird.rawValue)) }
         if !me.isEmpty { c.queryItems?.append(URLQueryItem(name: "me", value: me)) }
+        // which version asks (Step 4, 24 Dec 2026): the widget carries the app's version (App Store rule)
+        let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
+        c.queryItems?.append(URLQueryItem(name: "app", value: "\(ver) ios widget"))
         if let url = c.url {
             do {
                 let (data, resp) = try await URLSession.shared.data(from: url)

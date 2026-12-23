@@ -767,3 +767,19 @@ def test_app_your_day_edge_cases(browser, coverage, app_url):
     assert sets[0]["key"] == "widget-me" and "Asia/Kolkata" in sets[0]["value"] and sets[-1]["value"] == ""
     assert "widget-me" not in page.evaluate("Object.keys(window.__gl.prefs)")
     done(page, coverage)
+
+
+def test_app_says_its_version_on_every_engine_call(browser, coverage, app_url):
+    """Step 4 (24 Dec 2026): every call from the app to the engine carries ?app=<version> <platform>, so the engine
+    knows which versions are still in use before it drops an old field."""
+    import urllib.parse
+    ver = json.load(open(__import__("os").path.join(__import__("conftest").APP_DIR, "app", "package.json")))["version"]
+    for platform in ("ios", "android"):
+        page = open_app(browser, coverage, app_url, platform=platform)
+        urls = []
+        page.on("request", lambda r: urls.append(r.url) if "/api/" in r.url else None)
+        tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table")
+        cast(page)
+        tags = {urllib.parse.parse_qs(urllib.parse.urlsplit(u).query).get("app", [None])[0] for u in urls}
+        assert urls and tags == {f"{ver} {platform}"}, (tags, urls[:4])
+        done(page, coverage)

@@ -1,0 +1,2226 @@
+// ==== app/android-widget/java/com/grihalok/app/widget/BaseWidget.java
+package com.grihalok.app.widget;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import com.grihalok.app.MainActivity;
+import com.grihalok.app.R;
+
+import org.json.JSONObject;
+
+import java.util.Date;
+
+/** Shared by every NavGraha widget: load the data off the main thread, draw, and wake again at the next change. */
+public abstract class BaseWidget extends AppWidgetProvider {
+    protected abstract int layout();
+    protected abstract void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place);
+    /** Taps set while drawing (view id, what it opens), so the EB Garamond picture can carry them as tap zones. */
+    private static final ThreadLocal<java.util.List<Object[]>> CLICKS = ThreadLocal.withInitial(java.util.ArrayList::new);
+    /** setOnClickPendingIntent, remembered for the picture's tap zones. */
+    protected static void click(RemoteViews v, int id, PendingIntent pi) {
+        v.setOnClickPendingIntent(id, pi);
+        if (id != R.id.w_root) CLICKS.get().add(new Object[]{ id, pi });
+    }
+
+    /** The widget's width in dp as the launcher reports it (portrait); 0 when unknown. Set before each bind. */
+    protected int widthDp = 0;
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        onUpdate(c, m, new int[]{ id });      // resized: fit the text again
+    }
+
+    /** The widget shows a countdown or the clock's hands: as a picture it redraws each minute. */
+    protected boolean ticks() { return refreshMinutes() > 0 && refreshMinutes() <= 5; }
+
+    /** Widgets with a time-left bar redraw this often (the countdown text itself ticks live). 0 = only at the next change. */
+    protected int refreshMinutes() { return 0; }
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        final PendingResult done = goAsync();
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            try {
+                JSONObject data = WidgetCore.data(app);
+                JSONObject place = WidgetCore.place(app);
+                WidgetCore.Now n = data == null ? null : new WidgetCore.Now(data, new Date());
+                boolean pictured = false;
+                for (int id : ids) {
+                    android.os.Bundle o = m.getAppWidgetOptions(id);
+                    widthDp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                    float[] size = sizeDp(app, o);
+                    heightDp = (int) size[1];
+                    // Android 11 and earlier: the phone draws the widget; a short one gets the compact version
+                    compact = size[1] > 0 && compactBelowDp() > 0 && size[1] < compactBelowDp() && compactLayout() != 0;
+                    CLICKS.get().clear();
+                    RemoteViews plain = draw(app, n, place);
+                    RemoteViews shown = plain;
+                    if (android.os.Build.VERSION.SDK_INT >= 31 && size[0] > 0 && size[1] > 0) {
+                        RemoteViews art = fitted(app, n, place, size[0], size[1]);
+                        if (art != null) { shown = art; pictured = true; }
+                    }
+                    m.updateAppWidget(id, shown);
+                }
+                long next = n == null ? System.currentTimeMillis() + 30 * 60_000L : n.nextChange() + 5_000L;
+                // pictures do not tick: widgets with a countdown or the clock's hands redraw each minute
+                int every = pictured && ticks() ? 1 : refreshMinutes();
+                if (n != null && every > 0) next = Math.min(next, System.currentTimeMillis() + every * 60_000L);
+                schedule(app, next);
+            } catch (Exception ignored) {
+            } finally {
+                done.finish();
+            }
+        }).start();
+    }
+
+    /** The widget's height in dp as drawn now (portrait); 0 when unknown. Set before each bind (compact versions). */
+    protected int heightDp = 0;
+
+    /** The widget's size in dp as the home screen shows it now: exact sizes on Android 12+, else min width x max height. */
+    static float[] sizeDp(Context c, android.os.Bundle o) {
+        if (o == null) return new float[]{ 0, 0 };
+        boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            java.util.ArrayList<android.util.SizeF> all = o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+            if (all != null && !all.isEmpty()) {
+                android.util.SizeF pick = all.get(0);
+                for (android.util.SizeF s : all)
+                    if (land ? s.getWidth() > pick.getWidth() : s.getWidth() < pick.getWidth()) pick = s;
+                return new float[]{ pick.getWidth(), pick.getHeight() };
+            }
+        }
+        int w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        int h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        return new float[]{ w, h };
+    }
+
+    /** The compact version's layout, for short widgets (labels and values on one line); 0 when the widget has none. */
+    protected int compactLayout() { return 0; }
+    /** Below this height (dp) the phone-drawn widget (Android 11 and earlier) uses the compact version. */
+    protected int compactBelowDp() { return 0; }
+    /** The last picture drawn (for the real-widget photographs, WidgetShots). */
+    android.graphics.Bitmap lastArt;
+
+    /** The widget's picture at w x h dp, as the home screen would show it (WidgetShots). */
+    android.graphics.Bitmap shot(Context c, WidgetCore.Now n, JSONObject place, float w, float h) {
+        widthDp = Math.round(w); heightDp = Math.round(h); lastArt = null;
+        return fitted(c, n, place, w, h) == null ? null : lastArt;
+    }
+
+    /** Set while drawing: the compact version is being drawn. */
+    protected boolean compact = false;
+
+    /** The picture that fits (22 Dec 2026): the full version; if any text would be cut off, the compact version;
+     *  if still cut off, the text a step smaller, until everything fits. */
+    private RemoteViews fitted(Context c, WidgetCore.Now n, JSONObject place, float wDp, float hDp) {
+        compact = false;
+        RemoteViews best = null;
+        float[] steps = { 1f, 0.92f, 0.85f, 0.78f };
+        // a short widget goes straight to its compact version; a roomy one never does (22 Dec 2026)
+        boolean shortOne = compactLayout() != 0 && compactBelowDp() > 0 && hDp > 0 && hDp < compactBelowDp();
+        for (int pass = shortOne ? 1 : 0; pass < (compactBelowDp() > 0 ? (shortOne ? 2 : 1) : 2); pass++) {
+            if (pass == 1) {
+                if (compactLayout() == 0) break;
+                compact = true;
+            }
+            for (float k : steps) {
+                CLICKS.get().clear();
+                RemoteViews plain = draw(c, n, place);
+                RemoteViews art = picture(c, plain, wDp, hDp, k);
+                if (art == null) return best;
+                best = art;
+                if (!WidgetArt.clipped) return art;
+                if (pass == 0 && compactLayout() != 0 && compactBelowDp() == 0 && k == 1f) break;   // try the compact version before shrinking
+            }
+        }
+        return best;
+    }
+
+    /** The widget as an EB Garamond picture with invisible tap zones over its arrows and tiles (Android 12+, 22 Dec 2026). */
+    private RemoteViews picture(Context c, RemoteViews plain, float wDp, float hDp, float textScale) {
+        java.util.List<Object[]> taps = new java.util.ArrayList<>(CLICKS.get());
+        int[] ids = new int[taps.size()];
+        for (int i = 0; i < ids.length; i++) ids[i] = (int) taps.get(i)[0];
+        android.graphics.RectF[] at = new android.graphics.RectF[ids.length];
+        android.graphics.Bitmap b = WidgetArt.render(c, plain, Math.round(wDp), Math.round(hDp), ids, at, textScale);
+        if (b == null) return null;
+        lastArt = b;
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_art_host);
+        v.setImageViewBitmap(R.id.w_art, b);
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        int[] zones = { R.id.w_z0, R.id.w_z1, R.id.w_z2, R.id.w_z3, R.id.w_z4, R.id.w_z5,
+                R.id.w_z6, R.id.w_z7, R.id.w_z8, R.id.w_z9, R.id.w_z10, R.id.w_z11 };
+        for (int i = 0, z = 0; i < ids.length && z < zones.length; i++) {
+            android.graphics.RectF r = at[i];
+            if (r == null || r.width() <= 0 || r.height() <= 0) continue;
+            int zone = zones[z++];
+            v.setViewLayoutMargin(zone, RemoteViews.MARGIN_LEFT, r.left, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutMargin(zone, RemoteViews.MARGIN_TOP, r.top, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(zone, r.width(), android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(zone, r.height(), android.util.TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewVisibility(zone, View.VISIBLE);
+            v.setOnClickPendingIntent(zone, (PendingIntent) taps.get(i)[1]);
+        }
+        return v;
+    }
+
+    private RemoteViews draw(Context c, WidgetCore.Now n, JSONObject place) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), compact && compactLayout() != 0 ? compactLayout() : layout());
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        WidgetCore.lang = WidgetCore.lang(c);
+        v.setTextViewText(R.id.w_wait, WidgetCore.L("Connecting to the Panchang…"));
+        if (n == null) {
+            v.setViewVisibility(R.id.w_body, View.GONE);
+            v.setViewVisibility(R.id.w_wait, View.VISIBLE);
+        } else {
+            v.setViewVisibility(R.id.w_body, View.VISIBLE);
+            v.setViewVisibility(R.id.w_wait, View.GONE);
+            bind(c, v, n, place);
+        }
+        applyStyle(c, v);
+        return v;
+    }
+
+    // ---------------------------------------------------------------- background: card (default) or transparent
+    // Chosen in the app (More > Widget background), saved through Capacitor Preferences as "widget-style":
+    // "card", "clear-light" (light text, for dark wallpapers) or "clear-dark" (dark text, for light wallpapers).
+    private static final int[] TITLE = { R.id.w_tithi, R.id.w_hora, R.id.w_first, R.id.w_num };
+    private static final int[] LABEL = { R.id.w_head, R.id.w_place, R.id.w_hora_left };
+    private static final int[] MUTED = { R.id.w_paksha, R.id.w_month, R.id.w_hora_sub, R.id.w_chog_sub, R.id.w_unit, R.id.w_sub,
+            R.id.w_k_sunrise, R.id.w_k_sunset, R.id.w_k_moonrise, R.id.w_k_moonset, R.id.w_k_hora, R.id.w_k_chog, R.id.w_wait,
+            R.id.w_pp_until, R.id.w_k_sub, R.id.w_pp_sub_until, R.id.w_k_best, R.id.w_yd_none,
+            R.id.w_m_tend, R.id.w_m_nend, R.id.w_k_pp, R.id.w_k_now };
+    private static final int[] TEXT = { R.id.w_nak, R.id.w_yoga, R.id.w_rise, R.id.w_set, R.id.w_sunrise, R.id.w_sunset,
+            R.id.w_moonrise, R.id.w_moonset, R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_name, R.id.w_abhijit, R.id.w_rahu, R.id.w_pp_sub,
+            R.id.w_hora_next, R.id.w_chog_next, R.id.w_hora_subh };
+
+    static String style(Context c) {
+        String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-style", "card");
+        return s == null ? "card" : s;
+    }
+
+    private void applyStyle(Context c, RemoteViews v) {
+        String s = style(c);
+        if (!s.startsWith("clear")) return;
+        v.setInt(R.id.w_root, "setBackgroundColor", Color.TRANSPARENT);
+        boolean light = s.equals("clear-light");     // light text: the dark-mode colours; dark text: the light-mode colours
+        paint(v, TITLE, light ? 0xFFFFF8EC : 0xFF2E3A56);
+        paint(v, LABEL, light ? 0xFFEDC26C : 0xFF7A5A20);
+        paint(v, MUTED, light ? 0xFFD5D9E3 : 0xFF4A443B);
+        paint(v, TEXT, light ? 0xFFFFFFFF : 0xFF2F2B26);
+    }
+    private static void paint(RemoteViews v, int[] ids, int colour) { for (int id : ids) v.setTextColor(id, colour); }
+
+    private void schedule(Context c, long when) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, getClass()));
+        if (ids.length == 0) return;
+        Intent i = new Intent(c, getClass()).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+        PendingIntent pi = PendingIntent.getBroadcast(c, getClass().getName().hashCode(), i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.set(AlarmManager.RTC, when, pi);    // inexact is fine: a minute or two late at most
+    }
+
+    @Override
+    public void onDisabled(Context c) {
+        Intent i = new Intent(c, getClass()).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        PendingIntent pi = PendingIntent.getBroadcast(c, getClass().getName().hashCode(), i,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (pi != null && am != null) am.cancel(pi);
+    }
+
+    // ---------------------------------------------------------------- small helpers for the widgets
+    static String shortPlace(JSONObject p) {
+        String s = p.optString("label", "");
+        int k = s.indexOf(',');
+        return k > 0 ? s.substring(0, k) : s;
+    }
+    static String lastWord(String s) {
+        int k = s.lastIndexOf(' ');
+        return k >= 0 ? s.substring(k + 1) : s;
+    }
+    static String firstWord(String s) {
+        int k = s.indexOf(' ');
+        return k >= 0 ? s.substring(0, k) : "";
+    }
+    static int qualityColour(Context c, String q) {
+        String s = style(c);
+        if (s.equals("clear-light")) return "good".equals(q) ? 0xFF9BE0B3 : "bad".equals(q) ? 0xFFFFB3A3 : 0xFFF3EBDD;
+        if (s.equals("clear-dark")) return "good".equals(q) ? 0xFF2E6B47 : "bad".equals(q) ? 0xFF9A3A2C : 0xFF2E3A56;
+        if ("good".equals(q)) return c.getColor(R.color.w_good);
+        if ("bad".equals(q)) return c.getColor(R.color.w_bad);
+        return c.getColor(R.color.w_title);
+    }
+
+    // ---------------------------------------------------------------- time left (Right Now, 7 Dec 2026)
+    /** Fills a bar with the part of the period already gone and starts a live countdown to its end ("22:48 left"). */
+    static void timeLeft(RemoteViews v, WidgetCore.Now n, JSONObject p, int bar, int left, int ends) {
+        if (p == null) { v.setProgressBar(bar, 1000, 0, false); v.setTextViewText(left, ""); v.setTextViewText(ends, ""); return; }
+        java.util.Date a = n.d(p.optString("start")), b = n.d(p.optString("end"));
+        long now = n.at.getTime();
+        int prog = (a == null || b == null || !b.after(a)) ? 0 : (int) Math.max(0, Math.min(1000, (now - a.getTime()) * 1000 / (b.getTime() - a.getTime())));
+        v.setProgressBar(bar, 1000, prog, false);
+        v.setTextViewText(ends, WidgetCore.ends(WidgetCore.Now.hm(p.optString("end"))));
+        if (b != null && android.os.Build.VERSION.SDK_INT >= 24) {
+            long base = android.os.SystemClock.elapsedRealtime() + (b.getTime() - System.currentTimeMillis());
+            v.setChronometer(left, base, WidgetCore.L("%s left"), true);
+            v.setChronometerCountDown(left, true);
+        } else v.setTextViewText(left, WidgetCore.to(WidgetCore.Now.hm(p.optString("end"))));
+    }
+    /** "Sub-hora  Moon  to 9:57 am": the sub-hora running inside the hora (Arcchit, 15 Dec 2026). */
+    static CharSequence subHora(WidgetCore.Now n, JSONObject hora) {
+        org.json.JSONArray ss = hora == null ? null : hora.optJSONArray("sub");
+        for (int i = 0; ss != null && i < ss.length(); i++) {
+            JSONObject s = ss.optJSONObject(i);
+            java.util.Date a = n.d(s.optString("start")), b = n.d(s.optString("end"));
+            if (a == null || b == null || n.at.before(a) || !n.at.before(b)) continue;
+            android.text.SpannableStringBuilder t = new android.text.SpannableStringBuilder();
+            t.append(WidgetCore.L("Sub-hora") + "  ", new android.text.style.RelativeSizeSpan(0.85f), 0);
+            int k = t.length();
+            t.append(s.optString("lord"));
+            t.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), k, t.length(), 0);
+            t.append("  ").append(WidgetCore.to(WidgetCore.Now.hm(s.optString("end"))));
+            return t;
+        }
+        return "";
+    }
+    /** "NEXT  Mars · 9:38–10:29 am": the label small, the name bold and in its own colour. */
+    static CharSequence next(JSONObject p, String name, Integer colour) {
+        if (p == null) return "";
+        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
+        String k = WidgetCore.L("NEXT") + "  ";
+        s.append(k, new android.text.style.RelativeSizeSpan(0.78f), 0);
+        int i = s.length();
+        s.append(name);
+        s.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), i, s.length(), 0);
+        if (colour != null) s.setSpan(new android.text.style.ForegroundColorSpan(colour), i, s.length(), 0);
+        s.append(" · ").append(WidgetCore.Now.span(p.optString("start"), p.optString("end")));
+        return s;
+    }
+    /** Shows the Choghadiya bar in the colour of its nature. */
+    static void chogBar(RemoteViews v, String q, JSONObject p, WidgetCore.Now n, int left, int ends) {
+        int good = R.id.w_chog_bar_good, bad = R.id.w_chog_bar_bad, plain = R.id.w_chog_bar_plain;
+        int on = "good".equals(q) ? good : "bad".equals(q) ? bad : plain;
+        for (int id : new int[]{good, bad, plain}) v.setViewVisibility(id, id == on ? View.VISIBLE : View.GONE);
+        timeLeft(v, n, p, on, left, ends);
+    }
+
+    /** A fixed label in the layout, in the chosen language (only for ids the widget's own layout has). */
+    protected static void label(RemoteViews v, int id, String en) { v.setTextViewText(id, WidgetCore.L(en)); }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/ClockMediumWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+import java.util.Date;
+
+/** Day Clock, wide: the clock, what is on now and for how long, the Hora, Abhijit and Rahu Kaal. */
+public class ClockMediumWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_clock_medium; }
+    @Override protected int refreshMinutes() { return 5; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        common(c, v, n, true);
+        v.setTextViewText(R.id.w_head, (WidgetCore.L("Now") + " · " + shortPlace(place)).toUpperCase());
+        JSONObject d = n.day();
+        CharSequence a = win(d, "abhijit", WidgetCore.L("Abhijit"), 0xFFE3BC68, n), r = win(d, "rahu_kaal", WidgetCore.L("Rahu Kaal"), 0xFFE07C69, n);
+        JSONObject[] ch = n.period("choghadiya"), h = n.period("horas");
+        // after Abhijit and Rahu Kaal have passed, the lines show what comes next (as on the iPhone)
+        if (a.length() == 0 && ch[1] != null) a = nextLine(WidgetCore.L("Next"), ch[1].optString("name"), DayClockArt.qualityColour(ch[1].optString("quality")), ch[1]);
+        if (r.length() == 0 && h[1] != null) r = nextLine(WidgetCore.L("Next Hora"), h[1].optString("lord"), 0, h[1]);
+        v.setTextViewText(R.id.w_ck_abhijit, a);
+        v.setTextViewText(R.id.w_ck_rahu, r);
+        v.setViewVisibility(R.id.w_ck_abhijit, a.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setViewVisibility(R.id.w_ck_rahu, r.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
+
+    static void common(Context c, RemoteViews v, WidgetCore.Now n, boolean wide) {
+        v.setImageViewBitmap(R.id.w_dial, DayClockArt.render(n, wide ? 360 : 300, true));
+        JSONObject[] ch = n.period("choghadiya"), h = n.period("horas");
+        String q = ch[0] == null ? "neutral" : ch[0].optString("quality");
+        String left = "";
+        if (ch[0] != null) {
+            Date e = n.d(ch[0].optString("end"));
+            if (e != null) {
+                long m = Math.max(0, (e.getTime() - n.at.getTime()) / 60_000);
+                left = (m >= 60 ? (m / 60) + " h " + (m % 60) : String.valueOf(m)) + " " + WidgetCore.L("min");
+            }
+        }
+        SpannableStringBuilder s = new SpannableStringBuilder();
+        String name = ch[0] == null ? "–" : ch[0].optString("name");
+        s.append(name, new StyleSpan(android.graphics.Typeface.BOLD), 0);
+        s.setSpan(new ForegroundColorSpan(DayClockArt.qualityColour(q)), 0, name.length(), 0);
+        if (wide) {
+            v.setTextViewText(R.id.w_ck_now, s);
+            v.setTextViewText(R.id.w_ck_mean, DayClockArt.meaning(q) + " · " + left + " " + WidgetCore.L("left"));
+        } else {
+            s.append(" · ").append(left);
+            v.setTextViewText(R.id.w_ck_now, s);
+        }
+        SpannableStringBuilder hs = new SpannableStringBuilder(WidgetCore.L("Hora") + " ");
+        String lord = h[0] == null ? "–" : h[0].optString("lord");
+        int i = hs.length();
+        hs.append(lord);
+        hs.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), i, hs.length(), 0);
+        if (wide && h[0] != null) hs.append(" · ").append(n.until(h[0]));
+        v.setTextViewText(R.id.w_ck_hora, hs);
+    }
+
+    /** "Next Amrit 12:13–1:56 am": the label muted, the name bold (in the Choghadiya's colour), then its times. */
+    private static CharSequence nextLine(String label, String name, int colour, JSONObject p) {
+        SpannableStringBuilder s = new SpannableStringBuilder(label + " ");
+        int i = s.length();
+        s.append(name);
+        s.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), i, s.length(), 0);
+        if (colour != 0) s.setSpan(new ForegroundColorSpan(colour), i, s.length(), 0);
+        s.append(" ").append(WidgetCore.Now.span(p.optString("start"), p.optString("end")));
+        return s;
+    }
+
+    private static CharSequence win(JSONObject d, String key, String label, int colour, WidgetCore.Now n) {
+        JSONObject w = d == null ? null : d.optJSONObject(key);
+        if (w == null) return "";
+        Date e = n.d(w.optString("end"));
+        if (e == null || !e.after(n.at)) return "";
+        SpannableStringBuilder s = new SpannableStringBuilder(label);
+        s.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, label.length(), 0);
+        s.setSpan(new ForegroundColorSpan(colour), 0, label.length(), 0);
+        s.append(" ").append(WidgetCore.Now.span(w.optString("start"), w.optString("end")));
+        return s;
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/ClockSmallWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Day Clock, small: live hands over the next 12 hours of Choghadiya and Hora; the running ones named below. */
+public class ClockSmallWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_clock_small; }
+    @Override protected int refreshMinutes() { return 5; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        ClockMediumWidget.common(c, v, n, false);
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/DayClockArt.java
+package com.grihalok.app.widget;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Calendar;
+import java.util.Date;
+
+/**
+ * Day Clock (1.2, 8 Dec 2026): the face behind the widget's live AnalogClock hands, drawn as a picture.
+ * Around a 12-hour face, the next 12 hours from now: outer ring = Choghadiyas (good, neutral, bad), inner ring = Horas
+ * by planet, outer edge = Abhijit, Rahu Kaal, Yamaganda, Gulika; a soft gold glow inside = daylight still to come.
+ * Redrawn every few minutes, so the rings always start at "now".
+ */
+final class DayClockArt {
+    private DayClockArt() {}
+
+    static int qualityColour(String q) {
+        if ("best".equals(q)) return 0xFF4FB37A;
+        if ("good".equals(q)) return 0xFF86C99A;
+        if ("bad".equals(q)) return 0xFFE07C69;
+        return 0xFFB9AE8E;
+    }
+    static int planetColour(String l) {
+        switch (l == null ? "" : l) {
+            case "Sun": case "सूर्य": return 0xFFD9A441;
+            case "Moon": case "चंद्र": return 0xFFAEB8CC;
+            case "Mars": case "मंगल": return 0xFFC4685A;
+            case "Mercury": case "बुध": return 0xFF6FA97E;
+            case "Jupiter": case "गुरु": return 0xFFE3BC68;
+            case "Venus": case "शुक्र": return 0xFFE6CFE0;
+            case "Saturn": case "शनि": return 0xFF7D8AAE;
+            default: return 0xFF9AA0B0;
+        }
+    }
+    static String meaning(String q) {
+        if ("best".equals(q)) return WidgetCore.L("Good for everything");
+        if ("good".equals(q)) return WidgetCore.L("Auspicious");
+        if ("neutral".equals(q)) return WidgetCore.L("Good for travel");
+        return WidgetCore.L("Better to wait");
+    }
+
+    static Bitmap render(WidgetCore.Now n, int px, boolean horaRing) {
+        Bitmap bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bmp);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final float R = px / 2f, cx = R, cy = R;
+
+        p.setShader(new RadialGradient(cx, cy * 0.76f, R * 1.4f, 0xFF3D4D74, 0xFF18203A, Shader.TileMode.CLAMP));
+        cv.drawCircle(cx, cy, R, p);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, px / 170f));
+        p.setColor(0x8CE3BC68);
+        cv.drawCircle(cx, cy, R - px / 340f, p);
+        p.setStyle(Paint.Style.FILL);
+
+        Calendar cal = Calendar.getInstance(n.tz);
+        cal.setTime(n.at);
+        final double h12 = cal.get(Calendar.HOUR) + cal.get(Calendar.MINUTE) / 60.0 + cal.get(Calendar.SECOND) / 3600.0;
+        final long start = n.at.getTime(), end = start + 12 * 3600_000L;
+
+        JSONArray days = n.data.optJSONArray("days");
+        // daylight still to come today
+        JSONObject today = n.day();
+        Date ss = today == null ? null : n.d(today.optString("sunset"));
+        if (ss != null && ss.getTime() > start) band(cv, p, cx, cy, 0, R * 0.62f, start, ss.getTime(), start, end, h12, 0x1AE3BC68);
+
+        for (int i = 0; days != null && i < days.length(); i++) {
+            JSONObject d = days.optJSONObject(i);
+            if (d == null) continue;
+            for (String half : new String[] { "day", "night" }) {
+                JSONObject cg = d.optJSONObject("choghadiya");
+                JSONArray ca = cg == null ? null : cg.optJSONArray(half);
+                for (int k = 0; ca != null && k < ca.length(); k++) {
+                    JSONObject x = ca.optJSONObject(k);
+                    Date a = n.d(x.optString("start")), b = n.d(x.optString("end"));
+                    if (a == null || b == null) continue;
+                    boolean on = a.getTime() <= start && start < b.getTime();
+                    int col = qualityColour(x.optString("quality"));
+                    band(cv, p, cx, cy, R * (on ? 0.76f : 0.77f), R * (on ? 0.88f : 0.87f), a.getTime() + 60_000, b.getTime() - 60_000, start, end, h12,
+                            on ? col : (col & 0x00FFFFFF) | 0x9E000000);
+                }
+                if (horaRing) {
+                    JSONObject hg = d.optJSONObject("horas");
+                    JSONArray ha = hg == null ? null : hg.optJSONArray(half);
+                    for (int k = 0; ha != null && k < ha.length(); k++) {
+                        JSONObject x = ha.optJSONObject(k);
+                        Date a = n.d(x.optString("start")), b = n.d(x.optString("end"));
+                        if (a == null || b == null) continue;
+                        boolean on = a.getTime() <= start && start < b.getTime();
+                        int col = planetColour(x.optString("lord"));
+                        band(cv, p, cx, cy, R * 0.63f, R * 0.73f, a.getTime() + 40_000, b.getTime() - 40_000, start, end, h12,
+                                on ? col : (col & 0x00FFFFFF) | 0x80000000);
+                    }
+                }
+            }
+            String[] keys = { "abhijit", "rahu_kaal", "yamaganda", "gulika" };
+            int[] cols = { 0xFFE3BC68, 0xFFE07C69, 0xFFD9A070, 0xFFA99A8A };
+            for (int k = 0; k < keys.length; k++) {
+                JSONObject w = d.optJSONObject(keys[k]);
+                if (w == null) continue;
+                Date a = n.d(w.optString("start")), b = n.d(w.optString("end"));
+                if (a != null && b != null) band(cv, p, cx, cy, R * 0.91f, R * 0.95f, a.getTime(), b.getTime(), start, end, h12, cols[k]);
+            }
+        }
+        // twelve hour ticks, the quarters longer
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < 12; i++) {
+            double t = Math.toRadians(i * 30);
+            float r1 = R * 0.97f, r2 = R * (i % 3 == 0 ? 0.90f : 0.93f);
+            p.setColor(i % 3 == 0 ? 0xE6F4EEE2 : 0x80F4EEE2);
+            p.setStrokeWidth(Math.max(1f, px / (i % 3 == 0 ? 100f : 180f)));
+            cv.drawLine(cx + r1 * (float) Math.sin(t), cy - r1 * (float) Math.cos(t), cx + r2 * (float) Math.sin(t), cy - r2 * (float) Math.cos(t), p);
+        }
+        return bmp;
+    }
+
+    /** A ring segment from a to b (ms), clipped to [start, end], at the clock angle of each moment. */
+    private static void band(Canvas cv, Paint p, float cx, float cy, float r1, float r2, long a, long b, long start, long end, double h12, int colour) {
+        long from = Math.max(a, start), to = Math.min(b, end);
+        if (to - from < 60_000) return;
+        float s = (float) ((h12 + (from - start) / 3_600_000.0) / 12 * 360) - 90f;     // Android arcs start at 3 o'clock
+        float sweep = (float) ((to - from) / 3_600_000.0 / 12 * 360);
+        Path path = new Path();
+        path.arcTo(new RectF(cx - r2, cy - r2, cx + r2, cy + r2), s, sweep, true);
+        if (r1 > 0) path.arcTo(new RectF(cx - r1, cy - r1, cx + r1, cy + r1), s + sweep, -sweep);
+        else path.lineTo(cx, cy);
+        path.close();
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(colour);
+        cv.drawPath(path, p);
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/ForYouMediumWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Right Now and For You, wide (22 Dec 2026): the running Hora and Choghadiya beside the user's own day and best hour. */
+public class ForYouMediumWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_foryou_medium; }
+    @Override protected int compactLayout() { return R.layout.w_foryou_medium_compact; }
+    @Override protected int compactBelowDp() { return 160; }   // phone-drawn (Android 11 and earlier): short widgets
+    @Override protected int refreshMinutes() { return 5; }   // the bars; the countdowns tick by themselves
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        label(v, R.id.w_k_hora, "Hora");
+        label(v, R.id.w_k_chog, "Choghadiya");
+        v.setTextViewText(R.id.w_place, (WidgetCore.L("RIGHT NOW") + " · " + n.hm(n.at)).toUpperCase());
+        JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
+        v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
+        timeLeft(v, n, h[0], R.id.w_hora_bar, R.id.w_hora_left, R.id.w_hora_sub);
+        CharSequence sh = subHora(n, h[0]);
+        v.setTextViewText(R.id.w_hora_subh, sh.length() > 0 ? sh : (h[1] == null ? "" : next(h[1], h[1].optString("lord"), null)));
+        String q = ch[0] == null ? null : ch[0].optString("quality");
+        v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
+        v.setTextColor(R.id.w_chog, qualityColour(c, q));
+        v.setTextColor(R.id.w_chog_left, qualityColour(c, q));
+        chogBar(v, q, ch[0], n, R.id.w_chog_left, R.id.w_chog_sub);
+        v.setTextViewText(R.id.w_chog_next, ch[1] == null ? "" : next(ch[1], ch[1].optString("name"), qualityColour(c, ch[1].optString("quality"))));
+        boolean mine = !WidgetCore.me(c).isEmpty();
+        JSONObject y = mine ? n.yourDay() : null;
+        if (y == null) {
+            v.setViewVisibility(R.id.w_yd_box, View.GONE);
+            v.setViewVisibility(R.id.w_yd_none, View.VISIBLE);
+            v.setTextViewText(R.id.w_yd_none, WidgetCore.L(mine ? "Reading your day…" : "Choose your chart in the app: tap the star beside it in Saved"));
+            return;
+        }
+        v.setViewVisibility(R.id.w_yd_box, View.VISIBLE);
+        v.setViewVisibility(R.id.w_yd_none, View.GONE);
+        YourDayParts.fill(c, v, n, y, WidgetCore.meName(c), "FOR YOU");
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/HoraAlertReceiver.java
+package com.grihalok.app.widget;
+
+import android.Manifest;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+
+import com.grihalok.app.MainActivity;
+import com.grihalok.app.R;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TimeZone;
+
+/**
+ * Hora alerts from the Horas Ahead widget (1.3.2). TOGGLE: a card was tapped; set an alarm for the moment that hora
+ * begins, or cancel the one already set. FIRE: the alarm went off; show the notification. The start times with an
+ * alert pending are kept in the "navgraha-hora-alerts" preferences so the widget can mark them with a bell.
+ */
+public class HoraAlertReceiver extends BroadcastReceiver {
+    static final String TOGGLE = "com.grihalok.app.HORA_ALERT_TOGGLE";
+    static final String FIRE = "com.grihalok.app.HORA_ALERT_FIRE";
+    private static final String PREFS = "navgraha-hora-alerts", KEY = "on", CHANNEL = "hora";
+
+    static boolean canNotify(Context c) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm == null || nm.areNotificationsEnabled();
+    }
+
+    private static Set<String> all(Context c) {
+        return new HashSet<>(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, new HashSet<>()));
+    }
+    private static void save(Context c, Set<String> s) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY, s).apply();
+    }
+    /** Start times ("yyyy-MM-ddTHH:mm|timezone" keys trimmed to the time) of alerts still to come. */
+    static Set<String> pending(Context c) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> out = new HashSet<>();
+        long now = System.currentTimeMillis();
+        for (String k : all(c)) {
+            long at = sp.getLong("at." + k, 0);
+            if (at > now) out.add(k);
+        }
+        return out;
+    }
+
+    private static Date parse(String s, String tz) {
+        try {
+            SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.UK);
+            f.setTimeZone(TimeZone.getTimeZone(tz));
+            return f.parse(s.substring(0, 16));
+        } catch (Exception e) { return null; }
+    }
+
+    private static PendingIntent fireIntent(Context c, Intent src, int flags) {
+        Intent i = new Intent(c, HoraAlertReceiver.class).setAction(FIRE).setData(src.getData());
+        if (src.getExtras() != null) i.putExtras(src.getExtras());
+        return PendingIntent.getBroadcast(c, 0, i, flags | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    @Override
+    public void onReceive(Context c, Intent in) {
+        String act = in.getAction(), start = in.getStringExtra("start");
+        if (start == null || start.length() < 16) return;
+        String key = start.substring(0, 16);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        Set<String> on = all(c);
+        SharedPreferences.Editor ed = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        if (TOGGLE.equals(act)) {
+            if (on.contains(key)) {
+                PendingIntent pi = fireIntent(c, in, PendingIntent.FLAG_NO_CREATE);
+                if (pi != null && am != null) am.cancel(pi);
+                on.remove(key);
+                ed.remove("at." + key);
+            } else {
+                Date when = parse(start, in.getStringExtra("timezone"));
+                if (when == null || when.getTime() <= System.currentTimeMillis() + 5000 || am == null) return;
+                PendingIntent pi = fireIntent(c, in, PendingIntent.FLAG_UPDATE_CURRENT);
+                // on time where the phone allows exact alarms, else within a few minutes
+                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTime(), pi);
+                else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTime(), pi);
+                on.add(key);
+                ed.putLong("at." + key, when.getTime());
+            }
+        } else if (FIRE.equals(act)) {
+            notify(c, in);
+            on.remove(key);
+            ed.remove("at." + key);
+        } else return;
+        ed.putStringSet(KEY, on).apply();
+        try { WidgetCore.refreshAll(c); } catch (Exception ignored) {}
+    }
+
+    private static void notify(Context c, Intent in) {
+        if (!canNotify(c)) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        boolean hi = "hi".equals(WidgetCore.lang(c));
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, hi ? "होरा अलर्ट" : "Hora alerts", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription(hi ? "विजेट से चुनी गई होरा आरंभ होने पर" : "When a hora you chose on the Horas Ahead widget begins");
+            nm.createNotificationChannel(ch);
+        }
+        String lord = in.getStringExtra("lord"), start = in.getStringExtra("start"), end = in.getStringExtra("end");
+        String[] p = HoraTilesWidget.planet(lord == null ? "" : lord);
+        String name = hi ? p[1] : p[0];
+        WidgetCore.lang = hi ? "hi" : "en";
+        String span = WidgetCore.Now.span(start, end), place = in.getStringExtra("place");
+        String title = HoraTilesWidget.glyph(lord) + " " + (hi ? name + " होरा आरंभ" : name + " Hora begins");
+        String body = (hi ? span : name + " hora, " + span) + (place == null || place.isEmpty() ? "" : " · " + place);
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent tap = PendingIntent.getActivity(c, 4243, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(c, CHANNEL) : new android.app.Notification.Builder(c);
+        b.setSmallIcon(R.drawable.w_stat_hora).setContentTitle(title).setContentText(body).setColor(HoraTilesWidget.colour(lord == null ? "" : lord))
+                .setAutoCancel(true).setContentIntent(tap).setWhen(System.currentTimeMillis()).setShowWhen(true);
+        nm.notify(("hora" + start).hashCode(), b.build());
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/HoraMediumWidget.java
+package com.grihalok.app.widget;
+
+import com.grihalok.app.R;
+
+/** Horas Ahead, medium: the hora now and the next 4. */
+public class HoraMediumWidget extends HoraTilesWidget {
+    @Override protected int layout() { return R.layout.w_hora_medium; }
+    @Override protected int cards() { return 4; }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/HoraTilesWidget.java
+package com.grihalok.app.widget;
+
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import com.grihalok.app.MainActivity;
+import com.grihalok.app.R;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Horas Ahead (1.3.2, design "E2 Tiles", chosen by Arcchit on 16 Dec 2026): the hora running now as a tile in its
+ * planet's colour with a countdown ring, and the horas after it as cards. Tapping a card sets a one-off alert for the
+ * moment that hora begins (tap again to cancel), see HoraAlertReceiver. Without notification permission the cards open
+ * the app (navgraha://alerts), which asks once.
+ */
+public abstract class HoraTilesWidget extends BaseWidget {
+    /** How many upcoming horas the size shows as cards. */
+    protected abstract int cards();
+    protected boolean showHindi() { return true; }      // the Hindi name under each tile (not on the small size)
+    protected boolean bigHero() { return false; }
+    protected boolean heroHindi() { return true; }
+    @Override protected int refreshMinutes() { return 10; }
+    @Override protected boolean ticks() { return true; }   // the hora now and its countdown
+
+    // root, glyph disc, alert edge, glyph, name, Hindi name, time, bell, glow, colour bar (glass look, 17 Dec 2026)
+    static final int[][] T = {
+        { R.id.w_t0, R.id.w_t0_disc, R.id.w_t0_ring, R.id.w_t0_g, R.id.w_t0_n, R.id.w_t0_h, R.id.w_t0_t, R.id.w_t0_bell, R.id.w_t0_glow, R.id.w_t0_bar },
+        { R.id.w_t1, R.id.w_t1_disc, R.id.w_t1_ring, R.id.w_t1_g, R.id.w_t1_n, R.id.w_t1_h, R.id.w_t1_t, R.id.w_t1_bell, R.id.w_t1_glow, R.id.w_t1_bar },
+        { R.id.w_t2, R.id.w_t2_disc, R.id.w_t2_ring, R.id.w_t2_g, R.id.w_t2_n, R.id.w_t2_h, R.id.w_t2_t, R.id.w_t2_bell, R.id.w_t2_glow, R.id.w_t2_bar },
+        { R.id.w_t3, R.id.w_t3_disc, R.id.w_t3_ring, R.id.w_t3_g, R.id.w_t3_n, R.id.w_t3_h, R.id.w_t3_t, R.id.w_t3_bell, R.id.w_t3_glow, R.id.w_t3_bar },
+        { R.id.w_t4, R.id.w_t4_disc, R.id.w_t4_ring, R.id.w_t4_g, R.id.w_t4_n, R.id.w_t4_h, R.id.w_t4_t, R.id.w_t4_bell, R.id.w_t4_glow, R.id.w_t4_bar },
+        { R.id.w_t5, R.id.w_t5_disc, R.id.w_t5_ring, R.id.w_t5_g, R.id.w_t5_n, R.id.w_t5_h, R.id.w_t5_t, R.id.w_t5_bell, R.id.w_t5_glow, R.id.w_t5_bar },
+    };
+
+    // ---------------------------------------------------------------- the seven planets
+    static final String[][] PLANETS = {   // English, Hindi, glyph, colour, pale card (light mode)
+        { "Sun", "सूर्य", "☉", "D86A2C", "FBE3D2" }, { "Moon", "चंद्र", "☽", "5B86C2", "DDE7F5" },
+        { "Mars", "मंगल", "♂", "C23B2C", "F7DAD5" }, { "Mercury", "बुध", "☿", "3E8F4E", "DCEEDF" },
+        { "Jupiter", "गुरु", "♃", "C98E22", "F7E8C8" }, { "Venus", "शुक्र", "♀", "C2427E", "F6DCE8" },
+        { "Saturn", "शनि", "♄", "4C5BB0", "DEE1F4" } };
+    static String[] planet(String lord) {
+        for (String[] p : PLANETS) if (p[0].equals(lord) || p[1].equals(lord)) return p;
+        return PLANETS[4];
+    }
+    /** The glyph as text, not emoji (♀ and ♂ otherwise turn into coloured emoji on some phones). */
+    static String glyph(String lord) { return planet(lord)[2] + "︎"; }
+    static int colour(String lord) { return 0xFF000000 | Integer.parseInt(planet(lord)[3], 16); }
+    static int soft(String lord, boolean dark) {
+        if (!dark) return 0xFF000000 | Integer.parseInt(planet(lord)[4], 16);
+        return mix(colour(lord), 0xFF1F2944, 0.26f);
+    }
+    static int mix(int a, int b, float t) {   // t of a over b
+        int r = (int) (((a >> 16) & 255) * t + ((b >> 16) & 255) * (1 - t));
+        int g = (int) (((a >> 8) & 255) * t + ((b >> 8) & 255) * (1 - t));
+        int bl = (int) ((a & 255) * t + (b & 255) * (1 - t));
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+    static boolean dark(Context c) {
+        String s = style(c);
+        if (s.equals("clear-light")) return true;
+        if (s.equals("clear-dark")) return false;
+        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** The hora running now and the ones after it, on past sunrise into the next day of the feed. */
+    static List<JSONObject> ahead(WidgetCore.Now n, int count) {
+        List<JSONObject> all = new ArrayList<>();
+        JSONArray days = n.data.optJSONArray("days");
+        int from = Math.max(0, n.dayIndex());
+        for (int i = from; days != null && i < days.length(); i++) {
+            JSONObject h = days.optJSONObject(i).optJSONObject("horas");
+            if (h == null) continue;
+            for (String half : new String[] { "day", "night" }) {
+                JSONArray a = h.optJSONArray(half);
+                for (int j = 0; a != null && j < a.length(); j++) all.add(a.optJSONObject(j));
+            }
+        }
+        List<JSONObject> out = new ArrayList<>();
+        for (JSONObject x : all) {
+            Date e = n.d(x.optString("end"));
+            if (e != null && e.after(n.at)) out.add(x);
+            if (out.size() >= count) break;
+        }
+        return out;
+    }
+
+    @Override
+    protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        boolean hi = "hi".equals(WidgetCore.lang), dk = dark(c);
+        List<JSONObject> up = ahead(n, cards() + 1);
+        if (up.isEmpty()) { v.setViewVisibility(R.id.w_body, View.GONE); v.setViewVisibility(R.id.w_wait, View.VISIBLE); return; }
+        JSONObject cur = up.get(0);
+        String lord = cur.optString("lord");
+
+        // the hora now
+        v.setInt(R.id.w_hero_bg, "setColorFilter", colour(lord));
+        v.setTextViewText(R.id.w_hero_cap, bigHero()
+                ? (hi ? "अभी की होरा · " : "HORA NOW · ") + n.hm(n.at).toUpperCase()
+                : (hi ? "अभी" : "NOW"));
+        v.setTextViewText(R.id.w_hero_glyph, glyph(lord));
+        v.setTextViewText(R.id.w_hero_name, bigHero() ? lord + (hi ? " होरा" : " Hora") : lord);
+        if (!hi && heroHindi()) { v.setTextViewText(R.id.w_hero_hi, planet(lord)[1] + " होरा"); v.setViewVisibility(R.id.w_hero_hi, View.VISIBLE); }
+        else v.setViewVisibility(R.id.w_hero_hi, View.GONE);
+        v.setTextViewText(R.id.w_hero_until, bigHero() ? WidgetCore.Now.span(cur.optString("start"), cur.optString("end"))
+                : WidgetCore.to(WidgetCore.Now.hm(cur.optString("end"))));
+        Date a = n.d(cur.optString("start")), b = n.d(cur.optString("end"));
+        long now = n.at.getTime();
+        int left = (a == null || b == null || !b.after(a)) ? 0 : (int) Math.max(0, Math.min(1000, (b.getTime() - now) * 1000 / (b.getTime() - a.getTime())));
+        v.setProgressBar(R.id.w_hero_ring, 1000, left, false);
+        if (b != null && android.os.Build.VERSION.SDK_INT >= 24) {
+            long base = android.os.SystemClock.elapsedRealtime() + (b.getTime() - System.currentTimeMillis());
+            v.setChronometer(R.id.w_hero_left, base, "%s", true);
+            v.setChronometerCountDown(R.id.w_hero_left, true);
+        }
+
+        // the cards
+        boolean can = HoraAlertReceiver.canNotify(c);
+        Set<String> on = HoraAlertReceiver.pending(c);
+        int text = dk ? 0xFFF7F2E9 : 0xFF2F2B26, muted = dk ? 0xFFC5CBD8 : 0xFF5B544A;
+        JSONObject firstOn = null;
+        for (int i = 0; i < T.length && i < cards(); i++) {
+            int[] t = T[i];
+            JSONObject h = i + 1 < up.size() ? up.get(i + 1) : null;
+            if (h == null) { v.setViewVisibility(t[0], View.INVISIBLE); continue; }
+            v.setViewVisibility(t[0], View.VISIBLE);
+            String l = h.optString("lord"), st = h.optString("start");
+            String key = st.length() >= 16 ? st.substring(0, 16) : st;
+            boolean set = on.contains(key);
+            if (set && firstOn == null) firstOn = h;
+            int pc = colour(l);
+            v.setInt(t[1], "setColorFilter", pc);                    // the glyph sits on a soft disc of its colour
+            v.setInt(t[1], "setImageAlpha", set ? 130 : (dk ? 70 : 48));
+            v.setInt(t[8], "setColorFilter", pc);                    // and a glow around it
+            v.setInt(t[8], "setImageAlpha", set ? 150 : (dk ? 95 : 70));
+            v.setInt(t[9], "setColorFilter", pc);                    // the colour bar along the bottom
+            v.setViewVisibility(t[2], set ? View.VISIBLE : View.GONE);
+            v.setInt(t[2], "setColorFilter", pc);
+            v.setViewVisibility(t[7], set ? View.VISIBLE : View.GONE);
+            v.setInt(t[7], "setColorFilter", pc);
+            v.setTextViewText(t[3], glyph(l));
+            v.setTextColor(t[3], dk ? mix(colour(l), 0xFFFFFFFF, 0.75f) : colour(l));
+            v.setTextViewText(t[4], l);
+            v.setTextColor(t[4], text);
+            if (showHindi() && !hi) { v.setTextViewText(t[5], planet(l)[1]); v.setTextColor(t[5], muted); v.setViewVisibility(t[5], View.VISIBLE); }
+            else v.setViewVisibility(t[5], View.GONE);
+            v.setTextViewText(t[6], dayTag(n, st) + WidgetCore.Now.hm(st));
+            v.setTextColor(t[6], muted);
+            click(v, t[0], can ? toggle(c, h, n, place) : allow(c));
+        }
+
+        // the line above the cards
+        v.setTextViewText(R.id.w_hd_cap, WidgetCore.L("COMING UP"));
+        v.setTextColor(R.id.w_hd_cap, dk ? 0xFFEDC26C : 0xFF8A651F);
+        if (!can) {
+            v.setTextViewText(R.id.w_hd_hint, hi ? "अलर्ट चालू करने हेतु टैप करें" : "tap to allow alerts");
+            v.setTextColor(R.id.w_hd_hint, muted);
+        } else if (firstOn != null) {
+            String l = firstOn.optString("lord"), t2 = WidgetCore.Now.hm(firstOn.optString("start"));
+            v.setTextViewText(R.id.w_hd_hint, hi ? l + " अलर्ट " + t2 : l + " alert at " + t2);
+            v.setTextColor(R.id.w_hd_hint, colour(l));
+        } else {
+            v.setTextViewText(R.id.w_hd_hint, hi ? "अलर्ट हेतु टैप करें" : "tap to set an alert");
+            v.setTextColor(R.id.w_hd_hint, muted);
+        }
+    }
+
+    /** "Thu " when the hora begins on another calendar day than today. */
+    static String dayTag(WidgetCore.Now n, String s) {
+        if (s == null || s.length() < 10 || s.substring(0, 10).equals(n.todayCivil())) return "";
+        Date x = n.d(s);
+        return x == null ? "" : n.fmt(x, "EEE") + " ";
+    }
+
+    private static PendingIntent toggle(Context c, JSONObject h, WidgetCore.Now n, JSONObject place) {
+        String st = h.optString("start");
+        Intent i = new Intent(c, HoraAlertReceiver.class).setAction(HoraAlertReceiver.TOGGLE)
+                .setData(Uri.parse("navgraha-hora:" + st))
+                .putExtra("lord", h.optString("lord")).putExtra("start", st).putExtra("end", h.optString("end"))
+                .putExtra("timezone", n.data.optString("timezone", "Asia/Kolkata")).putExtra("place", shortPlace(place));
+        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent allow(Context c) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("navgraha://alerts"), c, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 4242, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/MoonArt.java
+package com.grihalok.app.widget;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+
+/** The Moon as it is lit (1.3.2): a disc, the lit part between the bright limb and the terminator, a few maria. */
+final class MoonArt {
+    private MoonArt() {}
+
+    /** elongation in degrees: 0 new, 180 full; waxing is lit on the right. */
+    static Bitmap render(int px, double elongation, boolean dark) {
+        Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        float r = px / 2f * 0.86f, cx = px / 2f, cy = px / 2f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        // a soft glow of moonlight around the disc (glass look, 17 Dec 2026)
+        p.setShader(new android.graphics.RadialGradient(cx, cy, px / 2f, new int[] { dark ? 0x59FFECBE : 0x33E8C987, dark ? 0x26FFECBE : 0x14E8C987, 0x00FFECBE },
+                new float[] { 0.78f, 0.88f, 1f }, Shader.TileMode.CLAMP));
+        c.drawCircle(cx, cy, px / 2f, p);
+        p.setShader(null);
+        p.setColor(dark ? 0xFF2A3557 : 0xFFD9D2C3);
+        c.drawCircle(cx, cy, r, p);
+        Path lit = lit(cx, cy, r, elongation);
+        p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, 0xFFFFF6DC, 0xFFE8C987, Shader.TileMode.CLAMP));
+        c.drawPath(lit, p);
+        p.setShader(null);
+        c.save();
+        c.clipPath(lit);
+        float[][] maria = { { .28f, -.22f, .17f, .35f }, { .42f, .25f, .11f, .28f }, { -.30f, .32f, .09f, .25f }, { -.36f, -.30f, .13f, .22f } };
+        for (float[] m : maria) {
+            p.setColor(((int) (m[3] * 255) << 24) | 0xC9A964);
+            c.drawCircle(cx + m[0] * r, cy + m[1] * r, m[2] * r, p);
+        }
+        c.restore();
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1, px / 120f));
+        p.setColor(dark ? 0x24FFFFFF : 0x80B9A983);
+        c.drawCircle(cx, cy, r, p);
+        return b;
+    }
+
+    static Path lit(float cx, float cy, float r, double elongation) {
+        double e = elongation % 360; if (e < 0) e += 360;
+        boolean waxing = e <= 180;
+        float k = (float) Math.cos(Math.toRadians(e)), side = waxing ? 1 : -1;
+        Path p = new Path();
+        int n = 48;
+        for (int i = 0; i <= n; i++) {                       // the bright limb, top to bottom
+            double t = -Math.PI / 2 + Math.PI * i / n;
+            float x = cx + side * r * (float) Math.cos(t), y = cy + r * (float) Math.sin(t);
+            if (i == 0) p.moveTo(x, y); else p.lineTo(x, y);
+        }
+        for (int i = n; i >= 0; i--) {                       // the terminator, bottom to top
+            double t = -Math.PI / 2 + Math.PI * i / n;
+            p.lineTo(cx + side * r * k * (float) Math.cos(t), cy + r * (float) Math.sin(t));
+        }
+        p.close();
+        return p;
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/MoonMediumWidget.java
+package com.grihalok.app.widget;
+
+import com.grihalok.app.R;
+
+/** Moon, Tithi and Nakshatra, medium. */
+public class MoonMediumWidget extends MoonWidget {
+    @Override protected int layout() { return R.layout.w_moon_medium; }
+    @Override protected int size() { return 1; }
+    @Override protected int compactLayout() { return R.layout.w_moon_medium_compact; }   // short: tighter, the Nakshatra name always shows
+    @Override protected int compactBelowDp() { return 160; }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/MoonPageReceiver.java
+package com.grihalok.app.widget;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+/** The Moon widget's buttons (1.3.2): 0 today, 1 tomorrow, 2 the next Purnima or Amavasya. Back to today after 20 minutes. */
+public class MoonPageReceiver extends BroadcastReceiver {
+    static final String ACTION = "com.grihalok.app.MOON_PAGE";
+    private static final String PREFS = "navgraha-moon";
+    static final long HOLD = 20 * 60_000L;
+
+    static int page(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return System.currentTimeMillis() - sp.getLong("at", 0) < HOLD ? sp.getInt("page", 0) : 0;
+    }
+
+    @Override
+    public void onReceive(Context c, Intent in) {
+        if (!ACTION.equals(in.getAction())) return;
+        int p = Math.max(0, Math.min(2, in.getIntExtra("page", 0)));
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("page", p).putLong("at", System.currentTimeMillis()).apply();
+        try { WidgetCore.refreshAll(c); } catch (Exception ignored) {}
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/MoonSmallWidget.java
+package com.grihalok.app.widget;
+
+import com.grihalok.app.R;
+
+/** Moon, Tithi and Nakshatra, small. */
+public class MoonSmallWidget extends MoonWidget {
+    @Override protected int layout() { return R.layout.w_moon_small; }
+    @Override protected int size() { return 0; }
+    @Override protected int compactLayout() { return R.layout.w_moon_small_compact; }
+    @Override protected int compactBelowDp() { return 160; }   // phone-drawn (Android 11 and earlier): short widgets
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/MoonWidget.java
+package com.grihalok.app.widget;
+
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import com.grihalok.app.R;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Date;
+
+/**
+ * Moon, Tithi and Nakshatra (1.3.2; mock of 16 Dec 2026, Arcchit: "course group wording", third button Purnima /
+ * Amavasya). The Moon drawn as it is lit, the tithi with its group and time left, and the nakshatra with its lord,
+ * deity and the course group's lines (sent by /api/widget). The buttons step between today, tomorrow and the next
+ * Purnima or Amavasya (MoonPageReceiver); after 20 minutes the widget is back on today.
+ */
+public abstract class MoonWidget extends BaseWidget {
+    protected abstract int size();          // 0 small, 1 medium, 2 large
+    @Override protected int refreshMinutes() { return 10; }
+
+    static final String[] HI_T = { "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी" };
+    static final String[] EN_T = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
+
+    /** 0 = Shukla Pratipada … 14 = Purnima, 15 = Krishna Pratipada … 29 = Amavasya. */
+    static int index(String name) {
+        if (name.contains("Purnima") || name.contains("पूर्णिमा")) return 14;
+        if (name.contains("Amavasya") || name.contains("अमावस्या")) return 29;
+        boolean k = name.startsWith("Krishna") || name.startsWith("कृष्ण");
+        int n = 0;
+        for (int i = 0; i < 14; i++) if (name.endsWith(EN_T[i]) || name.endsWith(HI_T[i])) n = i;
+        return (k ? 15 : 0) + n;
+    }
+    /** The next festival or vrat, today's first (merged from the Festivals widget, Arcchit 22 Dec 2026). */
+    static void festival(RemoteViews v, WidgetCore.Now n, boolean hi) {
+        JSONArray up = n.upcoming();
+        JSONObject u = up.length() > 0 ? up.optJSONObject(0) : null;
+        JSONArray fs = u == null ? null : u.optJSONArray("festivals");
+        if (fs == null || fs.length() == 0) { v.setViewVisibility(R.id.w_f_box, View.GONE); return; }
+        v.setViewVisibility(R.id.w_f_box, View.VISIBLE);
+        JSONObject first = fs.optJSONObject(0);
+        for (int i = 0; i < fs.length(); i++) if (fs.optJSONObject(i).optBoolean("major")) { first = fs.optJSONObject(i); break; }
+        String name = first.optString("name");
+        if (fs.length() > 1) name += hi ? " +" + (fs.length() - 1) + " और" : " +" + (fs.length() - 1) + " more";
+        v.setTextViewText(R.id.w_f_when, n.when(u.optString("date")).toUpperCase());
+        v.setTextViewText(R.id.w_f_name, name);
+    }
+    static String last(String s) { int i = s.lastIndexOf(' '); return i >= 0 ? s.substring(i + 1) : s; }
+
+    /** What one page shows. */
+    static final class Facts {
+        String label; JSONObject tithi, nak; String paksha; int index; double elong; double progress = -1;
+        int lit() { return (int) Math.round((1 - Math.cos(Math.toRadians(elong))) / 2 * 100); }
+    }
+
+    static Facts facts(WidgetCore.Now n, int page, boolean hi) {
+        Facts f = new Facts();
+        JSONArray lunar = n.data.optJSONArray("lunar");
+        if (page == 2 && lunar != null && lunar.length() > 0) {
+            JSONObject l = lunar.optJSONObject(0);
+            JSONArray ts = l.optJSONArray("tithi"), ns = l.optJSONArray("nakshatra");
+            if (ts != null && ts.length() > 0) {
+                boolean full = "Purnima".equals(l.optString("kind"));
+                f.tithi = ts.optJSONObject(Math.min(l.optInt("focus", 0), ts.length() - 1));
+                f.nak = ns == null ? null : ns.optJSONObject(0);
+                f.index = full ? 14 : 29; f.elong = full ? 180 : 0;
+                f.paksha = hi ? (full ? "शुक्ल" : "कृष्ण") : (full ? "Shukla" : "Krishna");
+                f.label = (hi ? (full ? "पूर्णिमा" : "अमावस्या") : l.optString("kind")) + " · " + n.when(l.optString("date"));
+                return f;
+            }
+        }
+        WidgetCore.Now m = n;
+        if (page == 1 && n.nextDay() != null) {
+            Date s = n.d(n.nextDay().optString("sunrise"));
+            if (s != null) m = new WidgetCore.Now(n.data, new Date(s.getTime() + 60_000L));
+        }
+        f.tithi = m.running("tithi"); f.nak = m.running("nakshatra");
+        if (f.tithi == null) return null;
+        f.index = index(f.tithi.optString("name"));
+        double frac = 0.5;
+        Date a = m.d(f.tithi.optString("start")), b = m.d(f.tithi.optString("end"));
+        if (a != null && b != null && b.after(a)) frac = Math.max(0, Math.min(1, (m.at.getTime() - a.getTime()) / (double) (b.getTime() - a.getTime())));
+        f.elong = (f.index + frac) * 12;
+        if (page == 0) f.progress = frac;
+        boolean k = f.index >= 15;
+        f.paksha = hi ? (k ? "कृष्ण" : "शुक्ल") : (k ? "Krishna" : "Shukla");
+        f.label = WidgetCore.L(page == 1 ? "Tomorrow" : "Today");
+        return f;
+    }
+
+    private static PendingIntent go(Context c, int page) {
+        Intent i = new Intent(c, MoonPageReceiver.class).setAction(MoonPageReceiver.ACTION).putExtra("page", page)
+                .setData(Uri.parse("navgraha-moon:" + page));
+        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    @Override
+    protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        boolean hi = "hi".equals(WidgetCore.lang), dk = HoraTilesWidget.dark(c);
+        int page = size() == 0 ? 0 : MoonPageReceiver.page(c);
+        Facts f = facts(n, page, hi);
+        if (f == null) { v.setViewVisibility(R.id.w_body, View.GONE); v.setViewVisibility(R.id.w_wait, View.VISIBLE); return; }
+        float dp = c.getResources().getDisplayMetrics().density;
+        v.setImageViewBitmap(R.id.w_m_moon, MoonArt.render((int) ((size() == 0 ? 60 : size() == 1 ? 140 : 104) * dp), f.elong, dk));
+        String tname = f.tithi.optString("name"), shortName = last(tname), lit = f.lit() + "% " + (hi ? "प्रकाशित" : "lit");
+        String nakName = f.nak == null ? "" : f.nak.optString("name");
+        v.setTextViewText(R.id.w_m_tithi, shortName);
+        v.setTextViewText(R.id.w_m_ncap, size() == 2 ? (hi ? "दिन का नक्षत्र" : "NAKSHATRA OF THE DAY") : (hi ? "नक्षत्र" : "NAKSHATRA"));
+        v.setTextViewText(R.id.w_m_nak, nakName);
+        if (size() == 0) {
+            v.setTextViewText(R.id.w_m_cap, hi ? "तिथि" : "TITHI");
+            v.setTextViewText(R.id.w_m_sub, f.paksha + " · " + lit);
+            // when the Tithi and Nakshatra end (spacing fix, 22 Dec 2026)
+            v.setTextViewText(R.id.w_m_tend, n.until(f.tithi));
+            String lord0 = f.nak == null ? "" : f.nak.optString("lord", "");
+            v.setTextViewText(R.id.w_m_nend, (lord0.isEmpty() ? "" : (hi ? "स्वामी " : "Lord ") + lord0 + " · ") + n.until(f.nak));
+            festival(v, n, hi);
+            return;
+        }
+        v.setTextViewText(R.id.w_m_cap, hi ? "तिथि · " + f.paksha + " पक्ष" : "TITHI · " + f.paksha.toUpperCase() + " PAKSHA");
+        String g = f.tithi.optString("group", "");
+        v.setTextViewText(R.id.w_m_group, g.toUpperCase());
+        v.setViewVisibility(R.id.w_m_group, g.isEmpty() ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.w_m_until, n.until(f.tithi));
+        String lord = f.nak == null ? "" : f.nak.optString("lord", "");
+        if (size() == 1) {
+            v.setTextViewText(R.id.w_m_lit, lit);
+            if (f.progress >= 0) {
+                v.setViewVisibility(R.id.w_m_bar, View.VISIBLE); v.setViewVisibility(R.id.w_m_label, View.GONE);
+                v.setProgressBar(R.id.w_m_bar, 1000, (int) (f.progress * 1000), false);
+            } else {
+                v.setViewVisibility(R.id.w_m_bar, View.GONE); v.setViewVisibility(R.id.w_m_label, View.VISIBLE);
+                v.setTextViewText(R.id.w_m_label, f.label);
+            }
+            v.setTextViewText(R.id.w_m_nsub, (lord.isEmpty() ? "" : (hi ? "स्वामी " : "Lord ") + lord + " · ") + n.until(f.nak));
+            note(v, f, hi, dk);
+            click(v, R.id.w_m_prev, go(c, (page + 2) % 3));
+            click(v, R.id.w_m_next, go(c, (page + 1) % 3));
+            return;
+        }
+        // large
+        v.setTextViewText(R.id.w_m_lit, lit + (f.progress < 0 ? " · " + f.label : ""));
+        int pos = f.index % 15, gold = dk ? 0xFFEDC26C : 0xFF9A6F1E, now = dk ? 0xFFFFF8EC : 0xFF2E3A56, rest = dk ? 0x40FFFFFF : 0x2E2F2B26;
+        SpannableStringBuilder dots = new SpannableStringBuilder();
+        for (int i = 0; i < 15; i++) {
+            int s0 = dots.length();
+            dots.append("●");
+            dots.setSpan(new ForegroundColorSpan(i < pos ? gold : i == pos ? now : rest), s0, dots.length(), 0);
+            if (i == pos) dots.setSpan(new RelativeSizeSpan(1.45f), s0, dots.length(), 0);
+        }
+        v.setTextViewText(R.id.w_m_dots, dots);
+        v.setTextViewText(R.id.w_m_dfrom, hi ? "प्रतिपदा" : "Pratipada");
+        v.setTextViewText(R.id.w_m_dto, pakshaEnd(n, f.index >= 15, hi));
+        String deity = f.nak == null ? "" : f.nak.optString("deity", "");
+        StringBuilder sub = new StringBuilder();
+        if (!lord.isEmpty()) sub.append(hi ? "स्वामी " : "Lord ").append(lord).append(" · ");
+        if (!deity.isEmpty()) sub.append(hi ? "देवता " : "Deity ").append(deity).append(" · ");
+        sub.append(n.until(f.nak));
+        v.setTextViewText(R.id.w_m_nsub, sub.toString());
+        note(v, f, hi, dk);
+        JSONArray lunar = n.data.optJSONArray("lunar");
+        String third = lunar != null && lunar.length() > 0 ? lunar.optJSONObject(0).optString("kind") : "Purnima";
+        if (hi) third = "Purnima".equals(third) ? "पूर्णिमा" : "अमावस्या";
+        String[] labels = { WidgetCore.L("Today"), WidgetCore.L("Tomorrow"), third };
+        int[] ids = { R.id.w_m_b0, R.id.w_m_b1, R.id.w_m_b2 };
+        for (int i = 0; i < 3; i++) {
+            v.setTextViewText(ids[i], labels[i]);
+            boolean on = i == page;
+            v.setInt(ids[i], "setBackgroundResource", on ? R.drawable.w_btn_on : R.drawable.w_gbtn);
+            v.setTextColor(ids[i], on ? (dk ? 0xFF1F2944 : 0xFFFFFFFF) : (dk ? 0xFFF7F2E9 : 0xFF2F2B26));
+            click(v, ids[i], go(c, i));
+        }
+    }
+
+    /** The nakshatra's course line: "FIERCE  Good for confronting opponents and demolition; keep … for another day." */
+    static void note(RemoteViews v, Facts f, boolean hi, boolean dk) {
+        String grp = f.nak == null ? "" : f.nak.optString("group", ""), good = f.nak == null ? "" : f.nak.optString("good", ""), avoid = f.nak == null ? "" : f.nak.optString("avoid", "");
+        if (grp.isEmpty() || good.isEmpty()) { v.setViewVisibility(R.id.w_m_note, View.GONE); return; }
+        boolean harsh = grp.equals("Fierce") || grp.equals("Sharp") || grp.equals("उग्र") || grp.equals("तीक्ष्ण");
+        SpannableStringBuilder note = new SpannableStringBuilder(grp.toUpperCase());
+        note.setSpan(new ForegroundColorSpan(harsh ? (dk ? 0xFFFFB09F : 0xFF9A3A2C) : (dk ? 0xFFEDC26C : 0xFF9A6F1E)), 0, note.length(), 0);
+        note.setSpan(new RelativeSizeSpan(0.78f), 0, note.length(), 0);
+        note.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), 0, note.length(), 0);
+        note.append("  ").append(hi ? good + " के लिए शुभ; " + avoid + " किसी और दिन के लिए रखें।" : "Good for " + good + "; keep " + avoid + " for another day.");
+        v.setTextViewText(R.id.w_m_note, note);
+        v.setViewVisibility(R.id.w_m_note, View.VISIBLE);
+    }
+
+    /** "Purnima, Wed 23 Dec" (Shukla) or "Amavasya, Thu 7 Jan" (Krishna). */
+    static String pakshaEnd(WidgetCore.Now n, boolean krishna, boolean hi) {
+        JSONArray lunar = n.data.optJSONArray("lunar");
+        for (int i = 0; lunar != null && i < lunar.length(); i++) {
+            JSONObject l = lunar.optJSONObject(i);
+            if (!(krishna ? "Amavasya" : "Purnima").equals(l.optString("kind"))) continue;
+            Date d = n.d(l.optString("date") + "T12:00");
+            String name = hi ? (krishna ? "अमावस्या" : "पूर्णिमा") : l.optString("kind");
+            return d == null ? name : name + ", " + n.fmt(d, "EEE d MMM");
+        }
+        return "";
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/NowMediumWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Right Now, wide: Hora and Choghadiya, each with a time-left bar, a live countdown and what comes next; Abhijit and Rahu Kaal. */
+public class NowMediumWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_now_medium; }
+    @Override protected int refreshMinutes() { return 5; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        label(v, R.id.w_k_hora, "Hora");
+        label(v, R.id.w_k_chog, "Choghadiya");
+        label(v, R.id.w_k_abhijit, "Abhijit ");
+        label(v, R.id.w_k_rahu, "Rahu Kaal ");
+        JSONObject d = n.day();
+        JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
+        v.setTextViewText(R.id.w_head, (WidgetCore.L("Right now") + " · " + n.hm(n.at)).toUpperCase());
+        v.setTextViewText(R.id.w_place, shortPlace(place).toUpperCase());
+        v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
+        timeLeft(v, n, h[0], R.id.w_hora_bar, R.id.w_hora_left, R.id.w_hora_sub);
+        v.setTextViewText(R.id.w_hora_subh, subHora(n, h[0]));
+        v.setTextViewText(R.id.w_hora_next, h[1] == null ? "" : next(h[1], h[1].optString("lord"), null));
+        String q = ch[0] == null ? null : ch[0].optString("quality");
+        v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
+        v.setTextColor(R.id.w_chog, qualityColour(c, q));
+        v.setTextColor(R.id.w_chog_left, qualityColour(c, q));
+        chogBar(v, q, ch[0], n, R.id.w_chog_left, R.id.w_chog_sub);
+        v.setTextViewText(R.id.w_chog_next, ch[1] == null ? "" : next(ch[1], ch[1].optString("name"), qualityColour(c, ch[1].optString("quality"))));
+        JSONObject a = d.optJSONObject("abhijit"), r = d.optJSONObject("rahu_kaal");
+        if (a != null) {
+            v.setTextViewText(R.id.w_abhijit, WidgetCore.Now.span(a.optString("start"), a.optString("end")));
+            v.setViewVisibility(R.id.w_abhijit_box, View.VISIBLE);
+        } else v.setViewVisibility(R.id.w_abhijit_box, View.GONE);
+        if (r != null) v.setTextViewText(R.id.w_rahu, WidgetCore.Now.span(r.optString("start"), r.optString("end")));
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/NowSmallWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Right Now, small: the running Hora and Choghadiya, each with a time-left bar and a live countdown. */
+public class NowSmallWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_now_small; }
+    @Override protected int refreshMinutes() { return 5; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        label(v, R.id.w_k_hora, "Hora");
+        label(v, R.id.w_k_chog, "Choghadiya");
+        JSONObject[] h = n.period("horas"), ch = n.period("choghadiya");
+        v.setTextViewText(R.id.w_head, (WidgetCore.L("Now") + " · " + n.hm(n.at)).toUpperCase());
+        v.setTextViewText(R.id.w_hora, h[0] == null ? "–" : h[0].optString("lord"));
+        timeLeft(v, n, h[0], R.id.w_hora_bar, R.id.w_hora_left, R.id.w_hora_sub);
+        v.setTextViewText(R.id.w_hora_subh, subHora(n, h[0]));
+        String q = ch[0] == null ? null : ch[0].optString("quality");
+        v.setTextViewText(R.id.w_chog, ch[0] == null ? "–" : ch[0].optString("name"));
+        v.setTextColor(R.id.w_chog, qualityColour(c, q));
+        v.setTextColor(R.id.w_chog_left, qualityColour(c, q));
+        chogBar(v, q, ch[0], n, R.id.w_chog_left, R.id.w_chog_sub);
+        v.setTextViewText(R.id.w_chog_next, ch[1] == null ? "" : next(ch[1], ch[1].optString("name"), qualityColour(c, ch[1].optString("quality"))));   // spacing fix, 22 Dec 2026
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/PakshiWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Pancha Pakshi, small: the chosen birth bird's main activity and sub-period now. */
+public class PakshiWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_pakshi; }
+    private static String q(String activity) { return "Ruling".equals(activity) ? "good" : "Dying".equals(activity) ? "bad" : null; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        String bird = WidgetCore.bird(c);
+        if (bird.isEmpty() && n.data.optJSONObject("pakshi") != null) bird = n.data.optJSONObject("pakshi").optString("bird", "");   // My Chart's bird (22 Dec 2026)
+        JSONObject[] p = bird.isEmpty() ? null : n.pakshi();
+        if (p == null) {
+            v.setViewVisibility(R.id.w_body, View.GONE);
+            v.setViewVisibility(R.id.w_wait, View.VISIBLE);
+            if (bird.isEmpty()) v.setTextViewText(R.id.w_wait, WidgetCore.L("Choose your birth bird in the app: More > Home Screen Widgets"));
+            return;
+        }
+        label(v, R.id.w_k_sub, "Sub-period");
+        label(v, R.id.w_k_pp, "Pancha Pakshi");
+        label(v, R.id.w_k_now, "Now");
+        String main = p[0].optString("activity"), sub = p[1].optString("activity");
+        v.setTextViewText(R.id.w_head, WidgetCore.L(bird).toUpperCase());
+        v.setTextViewText(R.id.w_pp_main, WidgetCore.L(main));
+        v.setTextColor(R.id.w_pp_main, qualityColour(c, q(main)));
+        v.setTextViewText(R.id.w_pp_until, WidgetCore.to(WidgetCore.Now.hm(p[0].optString("end"))));
+        v.setTextViewText(R.id.w_pp_sub, WidgetCore.L(p[1].optString("bird")) + " · " + WidgetCore.L(sub));
+        v.setTextViewText(R.id.w_pp_sub_until, WidgetCore.to(WidgetCore.Now.hm(p[1].optString("end"))));
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/TodaySmallWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Today's Panchang, small: tithi, nakshatra, yoga, karana, sunrise and sunset. */
+public class TodaySmallWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_today_small; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        JSONObject d = n.day(), t = n.running("tithi"), k = n.running("nakshatra");
+        v.setTextViewText(R.id.w_head, n.fmt(n.at, "EEE d MMM").toUpperCase());
+        v.setTextViewText(R.id.w_paksha, firstWord(n.name(t)));
+        v.setTextViewText(R.id.w_tithi, lastWord(n.name(t)));
+        v.setTextViewText(R.id.w_nak, n.name(k) + "  " + n.until(k));
+        small(v, n, R.id.w_yoga_row, R.id.w_l_yoga, R.id.w_yoga, "Yoga", n.running("yoga"));
+        small(v, n, R.id.w_kar_row, R.id.w_l_kar, R.id.w_kar, "Karana", n.running("karana"));
+        v.setTextViewText(R.id.w_rise, "↑ " + WidgetCore.Now.hm(d.optString("sunrise")));
+        v.setTextViewText(R.id.w_set, "↓ " + WidgetCore.Now.hm(d.optString("sunset")));
+    }
+
+    static void small(RemoteViews v, WidgetCore.Now n, int row, int l, int val, String label, JSONObject o) {
+        if (o == null) { v.setViewVisibility(row, View.GONE); return; }
+        v.setViewVisibility(row, View.VISIBLE);
+        label(v, l, label);
+        v.setTextViewText(val, n.name(o));
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/WidgetArt.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AnalogClock;
+import android.widget.Chronometer;
+import android.widget.FrameLayout;
+import android.widget.RemoteViews;
+import android.widget.TextView;
+
+import androidx.core.content.res.ResourcesCompat;
+
+import com.grihalok.app.R;
+
+import java.util.Calendar;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * EB Garamond in every widget, on every Android phone (Arcchit, 22 Dec 2026).
+ *
+ * Launchers draw widgets themselves and no longer accept an app's own fonts, and some phones (Oppo, Vivo and others)
+ * swap even the system serif for their own face. So each widget is drawn here, inside the app, from its own layout and
+ * data, with EB Garamond, at the size the phone gives it, and the home screen shows that picture. The real layout stays
+ * on top of the picture, invisible, so every tap still lands where it should.
+ *
+ * Pictures do not tick by themselves: countdowns read in whole minutes and the widgets redraw each minute; the Day
+ * Clock's hands are drawn at the minute too. Text is drawn at 100% size whatever the phone's text-size setting, so a
+ * phone with large text cannot push a widget out of shape.
+ */
+final class WidgetArt {
+    private static Typeface regular, semibold;
+
+    private WidgetArt() {}
+
+    private static void fonts(Context c) {
+        if (regular != null) return;
+        try {
+            regular = ResourcesCompat.getFont(c, R.font.w_ebg_regular);
+            semibold = ResourcesCompat.getFont(c, R.font.w_ebg_semibold);
+        } catch (Exception e) {
+            regular = null; semibold = null;
+        }
+    }
+
+    /** The widget as a picture, wDp x hDp; null when it cannot be drawn (the plain widget is shown instead). */
+    /** True when the last picture had text that did not fit (cut off or overflowing): the caller tries a tighter version. */
+    static volatile boolean clipped = false;
+
+    static Bitmap render(Context c, RemoteViews v, int wDp, int hDp, int[] ids, android.graphics.RectF[] at) {
+        return render(c, v, wDp, hDp, ids, at, 1f);
+    }
+
+    /** As above, with the text at textScale (1 = normal; below 1 shrinks the text to fit a short widget). */
+    static Bitmap render(Context c, RemoteViews v, int wDp, int hDp, int[] ids, android.graphics.RectF[] at, float textScale) {
+        if (wDp <= 0 || hDp <= 0) return null;
+        fonts(c);
+        if (regular == null || semibold == null) return null;
+        final Bitmap[] out = { null };
+        final CountDownLatch done = new CountDownLatch(1);
+        Runnable job = () -> {
+            try { out[0] = draw(c, v, wDp, hDp, ids, at, textScale); } catch (Throwable ignored) { out[0] = null; } finally { done.countDown(); }
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) job.run();
+        else {
+            new Handler(Looper.getMainLooper()).post(job);
+            try { done.await(4, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        }
+        return out[0];
+    }
+
+    private static Bitmap draw(Context c, RemoteViews v, int wDp, int hDp, int[] ids, android.graphics.RectF[] at, float textScale) {
+        Configuration cf = new Configuration(c.getResources().getConfiguration());
+        cf.fontScale = textScale;                                // the picture does not follow the phone's text size
+        Context cc = c.createConfigurationContext(cf);
+        float d = cc.getResources().getDisplayMetrics().density;
+        // keep the picture within what a widget may carry (about 4 MB)
+        float scale = Math.min(1f, (float) Math.sqrt(1_000_000.0 / Math.max(1f, wDp * d * hDp * d)));
+        int w = Math.max(1, Math.round(wDp * d)), h = Math.max(1, Math.round(hDp * d));
+        View root = v.apply(cc, new FrameLayout(cc));
+        long now = SystemClock.elapsedRealtime();
+        java.util.List<AnalogClock> clocks = new java.util.ArrayList<>();
+        restyle(root, now, clocks);
+        root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, w, h);
+        clipped = overflows(root, root, w, h);
+        squashed(root);                                          // a line with no room is left out, never drawn as dots
+        // where each tappable view sits, in dp, for the picture's tap zones
+        for (int i = 0; ids != null && i < ids.length; i++) {
+            View t = root.findViewById(ids[i]);
+            if (t == null || t.getVisibility() != View.VISIBLE || !(root instanceof ViewGroup)) continue;
+            Rect r = new Rect();
+            t.getDrawingRect(r);
+            ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
+            at[i] = new android.graphics.RectF(r.left / d, r.top / d, r.right / d, r.bottom / d);
+        }
+        Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        cv.scale(scale, scale);
+        root.draw(cv);
+        for (AnalogClock k : clocks) hands(cc, cv, root, k);
+        return b;
+    }
+
+    /** Hides text squeezed below the height of one of its lines (its space stays, so nothing else moves). */
+    private static void squashed(View x) {
+        if (x.getVisibility() != View.VISIBLE) return;
+        if (x instanceof TextView) {
+            TextView t = (TextView) x;
+            if (t.getText().length() > 0 && t.getHeight() > 0 && t.getHeight() < t.getLineHeight() * 0.8f) t.setVisibility(View.INVISIBLE);
+            if (t.getText().length() > 0 && t.getHeight() > 0 && cutByParent(t)) t.setVisibility(View.INVISIBLE);
+            if (t.getText().length() > 0 && t.getHeight() == 0) t.setVisibility(View.INVISIBLE);
+        }
+        if (x instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) x;
+            for (int i = 0; i < g.getChildCount(); i++) squashed(g.getChildAt(i));
+        }
+    }
+
+    /** Any visible text cut off: taller than its box, or its box outside the widget. */
+    /** True when less than 80% of the text's height lies inside its parent box (it would show half cut). */
+    private static boolean cutByParent(TextView t) {
+        if (!(t.getParent() instanceof ViewGroup)) return false;
+        ViewGroup g = (ViewGroup) t.getParent();
+        int inside = Math.min(t.getBottom(), g.getHeight() - g.getPaddingBottom()) - Math.max(t.getTop(), g.getPaddingTop());
+        return inside < t.getHeight() * 0.8f;
+    }
+
+    private static boolean overflows(View root, View x, int w, int h) {
+        if (x.getVisibility() != View.VISIBLE) return false;
+        if (x instanceof TextView && x.getWidth() > 0) {
+            TextView t = (TextView) x;
+            android.text.Layout l = t.getLayout();
+            if (l != null && t.getText().length() > 0) {
+                int lines = Math.min(l.getLineCount(), Math.max(1, t.getMaxLines()));
+                int need = l.getLineBottom(lines - 1) + t.getCompoundPaddingTop() + t.getCompoundPaddingBottom();
+                if (need > t.getHeight() + 2) return true;
+            }
+            Rect r = new Rect();
+            t.getDrawingRect(r);
+            if (root instanceof ViewGroup) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
+            if (r.bottom > h + 1 || r.right > w + 1 || r.top < -1) return true;
+        }
+        if (x instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) x;
+            for (int i = 0; i < g.getChildCount(); i++) if (overflows(root, g.getChildAt(i), w, h)) return true;
+        }
+        return false;
+    }
+
+    /** EB Garamond on every piece of text; countdowns in whole minutes; the clock's hands left for hands(). */
+    private static void restyle(View x, long now, java.util.List<AnalogClock> clocks) {
+        if (x instanceof AnalogClock) { clocks.add((AnalogClock) x); x.setVisibility(View.INVISIBLE); return; }
+        if (x instanceof TextView) {
+            TextView t = (TextView) x;
+            Typeface old = t.getTypeface();
+            boolean bold = old != null && old.isBold();
+            t.setTypeface(bold ? semibold : regular, Typeface.NORMAL);
+            if (t instanceof Chronometer) {
+                Chronometer k = (Chronometer) t;
+                k.stop();
+                long left = Math.max(0, k.getBase() - now);
+                String fmt = k.getFormat();
+                String m = minutes(left);
+                k.setText(fmt != null && fmt.contains("%s") ? String.format(fmt, m) : m);
+            }
+        }
+        if (x instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) x;
+            for (int i = 0; i < g.getChildCount(); i++) restyle(g.getChildAt(i), now, clocks);
+        }
+    }
+
+    /** "7 min", "1 h 9 min": a countdown at the minute (rounded up, so it never reads 0 while time is left). */
+    static String minutes(long ms) {
+        long m = (ms + 59_999) / 60_000;
+        String min = WidgetCore.L("min");
+        return m >= 60 ? (m / 60) + " h " + (m % 60) + " " + min : m + " " + min;
+    }
+
+    /** The Day Clock's hour and minute hands at this minute, where the live clock would draw them. */
+    private static void hands(Context c, Canvas cv, View root, AnalogClock k) {
+        Rect r = new Rect();
+        k.getDrawingRect(r);
+        if (!(root instanceof ViewGroup)) return;
+        ((ViewGroup) root).offsetDescendantRectToMyCoords(k, r);
+        int side = Math.min(r.width(), r.height());
+        int cx = r.centerX(), cy = r.centerY();
+        Calendar now = Calendar.getInstance();
+        float min = now.get(Calendar.MINUTE) + now.get(Calendar.SECOND) / 60f;
+        float hour = now.get(Calendar.HOUR) + min / 60f;
+        draw(c, cv, R.drawable.w_hand_hour, cx, cy, side, hour * 30f);
+        draw(c, cv, R.drawable.w_hand_minute, cx, cy, side, min * 6f);
+    }
+
+    private static void draw(Context c, Canvas cv, int res, int cx, int cy, int side, float deg) {
+        Drawable dr = ResourcesCompat.getDrawable(c.getResources(), res, c.getTheme());
+        if (dr == null) return;
+        dr.setBounds(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2);
+        cv.save();
+        cv.rotate(deg, cx, cy);
+        dr.draw(cv);
+        cv.restore();
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/WidgetCore.java
+package com.grihalok.app.widget;
+
+// NavGraha home screen widgets: the place, the data from navgraha.grihalok.com/api/widget (kept for offline use)
+// and reading which period is running. The figures come from the same engine as the app; nothing is worked out here.
+
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+public final class WidgetCore {
+    static final String API = "https://navgraha.grihalok.com";
+    static final Class<?>[] PROVIDERS = { TodaySmallWidget.class, NowSmallWidget.class, NowMediumWidget.class, PakshiWidget.class,
+            ClockSmallWidget.class, ClockMediumWidget.class, HoraMediumWidget.class, MoonSmallWidget.class, MoonMediumWidget.class,
+            YourDaySmallWidget.class, ForYouMediumWidget.class };
+
+    private WidgetCore() {}
+
+    // ---------------------------------------------------------------- language (More > Language in the app, saved as "widget-lang")
+    static String lang = "en";
+    static String lang(Context c) {
+        String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-lang", "en");
+        return "hi".equals(s) ? "hi" : "en";
+    }
+    /** The birth bird for the Pancha Pakshi widget (More > Home Screen Widgets), or "" when none is chosen. */
+    static String bird(Context c) {
+        String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-bird", "");
+        return s == null || !s.matches("Vulture|Owl|Crow|Cock|Peacock") ? "" : s;
+    }
+    /** The user's own chart (My Chart in the app, 22 Dec 2026): "date|time|zone|lat|lon", or "" when none is chosen. */
+    static String me(Context c) {
+        try {
+            String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-me", "");
+            if (s == null || s.isEmpty()) return "";
+            String m = new JSONObject(s).optString("me", "");
+            return m.split("\\|").length == 5 ? m : "";
+        } catch (Exception e) { return ""; }
+    }
+    static String meName(Context c) {
+        try { return new JSONObject(c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-me", "{}")).optString("name", ""); }
+        catch (Exception e) { return ""; }
+    }
+    static Locale locale() { return "hi".equals(lang) ? new Locale("hi", "IN") : Locale.UK; }
+    private static final String[][] HINDI = {
+        {"Today", "आज"}, {"Tomorrow", "कल"}, {"Hora", "होरा"}, {"Choghadiya", "चौघड़िया"}, {"Now", "अभी"},
+        {"Right now", "अभी"}, {"then", "फिर"}, {"%s left", "%s शेष"}, {"NEXT", "अगला"}, {"Abhijit ", "अभिजित "}, {"Rahu Kaal ", "राहुकाल "},
+        {"SUNRISE", "सूर्योदय"}, {"SUNSET", "सूर्यास्त"}, {"MOONRISE", "चंद्रोदय"}, {"MOONSET", "चंद्रास्त"},
+        {"COMING UP", "आगामी"}, {"day", "दिन"}, {"days", "दिन"}, {"and", "और"}, {"FESTIVALS", "त्योहार"},
+        {"Connecting to the Panchang…", "पंचांग से जुड़ रहे हैं…"},
+        {"No major festival in the next six weeks", "अगले छह सप्ताह में कोई बड़ा त्योहार नहीं"},
+        {"None in the next weeks", "आने वाले सप्ताहों में कोई नहीं"},
+        {"PANCHA PAKSHI", "पंच पक्षी"}, {"Pancha Pakshi", "पंच पक्षी"}, {"Sub-period", "उप-काल"}, {"Vulture", "गिद्ध"}, {"Owl", "उल्लू"}, {"Crow", "कौआ"},
+        {"Cock", "मुर्गा"}, {"Peacock", "मोर"}, {"Ruling", "शासन"}, {"Eating", "भोजन"}, {"Walking", "गमन"},
+        {"Sleeping", "शयन"}, {"Dying", "मरण"},
+        {"Nakshatra", "नक्षत्र"}, {"Yoga", "योग"}, {"Karana", "करण"}, {"Next", "अगला"}, {"Next Hora", "अगली होरा"}, {"Sub-hora", "उप-होरा"},
+        {"min", "मिनट"}, {"left", "शेष"}, {"Abhijit", "अभिजित"}, {"Rahu Kaal", "राहुकाल"}, {"Good for everything", "सभी कार्यों के लिए शुभ"},
+        {"Auspicious", "शुभ"}, {"Good for travel", "यात्रा के लिए अच्छा"}, {"Better to wait", "प्रतीक्षा करें"},
+        {"Choose your birth bird in the app: More > Home Screen Widgets", "ऐप में अपना जन्म पक्षी चुनें: अधिक > होम स्क्रीन विजेट"},
+        {"YOUR DAY", "आपका दिन"}, {"FOR YOU", "आपके लिए"}, {"Your Best Hour", "आपका सर्वोत्तम समय"}, {"None today", "आज कोई नहीं"},
+        {"My Chart", "मेरी कुंडली"}, {"RIGHT NOW", "अभी"}, {"Reading your day…", "आपका दिन पढ़ा जा रहा है…"},
+        {"Moon", "चंद्र"}, {"Tara", "तारा"}, {"Dasha", "दशा"}, {"Best", "सर्वोत्तम"},
+        {"BEST HOUR · NOW", "सर्वोत्तम समय · अभी"}, {"Passed", "बीत गया"},
+        {"Choose your chart in the app: tap the star beside it in Saved", "ऐप में अपनी कुंडली चुनें: सहेजी में उसके पास का तारा दबाएँ"},
+    };
+    static String L(String en) {
+        if (!"hi".equals(lang)) return en;
+        for (String[] x : HINDI) if (x[0].equals(en)) return x[1];
+        return en;
+    }
+    /** "ends 9:38 am"; in Hindi "9:38 पूर्वाह्न तक". */
+    static String ends(String hm) { return "hi".equals(lang) ? hm + " तक" : "ends " + hm; }
+    static String to(String hm) { return "hi".equals(lang) ? hm + " तक" : "to " + hm; }
+
+    /** The Panchang place chosen in the app (saved by the app through Capacitor Preferences), else New Delhi. */
+    static JSONObject place(Context c) {
+        try {
+            String s = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).getString("widget-place", null);
+            if (s != null) {
+                JSONObject p = new JSONObject(s);
+                if (p.has("lat") && p.has("lon") && p.has("timezone")) return p;
+            }
+        } catch (Exception ignored) {}
+        try {
+            return new JSONObject().put("label", "New Delhi, Delhi, India").put("lat", 28.6139).put("lon", 77.209)
+                    .put("timezone", "Asia/Kolkata");
+        } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static String placeKey(JSONObject p) {
+        return p.optDouble("lat") + "|" + p.optDouble("lon") + "|" + p.optString("timezone");
+    }
+
+    /** Today's data: the saved copy while it is fresh, else a new download (falls back to the saved copy offline). */
+    static JSONObject data(Context c) {
+        SharedPreferences sp = c.getSharedPreferences("navgraha-widget", Context.MODE_PRIVATE);
+        JSONObject p = place(c);
+        lang = lang(c);
+        String bird = bird(c), me = me(c);
+        String key = lang + "|" + bird + "|" + me + "|" + placeKey(p);
+        JSONObject saved = null;
+        try {
+            String s = sp.getString("feed", null);
+            if (s != null && key.equals(sp.getString("feedPlace", ""))) saved = new JSONObject(s);
+        } catch (Exception ignored) {}
+        long age = System.currentTimeMillis() - sp.getLong("feedAt", 0);
+        if (saved != null && age < 6 * 3600_000L && hasToday(saved) && hasKarana(saved) && (me.isEmpty() || hasYourDay(saved))) return saved;
+        try {
+            String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
+                    + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird)
+                    + (me.isEmpty() ? "" : "&me=" + URLEncoder.encode(me, "UTF-8"));
+            HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
+            h.setConnectTimeout(8000); h.setReadTimeout(me.isEmpty() ? 8000 : 20000);   // Your Day takes the server a few seconds more
+            if (h.getResponseCode() == 200) {
+                InputStream in = h.getInputStream();
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] b = new byte[8192]; int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                in.close();
+                String body = out.toString("UTF-8");
+                JSONObject d = new JSONObject(body);
+                sp.edit().putString("feed", body).putString("feedPlace", key).putLong("feedAt", System.currentTimeMillis()).apply();
+                return d;
+            }
+        } catch (Exception ignored) {}
+        if (saved == null) {                     // no copy for this chart yet: the last copy for the same place still shows the Panchang
+            try {
+                String s = sp.getString("feed", null), k = sp.getString("feedPlace", "");
+                if (s != null && k.endsWith("|" + placeKey(p))) saved = new JSONObject(s);
+            } catch (Exception ignored) {}
+        }
+        return saved;
+    }
+
+    /** A copy saved before the feed carried Your Day in full (Dasha, Taras, the Moon's houses; 22 Dec 2026): fetch it again. */
+    private static boolean hasYourDay(JSONObject d) {
+        JSONArray a = d.optJSONArray("yourday");
+        if (a == null || a.length() == 0) return false;
+        JSONObject y = a.optJSONObject(0);
+        return y != null && y.has("dasha") && y.has("taras") && y.has("moons");
+    }
+
+    /** Feeds saved before 8 Dec 2026 have no karana; fetch those again. */
+    private static boolean hasKarana(JSONObject d) {
+        JSONArray a = d.optJSONArray("days");
+        return a != null && a.length() > 0 && a.optJSONObject(0).has("karana");
+    }
+
+    private static boolean hasToday(JSONObject d) {
+        try {
+            Now n = new Now(d, new Date());
+            return n.dayIndex() >= 0;
+        } catch (Exception e) { return false; }
+    }
+
+    /** Asks every NavGraha widget on the home screen to redraw (after the place changes in the app). */
+    public static void refreshAll(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (Class<?> k : PROVIDERS) {
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+            if (ids.length == 0) continue;
+            Intent i = new Intent(c, k).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+            c.sendBroadcast(i);
+        }
+    }
+
+    // ---------------------------------------------------------------- reading the data at a moment
+    static final class Now {
+        final JSONObject data;
+        final Date at;
+        final TimeZone tz;
+        private final SimpleDateFormat f;
+        private final JSONArray days;
+
+        Now(JSONObject data, Date at) {
+            this.data = data; this.at = at;
+            tz = TimeZone.getTimeZone(data.optString("timezone", "Asia/Kolkata"));
+            f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.UK);
+            f.setTimeZone(tz);
+            days = data.optJSONArray("days");
+        }
+
+        Date d(String s) {
+            if (s == null || s.length() < 16 || s.equals("null")) return null;
+            try { return f.parse(s.substring(0, 16)); } catch (Exception e) { return null; }
+        }
+        static String hm(String s) { return s == null || s.length() < 16 || s.equals("null") ? "–" : t12(s.substring(11, 16)); }
+        String hm(Date x) { SimpleDateFormat g = new SimpleDateFormat("HH:mm", Locale.UK); g.setTimeZone(tz); return t12(g.format(x)); }
+        /** "4:02–5:19 pm" (one am/pm when both ends share it), else "11:51 am–12:32 pm". */
+        static String span(String a, String b) {
+            String x = hm(a), y = hm(b); int i = x.indexOf(' '), j = y.indexOf(' ');
+            if (i > 0 && j > 0 && x.substring(i).equals(y.substring(j))) return x.substring(0, i) + "–" + y;
+            return x + "–" + y;
+        }
+        /** 12-hour clock (6 Dec 2026): "19:04" -> "7:04 pm"; in Hindi "7:04 अपराह्न". */
+        static String t12(String hhmm) {
+            try {
+                int h = Integer.parseInt(hhmm.substring(0, 2));
+                boolean hi = "hi".equals(lang);
+                String ap = h < 12 ? (hi ? "पूर्वाह्न" : "am") : (hi ? "अपराह्न" : "pm");
+                return (h % 12 == 0 ? 12 : h % 12) + hhmm.substring(2, 5) + " " + ap;
+            } catch (Exception e) { return hhmm; }
+        }
+        String fmt(Date x, String pattern) { SimpleDateFormat g = new SimpleDateFormat(pattern, locale()); g.setTimeZone(tz); return g.format(x); }
+
+        /** The Vedic day (sunrise to sunrise) running now; -1 if the data does not cover this moment. */
+        int dayIndex() {
+            for (int i = 0; i < days.length(); i++) {
+                JSONObject x = days.optJSONObject(i);
+                Date a = d(x.optString("sunrise")), b = d(x.optString("next_sunrise"));
+                if (a != null && b != null && !at.before(a) && at.before(b)) return i;
+            }
+            return -1;
+        }
+        JSONObject day() { int i = dayIndex(); return days.optJSONObject(i < 0 ? Math.min(1, days.length() - 1) : i); }
+        JSONObject nextDay() { int i = dayIndex(); return i >= 0 && i + 1 < days.length() ? days.optJSONObject(i + 1) : null; }
+
+        JSONObject running(String key) {
+            JSONArray a = day().optJSONArray(key);
+            if (a == null || a.length() == 0) return null;
+            for (int i = 0; i < a.length(); i++) {
+                Date e = d(a.optJSONObject(i).optString("end"));
+                if (e == null || e.after(at)) return a.optJSONObject(i);
+            }
+            return a.optJSONObject(a.length() - 1);
+        }
+        String name(JSONObject o) { return o == null ? "" : o.optString("name"); }
+        /** "to 9:00 pm", with the weekday when the end falls on another calendar day: "to Wed 9:00 pm". */
+        String until(JSONObject o) {
+            if (o == null) return "";
+            String e = o.optString("end"), h = hm(e);
+            Date x = d(e);
+            if (x != null && e.length() >= 10 && !e.substring(0, 10).equals(todayCivil())) h = fmt(x, "EEE") + " " + h;
+            return to(h);
+        }
+        /** "Yoga Sukarma to 8:06 am" with the label in bold (no end time when withEnd is false). */
+        CharSequence limb(String label, JSONObject o, boolean withEnd) {
+            android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(L(label));
+            b.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, b.length(), 0);
+            b.append(" ").append(name(o));
+            if (withEnd && o != null) b.append("  ").append(until(o));
+            return b;
+        }
+
+        /** [current, next] hora or choghadiya; key = "horas" or "choghadiya". */
+        JSONObject[] period(String key) {
+            JSONArray all = new JSONArray();
+            JSONObject h = day().optJSONObject(key);
+            if (h != null) {
+                JSONArray dd = h.optJSONArray("day"), nn = h.optJSONArray("night");
+                for (int i = 0; dd != null && i < dd.length(); i++) all.put(dd.opt(i));
+                for (int i = 0; nn != null && i < nn.length(); i++) all.put(nn.opt(i));
+            }
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject x = all.optJSONObject(i);
+                Date a = d(x.optString("start")), b = d(x.optString("end"));
+                if (a != null && b != null && !at.before(a) && at.before(b)) {
+                    JSONObject nx = i + 1 < all.length() ? all.optJSONObject(i + 1) : null;
+                    if (nx == null && nextDay() != null) {
+                        JSONObject nh = nextDay().optJSONObject(key);
+                        JSONArray nd = nh == null ? null : nh.optJSONArray("day");
+                        if (nd != null && nd.length() > 0) nx = nd.optJSONObject(0);
+                    }
+                    return new JSONObject[] { x, nx };
+                }
+            }
+            return new JSONObject[] { null, null };
+        }
+
+        /** [yama, sub-period] of the chosen bird running now, or null. */
+        JSONObject[] pakshi() {
+            JSONObject pk = data.optJSONObject("pakshi");
+            JSONArray pd = pk == null ? null : pk.optJSONArray("days");
+            for (int i = 0; pd != null && i < pd.length(); i++) {
+                for (String half : new String[] { "day", "night" }) {
+                    JSONObject h = pd.optJSONObject(i).optJSONObject(half);
+                    JSONArray ys = h == null ? null : h.optJSONArray("yamas");
+                    for (int j = 0; ys != null && j < ys.length(); j++) {
+                        JSONObject y = ys.optJSONObject(j);
+                        Date a = d(y.optString("start")), b = d(y.optString("end"));
+                        if (a == null || b == null || at.before(a) || !at.before(b)) continue;
+                        JSONArray ss = y.optJSONArray("subs");
+                        for (int k = 0; ss != null && k < ss.length(); k++) {
+                            JSONObject s = ss.optJSONObject(k);
+                            Date sa = d(s.optString("start")), sb = d(s.optString("end"));
+                            if (sa != null && sb != null && !at.before(sa) && at.before(sb)) return new JSONObject[] { y, s };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        /** Your Day for the Vedic day running now (from the feed's "yourday"), or null. */
+        JSONObject yourDay() {
+            JSONArray a = data.optJSONArray("yourday");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject y = a.optJSONObject(i);
+                Date s = d(y.optString("sunrise")), e = d(y.optString("next_sunrise"));
+                if (s != null && e != null && !at.before(s) && at.before(e)) return y;
+            }
+            return a != null && a.length() > 0 && dayIndex() <= 0 ? a.optJSONObject(0) : null;
+        }
+
+        String todayCivil() { return fmt(at, "yyyy-MM-dd"); }
+        int daysUntil(String date) {
+            Date a = d(todayCivil() + "T12:00"), b = d(date + "T12:00");
+            return a == null || b == null ? 0 : Math.round((b.getTime() - a.getTime()) / 86400000f);
+        }
+        String when(String date) {
+            int n = daysUntil(date);
+            if (n == 0) return L("Today");
+            if (n == 1) return L("Tomorrow");
+            Date x = d(date + "T12:00");
+            return x == null ? date : fmt(x, n < 7 ? "EEE" : "d MMM");
+        }
+        /** Upcoming days with festivals, from today on. */
+        JSONArray upcoming() {
+            JSONArray out = new JSONArray(), u = data.optJSONArray("upcoming");
+            String t = todayCivil();
+            for (int i = 0; u != null && i < u.length(); i++) {
+                JSONObject x = u.optJSONObject(i);
+                if (x.optString("date").compareTo(t) >= 0) out.put(x);
+            }
+            return out;
+        }
+
+        /** The next moment any widget shows something new. */
+        long nextChange() {
+            long best = at.getTime() + 3600_000L;
+            for (int i = 0; i < days.length(); i++) {
+                JSONObject x = days.optJSONObject(i);
+                String[] keys = { "sunrise", "sunset", "next_sunrise" };
+                for (String k : keys) best = earlier(best, d(x.optString(k)));
+                for (String k : new String[] { "tithi", "nakshatra", "yoga", "karana" }) {
+                    JSONArray a = x.optJSONArray(k);
+                    for (int j = 0; a != null && j < a.length(); j++) best = earlier(best, d(a.optJSONObject(j).optString("end")));
+                }
+                for (String k : new String[] { "horas", "choghadiya" }) {
+                    JSONObject h = x.optJSONObject(k);
+                    if (h == null) continue;
+                    for (String half : new String[] { "day", "night" }) {
+                        JSONArray a = h.optJSONArray(half);
+                        for (int j = 0; a != null && j < a.length(); j++) {
+                            best = earlier(best, d(a.optJSONObject(j).optString("start")));
+                            JSONArray sh = a.optJSONObject(j).optJSONArray("sub");      // and each sub-hora
+                            for (int m = 0; sh != null && m < sh.length(); m++) best = earlier(best, d(sh.optJSONObject(m).optString("start")));
+                        }
+                    }
+                }
+            }
+            JSONArray yd = data.optJSONArray("yourday");          // the best hour starting and ending (22 Dec 2026)
+            for (int i = 0; yd != null && i < yd.length(); i++) {
+                JSONObject b = yd.optJSONObject(i).optJSONObject("best");
+                if (b != null) { best = earlier(best, d(b.optString("start"))); best = earlier(best, d(b.optString("end"))); }
+            }
+            JSONObject pk = data.optJSONObject("pakshi");
+            JSONArray pd = pk == null ? null : pk.optJSONArray("days");
+            for (int i = 0; pd != null && i < pd.length(); i++)
+                for (String half : new String[] { "day", "night" }) {
+                    JSONObject h = pd.optJSONObject(i).optJSONObject(half);
+                    JSONArray ys = h == null ? null : h.optJSONArray("yamas");
+                    for (int j = 0; ys != null && j < ys.length(); j++) {
+                        JSONArray ss = ys.optJSONObject(j).optJSONArray("subs");
+                        for (int k = 0; ss != null && k < ss.length(); k++) best = earlier(best, d(ss.optJSONObject(k).optString("start")));
+                    }
+                }
+            Calendar c = Calendar.getInstance(tz); c.setTime(at);
+            c.add(Calendar.DAY_OF_MONTH, 1); c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 5);
+            return Math.min(best, c.getTimeInMillis());
+        }
+        private long earlier(long best, Date x) {
+            return x != null && x.after(at) && x.getTime() < best ? x.getTime() : best;
+        }
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/WidgetShots.java
+package com.grihalok.app.widget;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Date;
+
+/**
+ * Real photographs of every widget, drawn by the same code the home screen shows (22 Dec 2026), for Arcchit's approval
+ * before a build goes to phones. Only adb can start it (it needs the DUMP permission, which only the shell holds):
+ *   adb shell am broadcast -n com.grihalok.app/.widget.WidgetShots
+ * It sets the public Sample chart (1 Jan 2000, 12:00, New Delhi) and New Delhi, then saves each widget, light and dark,
+ * at a roomy size (as on a Samsung) and a short one (as on an Oppo), to Android/data/com.grihalok.app/files/shots.
+ */
+public class WidgetShots extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context c, Intent i) {
+        final PendingResult done = goAsync();
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            try { run(app); } catch (Exception e) { android.util.Log.e("WidgetShots", "failed", e); } finally { done.finish(); }
+        }).start();
+    }
+
+    private static void run(Context app) throws Exception {
+        app.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).edit()
+                .putString("widget-place", new JSONObject().put("label", "New Delhi, Delhi, India").put("lat", 28.6139)
+                        .put("lon", 77.209).put("timezone", "Asia/Kolkata").toString())
+                .putString("widget-me", new JSONObject().put("me", "2000-01-01|12:00|Asia/Kolkata|28.6139|77.209")
+                        .put("name", "Sample").toString())
+                .putString("widget-lang", "en").putString("widget-style", "card").commit();
+        JSONObject data = WidgetCore.data(app), place = WidgetCore.place(app);
+        if (data == null) throw new IllegalStateException("no data from the engine");
+        File dir = new File(app.getExternalFilesDir(null), "shots");
+        dir.mkdirs();
+        for (File f : dir.listFiles() == null ? new File[0] : dir.listFiles()) f.delete();
+        for (int night : new int[]{ Configuration.UI_MODE_NIGHT_YES, Configuration.UI_MODE_NIGHT_NO }) {
+            Configuration cf = new Configuration(app.getResources().getConfiguration());
+            cf.uiMode = (cf.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
+            Context tc = app.createConfigurationContext(cf);
+            String theme = night == Configuration.UI_MODE_NIGHT_YES ? "dark" : "light";
+            for (Class<?> k : WidgetCore.PROVIDERS) {
+                String name = k.getSimpleName();
+                boolean wide = name.contains("Medium");
+                float[][] sizes = wide ? new float[][]{ { 360, 180 }, { 340, 148 } } : new float[][]{ { 175, 180 }, { 160, 148 } };
+                String[] tag = { "roomy", "short" };
+                for (int s = 0; s < sizes.length; s++) {
+                    BaseWidget w = (BaseWidget) k.getDeclaredConstructor().newInstance();
+                    WidgetCore.Now n = new WidgetCore.Now(data, new Date());
+                    Bitmap b = w.shot(tc, n, place, sizes[s][0], sizes[s][1]);
+                    if (b == null) continue;
+                    try (FileOutputStream o = new FileOutputStream(new File(dir, theme + "-" + tag[s] + "-" + name + ".png"))) {
+                        b.compress(Bitmap.CompressFormat.PNG, 100, o);
+                    }
+                }
+            }
+        }
+        new File(dir, "done").createNewFile();
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/YourDayParts.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Date;
+
+/** The Your Day lines and the four tiles (Moon, Tara, Dasha, bird), shared by the Your Day and For You widgets
+ *  (Option A in glass, Arcchit 22 Dec 2026). */
+final class YourDayParts {
+    private YourDayParts() {}
+    static final int GOOD = 0xFF3F9A5E, BAD = 0xFFC25A42, MIXED = 0xFFC8902D, NAVY = 0xFF7D8BB0, MUTED = 0xFF9A948A;
+    private static final String[][] SHORT = { {"Sun", "Su", "सू"}, {"Moon", "Mo", "चं"}, {"Mars", "Ma", "मं"}, {"Mercury", "Me", "बु"},
+            {"Jupiter", "Ju", "गु"}, {"Venus", "Ve", "शु"}, {"Saturn", "Sa", "श"}, {"Rahu", "Ra", "रा"}, {"Ketu", "Ke", "के"} };
+
+    static String quality(String verdict) {
+        return "good".equals(verdict) ? "good" : ("gently".equals(verdict) || "quiet".equals(verdict)) ? "bad" : null;
+    }
+    static int natureColour(String n) { return "favourable".equals(n) ? GOOD : "unfavourable".equals(n) ? BAD : MIXED; }
+    static int birdColour(String a) {
+        return "Ruling".equals(a) || "Eating".equals(a) ? GOOD : "Dying".equals(a) ? BAD : "Walking".equals(a) ? MIXED : MUTED;
+    }
+    static String shortLord(String l, boolean hi) {
+        for (String[] s : SHORT) if (s[0].equals(l)) return hi ? s[2] : s[1];
+        return l;
+    }
+    static String nth(int n, boolean hi) {
+        if (hi) return n + "वाँ";
+        String s = (n % 100 >= 11 && n % 100 <= 13) ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th";
+        return n + s;
+    }
+    /** The part of a list running at this moment (start <= at < end), else the first. */
+    static JSONObject at(WidgetCore.Now n, JSONArray a) {
+        if (a == null || a.length() == 0) return null;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject x = a.optJSONObject(i);
+            Date s = n.d(x.optString("start")), e = n.d(x.optString("end"));
+            if (s != null && e != null && !n.at.before(s) && n.at.before(e)) return x;
+        }
+        return a.optJSONObject(0);
+    }
+    private static void chip(RemoteViews v, int k, int dot, int val, String label, String value, int colour) {
+        v.setTextViewText(k, label.toUpperCase());
+        v.setTextViewText(val, value);
+        v.setTextColor(dot, colour);
+    }
+
+    static void fill(Context c, RemoteViews v, WidgetCore.Now n, JSONObject y, String name, String title) {
+        boolean hi = "hi".equals(WidgetCore.lang);
+        String who = name == null || name.isEmpty() ? WidgetCore.L("My Chart") : name;
+        v.setTextViewText(R.id.w_head, (WidgetCore.L(title) + " · " + who).toUpperCase());
+        v.setTextViewText(R.id.w_yd_head, y.optString(hi ? "headline_hi" : "headline"));
+        v.setTextColor(R.id.w_yd_head, BaseWidget.qualityColour(c, quality(y.optString("verdict"))));
+        // Moon from the natal Moon, the Tara running now, the Dasha, the bird's activity now
+        JSONObject m = at(n, y.optJSONArray("moons"));
+        if (m == null) m = new JSONObject();
+        chip(v, R.id.w_c1_k, R.id.w_c1_dot, R.id.w_c1_v, WidgetCore.L("Moon"), nth(m.optInt("house", y.optInt("moon_house")), hi), natureColour(m.optString("nature")));
+        JSONObject t = at(n, y.optJSONArray("taras"));
+        chip(v, R.id.w_c2_k, R.id.w_c2_dot, R.id.w_c2_v, WidgetCore.L("Tara"),
+                t == null ? y.optString(hi ? "tara_hi" : "tara") : t.optString(hi ? "tara_hi" : "tara"), t == null ? MIXED : natureColour(t.optString("nature")));
+        JSONObject d = y.optJSONObject("dasha");
+        chip(v, R.id.w_c3_k, R.id.w_c3_dot, R.id.w_c3_v, WidgetCore.L("Dasha"),
+                d == null ? "–" : shortLord(d.optString("maha"), hi) + " · " + shortLord(d.optString("antar"), hi), NAVY);
+        JSONObject[] p = n.pakshi();
+        String bird = y.optString("bird"), act = p == null ? "" : p[0].optString("activity");
+        chip(v, R.id.w_c4_k, R.id.w_c4_dot, R.id.w_c4_v, WidgetCore.L(bird), act.isEmpty() ? "–" : WidgetCore.L(act), birdColour(act));
+        best(v, n, y, "FOR YOU".equals(title));
+    }
+
+    /** The best hour as the day goes on (22 Dec 2026): coming ("Best"), running (gold, "Best hour · now", "to 2:24 pm"),
+     *  or passed (tomorrow's best hour, or "Passed" when tomorrow has none). */
+    static void best(RemoteViews v, WidgetCore.Now n, JSONObject y, boolean wide) {
+        JSONObject b = y.optJSONObject("best");
+        Date s = b == null ? null : n.d(b.optString("start")), e = b == null ? null : n.d(b.optString("end"));
+        v.setInt(R.id.w_best_row, "setBackgroundResource", R.drawable.w_pane);   // its own pane (spacing fix, 22 Dec 2026)
+        if (b == null) {
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("Best"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.L("None today"));
+        } else if (s != null && e != null && !n.at.before(s) && n.at.before(e)) {
+            v.setInt(R.id.w_best_row, "setBackgroundResource", R.drawable.w_pane_gold);
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("BEST HOUR · NOW"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.to(WidgetCore.Now.hm(b.optString("end"))));
+        } else if (e != null && !n.at.before(e)) {
+            JSONObject t = next(n, y), tb = t == null ? null : t.optJSONObject("best");
+            v.setTextViewText(R.id.w_k_best, tb == null ? WidgetCore.L("Best") : wide ? WidgetCore.L("Best") + " · " + WidgetCore.L("Tomorrow") : WidgetCore.L("Tomorrow"));
+            v.setTextViewText(R.id.w_yd_best, tb == null ? WidgetCore.L("Passed") : WidgetCore.Now.span(tb.optString("start"), tb.optString("end")));
+        } else {
+            v.setTextViewText(R.id.w_k_best, WidgetCore.L("Best"));
+            v.setTextViewText(R.id.w_yd_best, WidgetCore.Now.span(b.optString("start"), b.optString("end")));
+        }
+    }
+    /** The day after y in the feed's Your Day list. */
+    static JSONObject next(WidgetCore.Now n, JSONObject y) {
+        JSONArray a = n.data.optJSONArray("yourday");
+        for (int i = 0; a != null && i + 1 < a.length(); i++)
+            if (a.optJSONObject(i).optString("date").equals(y.optString("date"))) return a.optJSONObject(i + 1);
+        return null;
+    }
+}
+// ==== app/android-widget/java/com/grihalok/app/widget/YourDaySmallWidget.java
+package com.grihalok.app.widget;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import com.grihalok.app.R;
+import org.json.JSONObject;
+
+/** Your Day, small (22 Dec 2026): the day read for the user's own chart, the short reason and the best hour. */
+public class YourDaySmallWidget extends BaseWidget {
+    @Override protected int layout() { return R.layout.w_yourday_small; }
+    @Override protected int compactLayout() { return R.layout.w_yourday_small_compact; }
+    @Override protected int compactBelowDp() { return 160; }   // phone-drawn (Android 11 and earlier): short widgets
+    @Override protected int refreshMinutes() { return 15; }
+    @Override protected void bind(Context c, RemoteViews v, WidgetCore.Now n, JSONObject place) {
+        boolean mine = !WidgetCore.me(c).isEmpty();
+        JSONObject y = mine ? n.yourDay() : null;
+        if (y == null) {                         // no chart chosen, or Your Day not in yet (it comes again in 15 minutes)
+            v.setViewVisibility(R.id.w_body, View.GONE);
+            v.setViewVisibility(R.id.w_wait, View.VISIBLE);
+            v.setTextViewText(R.id.w_wait, WidgetCore.L(mine ? "Reading your day…" : "Choose your chart in the app: tap the star beside it in Saved"));
+            return;
+        }
+        YourDayParts.fill(c, v, n, y, WidgetCore.meName(c), "YOUR DAY");
+    }
+}

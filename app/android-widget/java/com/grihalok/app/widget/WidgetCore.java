@@ -105,6 +105,11 @@ public final class WidgetCore {
         return p.optDouble("lat") + "|" + p.optDouble("lon") + "|" + p.optString("timezone");
     }
 
+    /** The app's version (1.4.2), sent with each call so the engine knows which widgets still need its older fields. */
+    static String appVersion(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return "0"; }
+    }
+
     /** Today's data: the saved copy while it is fresh, else a new download (falls back to the saved copy offline). */
     static JSONObject data(Context c) {
         SharedPreferences sp = c.getSharedPreferences("navgraha-widget", Context.MODE_PRIVATE);
@@ -122,7 +127,8 @@ public final class WidgetCore {
         try {
             String q = "lat=" + p.optDouble("lat") + "&lon=" + p.optDouble("lon") + "&timezone="
                     + URLEncoder.encode(p.optString("timezone"), "UTF-8") + "&lang=" + lang + (bird.isEmpty() ? "" : "&bird=" + bird)
-                    + (me.isEmpty() ? "" : "&me=" + URLEncoder.encode(me, "UTF-8"));
+                    + (me.isEmpty() ? "" : "&me=" + URLEncoder.encode(me, "UTF-8"))
+                    + "&app=" + URLEncoder.encode(appVersion(c) + " android widget", "UTF-8");   // which version asks (Step 4, 24 Dec 2026)
             HttpURLConnection h = (HttpURLConnection) new URL(API + "/api/widget?" + q).openConnection();
             h.setConnectTimeout(8000); h.setReadTimeout(me.isEmpty() ? 8000 : 20000);   // Your Day takes the server a few seconds more
             if (h.getResponseCode() == 200) {

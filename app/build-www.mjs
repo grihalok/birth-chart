@@ -2,6 +2,12 @@
 // The app version calls the live server (navgraha.grihalok.com) and adds the app screens (app-shell.js, app.css).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 const API = process.env.GL_API || "https://navgraha.grihalok.com";
+// Step 4 (24 Dec 2026): every call the app makes to the engine says which app version made it (?app=1.4.2+ios),
+// so the engine can keep old fields while that version is still on phones (see api.py, ENGINE_API)
+const VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
+const TAG_CALLS = `(function(){var base=${JSON.stringify(API.replace(/\/$/, "") + "/api/")},f=window.fetch;window.GL_APP_VER=${JSON.stringify(VERSION)};
+window.fetch=function(u,o){try{if(typeof u==="string"&&u.indexOf(base)===0&&!/[?&]app=/.test(u)){var p=(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform())||"web";
+u+=(u.indexOf("?")<0?"?":"&")+"app="+encodeURIComponent(window.GL_APP_VER+" "+p)}}catch(e){}return f.call(window,u,o)}})();`;
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www", { recursive: true });
 cpSync("../static", "www/static", { recursive: true, filter: s => !/og-birth-chart|sample\.json|static\/index\.html$|static\/panchang\.html$|panchang-page\.js$|panchang-card\.html$|home-kundli\.html$|home-courses\.html$|courses-tribute\.html$/.test(s) });
@@ -25,8 +31,8 @@ html = html
   .replace(/(<link rel="stylesheet" href="static\/styles\.css[^"]*">)/, '$1\n<link rel="stylesheet" href="static/panchang.css">\n<link rel="stylesheet" href="static/ephemeris.css">\n<link rel="stylesheet" href="static/app.css">\n<link rel="stylesheet" href="static/milan.css">\n<link rel="stylesheet" href="static/yourday.css">')
   // the chart page's scripts (static/js/, eight parts since 23 Dec 2026): Hindi before them, the app's own after them
   .replace(/((?:<script src="static\/js\/[a-z-]+\.js[^"]*"><\/script>\n?)+)/,
-    `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;</script>\n<script src="static/i18n/hi.js"></script>\n<script src="static/i18n.js"></script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/ephemeris-view.js"></script>\n<script src="static/milan-view.js"></script>\n<script src="static/share-cards.js"></script>\n<script src="static/yourday-view.js"></script>\n<script src="static/app-shell.js"></script>`);
-if (!html.includes("static/js/render.js") || !html.includes('id="f-dd"') || html.includes('id="km-sw"') || !html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css") || !html.includes("i18n.js") || !html.includes("milan-view.js") || !html.includes("milan.css") || !html.includes("yourday.css") || !html.includes("yourday-view.js")) throw new Error("index.html layout changed: app build markers not found");
+    `<script>window.GL_API = ${JSON.stringify(API)}; window.GL_APP = true;\n${TAG_CALLS}</script>\n<script src="static/i18n/hi.js"></script>\n<script src="static/i18n.js"></script>\n$1\n<script src="static/panchang-view.js"></script>\n<script src="static/ephemeris-view.js"></script>\n<script src="static/milan-view.js"></script>\n<script src="static/share-cards.js"></script>\n<script src="static/yourday-view.js"></script>\n<script src="static/app-shell.js"></script>`);
+if (!html.includes("static/js/render.js") || !html.includes('id="f-dd"') || html.includes('id="km-sw"') || !html.includes("app-shell.js") || !html.includes("app.css") || !html.includes("panchang-view.js") || !html.includes("panchang.css") || !html.includes("ephemeris-view.js") || !html.includes("ephemeris.css") || !html.includes("i18n.js") || !html.includes("milan-view.js") || !html.includes("milan.css") || !html.includes("yourday.css") || !html.includes("yourday-view.js") || !html.includes("window.GL_APP_VER")) throw new Error("index.html layout changed: app build markers not found");
 // Android launch screen: Android 12+ only lets the system splash show the app icon, so the system splash is a
 // plain colour (assets/android_splash.py) and the page shows the same launch image as the iPhone, then fades it.
 cpSync("assets/launch-web.jpg", "www/static/launch.jpg");
