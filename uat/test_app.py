@@ -212,6 +212,15 @@ def test_app_in_hindi_on_iphone(browser, coverage, app_url):
             b.click(); page.wait_for_timeout(300); english_left(page, "#result", g, found)
     every_tab(page, each_hindi)
     page.click("#dl-pdf"); page.wait_for_function("window.__gl.files.length > 0", timeout=60000)
+    # the Transit tab in Hindi (23 Dec 2026): the sky, the coming transits and On My Natal Chart
+    tab(page, "transit"); page.wait_for_selector("#tx-root .ev-list .ev"); english_left(page, "#scr-transit", "transit", found)
+    page.click('#tx-root [data-tx="all"]') if page.locator('#tx-root [data-tx="all"]').count() else None
+    page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp], .yd-shade [data-txp-cast]")
+    english_left(page, ".yd-shade", "transit chooser", found)
+    if page.locator(".yd-shade [data-txp-ok]").count():
+        page.click(".yd-shade [data-txp-ok]"); page.wait_for_selector("#tx-root svg.trring"); english_left(page, "#scr-transit", "transit natal", found)
+    else:
+        page.click(".yd-shade [data-txp-no]")
     tab(page, "ephemeris"); page.wait_for_selector("#eph-scroll table"); english_left(page, "#scr-ephemeris", "ephemeris", found)
     explore(page, "#scr-ephemeris", skip=("a[href]",))
     page.click('#lang-seg button[data-l="en"]') if page.is_visible("#lang-seg") else None

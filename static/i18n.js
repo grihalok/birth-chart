@@ -64,6 +64,10 @@
       m => `${core(m[1])} के लिए ${core(m[2])} का लग्न। भाव जन्म लग्न (${core(m[3])}) और जन्म चंद्र (${core(m[4])}) से भी गिने गए हैं।`],
     [/^For (.+)\. Times in local time; the Vedic day runs from sunrise to the next sunrise\. Swiss Ephemeris, Lahiri ayanamsa\.$/,
       m => `${core(m[1])} के लिए। समय स्थानीय हैं; वैदिक दिन सूर्योदय से अगले सूर्योदय तक चलता है। स्विस एफ़ेमेरिस, लाहिड़ी अयनांश।`],
+    // the Transit tab (23 Dec 2026, found by the Hindi test of that tab)
+    [/^Sign changes and retrograde and direct stations over the next two years, in the time of (.+)\. The Moon is left out\.$/,
+      m => `अगले दो वर्षों में राशि परिवर्तन और वक्री-मार्गी स्तंभन, ${core(m[1])} के समय में। चंद्र इसमें नहीं है।`],
+    [/^Show all (\d+) ›$/, m => `सभी ${m[1]} देखें ›`],
     [/^Sign changes and retrograde and direct stations over the next two years from (.+), in the time of (.+)\. The Moon changes sign every two and a half days and is left out\.$/,
       m => `${core(m[1])} से अगले दो वर्षों में राशि परिवर्तन और वक्री-मार्गी स्तंभन, ${core(m[2])} के समय में। चंद्र हर ढाई दिन में राशि बदलता है, इसलिए वह शामिल नहीं है।`],
     [/^Times are for (.+) \((.+)\)\. The Moon changes sign every two to three days, so it is left out of this list\.$/,
