@@ -523,6 +523,48 @@ def test_app_transit_tab_and_transits_on_the_rashi_chart(browser, coverage, app_
     page.select_option("#tx-root [data-style-sel]", "north")
 
 
+SAMPLE_SAVED = [{"id": "2000-01-01 12:00 28.614 77.209", "name": "Sample", "date": "2000-01-01", "time": "12:00", "place": "New Delhi, Delhi, India",
+                 "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "lagna": "Pisces", "moon": "Libra"},
+                {"id": "1994-08-14 06:45 28.614 77.209", "name": "Aarav", "date": "1994-08-14", "time": "06:45", "place": "Delhi, India",
+                 "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "lagna": "", "moon": ""}]
+
+
+def test_app_transits_on_my_natal_chart(browser, coverage, app_url):
+    """Transit tab, On My Natal Chart (23 Dec 2026): choose a saved chart, the birth chart inside and the transits
+    around it with degrees; remembered, changed with the name chip, South inside the houses, back to the sky."""
+    page = open_app(browser, coverage, app_url, saved=SAMPLE_SAVED)
+    tab(page, "transit"); page.wait_for_selector("#tx-root .tx-card")
+    page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp]")
+    page.click(".yd-shade [data-txp-no]"); page.wait_for_function("!document.querySelector('.yd-shade')")
+    assert page.locator('#tx-root [data-tx="sky"].on').count() == 1                    # still the sky
+    page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp]")
+    page.click('.yd-shade [data-txp="1994-08-14 06:45 28.614 77.209"]'); page.click(".yd-shade [data-txp-ok]")
+    page.wait_for_selector("#tx-root svg.trring")
+    assert page.locator("#tx-root svg.trring text.rd").count() >= 9                    # every transiting graha has its degree
+    assert "Aarav" in page.inner_text("#tx-root [data-tx='who']")
+    page.click('[data-tx="who"]'); page.wait_for_selector(".yd-shade [data-txp]")
+    page.click(".yd-shade", position={"x": 20, "y": 20}); page.wait_for_function("!document.querySelector('.yd-shade')")
+    page.select_option("#tx-root [data-style-sel]", "south")
+    page.wait_for_function("document.querySelectorAll('#tx-root text.nt.tr').length > 0 && !document.querySelector('#tx-root svg.trring')")
+    page.select_option("#tx-root [data-style-sel]", "north"); page.wait_for_selector("#tx-root svg.trring")
+    page.click('[data-tx="sky"]'); page.wait_for_function("!document.querySelector('#tx-root svg.trring')")
+    page.click('[data-tx="natal"]'); page.wait_for_selector("#tx-root svg.trring")    # remembered: no sheet this time
+    assert page.locator(".yd-shade").count() == 0
+    page.click('[data-tx="who"]'); page.click('.yd-shade [data-txp="2000-01-01 12:00 28.614 77.209"]'); page.click(".yd-shade [data-txp-ok]")
+    page.wait_for_function("document.querySelector('#tx-root [data-tx=\"who\"]').textContent.includes('Sample')")
+    page.wait_for_selector("#tx-root svg.trring")
+    # the Chart tab: the transits in the outer ring carry their degrees too
+    tab(page, "chart"); cast(page)
+    page.click('[data-jt="trn"]'); page.wait_for_selector(".ov-main svg.trring text.rd")
+
+
+def test_app_transits_on_my_natal_chart_with_no_saved_chart(browser, coverage, app_url):
+    """With nothing in Saved, On My Natal Chart offers to cast a chart first."""
+    page = open_app(browser, coverage, app_url, saved=[])
+    tab(page, "transit"); page.wait_for_selector("#tx-root .tx-card")
+    page.click('[data-tx="natal"]'); page.wait_for_selector(".yd-shade [data-txp-cast]")
+    page.click(".yd-shade [data-txp-cast]"); page.wait_for_selector("#scr-chart.on")
+
 def test_app_jaimini_readings_and_language_switch(browser, coverage, app_url):
     """Jaimini readings from The Jaimini Code (17 Dec 2026): Karakamsha, Raja Yogas, Argala, Chara Dasha reading,
     Career Periods, Periods Needing Care, Upapada and the course tile; redrawn in Hindi when the language changes."""
