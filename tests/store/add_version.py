@@ -4,7 +4,7 @@ against every new engine (Step 4, 24 Dec 2026).
     python tests/store/add_version.py 1.4.1 155 <commit> "App Store (live)"
     python tests/store/add_version.py --drop 1.3.4          # once /api/stats shows no phone uses it any more
 
-It adds the version to uat/store-versions.json and copies that commit's widget data readers (Model.swift and the
+It adds the version to tests/store/store-versions.json and copies that commit's widget data readers (Model.swift and the
 Android widget code) into tests/store/<version>/. The commit is the one the store build was made from: the Android
 build's run on GitHub, or the commit whose app/www was copied to the Mac for an iPhone build.
 """
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LIST = os.path.join(ROOT, "uat", "store-versions.json")
+LIST = os.path.join(ROOT, "tests", "store", "store-versions.json")
 
 
 def git(*a):

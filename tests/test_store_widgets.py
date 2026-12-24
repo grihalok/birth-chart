@@ -1,7 +1,7 @@
 """The home screen widgets of the app versions in the stores, read against this engine (Step 4, 24 Dec 2026).
 
 A widget on a phone keeps calling /api/widget long after its app was built, and it cannot be changed until the
-person updates the app. So for every version in uat/store-versions.json, the widgets' own data readers, as they were
+person updates the app. So for every version in tests/store/store-versions.json, the widgets' own data readers, as they were
 built (copied into tests/store/<version>/), are checked against what the engine sends today:
 
 - iPhone: Model.swift decodes the feed with Swift's Codable, which drops the whole feed (an empty widget) if one
@@ -19,7 +19,7 @@ import pytest
 import api
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STORE = json.load(open(os.path.join(HERE, "..", "uat", "store-versions.json")))
+STORE = json.load(open(os.path.join(HERE, "store", "store-versions.json")))
 VERSIONS = [s["version"] for s in STORE]
 ME = "2000-01-01|12:00|Asia/Kolkata|28.6139|77.209"      # the public Sample chart, as the app shares My Chart
 

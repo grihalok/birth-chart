@@ -84,7 +84,7 @@ Apps on phones are not all updated at once, so the engine keeps answering the wa
 - A field the apps read is never renamed, removed or given a new meaning while a version that reads it is in use: a new
   field goes beside it. `ENGINE_API` in `api.py` (sent as the `X-NavGraha-Engine` header and at `/api/version`)
   goes up by one when an old field finally goes.
-- The versions in the stores are listed in `uat/store-versions.json`. The build server builds each one's app from its
+- The versions in the stores are listed in `tests/store/store-versions.json`. The build server builds each one's app from its
   own commit and plays it through against the current engine (`uat/test_store_apps.py`), and decodes `/api/widget`
   with each one's own widget code (`tests/test_store_widgets.py`; iPhone widgets drop the whole feed if one required
   field is missing). When a version goes live: `python tests/store/add_version.py <version> <build> <commit> "<store>"`;

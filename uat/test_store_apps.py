@@ -18,7 +18,7 @@ import pytest
 from conftest import ENGINE_DIR, free_port, make_page, done, wait_up
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STORE = json.load(open(os.path.join(HERE, "store-versions.json")))
+STORE = json.load(open(os.path.join(HERE, "..", "tests", "store", "store-versions.json")))
 BROKEN = ("undefined", "NaN", "Invalid Date")
 
 

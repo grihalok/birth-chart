@@ -665,7 +665,7 @@ async def count_usage(request, call_next):
 #   - ENGINE_API goes up by one whenever such an old field is finally removed or changed, so the change is on record.
 #   - Every call from the apps says which version made it: ?app=1.4.2+ios (the app, from 1.4.2; app/build-www.mjs) or
 #     ?app=1.4.2+android+widget (the home screen widgets). Calls from older apps carry nothing and are counted apart.
-#   - The build server tests the versions in the stores (uat/store-versions.json) against this engine, screen by
+#   - The build server tests the versions in the stores (tests/store/store-versions.json) against this engine, screen by
 #     screen (uat/test_store_apps.py), and the widgets' own data reader against /api/widget (tests/test_store_widgets.py).
 ENGINE_API = 1
 _APP_TAG = re.compile(r"^(\d{1,2}\.\d{1,2}(?:\.\d{1,3})?) (ios|android|web)( widget)?$")
