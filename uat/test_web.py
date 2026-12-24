@@ -375,7 +375,11 @@ def test_western_aspects_on_the_kp_page(browser, coverage, engine, viewport):
     for k in ("pc", "tr", "pp", "tr"):
         page.click(f"[data-it=wa] [data-itk={k}]")
         assert page.locator(f"[data-it=wa] [data-itp={k}].on").count() == 1
-    page.click("#asp-now"); page.wait_for_selector(".asp-tr table.asp-t")
+    # wait for the Now answer itself: the table is already on the page, and a Now answer arriving after the date
+    # is typed redraws the box and drops the typed date (the build server, 24 Dec 2026)
+    with page.expect_response("**/api/transit*"):
+        page.click("#asp-now")
+    page.wait_for_selector(".asp-tr table.asp-t")
     page.fill("#asp-at", "2027-01-15T10:00"); page.dispatch_event("#asp-at", "change")
     page.wait_for_function("document.querySelector('#asp-at') && document.querySelector('#asp-at').value === '2027-01-15T10:00'")
     page.route("**/api/transit", lambda r: r.abort())
