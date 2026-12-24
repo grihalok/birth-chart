@@ -400,7 +400,7 @@ window.GL_T12 = window.GL_T12 || function (x) {   // "19:04" or "2026-12-06T19:0
         try {
           const label = typeof LAST.place === "string" ? LAST.place : (LAST.place && LAST.place.label) || "";
           const blob = await window.GLShareCards.day(d, label);
-          if (blob) { await window.GL_SAVE_FILE(blob, `Panchang ${+dd} ${MON[+m - 1]} ${y}.png`, "Share the Day"); return; }
+          if (blob) { await window.GL_SAVE_FILE(blob, `Panchang ${+dd} ${MON[+m - 1]} ${y}.png`, "Share the Day", window.GL_SHARE_CAPTION && window.GL_SHARE_CAPTION()); return; }
         } catch {}
       }
       try { if (CP.Share) await CP.Share.share({ title: "Day's Highlight", text, dialogTitle: "Share the Day" }); else if (navigator.share) await navigator.share({ title: "Day's Highlight", text }); else if (navigator.clipboard) await navigator.clipboard.writeText(text); } catch {}

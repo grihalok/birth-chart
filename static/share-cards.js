@@ -1,6 +1,6 @@
 /* Griha Lok share cards (15 Dec 2026): pictures to send on WhatsApp, drawn on a canvas at 1080 × 1350.
    GLShareCards.day(panchangData, placeLabel) and GLShareCards.match(milanResult) both resolve to a PNG Blob.
-   Every card ends with the NavGraha wordmark and "Get NavGraha on the App Store" (Google Play on Android).
+   Every card ends with the NavGraha wordmark, both stores and navgraha.grihalok.com/get (24 Dec 2026, Arcchit).
    17 Dec 2026 (Arcchit): the day card is now the daily X post's card (social/x-card/xcard.js): message, Panchang panel with
    Moonrise, best window, keep clear, Choghadiya and the footer with the app icon and the App Store badge. */
 "use strict";
@@ -9,14 +9,12 @@
     INK = "#2F2B26", SOFT = "#6b645a", GOOD = "#3f6b38", WARN = "#a2492f";
   const HI = () => !!(window.GL_I18N && window.GL_I18N.lang === "hi");
   const L = (en, hi) => (HI() && hi ? hi : en);
-  const store = () => {
-    const and = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "android";
-    return and ? L("Get NavGraha on Google Play", "NavGraha गूगल प्ले पर पाएँ") : L("Get NavGraha on the App Store", "NavGraha ऐप स्टोर पर पाएँ");
-  };
   const F = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px "EB Garamond", "Noto Serif Devanagari", Georgia, serif`;
   const spaced = t => /^[\x00-\x7F]*$/.test(t) ? t.toUpperCase().split("").join(String.fromCharCode(8202)) : t;   // letter-spacing for Latin only; it breaks Devanagari
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  let wordmark = null, icon = null, badge = null, H = 1350;   // H grows for a chart picture with more than one chart
+  let wordmark = null, icon = null, badge = null, play = null, H = 1350;
+  // one short link for both stores (24 Dec 2026): the server sends iPhones to the App Store and Android phones to Google Play
+  const GET = "navgraha.grihalok.com/get";   // H grows for a chart picture with more than one chart
 
   async function ready() {
     try { await Promise.all([document.fonts.load(F(800, 40)), document.fonts.load(F(600, 30)), document.fonts.load(F(400, 30, true))]); } catch {}
@@ -25,6 +23,7 @@
       try { await wordmark.decode(); } catch { wordmark = null; }
       icon = new Image(); icon.src = "static/app-share-icon.png"; try { await icon.decode(); } catch { icon = null; }
       badge = new Image(); badge.src = "static/badge-app-store-en.svg"; try { await badge.decode(); } catch { badge = null; }
+      play = new Image(); play.src = "static/badge-google-play-en.png"; try { await play.decode(); } catch { play = null; }
     }
   }
   function canvas(h = 1350) { H = h; const c = document.createElement("canvas"); c.width = W; c.height = H; return [c, c.getContext("2d")]; }
@@ -35,11 +34,11 @@
     for (const w of words) { const t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { c.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
     if (line) c.fillText(line, x, yy); return yy + lh;
   }
-  function foot(c) {
+  function foot(c) {   // both stores and the short link (24 Dec 2026): the picture may reach an iPhone or an Android phone
     c.fillStyle = NAVY_D; c.fillRect(0, H - 128, W, 128);
     if (wordmark) { const h = 44, w = wordmark.width * h / wordmark.height; c.drawImage(wordmark, 72, H - 64 - h / 2, w, h); }
-    c.textAlign = "right"; c.fillStyle = "#d5d9e4"; c.font = F(400, 25); c.fillText(L("Panchang and Kundli, every day", "पंचांग और कुंडली, हर दिन"), W - 72, H - 76);
-    c.fillStyle = GOLD; c.font = F(600, 27); c.fillText(store(), W - 72, H - 40); c.textAlign = "left";
+    c.textAlign = "right"; c.fillStyle = GOLD; c.font = F(600, 27); c.fillText(L("On the App Store and Google Play", "ऐप स्टोर और गूगल प्ले पर"), W - 72, H - 76);
+    c.fillStyle = "#d5d9e4"; c.font = F(400, 25); c.fillText(GET, W - 72, H - 40); c.textAlign = "left";
   }
   /* the footer of the day card, as on the daily X post (17 Dec 2026): app icon, Download the app, App Store badge */
   const FOOT = 236;
@@ -54,9 +53,11 @@
     if (wordmark) { const h = 52, w = wordmark.width * h / wordmark.height; c.drawImage(wordmark, tx, iy + 4, w, h); }
     c.fillStyle = "#d5d9e4"; c.font = F(400, 26); c.fillText(L("Panchang, Kundli and Muhurat, every day", "पंचांग, कुंडली और मुहूर्त, हर दिन"), tx, iy + 94);
     c.fillStyle = GOLD; c.font = F(600, 27); c.fillText(L("Download the app", "ऐप डाउनलोड करें"), tx, iy + 130);
-    if (badge) { const bh = 74, bw = badge.width * bh / badge.height; c.drawImage(badge, W - 72 - bw, y0 + 54, bw, bh); }
-    c.textAlign = "right"; c.fillStyle = "#aab1c4"; c.font = F(400, 22, true); c.fillText(L("Google Play: coming soon", "गूगल प्ले: जल्द आ रहा है"), W - 72, y0 + 166);
-    c.fillStyle = "#d5d9e4"; c.font = F(400, 22); c.fillText("grihalok.com", W - 72, y0 + 198); c.textAlign = "left";
+    // both store badges, one above the other, and the short link that opens the right store (24 Dec 2026)
+    const bh = 58;
+    if (badge) { const bw = badge.width * bh / badge.height; c.drawImage(badge, W - 72 - bw, y0 + 34, bw, bh); }
+    if (play) { const ph = bh * 1.1, pw = play.width * ph / play.height; c.drawImage(play, W - 72 - pw + pw * .035, y0 + 34 + bh + 10 - (ph - bh) / 2, pw, ph); }
+    c.textAlign = "right"; c.fillStyle = "#d5d9e4"; c.font = F(400, 22); c.fillText(GET, W - 72, y0 + 206); c.textAlign = "left";
   }
   function top(c, eyebrow, title, sub, h = 288) {
     const g = c.createLinearGradient(0, 0, W, h); g.addColorStop(0, "#24304a"); g.addColorStop(.55, NAVY); g.addColorStop(1, "#3a4766");
@@ -259,7 +260,8 @@
       if (!(save || share) || !cur) return;
       const name = fname();
       try {
-        if (window.GL_SAVE_FILE) await window.GL_SAVE_FILE(cur, name, save ? L("Save the Chart", "कुंडली सहेजें") : L("Share the Chart", "कुंडली साझा करें"));
+        if (window.GL_SAVE_FILE) await window.GL_SAVE_FILE(cur, name, save ? L("Save the Chart", "कुंडली सहेजें") : L("Share the Chart", "कुंडली साझा करें"),
+          share && window.GL_SHARE_CAPTION ? window.GL_SHARE_CAPTION() : undefined);
         else if (share && navigator.canShare && navigator.canShare({ files: [new File([cur], name, { type: "image/jpeg" })] })) await navigator.share({ files: [new File([cur], name, { type: "image/jpeg" })], title: name });
         else { const a = document.createElement("a"); a.href = URL.createObjectURL(cur); a.download = name; a.click(); }
       } catch {}

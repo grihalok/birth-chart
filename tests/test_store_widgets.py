@@ -178,3 +178,15 @@ def test_test_copy_of_the_server_is_kept_out_of_search(monkeypatch):
     monkeypatch.setattr(api, "STAGING", True)
     assert c.get("/api/version").headers["x-robots-tag"] == "noindex, nofollow"
     assert c.get("/").headers["x-robots-tag"] == "noindex, nofollow"
+
+
+def test_one_link_opens_the_right_store():
+    """navgraha.grihalok.com/get (24 Dec 2026), on every shared picture: iPhone to the App Store, Android to Google Play."""
+    from fastapi.testclient import TestClient
+    c = TestClient(api.app)
+    go = lambda ua: c.get("/get", headers={"user-agent": ua}, follow_redirects=False)
+    r = go("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15")
+    assert r.status_code == 302 and r.headers["location"].startswith("https://apps.apple.com/") and "id6843372918" in r.headers["location"]
+    assert go("Mozilla/5.0 (iPad; CPU OS 19_0 like Mac OS X)").headers["location"].startswith("https://apps.apple.com/")
+    assert go("Mozilla/5.0 (Linux; Android 15; SM-S938B) AppleWebKit/537.36").headers["location"].startswith("https://play.google.com/store/apps/details?id=com.grihalok.app")
+    assert go("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").headers["location"] == "https://www.grihalok.com/navgraha"

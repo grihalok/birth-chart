@@ -13,10 +13,10 @@ from functools import lru_cache
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -708,6 +708,20 @@ async def engine_version(request, call_next):
 # the version live in each store, for the app's update card (from 1.4.1): engine/app_release.json
 APP_RELEASE = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine", "app_release.json"),
                                                encoding="utf-8")).items() if not k.startswith("_")}
+
+
+# One link for both stores (24 Dec 2026), printed on every shared picture and sent with it: iPhones and iPads go to the
+# App Store, Android phones to Google Play, anything else to the NavGraha page on grihalok.com.
+GET_LINKS = {"ios": "https://apps.apple.com/in/app/navgraha-panchang-kundli/id6843372918?pt=129934944&ct=share",
+             "android": "https://play.google.com/store/apps/details?id=com.grihalok.app&referrer=utm_source%3Dnavgraha%26utm_medium%3Dshare",
+             "other": "https://www.grihalok.com/navgraha"}
+
+
+@app.get("/get")
+def get_the_app(request: Request):
+    ua = request.headers.get("user-agent", "")
+    kind = "android" if "Android" in ua else "ios" if re.search(r"iPhone|iPad|iPod", ua) else "other"
+    return RedirectResponse(GET_LINKS[kind], status_code=302)
 
 
 @app.get("/api/version")

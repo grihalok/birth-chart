@@ -838,3 +838,29 @@ def test_app_update_card(browser, coverage, app_url):
     page.route("**/api/version*", lambda r: r.fulfill(status=200, content_type="application/json", body="{\"engine\": 1}"))
     page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
     page.wait_for_timeout(3600); assert page.locator(".upd-shade").count() == 0; done(page, coverage)
+
+
+def test_app_shared_pictures_carry_the_get_link(browser, coverage, app_url):
+    """Shared pictures (24 Dec 2026, Arcchit): the Panchang picture, the chart picture and Share NavGraha all send
+    navgraha.grihalok.com/get, which opens the right store; in Hindi the caption is in Hindi."""
+    page = open_app(browser, coverage, app_url, platform="ios")
+    page.click("[data-dh-share]")
+    page.wait_for_function("window.__gl.shared.some(o => (o.files || []).length)")
+    day = page.evaluate("window.__gl.shared.find(o => (o.files || []).length)")
+    assert day["text"] == "From NavGraha by Griha Lok. Get the app: https://navgraha.grihalok.com/get"
+    cast(page)
+    page.click("[data-chshare]"); page.wait_for_selector(".csh-share"); page.wait_for_timeout(1200)
+    page.evaluate("window.__gl.shared = []"); page.click(".csh-share")
+    page.wait_for_function("window.__gl.shared.length > 0")
+    assert "navgraha.grihalok.com/get" in page.evaluate("window.__gl.shared[0].text")
+    page.evaluate("window.__gl.shared = []"); page.click(".csh-save"); page.wait_for_timeout(800)
+    assert "text" not in page.evaluate("window.__gl.shared[0] || {}")          # Save Image: no caption
+    if page.locator(".csh-x").count(): page.click(".csh-x")
+    tab(page, "more"); page.evaluate("window.__gl.shared = []"); page.click("#share-app")
+    page.wait_for_function("window.__gl.shared.length > 0")
+    assert page.evaluate("window.__gl.shared[0].url") == "https://navgraha.grihalok.com/get"
+    done(page, coverage)
+    page = open_app(browser, coverage, app_url, platform="android", lang="hi")
+    page.click("[data-dh-share]"); page.wait_for_function("window.__gl.shared.some(o => (o.files || []).length)")
+    assert page.evaluate("window.__gl.shared.find(o => (o.files || []).length).text") == "गृह लोक का NavGraha। ऐप पाएँ: https://navgraha.grihalok.com/get"
+    done(page, coverage)

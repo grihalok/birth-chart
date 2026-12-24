@@ -5,6 +5,10 @@
 (function () {
   const CP = (window.Capacitor && window.Capacitor.Plugins) || {};
   const SITE = "https://www.grihalok.com";
+  window.GL_GET_URL = "https://navgraha.grihalok.com/get";
+  // the caption sent with every shared picture (24 Dec 2026), so the person who gets it can tap through to the app
+  window.GL_SHARE_CAPTION = () => (window.GL_I18N && window.GL_I18N.lang === "hi"
+    ? `गृह लोक का NavGraha। ऐप पाएँ: ${window.GL_GET_URL}` : `From NavGraha by Griha Lok. Get the app: ${window.GL_GET_URL}`);
   document.body.classList.add("app");
 
   /* ------------------------------------------------------------ links: grihalok.com and others open in the browser */
@@ -62,7 +66,7 @@
   main.insertAdjacentHTML("afterbegin", KM_SW("chart"));
   const milan = mk("milan", KM_SW("milan") + '<div id="km-root"></div>');
   if (window.GLMilan) window.GLMilan.mount(document.getElementById("km-root"), { saved: () => loadAll(), book: SITE + "/services/marriage-matching", typed: true,
-    share: (blob, name) => window.GL_SAVE_FILE(blob, name, "Share the Match") });
+    share: (blob, name) => window.GL_SAVE_FILE(blob, name, "Share the Match", window.GL_SHARE_CAPTION()) });
   document.addEventListener("click", e => { const b = e.target.closest("[data-km]"); if (b) go(b.dataset.km); });
 
   /* "Cast another chart": back to an empty form */
@@ -79,12 +83,13 @@
 
   /* ------------------------------------------------------------ share the PDF report (and any file) */
   const toB64 = blob => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = bad; r.readAsDataURL(blob); });
-  window.GL_SAVE_FILE = async (blob, name, dialogTitle) => {
+  // text (24 Dec 2026): a caption sent with a shared picture, with the link that opens the right store
+  window.GL_SAVE_FILE = async (blob, name, dialogTitle, text) => {
     if (!CP.Filesystem || !CP.Share) {                          // preview in a browser: plain download
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); return;
     }
     const w = await CP.Filesystem.writeFile({ path: name, data: await toB64(blob), directory: "CACHE" });
-    try { await CP.Share.share({ title: name.replace(/\.(pdf|json)$/, ""), files: [w.uri], dialogTitle: dialogTitle || "Share the PDF report" }); }
+    try { await CP.Share.share({ title: name.replace(/\.(pdf|json)$/, ""), files: [w.uri], dialogTitle: dialogTitle || "Share the PDF report", ...(text ? { text } : {}) }); }
     catch (err) { if (!/cancel/i.test(String(err && err.message))) throw err; }
   };
 
@@ -640,9 +645,8 @@
   });
   document.getElementById("share-app").addEventListener("click", async () => {
     const text = "Cast your Vedic birth chart with NavGraha by Griha Lok: Rashi, Navamsa, all Divisional Charts, Dashas, Transits and a PDF Report.";
-    // iPhone: the website until the App Store listing exists; Android: the Play Store listing
-    const ios = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios";
-    const url = ios ? "https://www.grihalok.com/birth-chart" : "https://play.google.com/store/apps/details?id=com.grihalok.app";
+    // one link for both stores (24 Dec 2026): the server sends iPhones to the App Store and Android phones to Google Play
+    const url = window.GL_GET_URL;
     try { if (CP.Share) await CP.Share.share({ title: "NavGraha by Griha Lok", text, url, dialogTitle: "Share NavGraha" }); else if (navigator.share) await navigator.share({ title: "NavGraha by Griha Lok", text, url }); } catch {}
   });
   // themes were taken out (Arcchit, 17 Dec 2026): anyone who picked one goes back to Cream and Navy
