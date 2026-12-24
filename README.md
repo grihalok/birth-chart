@@ -77,6 +77,18 @@ charts' pictures (labels inside their houses, nothing overlapping), and fails if
 95% covered. Only sample charts are used. The Render image runs the unit tests before it builds; GitHub Actions
 (`tests.yml`) runs both on every change, and the Android and iPhone builds run them first.
 
+## Test copy of the server (24 Dec 2026)
+`navgraha-staging` on Render (srv-dcmbb4m8bjmc73fna9kg, https://navgraha-staging.onrender.com, free plan, Singapore)
+is built from the same `main` as the live server, with `GL_STAGING=1` (every answer says noindex, so it never shows in
+search). It deploys by itself on every push to `main`; the live server (`griha-lok-birth-chart`) still deploys only
+by hand, after the change has been checked on the test copy. The order for every engine or website change:
+1. push to `main`; GitHub runs the unit tests and the UAT, and the test copy rebuilds (its own build runs the unit tests again);
+2. check the change on https://navgraha-staging.onrender.com (and on a test app build pointed at it, `GL_API=https://navgraha-staging.onrender.com node build-www.mjs`, when the apps are affected);
+3. with Arcchit's yes, deploy the same commit to the live server.
+It sleeps after 15 minutes unused; the first visit after that takes about a minute. Until the secret file
+`research_token` is added to it in Render (Arcchit), it is built with `RESEARCH_OPTIONAL=1`: everything except the
+private Jaimini and Nadiamsa rules.
+
 ## Old app versions (the engine's interface)
 Apps on phones are not all updated at once, so the engine keeps answering the way every version still in use expects.
 - Every call from the app (from 1.4.2) and its widgets carries `?app=<version> <platform>`; `/api/stats` counts the
