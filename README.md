@@ -86,9 +86,10 @@ by hand, after the change has been checked on the test copy. The order for every
 1. push to `main` and deploy it to the test copy; GitHub runs the unit tests and the UAT, and the test copy's own build runs the unit tests again;
 2. check the change on https://navgraha-staging.onrender.com (and on a test app build pointed at it, `GL_API=https://navgraha-staging.onrender.com node build-www.mjs`, when the apps are affected);
 3. with Arcchit's yes, deploy the same commit to the live server.
-It sleeps after 15 minutes unused; the first visit after that takes about a minute. Until the secret file
-`research_token` is added to it in Render (Arcchit), it is built with `RESEARCH_OPTIONAL=1`: everything except the
-private Jaimini and Nadiamsa rules.
+It sleeps after 15 minutes unused; the first visit after that takes about a minute. It is built with
+`RESEARCH_OPTIONAL=1` and has no key to the private research (Arcchit's decision, 24 Dec 2026): everything except the
+Jaimini Code and Nadiamsa rules, which stay off this public test address. Changes to those rules are checked by the
+GitHub tests (which have the key) and by the live server's own build, which stops if the rules are missing.
 
 ## Old app versions (the engine's interface)
 Apps on phones are not all updated at once, so the engine keeps answering the way every version still in use expects.
