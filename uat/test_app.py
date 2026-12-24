@@ -815,13 +815,26 @@ def test_app_update_card(browser, coverage, app_url):
     page.reload(); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000); page.wait_for_timeout(3600)
     page.click('[data-upd="go"]')                                                   # Update: the App Store page
     assert page.evaluate("window.__gl.opened").pop() == "https://apps.apple.com/app/id6843372918"
-    page.close()
+    done(page, coverage)
     # Android in Hindi; a tap outside the card closes it like Later
     page = opened("android", newer, lang="hi")
     t = page.locator(".upd-sheet.and").inner_text()
     assert "Google Play पर अपडेट करें" in t and "आपकी कुंडली पर गोचर" in t and "बाद में" in t
     page.mouse.click(200, 40); assert page.locator(".upd-shade").count() == 0
-    page.close()
+    done(page, coverage)
     # up to date, or the engine has an older one: no card
     for v in (ver, "1.0.0"):
-        page = opened("android", v); assert page.locator(".upd-shade").count() == 0; page.close()
+        page = opened("android", v); assert page.locator(".upd-shade").count() == 0; done(page, coverage)
+    # the engine cannot be reached, or the person has already moved on from the Panchang: no card
+    page = make_page(browser, coverage, PHONE, native=True, platform="ios")
+    page.route("**/api/version*", lambda r: r.fulfill(status=500, body="{}"))
+    page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    page.wait_for_timeout(3600); assert page.locator(".upd-shade").count() == 0; done(page, coverage)
+    page = make_page(browser, coverage, PHONE, native=True, platform="ios")
+    page.route("**/api/version*", lambda r: r.fulfill(status=200, content_type="application/json", body=feed(newer)))
+    page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    tab(page, "chart"); page.wait_for_timeout(3600); assert page.locator(".upd-shade").count() == 0; done(page, coverage)
+    page = make_page(browser, coverage, PHONE, native=True, platform="ios")
+    page.route("**/api/version*", lambda r: r.fulfill(status=200, content_type="application/json", body="{\"engine\": 1}"))
+    page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+    page.wait_for_timeout(3600); assert page.locator(".upd-shade").count() == 0; done(page, coverage)
