@@ -1,17 +1,15 @@
 {
   "_about": "The NavGraha version live in each store, for the app's update card (Arcchit, 24 Dec 2026). Change 'version' only once the store shows it live, then deploy. 'new' is what the card lists, short, in English and Hindi.",
   "ios": {
-    "version": "1.4.0",
+    "version": "1.4.1",
     "url": "https://apps.apple.com/app/id6843372918",
     "new": {
       "en": [
-        "Your Day, read for your own chart",
-        "Your Day and For You widgets, with a new glass finish",
+        "Transits over your own birth chart, with the degree of every planet",
         "Smaller fixes and refinements"
       ],
       "hi": [
-        "आपका दिन, आपकी अपनी कुंडली के अनुसार",
-        "आपका दिन और आपके लिए विजेट, नए ग्लास रूप में",
+        "अपनी जन्म कुंडली पर गोचर, हर ग्रह के अंश के साथ",
         "कई छोटे सुधार"
       ]
     }
