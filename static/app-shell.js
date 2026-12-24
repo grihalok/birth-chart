@@ -738,6 +738,47 @@
     if (CP.App) CP.App.addListener("resume", tick);
   })();
 
+  /* ------------------------------------------------------------ Update card (1.4.1, Arcchit, 24 Dec 2026, option A)
+     When the store has a newer NavGraha than this one (the engine's /api/version, from engine/app_release.json),
+     a card slides up once, a few seconds after the app opens on the Panchang: what is new, Update on the App Store
+     or Google Play, and Later. Later keeps it away for 3 days for that version. Never while another sheet is open. */
+  const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+    for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  async function updateCard() {
+    try {
+      const plat = CP.App && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "";
+      const mine = window.GL_APP_VER, api = (window.GL_API || "").replace(/\/$/, "");
+      if (!mine || !/^(ios|android)$/.test(plat)) return;
+      const r = await fetch(`${api}/api/version`); if (!r.ok) return;
+      const st = ((await r.json()).apps || {})[plat];
+      if (!st || !newer(st.version, mine)) return;
+      let snooze = {}; try { snooze = JSON.parse(localStorage.getItem("gl-upd") || "{}"); } catch {}
+      if (snooze.v === st.version && Date.now() < snooze.until) return;
+      if (current !== "panchang" || document.querySelector(".yd-shade")) return;
+      const hi = !!(window.GL_I18N && window.GL_I18N.lang === "hi"), store = plat === "ios" ? "App Store" : "Google Play";
+      const T = hi ? { eye: "नया संस्करण", h: `NavGraha ${st.version} आ गया है`, p: `${store} पर नया संस्करण तैयार है।`, b: `${store} पर अपडेट करें`,
+          l: "बाद में", v: `आपके पास ${mine} है। आपकी सहेजी कुंडलियाँ वैसी ही रहेंगी।` }
+        : { eye: "UPDATE AVAILABLE", h: `NavGraha ${st.version} Is Here`, p: `A new version is ready on ${plat === "ios" ? "the " : ""}${store}.`,
+          b: `Update on ${plat === "ios" ? "the " : ""}${store}`, l: "Later", v: `You have ${mine}. Your saved charts stay as they are.` };
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const items = ((st.new || {})[hi ? "hi" : "en"] || []).map(t => `<li>${esc(t)}</li>`).join("");
+      const shade = document.createElement("div"); shade.className = "yd-shade upd-shade"; shade.setAttribute("data-noi18n", "");
+      shade.innerHTML = `<div class="yd-sheet upd-sheet${plat === "android" ? " and" : ""}" role="dialog" aria-label="${esc(T.h)}"><div class="upd-grab"></div>
+        <img class="upd-icon" src="static/app-share-icon.png" alt=""><div class="upd-eye">${T.eye}</div><h2>${esc(T.h)}</h2><div class="upd-rule"></div>
+        <p>${esc(T.p)}</p>${items ? `<ul class="upd-new">${items}</ul>` : ""}
+        <button type="button" class="upd-go" data-upd="go">${esc(T.b)}</button><button type="button" class="upd-later" data-upd="later">${T.l}</button>
+        <div class="upd-ver">${esc(T.v)}</div></div>`;
+      document.body.appendChild(shade);
+      const later = () => { try { localStorage.setItem("gl-upd", JSON.stringify({ v: st.version, until: Date.now() + 3 * 86400000 })); } catch {} shade.remove(); };
+      shade.addEventListener("click", e => {
+        const a = e.target.closest("[data-upd]");
+        if (e.target === shade || (a && a.dataset.upd === "later")) later();
+        else if (a && a.dataset.upd === "go") { later(); openExternal(st.url); }
+      });
+    } catch {}
+  }
+  setTimeout(updateCard, 3000);
+
   { let o = ""; try { o = sessionStorage.getItem("gl-open") || ""; sessionStorage.removeItem("gl-open"); } catch {}
     go(o === "more" ? "more" : "panchang"); }   // the app opens on today's Panchang
 

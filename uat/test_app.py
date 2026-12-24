@@ -783,3 +783,45 @@ def test_app_says_its_version_on_every_engine_call(browser, coverage, app_url):
         tags = {urllib.parse.parse_qs(urllib.parse.urlsplit(u).query).get("app", [None])[0] for u in urls}
         assert urls and tags == {f"{ver} {platform}"}, (tags, urls[:4])
         done(page, coverage)
+
+
+def test_app_update_card(browser, coverage, app_url):
+    """Update card (1.4.1, option A, 24 Dec 2026): a newer store version brings a card once, a few seconds after
+    opening; Later keeps it away for 3 days; the button opens the store page; no card when the app is up to date."""
+    import os
+    ver = json.load(open(os.path.join(__import__("conftest").APP_DIR, "app", "package.json")))["version"]
+    newer = ver.split(".")[0] + "." + ver.split(".")[1] + "." + str(int(ver.split(".")[2]) + 1)
+    feed = lambda v: json.dumps({"engine": 1, "apps": {
+        "ios": {"version": v, "url": "https://apps.apple.com/app/id6843372918", "new": {"en": ["Transits over your chart"], "hi": ["आपकी कुंडली पर गोचर"]}},
+        "android": {"version": v, "url": "https://play.google.com/store/apps/details?id=com.grihalok.app", "new": {"en": ["Transits over your chart"], "hi": ["आपकी कुंडली पर गोचर"]}}}})
+    def opened(platform, v, lang=None):
+        page = make_page(browser, coverage, PHONE, native=True, platform=platform)
+        page.route("**/api/version*", lambda r: r.fulfill(status=200, content_type="application/json", body=feed(v)))
+        if lang:
+            page.add_init_script(f"try {{ localStorage.setItem('gl-lang', {json.dumps(lang)}) }} catch (e) {{}}")
+        page.goto(app_url + "index.html"); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000)
+        page.wait_for_timeout(3600)
+        return page
+    # iPhone, a newer version: the card, then Later
+    page = opened("ios", newer)
+    card = page.locator(".upd-sheet")
+    assert card.count() == 1 and f"NavGraha {newer} Is Here" in card.inner_text()
+    assert "Update on the App Store" in card.inner_text() and f"You have {ver}." in card.inner_text() and "Transits over your chart" in card.inner_text()
+    page.click('[data-upd="later"]'); assert page.locator(".upd-shade").count() == 0
+    snooze = json.loads(page.evaluate("localStorage.getItem('gl-upd')")); assert snooze["v"] == newer
+    page.reload(); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000); page.wait_for_timeout(3600)
+    assert page.locator(".upd-sheet").count() == 0                                 # Later: not again for 3 days
+    page.evaluate("localStorage.setItem('gl-upd', JSON.stringify({v: 'x', until: 0}))")
+    page.reload(); page.wait_for_selector("#scr-panchang.on #pj-out .card", timeout=30000); page.wait_for_timeout(3600)
+    page.click('[data-upd="go"]')                                                   # Update: the App Store page
+    assert page.evaluate("window.__gl.opened").pop() == "https://apps.apple.com/app/id6843372918"
+    page.close()
+    # Android in Hindi; a tap outside the card closes it like Later
+    page = opened("android", newer, lang="hi")
+    t = page.locator(".upd-sheet.and").inner_text()
+    assert "Google Play पर अपडेट करें" in t and "आपकी कुंडली पर गोचर" in t and "बाद में" in t
+    page.mouse.click(200, 40); assert page.locator(".upd-shade").count() == 0
+    page.close()
+    # up to date, or the engine has an older one: no card
+    for v in (ver, "1.0.0"):
+        page = opened("android", v); assert page.locator(".upd-shade").count() == 0; page.close()

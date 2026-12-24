@@ -152,7 +152,11 @@ def test_engine_says_its_interface_version_and_counts_app_versions():
     c = TestClient(api.app)
     api.STATS["apps"].clear()
     r = c.get("/api/version")
-    assert r.json() == {"engine": api.ENGINE_API} and r.headers["x-navgraha-engine"] == str(api.ENGINE_API)
+    assert r.json()["engine"] == api.ENGINE_API and r.headers["x-navgraha-engine"] == str(api.ENGINE_API)
+    apps = r.json()["apps"]                     # the update card's source: each store's live version and its link
+    assert set(apps) == {"ios", "android"}
+    for a in apps.values():
+        assert re.match(r"^\d+\.\d+\.\d+$", a["version"]) and a["url"].startswith("https://") and a["new"]["en"] and len(a["new"]["hi"]) == len(a["new"]["en"])
     q = "/api/panchang?lat=28.6139&lon=77.209&timezone=Asia/Kolkata"
     c.get(q + "&app=1.4.2+ios")
     c.get(q, headers={"x-navgraha-app": "1.4.2 android"})

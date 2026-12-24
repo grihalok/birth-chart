@@ -705,9 +705,14 @@ async def engine_version(request, call_next):
     return resp
 
 
+# the version live in each store, for the app's update card (from 1.4.1): engine/app_release.json
+APP_RELEASE = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine", "app_release.json"),
+                                               encoding="utf-8")).items() if not k.startswith("_")}
+
+
 @app.get("/api/version")
 def version():
-    return {"engine": ENGINE_API}
+    return {"engine": ENGINE_API, "apps": APP_RELEASE}
 
 
 @app.get("/api/stats")
