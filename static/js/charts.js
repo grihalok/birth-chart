@@ -187,9 +187,19 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
       let bx = cell.box.slice();
       if (STYLE === "east" && cell.tri) { if (nameTop) bx[1] += 6; else bx[3] -= 6; }
       const padTop = cell.tri && !nameTop, hasPads = jai && jai.pads[s].length;
-      if (hasPads) { if (padTop) bx[1] += 16; else bx[3] -= 16; }
-      lab += place(bx, inBox, natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
-      if (hasPads) lab += padTags(jai.pads[s], padTop ? "st" : "s", cell.box);
+      /* A crowded East corner (Arcchit, 24 Dec 2026, option A): what does not fit goes on the sign name's line, where
+         the corner is widest. The Arudha tags, when their row is wider than the corner's label box; otherwise the
+         transits, when two or more grahas already share the corner. Corners that fit are drawn as before. */
+      const east = STYLE === "east" && cell.tri;
+      const padW = hasPads ? jai.pads[s].reduce((a, p) => a + p.w, 0) + 4 * (jai.pads[s].length - 1) : 0;
+      const padsByName = east && hasPads && padW > cell.box[2] - cell.box[0] - 4 && byName(s, padW);
+      const trByName = east && !padsByName && natBy[s].length && inBox.length >= 2 && byName(s, natBy[s].length * 20);
+      if (hasPads && !padsByName) { if (padTop) bx[1] += 16; else bx[3] -= 16; }
+      lab += place(bx, inBox, trByName ? [] : natBy[s], inBox.some(z => z.nk) || inBox.length <= 3 ? 1 : 2);
+      if (padsByName) lab += padTags(jai.pads[s], "name", s);
+      else if (hasPads) lab += padTags(jai.pads[s], padTop ? "st" : "s", cell.box);
+      if (trByName) { const [, , [nx, ny, an]] = E_CELL[s];
+        lab += `<text x="${an === "start" ? nx + 22 : nx - 22}" y="${ny - 1.5}" class="nt tr" text-anchor="${an}">${natBy[s].join(" ")}</text>`; }
     }
     g += lab;
     g += `<text x="200" y="192" class="ttl" text-anchor="middle"${STYLE === "east" && title.length > 15 ? ' style="font-size:12.5px"' : ""}>${esc(title)}</text><text x="200" y="214" class="sub" text-anchor="middle">Lagna ${SIGNS[lagnaSign]}</text>`;
@@ -243,6 +253,15 @@ function padBox(t, h, box) {
   const span = 17 * t.length;                       // side houses: the column takes the corner, the grahas keep the middle
   return y < 200 ? [x0, Math.max(y0, y + span), x1, y1] : [x0, y0, x1, Math.min(y1, y - span)];
 }
+// room on an East corner's sign-name line, beside the name and inside the triangle, for a row this wide
+function byName(s, w) {
+  const [p, , [nx, ny, an]] = E_CELL[s], pts = p.split(" ").map(q => q.split(",").map(Number));
+  const y = ny - 5, x0 = an === "start" ? nx + 22 : nx - 22 - w, x1 = x0 + w;
+  const inside = (x, yy) => { let c = false;           // point in the triangle
+    for (let i = 0, j = 2; i < 3; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > yy) !== (yj > yy) && x < (xj - xi) * (yy - yi) / (yj - yi) + xi) c = !c; } return c; };
+  return [y - 7, y + 7].every(yy => inside(x0, yy) && inside(x1, yy));
+}
 function padTags(t, kind, where) {
   if (!t.length) return "";
   const tag = (p, x, y) => p.key
@@ -250,6 +269,8 @@ function padTags(t, kind, where) {
     : `<text x="${x}" y="${y + .5}" class="pd" dominant-baseline="middle">${p.t}</text>`;
   const row = (x, y, an) => { const tw = t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1); let cx = an === "start" ? x : an === "end" ? x - tw : x - tw / 2;
     return t.map(p => { const o = tag(p, cx, y); cx += p.w + 4; return o; }).join(""); };
+  if (kind === "name") { const [, , [nx, ny, an]] = E_CELL[where];      // an East corner: on the sign name's line
+    return an === "start" ? row(nx + 22, ny - 4.5, "start") : row(nx - 22, ny - 4.5, "end"); }
   if (kind === "s") return row((where[0] + where[2]) / 2, where[3] - 6, "middle");
   if (kind === "st") return row((where[0] + where[2]) / 2, where[1] + 6, "middle");
   const [k, x, y] = padAt(where, t.reduce((a, p) => a + p.w, 0) + 4 * (t.length - 1));

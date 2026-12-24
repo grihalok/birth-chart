@@ -23,15 +23,9 @@ SAVED = [{"id": "1994-08-14 06:45 28.652 77.231", "name": "Aarav", "date": "1994
          {"id": "2000-01-01 12:00 28.614 77.209", "name": "Sample", "date": "2000-01-01", "time": "12:00", "place": "New Delhi, NCT, India",
           "lat": 28.6139, "lon": 77.209, "timezone": "Asia/Kolkata", "utc_offset": None, "lagna": "", "moon": ""}]
 FIXED_MOMENT = "2026-12-23T04:30:00.000Z"      # 10:00 am in Delhi: the transits are the same on every run
-# Known and open (23 Dec 2026): in Diya's East chart with the transits on, Pisces's corner triangle holds Saturn and
-# Ketu with their nakshatras and transiting Saturn, and the small transit tag touches Ketu's nakshatra. To be fixed;
-# any other problem fails the test.
-# In Aarav's East chart, Leo's corner triangle holds the Ascendant and four Arudha tags in one row that runs past the
-# triangle's edge; wrapping the tags left the Ascendant too small, so the layout is still to be decided.
-KNOWN = ['Diya east Rashi with transits: "UBh" overlaps "TSa"', 'Diya east On My Natal Chart: "UBh" overlaps "TSa"',
-         'Aarav east Rashi: "A3" crosses the edge', 'Aarav east Rashi: "A11" crosses the edge',
-         'Aarav east Rashi with transits: "A3" crosses the edge', 'Aarav east Rashi with transits: "A11" crosses the edge',
-         # seen only on the build server's browser (24 Dec 2026): Aarav's South chart, Virgo, the nakshatra "Vis"
+# Fixed 24 Dec 2026 (Arcchit, option A): crowded East corners put the Arudha tags or the transits on the sign name's
+# line (Aarav's Leo, Diya's Pisces). Known and open:
+KNOWN = [# seen only on the build server's browser (24 Dec 2026): Aarav's South chart, Virgo, the nakshatra "Vis"
          # and transiting Venus; to be looked into with the measurements below
          'Aarav south Rashi with transits: "Vis" overlaps "TVe"', 'Aarav south On My Natal Chart: "Vis" overlaps "TVe"']
 # fonts are drawn a fraction differently on each machine, so a known item is matched without its measurement
