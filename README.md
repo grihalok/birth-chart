@@ -80,9 +80,10 @@ charts' pictures (labels inside their houses, nothing overlapping), and fails if
 ## Test copy of the server (24 Dec 2026)
 `navgraha-staging` on Render (srv-dcmbb4m8bjmc73fna9kg, https://navgraha-staging.onrender.com, free plan, Singapore)
 is built from the same `main` as the live server, with `GL_STAGING=1` (every answer says noindex, so it never shows in
-search). It deploys by itself on every push to `main`; the live server (`griha-lok-birth-chart`) still deploys only
+search). Render's link to GitHub does not start deploys on a push (for either service), so the test copy is deployed
+after every push to `main` without asking (it is only a test copy); the live server (`griha-lok-birth-chart`) still deploys only
 by hand, after the change has been checked on the test copy. The order for every engine or website change:
-1. push to `main`; GitHub runs the unit tests and the UAT, and the test copy rebuilds (its own build runs the unit tests again);
+1. push to `main` and deploy it to the test copy; GitHub runs the unit tests and the UAT, and the test copy's own build runs the unit tests again;
 2. check the change on https://navgraha-staging.onrender.com (and on a test app build pointed at it, `GL_API=https://navgraha-staging.onrender.com node build-www.mjs`, when the apps are affected);
 3. with Arcchit's yes, deploy the same commit to the live server.
 It sleeps after 15 minutes unused; the first visit after that takes about a minute. Until the secret file
