@@ -16,5 +16,11 @@
     "where": "App Store (live)",
     "build": 153,
     "commit": "87874a851e77ccdbce2543158724bef7577040e1"
+  },
+  {
+    "version": "1.4.1",
+    "where": "Google Play (live from 24 Dec 2026, without the update card)",
+    "build": 177,
+    "commit": "1ff123a34ec2d3e19c84ce5187a53fb71ea76e22"
   }
 ]
