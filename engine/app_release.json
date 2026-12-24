@@ -15,18 +15,18 @@
     }
   },
   "android": {
-    "version": "1.4.1",
+    "version": "1.4.2",
     "url": "https://play.google.com/store/apps/details?id=com.grihalok.app",
     "new": {
       "en": [
-        "Your Day, read for your own chart",
-        "Transits over your own birth chart, with the degree of every planet",
-        "Smaller fixes and refinements"
+        "Faster charts and transits",
+        "Share NavGraha in one tap, with a link to the right store",
+        "Smaller refinements, including even spacing on the Panchang screen"
       ],
       "hi": [
-        "आपका दिन, आपकी अपनी कुंडली के अनुसार",
-        "अपनी जन्म कुंडली पर गोचर, हर ग्रह के अंश के साथ",
-        "कई छोटे सुधार"
+        "तेज़ कुंडली और गोचर",
+        "एक टैप में NavGraha साझा करें, सही स्टोर के लिंक के साथ",
+        "कई छोटे सुधार, जिनमें पंचांग स्क्रीन पर एक समान दूरी भी"
       ]
     }
   }
