@@ -165,3 +165,12 @@ def test_engine_says_its_interface_version_and_counts_app_versions():
     c.get("/api/panchang?lat=28.6139&lon=77.209&timezone=Mars/Olympus&app=1.4.2+ios")   # refused: not counted
     (day, apps), = c.get("/api/stats").json()["apps"].items()
     assert apps == {"1.4.2 ios": 2, "1.4.2 android": 1, "other": 1, "older app": 1, "older widget": 1}
+
+
+def test_test_copy_of_the_server_is_kept_out_of_search(monkeypatch):
+    from fastapi.testclient import TestClient
+    c = TestClient(api.app)
+    assert "x-robots-tag" not in c.get("/api/version").headers
+    monkeypatch.setattr(api, "STAGING", True)
+    assert c.get("/api/version").headers["x-robots-tag"] == "noindex, nofollow"
+    assert c.get("/").headers["x-robots-tag"] == "noindex, nofollow"

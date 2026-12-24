@@ -685,9 +685,14 @@ def app_version(request):
     return None
 
 
+STAGING = os.environ.get("GL_STAGING") == "1"      # the test copy of the server (navgraha-staging on Render, 24 Dec 2026)
+
+
 @app.middleware("http")
 async def engine_version(request, call_next):
     resp = await call_next(request)
+    if STAGING:
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"     # the test copy never shows up in search
     if request.url.path.startswith("/api/"):
         resp.headers["X-NavGraha-Engine"] = str(ENGINE_API)
         who = app_version(request)
