@@ -57,6 +57,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOv);
    have loaded (23 Dec 2026, found by the picture checks on the build server). */
 let _fontRedraw = false;
 if (document.fonts && window.GL_FONTS) window.GL_FONTS.then(() => {
+  if (typeof TW_MEMO !== "undefined") TW_MEMO.clear();   // widths measured before the fonts came are measured again
   if (!_fontRedraw) return; _fontRedraw = false;
   if (MSVG && MSVG.parentNode) { MSVG.parentNode.remove(); MSVG = null; }      // measure afresh
   if (C && $("#panes .pane")) renderAll(currentTab());

@@ -55,9 +55,13 @@ const MTXT = () => { if (MSVG && MSVG.isConnected) return MSVG; try { const ns =
 const MCTX = (() => { try { return document.createElement("canvas").getContext("2d"); } catch { return null; } })();
 const F_PN = "700 26px 'EB Garamond', serif", F_RT = "700 15px 'EB Garamond', serif", F_SM = "600 10.5px Inter, sans-serif",
   F_DG = "600 11.5px Inter, sans-serif", F_DGL = "600 13px 'EB Garamond', serif", F_KT = "700 11.5px Inter, sans-serif", F_NK = "600 12.5px 'EB Garamond', serif";
+/* Measured widths are kept (24 Dec 2026, speed): measuring an SVG text makes the browser lay the page out, and a chart
+   measures the same few dozen labels many times over. The store is emptied when the chart fonts arrive (render.js). */
+const TW_MEMO = new Map();
 const TW = (t, font, per) => { const s = window.GL_I18N && GL_I18N.lang !== "en" ? GL_I18N.t(t) : t;
-  const t2 = MTXT(); if (t2) { t2.setAttribute("style", `font:${font}`); t2.textContent = s; const w = t2.getComputedTextLength(); if (w > 0) return w; }
-  if (MCTX) { MCTX.font = font; const w = MCTX.measureText(s).width; if (w > 0) return w; } return s.length * per; };
+  const key = font + "\u0001" + s, hit = TW_MEMO.get(key); if (hit !== undefined) return hit;
+  const t2 = MTXT(); if (t2) { t2.setAttribute("style", `font:${font}`); t2.textContent = s; const w = t2.getComputedTextLength(); if (w > 0) { TW_MEMO.set(key, w); return w; } }
+  if (MCTX) { MCTX.font = font; const w = MCTX.measureText(s).width; if (w > 0) { TW_MEMO.set(key, w); return w; } } return s.length * per; };
 /* Graha label (Arcchit, 20 Dec 2026): two lines. The name and degree (degrees and minutes) on the first; the nakshatra
    in Cinzel capitals beneath, followed by the chara karaka (7-karaka scheme) in gold when karakas are switched on, so
    the layout stays the same with karakas on or off. Returns its width, its height and a function that draws it from a
@@ -104,11 +108,15 @@ function chartSVG(lagnaSign, bodies, title, showDeg = true, bhava = null, natal 
   /* Fit each house's labels inside its own shape (Arcchit, 19 Dec 2026): rows are stacked inside the house's safe box,
      and in the North Indian triangles each row is kept as narrow as the shape is at that height, centred on it. The
      layout (one, two or three grahas a row, widest row first) and the vertical position that allow the largest size win. */
-  const polyPts = h => N_POLY[h].split(" ").map(p => p.split(",").map(Number));
+  const ptsMemo = {}, polyPts = h => ptsMemo[h] || (ptsMemo[h] = N_POLY[h].split(" ").map(p => p.split(",").map(Number)));
+  // a house's width at a height, kept per house and height (24 Dec 2026, speed): the fitting asks the same heights often
+  const spanMemo = new Map();
   const spanAt = (pts, y) => {
+    let m = spanMemo.get(pts); if (!m) { m = new Map(); spanMemo.set(pts, m); }
+    if (m.has(y)) return m.get(y);
     const xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
       if ((y >= Math.min(ay, by)) && (y <= Math.max(ay, by)) && ay !== by) xs.push(ax + (y - ay) * (bx - ax) / (by - ay)); }
-    return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
+    const r = xs.length ? [Math.min(...xs), Math.max(...xs)] : null; m.set(y, r); return r;
   };
   const place = (box, arr, nat, pref, h) => {
     const [x0, y0, x1, y1] = box;

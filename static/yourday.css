@@ -42,7 +42,8 @@ body.app .yd.card[data-day="quiet"], .yd[data-day="quiet"] { --yd-tint: rgba(85,
 .grn2 { background: #5d9a62; } .nav { background: #55627f; } .gry { background: #a9a399; }
 .yd-t > i.amb, .yd-t > i.grn, .yd-t > i.grn2, .yd-t > i.nav, .yd-t > i.gry { }
 #yd-slot:empty { display: none; }
-#yd-slot { margin-bottom: 18px; }
+/* the For You card sits between the day's card and the Panchang with the same 1rem gap as every other card (24 Dec 2026) */
+#yd-slot { margin: 1rem 0 0; }
 #yd-slot .yd-wait { text-align: center; font: italic 15px "EB Garamond", serif; color: #8a8f9c; padding: 14px 0; }
 .yd-invite { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .yd-invite b { font: 600 18px "EB Garamond", serif; color: #232d45; display: block; }

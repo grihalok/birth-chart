@@ -5,6 +5,7 @@ Lagna from the mean obliquity minus the true ayanamsa (as Parashara's Light).
 """
 import os
 from datetime import datetime, timedelta, timezone
+import math
 import swisseph as swe
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,9 +90,18 @@ def events(jd0, days, natal_lagna=None, natal_moon=None):
     """Sign ingresses of the eight slower grahas, and retrograde/direct stations, in the next `days` days."""
     out = []
     step = 0.25
+    # Speed (24 Dec 2026): each position is worked out once and kept for this call, so the sign and the motion at a
+    # moment share one ephemeris call, and Ketu reuses Rahu's (the same node, 180 degrees on). The results are unchanged.
+    memo = {}
+    def ls(j, b):
+        key = (j, "node" if b in ("Rahu", "Ketu") else b)
+        if key not in memo:
+            memo[key] = _lon_speed(j, "Rahu" if b in ("Rahu", "Ketu") else b)
+        lonv, sp = memo[key]
+        return ((lonv + 180) % 360, sp) if b == "Ketu" else (lonv, sp)
     for body in EVENT_BODIES:
-        sign_at = lambda j, b=body: int(_lon_speed(j, b)[0] // 30)
-        retro_at = lambda j, b=body: _lon_speed(j, b)[1] < 0
+        sign_at = lambda j, b=body: int(ls(j, b)[0] // 30)
+        retro_at = lambda j, b=body: ls(j, b)[1] < 0
         j, s, r = jd0, sign_at(jd0), retro_at(jd0)
         end = jd0 + days
         while j < end:
@@ -120,6 +130,23 @@ def events(jd0, days, natal_lagna=None, natal_moon=None):
             j = k
     out.sort(key=lambda e: e["jd"])
     return out
+
+
+from functools import lru_cache
+
+
+@lru_cache(maxsize=512)
+def _events_from_day(day0, days, natal_lagna, natal_moon):
+    return tuple(events(day0, days, natal_lagna, natal_moon))
+
+
+def events_today(jd0, days, natal_lagna=None, natal_moon=None):
+    """events(), worked out once a day (24 Dec 2026, speed): the search starts at 0h UTC of jd0's day and runs a day
+    longer, and is kept for the day; only the events from jd0 to jd0 + days are returned. The scan grid then starts at
+    midnight rather than at jd0, which moves an event's time by far less than a second (times are shown to the minute)."""
+    day0 = math.floor(jd0 + 0.5) - 0.5
+    keep = [dict(e) for e in _events_from_day(day0, days + 1, natal_lagna, natal_moon) if jd0 <= e["jd"] <= jd0 + days]
+    return keep
 
 
 HORA_CYCLE = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"]   # each hora hands over to the next in this order
@@ -197,7 +224,7 @@ def transit(lat, lon, when_utc=None, tz_hours=0.0, natal_lagna=None, natal_moon=
         lonv, sp = _lon_speed(jd, body)
         rows.append(_row(body, lonv, sp, lag_sign, natal_lagna, natal_moon))
     local = lambda j: (_utc(j) + timedelta(hours=tz_hours)).strftime("%Y-%m-%dT%H:%M")
-    ev = events(jd, days, natal_lagna, natal_moon)
+    ev = events_today(jd, days, natal_lagna, natal_moon)
     try:
         hora = horas(jd, lat, lon, tz_hours)
     except Exception:
