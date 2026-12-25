@@ -1,16 +1,18 @@
 {
   "_about": "The NavGraha version live in each store, for the app's update card (Arcchit, 24 Dec 2026). Change 'version' only once the store shows it live, then deploy. 'new' is what the card lists, short, in English and Hindi.",
   "ios": {
-    "version": "1.4.1",
+    "version": "1.4.2",
     "url": "https://apps.apple.com/app/id6843372918",
     "new": {
       "en": [
-        "Transits over your own birth chart, with the degree of every planet",
-        "Smaller fixes and refinements"
+        "Faster charts and transits",
+        "Share NavGraha in one tap, with a link to the right store",
+        "Smaller refinements, including even spacing on the Panchang screen"
       ],
       "hi": [
-        "अपनी जन्म कुंडली पर गोचर, हर ग्रह के अंश के साथ",
-        "कई छोटे सुधार"
+        "तेज़ कुंडली और गोचर",
+        "एक टैप में NavGraha साझा करें, सही स्टोर के लिंक के साथ",
+        "कई छोटे सुधार, जिनमें पंचांग स्क्रीन पर एक समान दूरी भी"
       ]
     }
   },
